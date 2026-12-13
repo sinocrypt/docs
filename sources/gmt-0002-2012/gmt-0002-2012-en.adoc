@@ -1,0 +1,344 @@
+= GM/T 0002—2012 SM4 block cipher algorithm
+:docnumber: 0002
+:edition: 1
+:copyright-year: 2012
+:language: en
+:script: Latn
+:title-main-zh: SM4分组密码算法
+:title-main-en: SM4 block cipher algorithm
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+SM4 Block Cipher Algorithm
+Cryptography Standardization Technical Committee of China
+Issued on 2012-03-21
+Translated on 2024-10-30
+
+Scope
+This document specifies the SM4 block cipher algorithm, including its structure and description, and also the corresponding numerical examples. This document applies to cryptographic applications using block cipher algorithms.
+Terms and Definitions
+The following terms and definitions are applied to this document.
+
+=== block length
+bit size of one block plaintext
+
+=== key length
+bit size of the key
+
+=== key expansion algorithm
+an algorithm that transforms the key into round keys
+
+=== rounds
+the number of round function iterations
+
+=== word
+a bit string of length 32
+
+=== S-box
+a permutation with 8-bit input and 8-bit output, represented as ����(·)
+Symbols and Acronyms
+The following symbols and acronyms are applied to this document. ⊕
+⋘�
+��2
+logical exclusive-or of 32-bit words left circular rotation by � bits a set of n-bit strings
+Algorithm Structure
+SM4 is a block cipher algorithm. Its block length and key length are both of 128 bits. SM4
+adopts an unbalanced Feistel structure and iterates its round functions for 32 times in
+both encryption and key expansion algorithm. The structure of decryption is the same as the encryption. But the round keys for decryption are in the reverse order of the round keys for encryption.
+Key and Key Parameters
+The 128-bit key is represented as �� = (��0 , ��1 , ��2 , ��3 ) , where 0,1,2,3) are 32-bit words.
+��� (� =
+The round keys are represented as (��0 , ��1 , …, ��31 ), where ��� (� = 0, …, 31) are 32-bit words. The round keys are generated from the key via key expansion algorithm.
+The system parameter is �� = (��0 , ��1 , ��2 , ��3 ), and the fixed parameter is �� = (��0 , ��1 , …, ��31 ) , where ��� (� = 0,1,2,3) and ��� (� = 0, …, 31) are 32-bit words used in the key expansion algorithm.
+Round Function �
+
+=== Round Function Structure
+Suppose the input to round function is (�0 , �1 , �2 , �3 ) ∈ (�32 and the round key is 2 )
+�� ∈ �32
+
+== , then � can be represented as:
+� �0 , �1 , �2 , �3 , �� = �0 ⊕ �(�1 ⊕ �2 ⊕ �3 ⊕ ��).
+
+=== Permutation �
+�: �32 2 → �2 is an invertible transformation, composed of a nonlinear transformation �
+and a linear transformation �. That is, � ∙ = �(�( ∙ )).
+(1) Nonlinear transformation �
+� is composed of 4 S-boxes in parallel. Suppose � = (�0 , �1 , �2 , �3 ) ∈ (�82 )4 is input to �, and � = (�0 , �1 , �2 , �3 ) ∈ (�82 )4 is the corresponding output, then
+�0 , �1 , �2 , �3 = � � = (���� �0 , ���� �1 , ���� �2 , ���� �3 ).
+The S-box is as follows:
+x
+y
+A
+B
+C
+D
+E
+F
+D6
+E9
+FE
+CC
+E1
+3D
+B7
+B6
+C2
+FB
+2C
+2B
+9A
+2A
+BE
+C3
+AA
+9C
+F4
+EF
+7A
+0B
+ED
+CF
+AC
+E4
+B3
+1C
+A9
+C9
+E8
+DF
+FA
+8F
+3F
+A6
+A7
+FC
+F3
+BA
+3C
+E6
+4F
+A8
+6B
+B2
+DA
+8B
+F8
+EB
+0F
+4B
+9D
+1E
+0E
+5E
+D1
+A2
+7C
+3B
+D4
+9F
+D3
+4C
+E7
+A0
+C4
+C8
+9E
+EA
+BF
+8A
+D2
+C7
+B5
+A3
+F7
+F2
+CE
+F9
+A1
+E0
+AE
+5D
+A4
+9B
+1A
+AD
+F5
+8C
+B1
+E3
+A
+1D
+F6
+E2
+2E
+CA
+C0
+AB
+0D
+4E
+6F
+B
+D5
+DB
+DE
+FD
+8E
+2F
+FF
+6A
+6D
+6C
+5B
+C
+8D
+1B
+AF
+BB
+DD
+BC
+7F
+D9
+5C
+1F
+5A
+D8
+D
+0A
+C1
+A5
+CD
+7B
+BD
+2D
+D0
+B8
+E5
+B4
+B0
+E
+4A
+0C
+7E
+B9
+F1
+C5
+6E
+C6
+F
+F0
+7D
+EC
+3A
+DC
+4D
+EE
+5F
+3E
+D7
+CB
+Note: substitution values for the byte xy (in hexadecimal format), e.g. when the input is 'EF', then the output is the value in row E and column F, i.e. ����(��) = 84.
+(2) Linear transformation �
+The output from the nonlinear transformation �
+is the input to the linear
+transformation �. Suppose the input to � is � ∈ �32
+
+== , and the corresponding output is
+� ∈ �32
+
+== , then
+� = � � = � ⊕ (� ⋘ 2) ⊕ (� ⋘ 10) ⊕ (� ⋘ 18) ⊕ (� ⋘ 24).
+Algorithm Description
+
+=== Encryption
+The encryption algorithm first iterates the round function � for 32 times, and then applies the reverse transformation � in the end.
+Suppose its input plaintext is (�0 , �1 , �2 , �3 ) ∈ (�32
+
+== ) , the corresponding output
+ciphertext is (�0 , �1 , �2 , �3 ) ∈ (�32 2 ) , and the round keys are ��� ∈ �2 , � = 0,1, …, 31 ,
+then the process of the encryption algorithm is as follows:
+(1) 32-round iterated operation: ��+4 = � �� , ��+1 , ��+2 , ��+3 , ��� , � = 0,1, …31. (2) The reverse transformation:
+�0 , �1 , �2 , �3 = � �32 , �33 , �34 , �35 = �35 , �34 , �33 , �32 .
+
+=== Decryption
+The structure of the decryption transformation is the same as the encryption transformation. The only difference is the order of the round keys. In decryption, the round keys are used in the order of (��31 , ��30 , …, ��0 ).
+
+=== Key Expansion
+The round keys in this algorithm are generated from the key via the key expansion algorithm.
+Suppose the key is �� = (��0 , ��1 , ��2 , ��3 ) ∈ (�32
+
+== ) , then the round keys are
+generated as follows: where
+�0 , �1 , �2 , �3 = (��0 ⊕ ��0 , ��1 ⊕ ��1 , ��2 ⊕ ��2 , ��3 ⊕ ��3 ), ��� = ��+4 = �� ⊕ �' ��+1 ⊕ ��+2 ⊕ ��+3 ⊕ ��� , � = 0,1, …, 31 ,
+(1) �' replaces the linear transformation � in permutation � by �' : �' � = � ⊕ (� ⋘ 13) ⊕ (� ⋘ 23).
+(2) The system parameter �� is:
+��0 = �3�1���6, ��1 = 56��3350, ��2 = 677�9197, ��3 = �27022��.
+(3) The fixed parameter �� is used in the key expansion algorithm. Suppose ���,� is the j -th byte of ��� (� = 0,1, …, 31, � = 0,1,2,3), i.e. ��� = (���,0 , ���,1 , ���,2 , ���,3 ) ∈ (�82 )4 , then ���,� = (4� + �) × 7(��� 256). To be specific, the values of the fixed parameters ��� (� = 0,1, …, 31) are: 00070E15, 70777E85, E0E7EEF5, 50575E65, C0C7CED5, 30373E45, A0A7AEB5, 10171E25,
+1C232A31, 8C939AA1, FC030A11, 6C737A81, DCE3EAF1, 4C535A61, BCC3CAD1, 2C333A41,
+383F464D, A8AFB6BD, 181F262D, 888F969D, F8FF060D, 686F767D, D8DFE6ED, 484F565D,
+545B6269, C4CBD2D9, 343B4249, A4ABB2B9, 141B2229, 848B9299, F4FB0209, 646B7279.
+Annex A (informative) SM4 Numerical Examples A.1 SM4 encryption This part is an example of encrypting a plaintext using the SM4 block cipher algorithm. Input plaintext: 01 23 45 67 89 AB CD EF FE DC BA 98 76 54 32 10. Input key: 01 23 45 67 89 AB CD EF FE DC BA 98 76 54 32 10. The round keys and the values of the output of each round: rk0=F12186F9
+X4=27FAD345
+rk2=5A6AB19A
+X6=11C1E22A
+rk1=41662B61
+rk3=7BA92077 rk4=367360F4
+rk5=776A0C61
+rk6=B6BB89B3 rk7=24763151
+rk8=A520307C
+rk9=B7584DBD
+rk10=C30753ED rk11=7EE55B57 rk12=6988608C
+rk13=30D895B7 rk14=44BA14AF rk15=104495A1
+rk16=D120B428 rk17=73B55FA3 rk18=CC874966 rk19=92244439
+rk20=E89E641F
+rk21=98CA015A
+X5=A18B4CB2 X7=CC13E2EE
+X8=F87C5BD5 X9=33220757
+X10=77F4C297
+X11=7A96F2EB X12=27DAC07F
+X13=42DD0F19
+X14=B8A5DA02 X15=907127FA
+X16=8B952B83
+X17=D42B7C59 X18=2FFC5831
+X19=F69E6888
+X20=AF2432C4
+X21=ED1EC85E X22=55A3BA22
+X23=124B18AA X24=6AE7725F
+X25=F4CBA1F9
+rk22=C7159060
+X26=1DCDFA10
+rk24=B79BD80C
+X28=EFF24FDC
+rk23=99E1FD2E
+rk25=1D2115B0
+rk26=0E228AEB rk27=F1780C81
+rk28=428D3654 rk29=62293496
+rk30=01CF72E5
+rk31=9124A012
+X27=2FF60603
+X29=6FE46B75
+X30=893450AD X31=7B938F4C X32=536E4246
+X33=86B3E94F
+X34=D206965E X35=681EDF34
+The output ciphertext: 68 1E DF 34 D2 06 96 5E 86 B3 E9 4F 53 6E 42 46.
+A.2 SM4 encryption 1 000 000 times
+Given inputs (plaintext and key), output (ciphertext) after encryption iteratively 1 000
+
+== times is described.
+Input plaintext: 01 23 45 67 89 AB CD EF FE DC BA 98 76 54 32 10. Input key: 01 23 45 67 89 AB CD EF FE DC BA 98 76 54 32 10.
+The output ciphertext: 59 52 98 C7 C6 FD 27 1F 04 02 F8 04 C3 3D 3F 66.
+──────────

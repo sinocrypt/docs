@@ -1,0 +1,82 @@
+= SinoCrypt docs — bilingual Chinese cryptography standards
+
+== Why SinoCrypt exists
+
+SinoCrypt exists so that the international community can develop trustworthy
+cryptographic software for the Chinese market. We publish China's commercial
+cryptography standards — the SM2, SM3, SM4 and SM9 algorithm families and
+their application specifications — as bilingual (Chinese/English), openly
+accessible reference documents, so that developers, auditors and standards
+professionals everywhere can understand, implement and interoperate with
+Chinese cryptography on equal terms.
+
+Open standards are also a matter of trade fairness. Under the WTO Agreement
+on Technical Barriers to Trade (TBT), standards that cannot be read cannot be
+traded against fairly — they become technical barriers. By making China's
+cryptographic standards legible to the world — faithfully translated, clearly
+marked as unofficial, and always linked to the official source — SinoCrypt
+lowers those barriers, strengthens transparency, and helps ensure that
+security and interoperability are judged on the merits of the technology,
+not on the language it was written in.
+
+SinoCrypt 致力于让国际社会能够为中国市场开发可信赖的密码软件。我们以中英双语公开出版中国商用密码标准（SM2、SM3、SM4、SM9
+算法族及其应用规范），使全球开发者、审计人员与标准化工作者能够在同等条件下理解、实现并与中国的密码技术互操作。根据
+WTO《技术性贸易壁垒协定》（TBT），难以获取的标准会构成技术性贸易壁垒。通过让中国密码标准为国际社会所读懂——忠实翻译、明确标注非官方、始终指向官方来源——SinoCrypt
+降低贸易壁垒、增进透明度，让安全性与互操作性以技术本身来评判，而非以其书写的语言来评判。
+
+== Disclaimer
+
+[IMPORTANT]
+====
+This is an **unofficial translation, unofficially published for reference
+purposes only**. These documents do not have the status of official
+standards and are not a substitute for them. In case of doubt, the official
+Chinese-language standard prevails.
+
+本站为**非官方翻译，非官方发布，仅供参考**。本站文档不具备官方标准效力，
+不能替代官方标准。如有疑义，以中文正式标准文本为准。
+====
+
+== Repository layout
+
+[cols="1,3"]
+|===
+| `sources/<standard-id>/` | Per-standard AsciiDoc sources. Bilingual model: two aligned per-language documents, `*-zh.adoc` and `*-en.adoc`.
+| `catalog.yml` | Per-standard metadata: bilingual titles, status (current/superseded), official government source links. Single source of truth for the site manifest.
+| `scripts/inject_disclaimer.rb` | Injects the unofficial-translation warning bar (with the official source link) into every built HTML page.
+| `scripts/merge_bilingual.rb` | Merges a `-zh`/`-en` HTML pair into one `*-bilingual.html`, pairing sections by Metanorma section ID (side-by-side or single-language via toggle).
+| `metanorma.yml` | Metanorma site manifest (source files + collection metadata).
+|===
+
+== Official sources
+
+Every standard page links to the official record on the Chinese government
+standards platforms (see `catalog.yml`):
+
+* GB national standards — 国家标准全文公开系统: https://openstd.samr.gov.cn
+* GM/T sector standards — 全国标准信息公共服务平台: https://hbba.sacinfo.org.cn;
+  publication announcements at https://www.oscca.gov.cn
+
+== Building
+
+Requires the `metanorma` CLI (with the `metanorma-gb` flavor installed).
+
+[source,console]
+----
+metanorma site generate --agree-to-terms   # build all documents into _site/
+ruby scripts/inject_disclaimer.rb _site    # add warning bars + official links
+ruby scripts/merge_bilingual.rb _site/documents  # generate bilingual views
+----
+
+Single document (HTML only):
+
+[source,console]
+----
+metanorma -t gb -x html sources/gmt-0009-2012/gmt-0009-2012-zh.adoc
+----
+
+== Publication
+
+`.github/workflows/generate.yml` builds the site in the `metanorma/metanorma`
+container, runs post-processing (disclaimer injection + bilingual merge), and
+deploys to GitHub Pages via the `actions-mn` actions.

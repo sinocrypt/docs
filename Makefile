@@ -1,0 +1,17 @@
+SITE_DIR := _site
+
+.PHONY: all site post bilingual clean
+
+all: site post bilingual
+
+site:
+	metanorma site generate --agree-to-terms
+
+post:
+	ruby scripts/inject_disclaimer.rb $(SITE_DIR)
+
+bilingual:
+	ruby scripts/merge_bilingual.rb $(SITE_DIR)/documents
+
+clean:
+	rm -rf $(SITE_DIR)
