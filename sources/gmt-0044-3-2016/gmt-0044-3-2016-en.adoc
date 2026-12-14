@@ -1,11 +1,11 @@
-= GM/T 0044.3—2016 SM9 identity-based cryptographic algorithm — Part 3: Key exchange protocol
+= GM/T 0044.3—2016 SM9 Identity-based Cryptographic Algorithms — Part 3: Key Exchange Protocol
 :docnumber: 0044.3
 :edition: 1
 :copyright-year: 2016
 :language: en
 :script: Latn
 :title-main-zh: SM9标识密码算法 第3部分：密钥交换协议
-:title-main-en: SM9 identity-based cryptographic algorithm — Part 3: Key exchange protocol
+:title-main-en: SM9 Identity-based Cryptographic Algorithms — Part 3: Key Exchange Protocol
 :technical-committee-type: technical
 :library-ics: 35.040
 :library-ccs: L80
@@ -17,316 +17,138 @@
 :authority: 国家密码管理局
 :stem:
 
-*SM9 identity-based cryptographic algorithms*
+SM9 Identity-based Cryptographic Algorithms Part 3: Key Exchange Protocol
+Cryptography Standardization Technical Committee of China
 
-*Part 3: Key exchange protocol*
+== Contents
 
-SM9 identity-based cryptographic algorithms
+3.2
 
-Part 3: Key exchange protocol
+3.3
+
+3.4
+
+3.5
+
+3.6
+
+3.7
+
+3.8
+
+5.2
+
+5.3
+
+5.4
+
+6.2
+
+i
+
+== Foreword
+GM/T 0044 “SM9 Identity-based Cryptographic Algorithms” consists of 5 parts: 
+Part 1: General
+
+Part 2: Digital Signature Algorithm
+
+Part 3: Key Exchange Protocol
+
+Part 4: Key Encapsulation Mechanism and Public Key Encryption Algorithm
+
+Part 5: Parameter Definition
+This document is the third part of GM/T 0044. Copyright Notice This standard is made available for public use. Permission is granted to use, reproduce, and distribute this standard in whole or in part, without modification, for any purpose, provided that the source is acknowledged. This permission does not extend to any derivative works. All other rights are reserved by the copyright holder.
+ii
 
 == Scope
-
-This part of GM/T 0044‒2016 describes an identity-based key exchange protocol built upon pairings on elliptic curves, and specifies the corresponding processes. This protocol enables two communication entities to compute a shared secret key, which is generated from input provided by both entities, as the result of two or (optionally) three message exchanges over the identity of the peer entity and its own private key. The shared secret key can be used as the session key of symmetric cryptographic algorithms. The optional message exchange step in the protocol allows for key confirmation.
-
-This part applies to key management and agreement.
+This part of GM/T 0044‒2016 describes an identity-based key exchange protocol built upon pairings from elliptic curves, and specifies the corresponding processes. This protocol enables two communication entities to compute a shared secret key, which is generated from input provided by both entities, as the result of two or (optionally) three message exchanges over the identity of the peer entity and their own private key. The shared secret key can be used as the session key of symmetric cryptographic algorithms. The optional message exchange step in the protocol allows for key confirmation. This part applies to key management and agreement.
 
 == Normative references
-
-The following documents are referred to in the text in such a way that some or all of their content constitutes requirements of this document. For dated references, only the edition cited applies. For undated references, the latest edition of the referenced document (including any amendments) applies.
-
-GM/T 0004‒2012, SM3 cryptographic hash algorithm
-
-GM/T 0044.1‒2016, SM9 identity-based cryptographic algorithms ­— Part 1: General
+The following documents are referred to in the text in such a way that some or all of their content constitutes the requirements of this document. For dated references, only the edition cited applies. For undated references, the latest edition of the referenced document (including any amendments) applies. GM/T 0004, SM3 Cryptographic Hash Algorithm GM/T 0005, Randomness Test Specification GM/T 0044.1‒2016, SM9 Identity-based Cryptographic Algorithms — Part 1: General GM/Z 4001, Cryptographic Terminology
 
 == Terms and definitions
-
 For the purposes of this document, the following terms and definitions apply.
 
-=== key exchange
-
-scheme to exchange keys securely between communication entities, enables both entities to exchange keys securely for transmitting information over an insecure communication channel
-
 === key agreement
-
-process to generate a shared secret key among multiple users, where no user can determinate the value of the key beforehand
+process to generate a shared secret key among multiple users, where no user can determine the value of the key beforehand
 
 === key confirmation from A to B
-
 assurance for user B that user A is in possession of the correct key
 
 === key derivation function
-
 function that generates one or more shared secret keys from shared secrets and other parameters known to both entities
 
 === initiator
-
 entity which initiates the first round of message exchange in the protocol
 
 === responder
-
 entity that does not initiate the first round of message exchange in the protocol
 
 === encryption master key
-
 topmost key in the key hierarchy of an identity–based cryptographic system, composed of the encryption master private key and the encryption master public key. The encryption master public key is publicly available while the encryption master private key is kept secret by the KGC. The KGC generates the user’s encryption private key by using the encryption master private key and the user’s identity. In an identity–based cryptographic system, the encryption master private key is usually generated by the KGC using random number generators, while the encryption master public key is generated with the encryption master private key and the system parameters
 
 === identity
-
-information that can be used to confirm the identity of an entity, composed of non-repudiable information about the entity, such as its distinguished name, email address, identity card number, and telephone number.
+information that can be used to confirm the identity of an entity, composed of non-repudiable information about the entity, such as its distinguishable name, email address, identity card number, telephone number, and street address.
 
 === key generation center (KGC)
-
 trusted authority responsible for the selection of system parameters, generation of the encryption master keys, and generation of users’ encryption private keys (in this part)
 
 == Symbols
-
-The following symbols apply to this part.
-
-A, B: two users A and B using the identity-based cryptographic system
-
-`cf`: cofactor of the order of an elliptic curve relative to `N`
-
-`cid`: curve identifier that indicates the type of elliptic curve, denoted by one byte, where 0x10`\`represents an ordinary curve (a non-supersingular curve) over `F_{p}` (the prime number `p > 2^{191}`), 0x11 represents a supersingular curve over `F_{p}` , and 0x12 represents an ordinary curve and its twisted curve over `F_{p}`
-
-`{de}_{A}`: the encryption private key of the user A
-
-`{de}_{B}`: the encryption private key of the user B
-
-`e`: a bilinear pairing from `\mathbb{G}_{1} \times \mathbb{G}_{2}` to `\mathbb{G}_{T}`
-
-`eid`: bilinear pairing identifier to distinguish the type of the bilinear pairing `e`, denoted by one byte, where 0x01 represents the Tate pairing, 0x02 represents the Weil pairing, 0x03 represents the Ate pairing, and 0x04 represents the R-Ate pairing
-
-`\mathbb{G}_{T}`: a multiplicative cyclic group of prime order `N`
-
-`\mathbb{G}_{1}`: an additive cyclic group of prime order `N`
-
-`\mathbb{G}_{2}`: an additive cyclic group of prime order `N`
-
-`g^{u}`: `g` to the power of `u`, where `g` is an element in the multiplicative group `\mathbb{G}_{T}` and `u` is a positive integer, that is `g^{u} = \underset{u\ g's}{\overset{g \cdot g \cdot \cdots \cdot g}{︸}}`
-
-`H_{v}()`: cryptographic hash functions
-
-`H_{1}()`, `H_{2}()`: cryptographic functions derived from the cryptographic hash function
-
-`hid`: identifier of the encryption private key generating function, denoted by one byte, selected and made public by the KGC
-
-`{ID}_{A}`: the identity of the user A that uniquely determines the public key of A
-
-`{ID}_{B}`: the identity of the user B that uniquely determines the public key of B
-
-`KDF()`: the key derivation function
-
-`N`: the order of the cyclic groups `\mathbb{G}_{1}`, `\mathbb{G}_{2}` and `\mathbb{G}_{T}`, which is a prime number greater than `2^{191}`
-
-`P_{pub - e}`: the encryption master public key
-
-`P_{1}`: a generator of `\mathbb{G}_{1}`
-
-`P_{2}`: a generator of `\mathbb{G}_{2}`
-
-`r_{A}`: the temporary key generated by the user A during the key exchange
-
-`r_{B}`: the temporary key generated by the user B during the key exchange
-
-`{SK}_{A}`, `{SK}_{B}`: the shared secret key agreed in the key exchange protocol
-
-`ke`: the encryption master private key
-
-`\left\langle P \right\rangle`: the cyclic group generated by the element `P`
-
-`\lbrack u\rbrack P`: the `u` multiple of the element `P` in the additive groups `\mathbb{G}_{1}` or `\mathbb{G}_{2}`
-
-`\left\lceil x \right\rceil`: the ceiling function that maps to the smallest integer not less than `x`, for example, `\lceil 7\rceil = 7`, `\lceil 8.3\rceil = 9`
-
-`\left\lfloor x \right\rfloor`: the floor function that maps to the largest integer not greater than `x`, for example, `\lfloor 7\rfloor = 7`, `\lfloor 8.3\rfloor = 8`
-
-`x \parallel y`: the concatenation of `x` and `y`, where `x` and `y` are bit strings or byte strings
-
-`\lbrack x,y\rbrack`: the set of integers which are not less than `x` and not greater than `y`
-
-`\beta`: the twisted curve parameter
+The following symbols apply to this part. A, B: two users A and B using the identity-based cryptographic system 𝑐𝑓: cofactor of the order of an elliptic curve relative to 𝑁 𝑐𝑖𝑑 : curve identifier that indicates the type of elliptic curve, denoted by one byte, where 0x10 represents an ordinary curve (a non-supersingular curve) over 𝐹𝑝 (the prime number 𝑝 > 2191), 0x11 represents a supersingular curve over 𝐹𝑝 , and 0x12 represents an ordinary curve and its twisted curve over 𝐹𝑝 𝑑𝑒𝐴 : the encryption private key of the user A 𝑑𝑒𝐵 : the encryption private key of the user B 𝑒: a bilinear pairing from 𝔾1 × 𝔾2 to 𝔾 𝑇 𝑒𝑖𝑑: bilinear pairing identifier to distinguish the type of the bilinear pairing 𝑒, denoted by one byte, where 0x01 represents the Tate pairing, 0x02 represents the Weil pairing, 0x03 represents the Ate pairing, and 0x04 represents the R-Ate pairing 𝔾 𝑇 : a multiplicative cyclic group of prime order 𝑁 𝔾1 : an additive cyclic group of prime order 𝑁 𝔾2 : an additive cyclic group of prime order 𝑁 𝑔𝑢 : 𝑔 to the power of 𝑢, where 𝑔 is an element in the multiplicative group 𝔾 𝑇 and 𝑢 is a positive integer, that is 𝑔𝑢 = 𝑔 ⏟⋅ 𝑔 ⋅ ⋯ ⋅ 𝑔 𝑀𝑢𝑙𝑡𝑖𝑝𝑙𝑦 𝑢 𝑡𝑖𝑚𝑒𝑠
+𝐻𝑣 ( ): a cryptographic hash function 𝐻1 ( ), 𝐻2 ( ): cryptographic functions derived from the cryptographic hash function ℎ𝑖𝑑: identifier of the encryption private key generating function, denoted by one byte, selected and made public by the KGC 𝐼𝐷𝐴 : the identity of the user A that uniquely determines the public key of A 𝐼𝐷𝐵 : the identity of the user B that uniquely determines the public key of B 𝐾𝐷𝐹( ): the key derivation function 𝑁: the order of the cyclic groups 𝔾1 , 𝔾2 and 𝔾 𝑇 , which is a prime number greater than 2191 𝑃𝑝𝑢𝑏−𝑒 : the encryption master public key 𝑃1 : a generator of 𝔾1 𝑃2 : a generator of 𝔾2 𝑟𝐴 : the temporary key generated by the user A during the key exchange 𝑟𝐵 : the temporary key generated by the user B during the key exchange 𝑆𝐾𝐴 , 𝑆𝐾𝐵 : the shared secret key agreed in the key exchange protocol 𝑘𝑒: the encryption master private key 〈𝑃〉: the cyclic group generated by the element 𝑃 [𝑢]𝑃: the 𝑢 multiple of the element 𝑃 in the additive groups 𝔾1 or 𝔾2 ⌈𝑥⌉: the ceiling function that maps to the smallest integer not less than 𝑥, for example, ⌈7⌉ = 7, ⌈8.3⌉ = 9 ⌊𝑥⌋: the floor function that maps to the largest integer not greater than 𝑥, for example, ⌊7⌋ = 7, ⌊8.3⌋ = 8 𝑥 ∥ 𝑦: the concatenation of 𝑥 and 𝑦, where 𝑥 and 𝑦 are bit strings or byte strings [𝑥, 𝑦]: the set of integers which are not less than 𝑥 and not greater than 𝑦 𝛽: the twisted curve parameter
 
 == Algorithm parameters and auxiliary functions
 
 === Overview
-
-This part describes an identity-based key exchange protocol implemented upon pairings of elliptic curves. Both the initiator, user A, and the responder, user B, participates in the key exchange protocol with its identity and its corresponding encryption private key, which is generated by the KGC with the encryption master private key and the user’s identity. A and B can negotiate a secret key only known to themselves with their identities and encryption private keys through exchanging messages. Both users can perform key confirmation of its counterpart through an optional message exchange. The shared secret key is often used in some symmetric cryptographic algorithm. This key exchange protocol can be used for key management and key agreement.
+This part describes an identity-based key exchange protocol implemented upon pairings of elliptic curves. Both the initiator, user A, and the responder, user B, participate in the key exchange protocol with their identity and their own corresponding encryption private key, which is generated by the KGC with the encryption master private key and the user’s identity. A and B can negotiate a secret key only known to themselves with their identities and encryption private keys through exchanging messages. Both users can perform key confirmation of their counterpart through an optional message exchange.
+The shared secret key is often used in some symmetric cryptographic algorithm. This key exchange protocol can be used for key management and key agreement.
 
 === System parameters
-
-The system parameters include: the curve identifier `cid`, the parameters of the elliptic curve base field `F_{q}`, the parameters of the elliptic curve equation `a` and `b`, the twisted curve parameter `\beta` (if the least significant 4 bits of `cid\`is 2), the prime factor `N` of the order of the curve and the cofactor `cf` relative to `N`, the embedding degree `k\`of the curve `E(F_{q})` relative to `N`, a generator `P_{1}` of the cyclic subgroup `\mathbb{G}_{1}` of `E(F_{q^{d_{1}}})` of order `N` (where `d_{1}`divides `k`), a generator `P_{2}` of the cyclic subgroup of `E(F_{q^{d_{2}}})` of order `N` (where `d_{2}` divides `k`), the bilinear pairing identifier `eid` of `e`, and optionally the homomorphism `\Psi` from `\mathbb{G}_{2}` to `\mathbb{G}_{1}`.
-
-The range of the bilinear pairing `e` is the multiplicative cyclic group `\mathbb{G}_{T}` of order `N`.
-
-For detailed descriptions of the system parameters as well as their verification, please refer to Clause 7 of GM/T 0044.1‒2016.
-
-=== Generation of the encryption master key and the user’s encryption private key
-
-The KGC generates a random number `ke \in \lbrack 1,N - 1\rbrack` as the encryption master private key, computes the element `P_{pub - e} = \lbrack ke\rbrack P_{1}` in `\mathbb{G}_{1}` as the encryption master public key, and then the encryption master key pair is `\left( ke,P_{pub - e} \right)`. The KGC keeps `ke` secret and makes `P_{pub - e}` public.
-
-The KGC chooses a one-byte encryption private key generating function identifier `hid` and makes it public.
-
-Let `{ID}_{A}` and `{ID}_{B}` denote the identities of the users A and B respectively. To generate the encryption private key `{de}_{A}` of A, the KGC first computes `t_{1} = H_{1}\left( {ID}_{A} \parallel hid,N \right) + ke` over the finite field `F_{N}`. If `t_{1} = 0`, it regenerates the encryption master private key, computes the encryption master public key and makes it public, and updates the existing encryption private keys of users. Otherwise, it computes `t_{2} = ke \cdot t_{1}^{- 1}`, and then computes `{de}_{A} = \left\lbrack t_{2} \right\rbrack P_{2}`. To generate the encryption private key `{de}_{B}` of B, the KGC first computes `t_{3} = H_{1}\left( {ID}_{B} \parallel hid,N \right) + ke` over the finite field `F_{N}`. If `t_{3} = 0`, it regenerates the encryption master private key, computes the encryption master public key and makes it public, and updates the existing encryption private keys of users. Otherwise, it computes `t_{4} = ke \cdot t_{3}^{- 1}`, and then computes `{de}_{B} = \left\lbrack t_{4} \right\rbrack P_{2}`.
+The system parameters include: the curve identifier 𝑐𝑖𝑑, the parameters of the elliptic curve base field 𝐹𝑞 , parameters 𝑎 and 𝑏 of the elliptic curve equation, the twisted curve parameter 𝛽 (if the least significant 4 bits of 𝑐𝑖𝑑 is 2), the prime factor 𝑁 of the order of the curve and the cofactor 𝑐𝑓 relative to 𝑁, the embedding degree 𝑘 of the curve 𝐸(𝐹𝑞 ) relative to 𝑁, a generator 𝑃1 of the cyclic subgroup 𝔾1 of 𝐸(𝐹𝑞𝑑1 ) of order 𝑁 (where 𝑑1 divides 𝑘), a generator 𝑃2 of the cyclic subgroup of 𝐸(𝐹𝑞𝑑2 ) of order 𝑁 (where 𝑑2 divides 𝑘), the identifier 𝑒𝑖𝑑 of bilinear pairing 𝑒, and (optional) the homomorphism 𝛹 from 𝔾2 to 𝔾1 . The range of the bilinear pairing 𝑒 is the multiplicative cyclic group 𝔾 𝑇 of order 𝑁. For detailed descriptions of the system parameters as well as their verification, please refer to Clause 7 of GM/T 0044.1‒2016.
+5.3 Generation of the encryption master key and the user’s encryption private key The KGC generates a random number 𝑘𝑒 ∈ [1, 𝑁 − 1] as the encryption master private key, computes the element 𝑃𝑝𝑢𝑏−𝑒 = [𝑘𝑒]𝑃1 in 𝔾1 as the encryption master public key, and then the encryption master key pair is (𝑘𝑒, 𝑃𝑝𝑢𝑏−𝑒 ). The KGC keeps 𝑘𝑒 secret and makes 𝑃𝑝𝑢𝑏−𝑒 public. The KGC chooses a one-byte encryption private key generating function identifier ℎ𝑖𝑑 and makes it public. Let 𝐼𝐷𝐴 and 𝐼𝐷𝐵 denote the identities of the users A and B respectively. To generate the encryption private key 𝑑𝑒𝐴 of A, the KGC first computes 𝑡1 = 𝐻1 (𝐼𝐷𝐴 ∥ ℎ𝑖𝑑, 𝑁) + 𝑘𝑒 over the finite field 𝐹𝑁 . If 𝑡1 = 0, it regenerates the encryption master private key, computes the encryption master public key and makes it public, and updates the existing encryption private keys of users. Otherwise, it computes 𝑡2 = 𝑘𝑒 ⋅ 𝑡1−1 , and then computes 𝑑𝑒𝐴 = [𝑡2 ]𝑃2 . To generate the encryption private key 𝑑𝑒𝐵 of B, the KGC first computes 𝑡3 = 𝐻1 (𝐼𝐷𝐵 ∥ ℎ𝑖𝑑, 𝑁) + 𝑘𝑒 over the finite field 𝐹𝑁 . If 𝑡3 = 0, it regenerates the encryption master private key, computes the encryption master public key and makes it public, and updates the encryption private keys of existing users. Otherwise, it computes 𝑡4 = 𝑘𝑒 ⋅ 𝑡3−1 , and then computes 𝑑𝑒𝐵 = [𝑡4 ]𝑃2 .
 
 === Auxiliary functions
 
 ==== Overview
-
 There are three types of auxiliary functions used in the identity-based key exchange protocol specified in this part: cryptographic hash functions, key derivation functions and random number generators. The security of the key exchange protocol is directly impacted by these auxiliary functions.
 
 ==== Cryptographic hash functions
-
-===== Cryptographic hash function `\mathbf{H}_{\mathbf{v}}\left( \mathbf{\ } \right)`
-
-The output of the cryptographic hash function `H_{v}()` is a `v`-bit hash value. This part adopts the cryptographic hash functions approved by the State Cryptography Administration such as the `SM3` cryptographic hash algorithm.
-
-===== Cryptographic function `\mathbf{H}_{\mathbf{1}}\left( \mathbf{\ } \right)`
-
-The input of the cryptographic function `H_{1}(Z,n)` is a bit string `Z` and an integer`\ n`, and its output is an integer `h_{1} \in \lbrack 1,n - 1\rbrack` . `H_{1}(Z,n)` invokes the cryptographic hash function `H_{v}()` internally. `H_{v}()` is specified in 5.4.2.1.
-
-**Cryptographic function**`\mathbf{\ H}_{\mathbf{1}}\mathbf{(Z,n)}`*:*
-
-*Input:* a bit string`\ Z` and an integer`\ n`.
-
-*Output:* an integer `h_{1} \in \lbrack 1,n - 1\rbrack`.
-
-Step 1: Initialize a 32-bit counter`\ ct = 0x00000001`;
-
-Step 2: Compute`\ hlen = 8 \times \left\lceil (5 \times (\log_{2}n))/32 \right\rceil`;
-
-Step 3: For `\ i = 1\` to `\left\lceil hlen/v \right\rceil`:
-
-____
-Step 3.1: Compute`\ Ha_{i} = H_{v}(0x01||Z||ct)`;
-
-Step 3.2: `ct`{plus}{plus};
-____
-
-Step 4: If `hlen/v` is an integer, set `{Ha!}_{\left\lceil hlen/v \right\rceil} = Ha_{\left\lceil hlen/v \right\rceil}`. Otherwise, set `\ H{a!}_{\left\lceil hlen/v \right\rceil}` to be the leftmost `\ (hlen - \left( v \times \left\lfloor hlen/v \right\rfloor \right))` bits of `\ Ha_{\left\lceil hlen/v \right\rceil}`.
-
-Step 5: Set`\ \ Ha = Ha_{1}|\left| Ha_{2} \right||\cdots||\ {Ha}_{\left\lceil hlen/v \right\rceil - 1}\ ||H{a!}_{\left\lceil hlen/v \right\rceil}`. Convert the data type of `Ha` to integer as specified in Clauses 6.2.4 and 6.2.3 of GM/T 0044.1‒2016.
-
-Step 6: Compute `\ h_{1} = (Ha\ mod\ (n - 1)) + 1`.
-
-===== Cryptographic function `\mathbf{H}_{\mathbf{2}}\left( \mathbf{\ } \right)`
-
-The input of the cryptographic function `H_{2}(Z,n)` is a bit string `Z` and an integer `n`, and its output is an integer `h_{2} \in \lbrack 1,n - 1\rbrack`. `H_{2}(Z,n)` invokes the cryptographic hash function `H_{v}()` internally. `H_{v}()` is specified in 5.4.2.1.
-
-*Cryptographic function* `\mathbf{H}_{\mathbf{2}}\mathbf{(Z,n)}`**:**
-
-*Input:* a bit string `Z`, an integer `n`.
-
-*Output:* an integer `h_{2} \in \lbrack 1,n - 1\rbrack`.
-
-Step 1: Initialize a 32-bit counter `\ ct = 0x00000001`;
-
-Step 2: Compute`\ hlen = 8 \times \left\lceil (5 \times (\log_{2}n))/32 \right\rceil`;
-
-Step 3: For `i = 1` to `\left\lceil hlen/v \right\rceil`:
-
-____
-Step 3.1: Compute `Ha_{i} = H_{v}(0x02||Z||ct)`;
-
-Step 3.2: `ct`{plus}{plus};
-____
-
-Step 4: If `hlen/v` is an integer, set `H{a!}_{\left\lceil hlen/v \right\rceil} = Ha_{\left\lceil hlen/v \right\rceil}`. Otherwise, set `\ H{a!}_{\left\lceil hlen/v \right\rceil}` to be the leftmost `\ (hlen - \left( v \times \left\lfloor hlen/v \right\rfloor \right))` bits of `\ Ha_{\left\lceil hlen/v \right\rceil}`.
-
-Step 5: Set `Ha = Ha_{1}|\left| Ha_{2} \right||\cdots||` `{Ha}_{\left\lceil hlen/v \right\rceil - 1}` `||H{a!}_{\left\lceil hlen/v \right\rceil}` . Convert the data type of `Ha` to integer as specified in Clauses 6.2.4 and 6.2.3 of GM/T 0044.1‒2016.
-
-Step 6: Compute `\ h_{2} = (Ha\ mod\ (n - 1)) + 1`.
+5.4.2.1 Cryptographic hash function 𝑯𝒗 ( ) The output of the cryptographic hash function 𝐻𝑣 ( ) is a 𝑣-bit hash value. This part adopts the cryptographic hash algorithm specified in GB/T 32905 SM3 cryptographic hash algorithm.
+5.4.2.2 Cryptographic function 𝑯𝟏 ( ) The input of the cryptographic function 𝐻1 (𝑍, 𝑛) is a bit string 𝑍 and an integer 𝑛, and its output is an integer ℎ1 ∈ [1, 𝑛 − 1] . 𝐻1 (𝑍, 𝑛) invokes the cryptographic hash function 𝐻𝑣 ( ) internally. 𝐻𝑣 ( ) is specified in 5.4.2.1. Cryptographic function 𝑯𝟏 (𝒁, 𝒏): Input: a bit string 𝑍 and an integer 𝑛. Output: an integer ℎ1 ∈ [1, 𝑛 − 1]. Step 1: Initialize a 32-bit counter 𝑐𝑡 = 0x00000001; Step 2: Compute ℎ𝑙𝑒𝑛 = 8 × ⌈(5 × (log 2 𝑛))/32⌉; Step 3: For 𝑖 = 1 to ⌈ℎ𝑙𝑒𝑛/𝑣⌉: Step 3.1: Compute 𝐻𝑎𝑖 = 𝐻𝑣 (0x01||𝑍||𝑐𝑡); Step 3.2: 𝑐𝑡++; Step 4: If ℎ𝑙𝑒𝑛/𝑣 is an integer, set 𝐻𝑎!⌈ℎ𝑙𝑒𝑛/𝑣⌉ = 𝐻𝑎⌈ℎ𝑙𝑒𝑛/𝑣⌉. Otherwise, set 𝐻𝑎!⌈ℎ𝑙𝑒𝑛/𝑣⌉ to be the leftmost (ℎ𝑙𝑒𝑛 − (𝑣 × ⌊ℎ𝑙𝑒𝑛/𝑣⌋)) bits of 𝐻𝑎⌈ℎ𝑙𝑒𝑛/𝑣⌉ . Step 5: Set 𝐻𝑎 = 𝐻𝑎1 ||𝐻𝑎2 || ⋯ || 𝐻𝑎⌈ℎ𝑙𝑒𝑛/𝑣⌉−1 ||𝐻𝑎!⌈ℎ𝑙𝑒𝑛/𝑣⌉ . Convert the data type of 𝐻𝑎 to integer as specified in Clauses 6.2.4 and 6.2.3 of GM/T 0044.1‒2016. Step 6: Compute ℎ1 = (𝐻𝑎 mod (𝑛 − 1)) + 1. 5.4.2.3 Cryptographic function 𝑯𝟐 ( ) The input of the cryptographic function 𝐻2 (𝑍, 𝑛) is a bit string 𝑍 and an integer 𝑛, and its output is an integer ℎ2 ∈ [1, 𝑛 − 1] . 𝐻2 (𝑍, 𝑛) invokes the cryptographic hash function 𝐻𝑣 ( ) internally. 𝐻𝑣 ( ) is specified in 5.4.2.1. Cryptographic function 𝑯𝟐 (𝒁, 𝒏): Input: a bit string 𝑍, an integer 𝑛. Output: an integer ℎ2 ∈ [1, 𝑛 − 1]. Step 1: Initialize a 32-bit counter 𝑐𝑡 = 0x00000001; Step 2: Compute ℎ𝑙𝑒𝑛 = 8 × ⌈(5 × (log 2 𝑛))/32⌉; Step 3: For 𝑖 = 1 to ⌈ℎ𝑙𝑒𝑛/𝑣⌉: Step 3.1: Compute 𝐻𝑎𝑖 = 𝐻𝑣 (0x02||𝑍||𝑐𝑡); Step 3.2: 𝑐𝑡++; Step 4: If ℎ𝑙𝑒𝑛/𝑣 is an integer, set 𝐻𝑎!⌈ℎ𝑙𝑒𝑛/𝑣⌉ = 𝐻𝑎⌈ℎ𝑙𝑒𝑛/𝑣⌉. Otherwise, set 𝐻𝑎!⌈ℎ𝑙𝑒𝑛/𝑣⌉ to be the leftmost (ℎ𝑙𝑒𝑛 − (𝑣 × ⌊ℎ𝑙𝑒𝑛/𝑣⌋)) bits of 𝐻𝑎⌈ℎ𝑙𝑒𝑛/𝑣⌉ .
+Step 5: Set 𝐻𝑎 = 𝐻𝑎1 ||𝐻𝑎2 || ⋯ || 𝐻𝑎⌈ℎ𝑙𝑒𝑛/𝑣⌉−1 ||𝐻𝑎!⌈ℎ𝑙𝑒𝑛/𝑣⌉ . Convert the data type of 𝐻𝑎 to integer as specified in Clauses 6.2.4 and 6.2.3 of GM/T 0044.1‒2016. Step 6: Compute ℎ2 = (𝐻𝑎 mod (𝑛 − 1)) + 1.
 
 ==== Key derivation functions
-
-The key derivation function is used to derive keys from a shared secret bit string. In the key agreement process, the key derivation function takes the shared secret bit string obtained in the key exchange process as input, and generates session keys or other secret keys for further encryption.
-
-The key derivation functions invokes cryptographic hash functions specified above.
-
-Let `H_{v}(\ )` be a cryptographic hash function and its output is a hash value of length `v`.
-
-*Key derivation function* `KDF(Z,klen)`**:**
-
-*Input:* a bit string `Z` (shared by both entities) and an integer `klen` (denotes the required bit length of secret keys, and `klen < \left( 2^{32} - 1 \right)v`).
-
-*Output:* a bit string `K` of length `klen`.
-
-Step 1: Initialize a `32`-bit counter `ct = 0x00000001`.
-
-Step 2: For `i = 1` to `\left\lceil klen/v \right\rceil`:
-
-____
-Step 2.1: Compute `{Ha}_{i} = H_{v}(Z \parallel ct)`;
-
-Step 2.2: `ct + +`;
-____
-
-Step 3: If `klen/v` is an integer, then set `{Ha!}_{\left\lceil klen/v \right\rceil} = {Ha}_{\left\lceil klen/v \right\rceil}`. Otherwise, set `{Ha!}_{\left\lceil klen/v \right\rceil}` be the leftmost `\left( klen - \left( v \times \left\lfloor klen/v \right\rfloor \right) \right)` bits of `{Ha}_{\left\lceil klen/v \right\rceil}`;
-
-Step 4: Set `K = {Ha}_{1} \parallel {Ha}_{2} \parallel \cdots \parallel {Ha}_{\left\lceil klen/v \right\rceil - 1} \parallel {Ha!}_{\left\lceil klen/v \right\rceil}`.
+The key derivation function is used to derive keys from a shared secret bit string. In the key agreement process, the key derivation function takes the shared secret bit string obtained in the key exchange process as input, and generates session keys or other secret keys for further encryption. The key derivation functions invoke cryptographic hash functions specified above. Let 𝐻𝑣 ( ) be a cryptographic hash function and its output is a hash value of length 𝑣. Key derivation function 𝐾𝐷𝐹(𝑍, 𝑘𝑙𝑒𝑛): Input: a bit string 𝑍 (shared by both entities) and an integer 𝑘𝑙𝑒𝑛 (denotes the required bit length of secret keys, and 𝑘𝑙𝑒𝑛 < (232 − 1)𝑣). Output: a bit string 𝐾 of length 𝑘𝑙𝑒𝑛. Step 1: Initialize a 32-bit counter 𝑐𝑡 = 0x00000001. Step 2: For 𝑖 = 1 to ⌈𝑘𝑙𝑒𝑛/𝑣⌉: Step 2.1: Compute 𝐻𝑎𝑖 = 𝐻𝑣 (𝑍 ∥ 𝑐𝑡); Step 2.2: 𝑐𝑡 + +; Step 3: If 𝑘𝑙𝑒𝑛/𝑣 is an integer, then set 𝐻𝑎!⌈𝑘𝑙𝑒𝑛/𝑣⌉ = 𝐻𝑎⌈𝑘𝑙𝑒𝑛/𝑣⌉. Otherwise, set 𝐻𝑎!⌈𝑘𝑙𝑒𝑛/𝑣⌉ to be the leftmost (𝑘𝑙𝑒𝑛 − (𝑣 × ⌊𝑘𝑙𝑒𝑛/𝑣⌋)) bits of 𝐻𝑎⌈𝑘𝑙𝑒𝑛/𝑣⌉; Step 4: Set 𝐾 = 𝐻𝑎1 ∥ 𝐻𝑎2 ∥ ⋯ ∥ 𝐻𝑎⌈𝑘𝑙𝑒𝑛/𝑣⌉−1 ∥ 𝐻𝑎!⌈𝑘𝑙𝑒𝑛/𝑣⌉.
 
 ==== Random number generators
-
-This part adopts random number generators approved by the State Cryptography Administration.
+This part adopts random number generators conforming to GM/T 0005.
 
 == Key exchange protocol and its process
 
 === Key exchange protocol
-
-Assume that the users A and B are negotiating a bit string of length `klen`, where A is the initiator and B is the responder.
-
-In order to obtain the same keys, both A and B shall perform the following steps.
-
-*User A*:
-
-A1: Compute the element `Q_{B} = \left\lbrack H_{1}\left( {ID}_{B} \parallel hid,N \right) \right\rbrack P_{1} + P_{pub - e}` over `\mathbb{G}_{1}`;
-
-A2: Generate a random number `r_{A} \in \lbrack 1,N - 1\rbrack`;
-
-A3: Compute the element `R_{A} = \left\lbrack r_{A} \right\rbrack Q_{B}` over `\mathbb{G}_{1}`;
-
-A4: Send `R_{A}` to B;
-
-*User B*:
-
-B1: Compute the element `Q_{A} = \left\lbrack H_{1}\left( {ID}_{A} \parallel hid,N \right) \right\rbrack P_{1} + P_{pub - e}` over `\mathbb{G}_{1}`;
-
-B2: Generate a random number `r_{B} \in \lbrack 1,N - 1\rbrack`;
-
-B3: Compute the element `R_{B} = \left\lbrack r_{B} \right\rbrack Q_{A}` over `\mathbb{G}_{1}`;
-
-B4: Verify `R_{A} \in \mathbb{G}_{1}` as specified in Clause 4.5 of GM/T 0044.1‒2016. If not, the protocol fails. Otherwise, compute over `\mathbb{G}_{T}`: `g_{1} = e\left( R_{A},{de}_{B} \right)`,`\ g_{2} = e\left( P_{pub - e},P_{2} \right)^{r_{B}}`, `g_{3} = g_{1}^{r_{B}}`. Convert the data type of `g_{1}`,`\ g_{2}`,`\ g_{3}` to bit string as specified in Clauses 6.2.8 and 6.2.5 of GM/T 0044.1‒2016.
-
-B5: Convert the data type of `R_{A}` and `R_{B}` to bit string as specified in Clauses 6.2.6 and 6.2.5 of GM/T 0044.1‒2016, and compute `{SK}_{B} = KDF\left( {ID}_{A} \parallel {ID}_{B} \parallel R_{A} \parallel R_{B} \parallel g_{1} \parallel g_{2} \parallel g_{3},klen \right)`.
-
-B6: (Optional) Compute `S_{B} = H_{v}\left( 0x82 \parallel g_{1} \parallel H_{v}\left( g_{2} \parallel g_{3} \parallel {ID}_{A} \parallel {ID}_{B} \parallel R_{A} \parallel R_{B} \right) \right)`.
-
-B7: Send `R_{B}` and (optionally) `S_{B}` to A.
-
-*User A*:
-
-A5: Verify `R_{B} \in \mathbb{G}_{1}` as specified in Clause 4.5 of GM/T 0044.1‒2016. If not, the protocol fails. Otherwise, compute over `\mathbb{G}_{T}`: `g_{1}' = e\left( P_{pub - e},P_{2} \right)^{r_{A}}`, `g_{2}' = e\left( R_{B},{de}_{A} \right)`, `g_{3}' = \left( g_{2}' \right)^{r_{A}}`. Convert the data type of `g_{1}'`, `g_{2}'`, `g_{3}'` to bit string as specified in Clauses 6.2.6 and 6.2.5 of GM/T 0044.1‒2016.
-
-A6: Convert the data type of `R_{A}` and `R_{B}` to bit string as specified in Clauses 6.2.8 and 6.2.5 of GM/T 0044.1‒2016, and (optionally) compute `S_{1} = H_{v}\left( 0x82 \parallel g_{1}' \parallel H_{v}\left( g_{2}' \parallel g_{3}' \parallel {ID}_{A} \parallel {ID}_{B} \parallel R_{A} \parallel R_{B} \right) \right)`, and verify if `S_{1} = S_{B}`, if not, the key confirmation from B to A fails.
-
-A7: Compute `{SK}_{A} = KDF\left( {ID}_{A} \parallel {ID}_{B} \parallel R_{A} \parallel R_{B} \parallel g_{1}' \parallel g_{2}' \parallel g_{3}',klen \right)`.
-
-A8: (Optional) Compute `S_{A} = H_{v}\left( 0x83 \parallel g_{1}' \parallel H_{v}\left( g_{2}' \parallel g_{3}' \parallel {ID}_{A} \parallel {ID}_{B} \parallel R_{A} \parallel R_{B} \right) \right)` and send `S_{A}` to B.
-
-*User B*:
-
-B8: (Optional) Compute `S_{2} = H_{v}\left( 0x83 \parallel g_{1} \parallel H_{v}\left( g_{2} \parallel g_{3} \parallel {ID}_{A} \parallel {ID}_{B} \parallel R_{A} \parallel R_{B} \right) \right)`, and verify if `S_{2} = S_{A}`, if not, the key confirmation from A to B fails.
+Assume that the users A and B are negotiating a bit string of length 𝑘𝑙𝑒𝑛, where A is the initiator and B is the responder. In order to obtain the same keys, both A and B shall perform the following steps. User A: A1: Compute the element 𝑄𝐵 = [𝐻1 (𝐼𝐷𝐵 ∥ ℎ𝑖𝑑, 𝑁)]𝑃1 + 𝑃𝑝𝑢𝑏−𝑒 over 𝔾1 ; A2: Generate a random number 𝑟𝐴 ∈ [1, 𝑁 − 1];
+A3: Compute the element 𝑅𝐴 = [𝑟𝐴 ]𝑄𝐵 over 𝔾1 ; A4: Send 𝑅𝐴 to B; User B: B1: Compute the element 𝑄𝐴 = [𝐻1 (𝐼𝐷𝐴 ∥ ℎ𝑖𝑑, 𝑁)]𝑃1 + 𝑃𝑝𝑢𝑏−𝑒 over 𝔾1 ; B2: Generate a random number 𝑟𝐵 ∈ [1, 𝑁 − 1]; B3: Compute the element 𝑅𝐵 = [𝑟𝐵 ]𝑄𝐴 over 𝔾1 ; B4: Verify 𝑅𝐴 ∈ 𝔾1 as specified in Clause 4.5 of GM/T 0044.1‒2016. If not, the protocol fails. Otherwise, 𝑟𝐵 𝑟 compute over 𝔾 𝑇 : 𝑔1 = 𝑒(𝑅𝐴 , 𝑑𝑒𝐵 ), 𝑔2 = 𝑒(𝑃𝑝𝑢𝑏−𝑒 , 𝑃2 ) , 𝑔3 = 𝑔1𝐵 . Convert the data type of 𝑔1 , 𝑔2 , 𝑔3 to bit string as specified in Clauses 6.2.6 and 6.2.5 of GM/T 0044.1‒2016. B5: Convert the data type of 𝑅𝐴 and 𝑅𝐵 to bit string as specified in Clauses 6.2.8 and 6.2.5 of GM/T 0044.1‒2016, and compute 𝑆𝐾𝐵 = 𝐾𝐷𝐹(𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 ∥ 𝑔1 ∥ 𝑔2 ∥ 𝑔3 , 𝑘𝑙𝑒𝑛). B6: (Optional) Compute 𝑆𝐵 = 𝐻𝑣 (0x82 ∥ 𝑔1 ∥ 𝐻𝑣 (𝑔2 ∥ 𝑔3 ∥ 𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 )). B7: Send 𝑅𝐵 and (optionally) 𝑆𝐵 to A. User A: A5: Verify 𝑅𝐵 ∈ 𝔾1 as specified in Clause 4.5 of GM/T 0044.1‒2016. If not, the protocol fails. Otherwise, 𝑟 compute over 𝔾 𝑇 : 𝑔1′ = 𝑒(𝑃𝑝𝑢𝑏−𝑒 , 𝑃2 ) 𝐴 , 𝑔2′ = 𝑒(𝑅𝐵 , 𝑑𝑒𝐴 ), 𝑔3′ = (𝑔2′ )𝑟𝐴 . Convert the data type of 𝑔1′ , 𝑔2′ , 𝑔3′ to bit string as specified in Clauses 6.2.6 and 6.2.5 of GM/T 0044.1‒2016. A6: Convert the data type of 𝑅𝐴 and 𝑅𝐵 to bit string as specified in Clauses 6.2.8 and 6.2.5 of GM/T 0044.1‒2016, and (optionally) compute 𝑆1 = 𝐻𝑣 (0x82 ∥ 𝑔1′ ∥ 𝐻𝑣 (𝑔2′ ∥ 𝑔3′ ∥ 𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 )), and verify if 𝑆1 = 𝑆𝐵 , if not, the key confirmation from B to A fails. A7: Compute 𝑆𝐾𝐴 = 𝐾𝐷𝐹(𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 ∥ 𝑔1′ ∥ 𝑔2′ ∥ 𝑔3′ , 𝑘𝑙𝑒𝑛). A8: (Optional) Compute 𝑆𝐴 = 𝐻𝑣 (0x83 ∥ 𝑔1′ ∥ 𝐻𝑣 (𝑔2′ ∥ 𝑔3′ ∥ 𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 )) and send 𝑆𝐴 to B. User B: B8: (Optional) Compute 𝑆2 = 𝐻𝑣 (0x83 ∥ 𝑔1 ∥ 𝐻𝑣 (𝑔2 ∥ 𝑔3 ∥ 𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 )), and verify if 𝑆2 = 𝑆𝐴 , if not, the key confirmation from A to B fails.
 
 === Key exchange process
-
-The process of the key exchange protocol is shown in link:#_Ref451941925[Figure 1].
-
+The process of the key exchange protocol is shown in Figure 1.
+data of the initiator A (parameters of the system, the master public key 𝑃𝑝𝑢𝑏−𝑒 , the identifier ℎ𝑖𝑑, the private key 𝑑𝑒𝐴 and the identities 𝐼𝐷𝐴 , 𝐼𝐷𝐵 )
+The initial data of the responder B (parameters of the system, the master public key 𝑃𝑝𝑢𝑏−𝑒 , the identifier ℎ𝑖𝑑, the private key 𝑑𝑒𝐵 and the identities 𝐼𝐷𝐴 , 𝐼𝐷𝐵 )
+𝑄𝐵 = [𝐻1 (𝐼𝐷𝐵 ∥ ℎ𝑖𝑑, 𝑁)]𝑃1 + 𝑃𝑝𝑢𝑏−𝑒
+Step 1: compute 𝑄𝐴 = [𝐻1 (𝐼𝐷𝐴 ∥ ℎ𝑖𝑑, 𝑁)]𝑃1 + 𝑃𝑝𝑢𝑏−𝑒 Step 2: generate a random number 𝑟𝐵 ∈ [1, 𝑁 − 1] Step 3: compute 𝑅𝐵 = [𝑟𝐵 ]𝑄𝐴
+Step 2: generate a random number 𝑟𝐴 ∈ [1, 𝑁 − 1] Step 3: compute 𝑅𝐴 = [𝑟𝐴 ]𝑄𝐵 Step 4: send 𝑅𝐴 to B
+𝑅𝐴 ∈ 𝔾1 ? No No
+𝑅𝐵 ∈ 𝔾1 ?
+Yes
+Yes Step 5: compute 𝑟 𝑔1′ = 𝑒(𝑃𝑝𝑢𝑏−𝑒 , 𝑃2 ) 𝐴 , 𝑔2′ = 𝑒(𝑅𝐵 , 𝑑𝑒𝐴 ) , 𝑔3′ = (𝑔2′ )𝑟𝐴 Step 6: (optional) compute 𝑆1 = 𝐻𝑣 (0x82 ∥ 𝑔1′ ∥ 𝐻𝑣 (𝑔2′ ∥ 𝑔3′ ∥ 𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 ))
 No
-
 No
-
+Step 4: compute 𝑟 𝑔1 = 𝑒(𝑅𝐴 , 𝑑𝑒𝐵 ) , 𝑔2 = 𝑒(𝑃𝑝𝑢𝑏−𝑒 , 𝑃2 ) 𝐵 , 𝑔3 = 𝑟 𝑔1𝐵 Step 5: compute 𝑆𝐾𝐵 = 𝐾𝐷𝐹(𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 ∥ 𝑔1 ∥ 𝑔2 ∥ 𝑔3 , 𝑘𝑙𝑒𝑛) Step 6: (optional) compute 𝑆𝐵 = 𝐻𝑣 (0x82 ∥ 𝑔1 ∥ 𝐻𝑣 (𝑔2 ∥ 𝑔3 ∥ 𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 )) Step 7: send 𝑅𝐵 and (optionally) 𝑆𝐵 to A.
+𝑆1 = 𝑆𝐵 ?
+Step 8: (optional) compute 𝑆2 = 𝐻𝑣 (0x83 ∥ 𝑔1 ∥ 𝐻𝑣 (𝑔2 ∥ 𝑔3 ∥ 𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 ))
+Yes The key confirmation from B to A succeeds. Step 7: compute 𝑆𝐾𝐴 = 𝐾𝐷𝐹(𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 ∥ 𝑔1′ ∥ 𝑔2′ ∥ 𝑔3′ , 𝑘𝑙𝑒𝑛) Step 8: (optional) compute 𝑆𝐴 , and send it to B, 𝑆𝐴 = 𝐻𝑣 (0x83 ∥ 𝑔1′ ∥ 𝐻𝑣 (𝑔2′ ∥ 𝑔3′ ∥ 𝐼𝐷𝐴 ∥ 𝐼𝐷𝐵 ∥ 𝑅𝐴 ∥ 𝑅𝐵 ))
+The key confirmation from B to A fails.
+𝑆2 = 𝑆𝐴 ?
 No
-
-No
-
-[#_Ref451941925 .anchor]####**Figure 1: Key exchange protocol process**
+Yes The key confirmation from A to B succeeds.
+The key confirmation from A to B fails. The protocol fails.
+Figure 1: Key exchange protocol process
