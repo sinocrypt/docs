@@ -1,11 +1,11 @@
-= GM/T 0003.4—2012 gmt-0003-4-2012
+= GM/T 0003.4—2012 SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves — Part 4: Public Key Encryption Algorithm
 :docnumber: 0003.4
 :edition: 1
 :copyright-year: 2012
 :language: en
 :script: Latn
 :title-main-zh: SM2椭圆曲线公钥密码算法 第4部分：公钥加密算法
-:title-main-en: gmt-0003-4-2012
+:title-main-en: SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves — Part 4: Public Key Encryption Algorithm
 :technical-committee-type: technical
 :library-ics: 35.040
 :library-ccs: L80
@@ -17,22 +17,13 @@
 :authority: 国家密码管理局
 :stem:
 
+SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves Part 4: Public Key Encryption Algorithm
 
-[NOTE]
-====
-本文档为机器转录草稿，未经人工校对，仅供参考。
-This document is a machine-transcribed draft, not yet proofread; for reference only.
-====
-
-Public key cryptographic algorithm SM2 based on elliptic curves Part 4: Public key encryption algorithm
-
-3.1
+== Contents
 
 3.2
 
 3.3
-
-5.1
 
 5.2
 
@@ -40,70 +31,75 @@ Public key cryptographic algorithm SM2 based on elliptic curves Part 4: Public k
 
 5.4
 
-5.4.1
-
-5.4.2
-
-5.4.3
-
-5.4.4
-
-6.1
-
 6.2
-
-7.1
 
 7.2
 
 A.2
+Message encryption and decryption on elliptic curves over
 
 A.3
+Message encryption and decryption on elliptic curves over
 
-Public key cryptographic algorithm SM2 based on elliptic curves Part 4: Public key encryption algorithm
+== Foreword
+GM/T 0003 “SM2 public key cryptographic algorithms based on elliptic curves” consists of 5 parts: 
+Part 1: General
+
+Part 2: Digital signature algorithm
+
+Part 3: Key exchange protocol
+
+Part 4: Public key encryption algorithm
+
+Part 5: Parameter definition This section is the fourth part of GM/T 0003. This standard is made available for public use. Permission is granted to use, reproduce,
+and distribute this standard in whole or in part, without modification, for any purpose, provided that the source is acknowledged. This permission does not extend to any derivative works. All other rights are reserved by the copyright holder.
+i
 Scope
-This part of GM/T 0003 specifies the public encryption algorithm of public key cryptographic algorithm SM2 based on elliptic curves, and gives examples of encryption and decryption of messages and the corresponding processes. This part is applicable to encryption and decryption of messages in commercial cryptographic applications. A sender of messages can encrypt the messages using the public key of a receiver, while the receiver can make decryption with his corresponding private key to get the messages. Besides, this part also provides standardization positioning and standardization references to product and technology for manufacturers of security product, improve the creditability and maneuverability of security products.
+This part of GM/T 0003 specifies the public encryption algorithm of SM2 public key cryptographic algorithms based on elliptic curves, and gives examples of encryption and decryption of messages and the corresponding processes. This part is applicable to encryption and decryption of messages in commercial cryptographic applications. A sender of messages can encrypt messages using the public key of a receiver, while the receiver can make decryption with his corresponding private key to get the messages. Besides, this part also provides standardization guidance and standardization references to products and technology for manufacturers of security products, improving the credibility and maneuverability of security products.
 Normative references
-The following documents are necessary for the application of this document. For the references with noted dates, only the version on the specific date applies to this part. For the references without dates, the newest version (including all the modified lists) applies to this part. GM/T 0003.1‒2012, Public key cryptographic algorithm SM2 based on elliptic curves — Part 1: General
+The following documents are necessary for the application of this document. For the references with noted dates, only the version on the specific date applies to this part. For the references without dates, the newest version (including all the modified lists) applies to this part. GM/T 0003.1, SM2 Public key cryptographic algorithms based on elliptic curves — Part 1: General
 Terms and definitions
 The following terms and definitions apply to this part.
 
 === secret key
-a kind of key, which is shared between the sender and the receiver while unknown to the third party
+A kind of key, which is shared between the sender and the receiver while unknown to the third party.
 
 === message
-any bit string of finite length
+Any bit string of finite length.
 
 === key derivation function
-the function that generates one or more shared secret keys on input shared secrets and other parameters known to the two parties
+The function that generates one or more shared secret keys on input shared secrets and other parameters known to the two parties.
 Symbols
-The following symbols are applicable to this part. A, B: two users who use the public key cryptography system 𝑎, 𝑏: elements in 𝐹𝑞 which define an elliptic curve 𝐸 over 𝐹𝑞 𝑑𝐴 : the private key of user A. 𝑑𝐵 : the private key of user B 𝐸(𝐹𝑞 ): the set of rational points on elliptic curves 𝐸 over 𝐹𝑞 (including the infinity point 𝑂). 𝐹𝑞 : the finite field with 𝑞 elements. 𝐺: a base point of an elliptic curve with prime order 𝐻𝑎𝑠ℎ(): a cryptographic hash function. 𝐻𝑣 ( ): a cryptographic hash function with 𝑣 bits message digest 𝐾𝐷𝐹(): key derivation function 𝑀: the message to be encrypted 𝑀′ : the message obtained by decryption 𝑛: the order of a base point 𝐺 where 𝑛 is a prime factor of #𝐸(𝐹𝑞 ) 𝑂: a special point on elliptic curve called the infinity point or zero point. it is the identity of the additive group of elliptic curve. 𝑃𝐵 : public key of user B 𝑞: the number of elements of finite field 𝐹𝑞 𝑥||𝑦: the concatenation of 𝑥 and y, where 𝑥 and y are bit strings or byte strings [𝑘]𝑃: a point which is 𝑘 times of point 𝑃 on elliptic curves, i.e. [𝑘]𝑃 = 𝑃 ⏟ + 𝑃 + ⋯ + 𝑃, 𝑘 𝑃′𝑠
-where 𝑘 is an positive integer [𝑥, 𝑦]: the set of integers which are greater than or equal to 𝑥 and less than or equal to 𝑦 ⌈𝑥⌉: ceiling function which maps 𝑥 to the smallest integer greater than or equal to 𝑥. For example, ⌈7⌉ = 7, ⌈8.3⌉ = 9. ⌊𝑥⌋: floor function which maps 𝑥 to the largest integer less than or equal to 𝑥. For example, ⌊7⌋ = 7, ⌊8.3⌋ = 8.
-#𝐸(𝐹𝑞 ): the number of points on 𝐸(𝐹𝑞 ), called the order of elliptic curves 𝐸(𝐹𝑞 )
+The following symbols are applicable to this part. A, B: two users who use the public key cryptography system. 𝑎, 𝑏: elements in 𝐹𝑞 which define an elliptic curve 𝐸 over 𝐹𝑞 . 𝑑𝐴 : the private key of user A. 𝑑𝐵 : the private key of user B. 𝐸(𝐹𝑞 ): the set of rational points on elliptic curves 𝐸 over 𝐹𝑞 (including the infinity point 𝑂). 𝐹𝑞 : the finite field with 𝑞 elements. 𝐺: a base point of an elliptic curve with prime order. 𝐻𝑎𝑠ℎ(): a cryptographic hash function. 𝐻𝑣 (): a cryptographic hash function with 𝑣 bits message digest. 𝐾𝐷𝐹(): key derivation function. 𝑀: the message to be encrypted. 𝑀′ : the message obtained by decryption. 𝑛: the order of a base point 𝐺 where 𝑛 is a prime factor of #𝐸(𝐹𝑞 ).
+𝑂: a special point on an elliptic curve called the infinity point or zero point. it is the identity of the additive group of an elliptic curve. 𝑃𝐵 : public key of user B. 𝑞: the number of elements of finite field 𝐹𝑞 . 𝑥||𝑦: the concatenation of 𝑥 and y, where 𝑥 and y are bit strings or byte strings. [𝑘]𝑃: a point which is 𝑘 times of point 𝑃 on elliptic curves, i.e., [𝑘]𝑃 = 𝑃 ⏟+ 𝑃 + ⋯ + 𝑃, 𝐴𝑑𝑑 𝑘 𝑡𝑖𝑚𝑒𝑠
+where 𝑘 is a positive integer. [𝑥, 𝑦]: the set of integers which are greater than or equal to 𝑥 and less than or equal to 𝑦 ⌈𝑥⌉: ceiling function which maps 𝑥 to the smallest integer greater than or equal to 𝑥. For example, ⌈7⌉ = 7, ⌈8.3⌉ = 9. ⌊𝑥⌋: floor function which maps 𝑥 to the largest integer less than or equal to 𝑥. For example, ⌊7⌋ = 7, ⌊8.3⌋ = 8. #𝐸(𝐹𝑞 ): the number of points on 𝐸(𝐹𝑞 ), called the order of elliptic curves 𝐸(𝐹𝑞 ).
 Algorithm parameters and auxiliary functions
 
 === General
 Public key encryption algorithm stipulates that a sender generates a ciphertext by encrypting a message with a receiver’s public key, while the receiver can get the original message by decrypting the received ciphertext with his own private key.
 
 === System parameters of elliptic curves
-The system parameters of elliptic curves includes the size 𝑞 of finite field 𝐹𝑞 (when 𝑞 = 2𝑚 , also identifiers of representation of elements and reduced polynomial are involved), two element 𝑎, 𝑏 ∈ 𝐹𝑞 which define a equation of the elliptic curve 𝐸(𝐹𝑞 ), a base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) (𝐺 ≠ 𝑂) over 𝐸(𝐹𝑞 ) where 𝑥𝐺 and 𝑦𝐺 are two elements of 𝐹𝑞 , the order 𝑛 of 𝐺 and other optional parameters (e.g. the cofactor ℎ of 𝑛 etc.). The system parameters of elliptic curves and their validation shall be in line with the regulations in Clause 5 of GM/T 0003.1‒2012.
+The system parameters of elliptic curves include the size 𝑞 of finite field 𝐹𝑞 (when 𝑞 = 2𝑚 , also identifiers of representation of elements and reduced polynomial are involved), two elements 𝑎, 𝑏 ∈ 𝐹𝑞 which define a equation of the elliptic curve 𝐸(𝐹𝑞 ), a
+base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) (𝐺 ≠ 𝑂) over 𝐸(𝐹𝑞 ) where 𝑥𝐺 and 𝑦𝐺 are two elements of 𝐹𝑞 , the order 𝑛 of 𝐺, and other optional parameters (e.g. the cofactor ℎ of 𝑛 etc.). The system parameters of elliptic curves and their validation should be in line with the regulations in Clause 5 of GM/T 0003.1.
 
-=== User’s key pair
-The key pair of B consists of the private key 𝑑𝐵 and the public key 𝑃𝐵 = [𝑑𝐵 ]𝐺. The generation algorithm of user’s key pairs and the validation algorithm of public keys should be consistent with the specification in Clause 6 of GM/T 003.1‒2012.
+=== User key pair
+The key pair of user B consists of the private key 𝑑𝐵 and the public key 𝑃𝐵 = [𝑑𝐵 ]𝐺. The generation algorithm of user key pairs and the validation algorithm of public keys should be consistent with the specification in Clause 6 of GM/T 0003.1.
 
 === Auxiliary functions
 
 ==== Overview
-Three kinds of auxiliary functions are involved in the public key encryption algorithm based on elliptic curves specified in this part: cryptographic hash functions, key derivation functions and pseudo-random number generators. The strength of these three types of auxiliary functions has directly impact on security of the encryption algorithm.
+Three kinds of auxiliary functions are involved in the public key encryption algorithm based on elliptic curves specified in this part: cryptographic hash function, key derivation function and pseudo-random number generator. The strength of these three types of auxiliary functions has direct impact on the security of the encryption algorithm.
 
 ==== Cryptographic hash function
-This part adopts the cryptographic hash functions approved by the State Cryptography Administration such as the SM3 cryptographic hash algorithm.
+This part should adopt the secure cryptographic hash function, approved by the State Cryptography Administration, such as the GM/T 0004 SM3 Cryptographic Hash Algorithm.
 
 ==== Key derivation function
-The functionality of key derivation functions is to derive key data from a shared secret bit string. In the process of key agreement, on input the shared secret bit string obtained
-by key exchange protocol, the key derivation function outputs a required session key or a key data required by further encryption. Key derivation function needs to invoke the cryptographic hash function. Let 𝐻𝑣 () be a cryptographic hash function which outputs a hash value of length 𝑣 bits. Key derivation function 𝐾𝐷𝐹(𝑍, 𝑘𝑙𝑒𝑛) is defined as follows: Input: a bit string 𝑍, an integer klen which represents the bit length of the resulting secret key data and is required to be smaller than (232 − 1)𝑣. Output: the secret key bit string 𝐾 of length 𝑘𝑙𝑒𝑛. a)
-Initialize a 32-bit counter ct = 0x00000001; 𝑘𝑙𝑒𝑛
-b) For 𝑖 from 1 to ⌈ 𝑣 ⌉ do: b.1) compute 𝐻𝑎𝑖 = 𝐻𝑣 (𝑍 ∥ 𝑐𝑡); b.2) 𝑐𝑡 + +; c)
+The functionality of key derivation function is to derive key data from a shared secret bit string. In the process of key agreement, on input of the shared secret bit string obtained by key exchange protocol, the key derivation function outputs a required session key or a key data required by further encryption.
+Key derivation function needs to invoke the cryptographic hash function. Let 𝐻𝑣 () be a cryptographic hash function which outputs a hash value of length 𝑣 bits. Key derivation function 𝐾𝐷𝐹(𝑍, 𝑘𝑙𝑒𝑛) is defined as follows: Input: a bit string 𝑍, an integer 𝑘𝑙𝑒𝑛 which represents the bit length of the resulting secret key data and is required to be smaller than (23 − 1)𝑣. Output: the secret key bit string 𝐾 of length 𝑘𝑙𝑒𝑛. a)
+Initialize a 32-bit counter 𝑐𝑡 = 0x00000001;
+b) For 𝑖 from 1 to ⌈
+𝑘𝑙𝑒𝑛 ⌉ : 𝑣
+b.1) compute 𝐻𝑎𝑖 = 𝐻𝑣 (𝑍 ∥ 𝑐𝑡); b.2) 𝑐𝑡 + +; c)
 If
 𝑘𝑙𝑒𝑛 is an integer, let 𝐻𝑎!⌈𝑘𝑙𝑒𝑛⌉ = 𝐻𝑎⌈𝑘𝑙𝑒𝑛⌉ ; Otherwise let 𝐻𝑎!⌈𝑘𝑙𝑒𝑛⌉ 𝑣 𝑣 𝑣 𝑣
 be the leftmost
@@ -112,74 +108,92 @@ be the leftmost
 d) Let 𝐾 = 𝐻𝑎1 ∥ ⋯ ∥ 𝐻𝑎⌈𝑘𝑙𝑒𝑛⌉−1 ∥ 𝐻𝑎!⌈𝑘𝑙𝑒𝑛⌉ . 𝑣
 𝑣
 
-==== Random number generators
-This part adopts random number generators approved by the State Cryptography Administration.
+==== Random number generator
+This part should adopt random number generators, approved by the State Cryptography Administration, such as GM/T 0105 software-based random number generators.
 Encryption algorithm and its process
 
 === Encryption algorithm
-Suppose the message to be sent is the bit string 𝑀 and 𝑘𝑙𝑒𝑛 represents the bit-length of 𝑀. To encrypt the plaintext 𝑀, encryption user A should perform the following procedures: A1: generate a random number 𝑘 ∈ [1, 𝑛 − 1] with the random number generator. A2: compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve, and convert the data type of 𝐶1 to bit string as specified in Clauses 4.2.8 and 4.2.4 of GM/T 0003.1‒2012. A3: compute point 𝑆 = [ℎ]𝑃𝐵 of the elliptic curve; if 𝑆 is the infinity point, report error and exit.
-A4: compute point [𝑘]𝑃𝐵 = (𝑥2 , 𝑦2 ) of the elliptic curve, convert the data type of 𝑥2 , 𝑦2 to bit string as specified in Clauses 4.2.6 and 4.2.5 of GM/T 0003.1‒2012. A5: compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ||𝑦2 , 𝑘𝑙𝑒𝑛). If 𝑡 is an all-zero bit string, go to A1. A6: compute 𝐶2 = 𝑀 ⊕ 𝑡. A7: compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥2 ||𝑀||𝑦2 ). A8: output the ciphertext 𝐶 = 𝐶1 ||𝐶2 ||𝐶3 . Note: Examples of the process of encryption are described in Annex A.
+Suppose the message to be sent is the bit string 𝑀 and 𝑘𝑙𝑒𝑛 represents the bit-length of 𝑀.
+To encrypt the plaintext 𝑀, user A should perform the following procedures: A1: generate a random number 𝑘 ∈ [1, 𝑛 − 1] with the random number generator. A2: compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve, and convert the data type of 𝐶1 to bit string as specified in Clauses 4.2.8 and 4.2.4 of GM/T 0003.1. A3: compute point 𝑆 = [ℎ]𝑃𝐵 of the elliptic curve; if 𝑆 is the infinity point, report error and the protocol fails. A4: compute point [𝑘]𝑃𝐵 = (𝑥 , 𝑦 ) of the elliptic curve, convert the data type of 𝑥 , 𝑦 to bit string as specified in Clauses 4.2.5 and 4.2.4 of GM/T 0003.1. A5: compute 𝑡 = 𝐾𝐷𝐹(𝑥 ||𝑦 , 𝑘𝑙𝑒𝑛). If 𝑡 is an all-zero bit string, go to A1. A6: compute 𝐶 = 𝑀 ⊕ 𝑡. A7: compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥 ||𝑀||𝑦 ). A8: output the ciphertext 𝐶 = 𝐶1 ||𝐶3 ||𝐶 . Note: Examples of the process of encryption are described in Annex A.
 
 === Process of encryption algorithm
 The process of the encryption algorithm is depicted in Figure 1.
-Initial data of A (elliptic curve system parameters, message 𝑀 of length 𝑘𝑙𝑒𝑛, public key 𝑃𝐵 )
+Initial data of user A (elliptic curve system parameters, message 𝑀 of length 𝑘𝑙𝑒𝑛, public key 𝑃𝐵 )
 Step 1: generate a random number 𝑘 ∈ [1, 𝑛 − 1]
 Step 2: compute a point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 )
 Step 3: compute a point 𝑆 = [ℎ]𝑃𝐵
 𝑆 = 𝑂?
 YES
-NO Step 4: compute [𝑘]𝑃𝐵 = (𝑥2 , 𝑦2 )
-Step 5: compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛) YES
-Is 𝑡 a zero string? NO Step 6: compute 𝐶2 = 𝑀 ⊕ 𝑡
-Step 7: compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀 ∥ 𝑦2 )
-Step 8: output ciphertext 𝐶 = 𝐶1 ∥ 𝐶2 ∥ 𝐶3
-Report error and exit
+NO Step 4: compute [𝑘]𝑃𝐵 = (𝑥 , 𝑦 )
+Step 5: compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛) YES 𝑡 = 0? NO Step 6: compute 𝐶 = 𝑀 ⊕ 𝑡
+Step 7: compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀 ∥ 𝑦 )
+Step 8: output ciphertext 𝐶 = 𝐶1 ∥ 𝐶3 ∥ 𝐶
+Report error and the protocol fails
 Figure 1: Encryption algorithm process
 Decryption algorithm and its process
 
 === Decryption algorithm
-Suppose 𝑘𝑙𝑒𝑛 is the length of 𝐶2 in the ciphertext. To decrypt the ciphertext 𝐶 = 𝐶1 ∥ 𝐶2 ∥ 𝐶3 , decryption user B should perform the following procedures: B1: get 𝐶1 from 𝐶 and convert the data type of 𝐶1 to the point of the elliptic curve as specified in Clauses 4.2.3 and 4.2.9 of GM/T 0003.1‒2012. Then, verify whether 𝐶1 satisfies the elliptic curve equation. If not, output “ERROR” and exit. B2: compute point 𝑆 = [ℎ]𝐶1of the elliptic curve. If 𝑆 is the infinity point, then output “ERROR” and exit. B3: compute [𝑑𝐵 ]𝐶1 = (𝑥2 , 𝑦2 ) and convert the data type of 𝑥2 , 𝑦2 to bit string as specified in Clauses 4.2.5 and 4.2.4 of GM/T 0003.1‒2012. B4: compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛).If 𝑡 is all-zero bit string, then output “ERROR” and exit. B5: get 𝐶2 from 𝐶 and compute 𝑀′ = 𝐶2 ⊕ 𝑡. B6: compute 𝑢 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀′ ∥ 𝑦2 ). Get 𝐶3 from 𝐶.If 𝑢 ≠ 𝐶3 , output “ERROR” and exit. B7: output the plaintext 𝑀′. Note: Examples of the process of key exchange protocol are described in Annex A.
+Suppose 𝑘𝑙𝑒𝑛 is the length of 𝐶 in the ciphertext. To decrypt the ciphertext 𝐶 = 𝐶1 ∥ 𝐶3 ∥ 𝐶 , user B should perform the following procedures: B1: get 𝐶1 from 𝐶, and convert the data type of 𝐶1 to the point of the elliptic curve as specified in Clauses 4.2.3 and 4.2.9 of GM/T 0003.1. Then, verify whether 𝐶1 on the elliptic curve. If not, output “ERROR”, and the protocol fails. B2: compute point 𝑆 = [ℎ]𝐶1 of the elliptic curve. If 𝑆 is the infinity point, then output “ERROR” and the protocol fails. B3: compute [𝑑𝐵 ]𝐶1 = (𝑥 , 𝑦 ) and convert the data type of 𝑥 , 𝑦 to bit string as specified in Clauses 4.2.5 and 4.2.4 of GM/T 0003.1. B4: compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛). If 𝑡 is an all-zero bit string, then output “ERROR”, and the protocol fails. B5: get 𝐶 from 𝐶, and compute 𝑀′ = 𝐶 ⊕ 𝑡. B6: compute 𝑢 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀′ ∥ 𝑦 ). Get 𝐶3 from 𝐶. If 𝑢 ≠ 𝐶3 , output “ERROR”, and the protocol fails. B7: output the plaintext 𝑀′. Note: Examples of the process of decryption are described in Annex A.
 
 === Process of decryption algorithm
 The process of decryption algorithm is depicted in Figure 2.
-Initial data of B (elliptic curve system parameters, ciphertext 𝐶 = 𝐶1 ∥ 𝐶2 ∥ 𝐶3 , private key 𝑑𝐵 )
+Initial data of user B (elliptic curve system parameters, ciphertext 𝐶 = 𝐶1 ∥ 𝐶3 ∥ 𝐶 , private key 𝑑𝐵 )
 Step 1: extract 𝐶1 from 𝐶
+𝐶1 on the curve?
 NO
-𝐶1 satisfies the curve equation? YES Step 2: compute a point 𝑆 = [ℎ]𝐶1 YES 𝑆 = 𝑂? NO Step 3: compute [𝑑𝐵 ]𝐶1 = (𝑥2 , 𝑦2 )
-Step 4: compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛)
-Is 𝑡 a zero string?
+YES Step 2: compute a point 𝑆 = [ℎ]𝐶1
+𝑆 = 𝑂?
 YES
-NO Step 5: compute 𝑀′ = 𝐶2 ⊕ 𝑡
-Step 6: compute 𝑢 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀′ ∥ 𝑦2 ) NO 𝑢 = 𝐶3 ? YES Step 7: output plaintext 𝑀′
-Figure 2: Decryption algorithm process
-Report error and exit
-Annex A (informative) Examples of message encryption and decryption A.1 General requirements This annex adopts the cryptographic hash function specified in GM/T 0004‒2012, SM3 Cryptographic Hash Algorithm, whose input is a bit string of length less than 264 , and output is a hash value of length 256 bits, denoted 𝐻256 (). In this annex, for all values represented in hexadecimal form, the left is the most significant side and the right is the least significant side. In this annex, plaintexts are denoted as ASCII encoding.
-A.2 Message encryption and decryption on elliptic curves over 𝑭𝒑 The elliptic curve equation is: 𝑦 2 = 𝑥 3 + 𝑎𝑥 + 𝑏 Example 1: 𝐹𝑝 − 192 prime 𝑝: BDB6F4FE 3E8B1D9E 0DA8C0D4 6F4C318C EFE4AFE3 B6B8551F coefficient 𝑎: BB8E5E8F BC115E13 9FE6A814 FE48AAA6 F0ADA1AA 5DF91985 coefficient 𝑏: 1854BEBD C31B21B7 AEFC80AB 0ECD10D5 B1B3308E 6DBF11C1 base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) whose order is n coordinate 𝑥𝐺 : 4AD5F704 8DE709AD 51236DE6 5E4D4B48 2C836DC6 E4106640 coordinate 𝑦𝐺 : 02BB3A02 D4AAADAC AE24817A 4CA3A1B0 14B52704 32DB27D2 order 𝑛: BDB6F4FE 3E8B1D9E 0DA8C0D4 0FC96219 5DFAE76F 56564677 message 𝑀 to be encrypted: encryption standard hexadecimal form of message M: 656E63 72797074 696F6E20 7374616E 64617264 private key 𝑑𝐵 : 58892B80 7074F53F BF67288A 1DFAA1AC 313455FE 60355AFD public key 𝑃𝐵 = (𝑥𝐵 , 𝑦𝐵 ): coordinate 𝑥𝐵 : 79F0A954 7AC6D100 531508B3 0D30A565 36BCFC81 49F4AF4A coordinate 𝑦𝐵 : AE38F2D8 890838DF 9C19935A 65A8BCC8 994BC792 4672F912 Related values in steps of the encryption algorithm: generate random number 𝑘: 384F3035 3073AEEC E7A16543 30A96204 D37982A3 E15B2CB5 compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve: coordinate 𝑥1 : 23FC680B 124294DF DF34DBE7 6E0C38D8 83DE4D41 FA0D4CF5
-coordinate 𝑦1 : 70CF14F2 0DAF0C4D 777F738D 16B16824 D31EEFB9 DE31EE1F choose the uncompressed form of 𝐶1 , convert the point to byte string of form 𝑃𝐶 ∥ 𝑥1 ∥ 𝑦1 where 𝑃𝐶 is a single byte and 𝑃𝐶 = 04, and denoted still by 𝐶1 . compute point [𝑘]𝑃𝐵 = (𝑥2 , 𝑦2 ) of the elliptic curve: coordinate 𝑥2 : 57E7B636 23FAE5F0 8CDA468E 872A20AF A03DED41 BF140377 coordinate 𝑦2 : 0E040DC8 3AF31A67 991F2B01 EBF9EFD8 881F0A04 93000603 bit length of message 𝑀: 𝑘𝑙𝑒𝑛 = 152 compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛): 046B04 A9ADF53B 389B9E2A AFB47D90 F4D08978 compute 𝐶2 = 𝑀 ⊕ 𝑡: 610567 DBD4854F 51F4F00A DCC01CFE 90B1FB1C compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀 ∥ 𝑦2 ): 𝑥2 ∥ 𝑀 ∥ 𝑦2 : 57E7B636 23FAE5F0 8CDA468E 872A20AF A03DED41 BF140377 656E6372 79707469 6F6E2073 74616E64 6172640E 040DC83A F31A6799 1F2B01EB F9EFD888 1F0A0493 000603 𝐶3 : 6AFB3BCE BD76F82B 252CE5EB 25B57996 86902B8C F2FD8753 6E55EF76 03B09E7C Output the ciphertext 𝐶 = 𝐶1 ∥ 𝐶2 ∥ 𝐶3 : 04 23FC680B 124294DF DF34DBE7 6E0C38D8 83DE4D41 FA0D4CF5 70CF14F2 0DAF0C4D 777F738D 16B16824 D31EEFB9 DE31EE1F 6AFB3BCE BD76F82B 252CE5EB 25B57996 86902B8C F2FD8753 6E55EF76 03B09E7C 610567DB D4854F51 F4F00ADC C01CFE90 B1FB1C Related values in steps of the decryption algorithm: compute point [𝑑𝐵 ]𝐶2 = (𝑥2 , 𝑦2 ): coordinate 𝑥2 : 57E7B636 23FAE5F0 8CDA468E 872A20AF A03DED41 BF140377 coordinate 𝑦2 : 0E040DC8 3AF31A67 991F2B01 EBF9EFD8 881F0A04 93000603 compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛): 046B04 A9ADF53B 389B9E2A AFB47D90 F4D08978 compute 𝑀′ = 𝐶2 ⊕ 𝑡: 656E63 72797074 696F6E20 7374616E 64617264 comput 𝑢 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀′ ∥ 𝑦2 ) :6AFB3BCE 86902B8C F2FD8753 6E55EF76 03B09E7C
-BD76F82B
-252CE5EB
-25B57996
-plaintext 𝑀′ : 656E63 72797074 696F6E20 7374616E 64617264, i.e. encryption standard Example 2: 𝐹𝑝 − 256 prime 𝑝: 8542D69E 4C044F18 E8B92435 BF6FF7DE 45728391 5C45517D 722EDB8B 08F1DFC3
-coefficient 𝑎 : 787968B4 FA32C3FD 2417842E 73BBFEFF 2F3C848B 6831D7E0 EC65228B 3937E498 coefficient 𝑏 : 63E4C6D3 B23B0C84 9CF84241 484BFE48 F61D59A5 B16BA06E 6E12D1DA 27C5249A base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) whose order is 𝑛 coordinate 𝑥𝐺 : 421DEBD6 1B62EAB6 746434EB C3CC315E 32220B3B ADD50BDC 4C4E6C14 7FEDD43D coordinate 𝑦𝐺 : 0680512B CBB42C07 D47349D2 153B70C4 E5D7FDFC BFA36EA1 A85841B9 E46E09A2 order 𝑛: 8542D69E 4C044F18 E8B92435 BF6FF7DD 29772063 0485628D 5AE74EE7 C32E79B7 message 𝑀 to be encrypted: encryption standard hexadecimal form of message 𝑀: 656E63 72797074 696F6E20 7374616E 64617264 private key 𝑑𝐵 : 1649AB77 A00637BD 5E2EFE28 3FBF3535 34AA7F7C B89463F2 08DDBC29 20BB0DA0 public key 𝑃𝐵 = (𝑥𝐵 , 𝑦𝐵 ): coordinate 𝑥𝐵 : 435B39CC A8F3B508 C1488AFC 67BE491A 0F7BA07E 581A0E48 49A5CF70 628A7E0A coordinate 𝑦𝐵 : 75DDBA78 F15FEECB 4C7895E2 C1CDF5FE 01DEBB2C DBADF453 99CCF77B BA076A42 Related values in steps of the encryption algorithm: generate random number 𝑘: 4C62EEFD 6ECFC2B9 5B92FD6C 3D957514 8AFA1742 5546D490 18E5388D 49DD7B4F compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve: coordinate 𝑥1 : 245C26FB 68B1DDDD B12C4B6B F9F2B6D5 FE60A383 B0D18D1C 4144ABF1 7F6252E7 coordinate 𝑦1 : 76CB9264 C2A7E88E 52B19903 FDC47378 F605E368 11F5C074 23A24B84 400F01B8 choose the uncompressed form of 𝐶1 , convert the point to byte string of form 𝑃𝐶 ∥ 𝑥1 ∥ 𝑦1 where 𝑃𝐶 is a single byte and 𝑃𝐶 = 04, and denoted still by 𝐶1 . compute point [𝑘]𝑃𝐵 = (𝑥2 , 𝑦2 ) of the elliptic curve: coordinate 𝑥2 : 64D20D27 D0632957 F8028C1E 024F6B02 EDF23102 A566C932 AE8BD613 A8E865FE coordinate 𝑦2 : 58D225EC A784AE30 0A81A2D4 8281A828 E1CEDF11 C4219099
-
-== 5077BF78
-bit length of message 𝑀: 𝑘𝑙𝑒𝑛 = 152
-compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛): 006E30 DAE231B0 71DFAD8A A379E902 64491603 compute 𝐶2 = 𝑀 ⊕ 𝑡: 650053 A89B41C4 18B0C3AA D00D886C 00286467 compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀 ∥ 𝑦2 ): 𝑥2 ∥ 𝑀 ∥ 𝑦2 : 64D20D27 D0632957 F8028C1E 024F6B02 EDF23102 A566C932 AE8BD613 A8E865FE 656E6372 79707469 6F6E2073 74616E64 61726458 D225ECA7 84AE300A 81A2D482 81A828E1 CEDF11C4 21909984 02653750 77BF78 𝐶3 : 9C3D7360 C30156FA B7C80A02 76712DA9 D8094A63 4B766D3A 285E0748 0653426D output the ciphertext 𝐶 = 𝐶1 ∥ 𝐶2 ∥ 𝐶3 : 04 245C26FB 68B1DDDD B12C4B6B F9F2B6D5 FE60A383 B0D18D1C 4144ABF1 7F6252E7 76CB9264 C2A7E88E 52B19903 FDC47378 F605E368 11F5C074 23A24B84 400F01B8 9C3D7360 C30156FA B7C80A02 76712DA9 D8094A63 4B766D3A 285E0748 0653426D 650053A8 9B41C418 B0C3AAD0 0D886C00 Related values in steps of the decryption algorithm: compute point [𝑑𝐵 ]𝐶1 = (𝑥2 , 𝑦2 ): coordinate 𝑥2 : 64D20D27 D0632957 F8028C1E 024F6B02 EDF23102 A566C932 AE8BD613 A8E865FE coordinate 𝑦2 : 58D225EC A784AE30 0A81A2D4 8281A828 E1CEDF11 C4219099
-
-== 5077BF78
-compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛): 006E30 DAE231B0 71DFAD8A A379E902 64491603
-compute 𝑀′ = 𝐶2 ⊕ 𝑡: 656E63 72797074 696F6E20 7374616E 64617264 comput 𝑢 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀′ ∥ 𝑦2 ) :9C3D7360 D8094A63 4B766D3A 285E0748 0653426D
-C30156FA
-B7C80A02
-76712DA9
-plaintext 𝑀′: 656E63 72797074 696F6E20 7374616E 64617264, i.e. encryption standard
-A.3 Message encryption and decryption on elliptic curves over 𝑭𝟐𝒎 The elliptic curve equation is: 𝑦 2 + 𝑥𝑦 = 𝑥 3 + 𝑎𝑥 2 + 𝑏 Example 3: 𝐹2𝑚 − 193 generator polynomial of base field: 𝑦193 + 𝑥 15 + 1 coefficient 𝑎: 0 coefficient 𝑏: 00 2FE22037 B624DBEB C4C618E1 3FD998B1 A18E1EE0 D05C46FB base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) whose order is n coordinate 𝑥𝐺 : D78D47E8 5C936440 71BC1C21 2CF994E4 D21293AA D8060A84 coordinate 𝑦𝐺 : 615B9E98 A31B7B2F DDEEECB7 6B5D8755 86293725 F9D2FC0C
-order 𝑛: 80000000 00000000 00000000 43E9885C 46BF45D8 C5EBF3A1 message 𝑀 to be encrypted: encryption standard hexadecimal form of message M: 656E63 72797074 696F6E20 7374616E 64617264 private key 𝑑𝐵 : 6C205C15 89087376 C2FE5FEE E153D4AC 875D643E B8CAF6C5 public key 𝑃𝐵 = (𝑥𝐵 , 𝑦𝐵 ): coordinate 𝑥𝐵 : 00 E788F191 C5591636 FA992CE6 7CDC8D3B 16E4F4D4 6AF267B8 coordinate 𝑦𝐵 : 00 BD6E7E5E 4113D790 20ED5A10 287C14B7 A6767C4D 814ADBFD Related values in steps of the encryption algorithm: generate random number 𝑘: 6E51C537 3D5B4705 DC9B94FA 9BCF30A7 37ED8D69 1E76D9F0 compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve: coordinate 𝑥1 : 00 95A8B866 7ACF097F 65CE96EB FE53422F CF15876D 16446B8A coordinate 𝑦1 : 01 7A1EC7C9 BAB0DE07 0522311E 75CD31C3 C4D74150 E84E0A95 choose the uncompressed form of 𝐶1 , convert the point to byte string of form 𝑃𝐶 ∥ 𝑥1 ∥ 𝑦1 where 𝑃𝐶 is a single byte and 𝑃𝐶 = 04, and denoted still by 𝐶1 . compute point [𝑘]𝑃𝐵 = (𝑥2 , 𝑦2 ) of the elliptic curve: coordinate 𝑥2 : 01 C6271B31 F6BE396A 4166C061 6CF4A8AC DA5BEF4D CBF2DD42 coordinate 𝑦2 : 01 47AF35DF A1BFE2F1 61521BCF 59BAB835 64868D92 95881735 bit length of message 𝑀: 𝑘𝑙𝑒𝑛 = 152 compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛): BC5F0D 50F2B2BC F2DC3027 0BAA5249 3B8A67A4 compute 𝐶2 = 𝑀 ⊕ 𝑡: D9316E 228BC2C8 9BB35E07 78DE3327 5FEB15C0 compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀 ∥ 𝑦2 ): 𝑥2 ∥ 𝑀 ∥ 𝑦2 : 01C6271B 31F6BE39 6A4166C0 616CF4A8 ACDA5BEF 4DCBF2DD 42656E63 72797074 696F6E20 7374616E 64617264 0147AF35 DFA1BFE2 F161521B CF59BAB8 3564868D 92958817 35 𝐶3 : F0A41F6F 48AC723C ECFC4B76 7299A5E2 5C064167 9FBD2D4D 20E9FFD5 B9F0DAB8 output the ciphertext 𝐶 = 𝐶1 ∥ 𝐶2 ∥ 𝐶3 : 04 0095A8B8 667ACF09 7F65CE96 EBFE53422FCF 15876D16 446B 8A017A1E C7C9BAB0 DE070522 311E75CD 31C3C4D7 4150E84E 0A95F0A4 1F6F48AC 723CECFC 4B767299 A5E25C06 41679FBD 2D4D20E9 FFD5B9F0 DAB8D931 6E228BC2 C89BB35E 0778DE33 275FEB15 C0 Related values in steps of the decryption algorithm: compute point [𝑑𝐵 ]𝐶1 = (𝑥2 , 𝑦2 ):
-coordinate 𝑥2 : 01 C6271B31 F6BE396A 4166C061 6CF4A8AC DA5BEF4D CBF2DD42 coordinate 𝑦2 : 01 47AF35DF A1BFE2F1 61521BCF 59BAB835 64868D92 95881735 compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛): BC5F0D 50F2B2BC F2DC3027 0BAA5249 3B8A67A4 compute 𝑀′ = 𝐶2 ⊕ 𝑡: 656E63 72797074 696F6E20 7374616E 64617264 comput 𝑢 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀′ ∥ 𝑦2 ): F0A41F6F 48AC723C ECFC4B76 7299A5E2 5C064167 9FBD2D4D 20E9FFD5 B9F0DAB8 plaintext 𝑀′ : 656E63 72797074 696F6E20 7374616E 64617264, i.e. encryption standard Example 4: 𝐹2𝑚 − 257 generator polynomial of base field: 𝑦 257 + 𝑥 12 + 1 coefficient 𝑎: 0 coefficient 𝑏: 00 E78BCD09 746C2023 78A7E72B 12BCE002 66B9627E CB0B5A25 367AD1AD 4CC6242B base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) whose order is n coordinate 𝑥𝐺 : 00 CDB9CA7F 1E6B0441 F658343F 4B10297C 0EF9B649 1082400A 62E7A748 5735FADD coordinate 𝑦𝐺 : 01 3DE74DA6 5951C4D7 6DC89220 D5F7777A 611B1C38 BAE260B1 75951DC8 060C2B3E order 𝑛: 7FFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF BC972CF7 E6B6F900 945B3C6A 0CF6161D message 𝑀 to be encrypted: encryption standard hexadecimal form of message M: 656E63 72797074 696F6E20 7374616E 64617264 private key 𝑑𝐵 : 56A270D1 7377AA9A 367CFA82 E46FA526 7713A9B9 1101D077 7B07FCE0 18C757EB public key 𝑃𝐵 = (𝑥𝐵 , 𝑦𝐵 ): coordinate 𝑥𝐵 : 00 A67941E6 DE8A6180 5F7BCFF0 985BB3BE D986F1C2 97E4D888 0D82B821 C624EE57 coordinate 𝑦𝐵 : 01 93ED5A67 07B59087 81B86084 1085F52E EFA7FE32 9A5C8118 43533A87 4D027271 Related values in steps of the encryption algorithm: generate random number 𝑘: 6D3B4971 53E3E925 24E5C122 682DBDC8 705062E2 0B917A5F 8FCDB8EE 4C66663D compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve: coordinate 𝑥1 : 01 9D236DDB 305009AD 52C51BB9 32709BD5 34D476FB B7B0DF95 42A8A4D8 90A3F2E1
-coordinate 𝑦1 : 00 B23B938D C0A94D1D F8F42CF4 5D2D6601 BF638C3D 7DE75A29 F02AFB7E 45E91771 choose the uncompressed form of 𝐶1 , convert the point to byte string of form 𝑃𝐶 ∥ 𝑥1 ∥ 𝑦1 where 𝑃𝐶 is a single byte and 𝑃𝐶 = 04, and denoted still by 𝐶1 . compute point [𝑘]𝑃𝐵 = (𝑥2 , 𝑦2 )of the elliptic curve: coordinate 𝑥2 : 00 83E628CF 701EE314 1E8873FE 55936ADF 24963F5D C9C64805 66C80F8A 1D8CC51B coordinate 𝑦2 : 01 524C647F 0C0412DE FD468BDA 3AE0E5A8 0FCC8F5C 990FEE11
-
-== 2DCD9F36
-bit length of message 𝑀: 𝑘𝑙𝑒𝑛 = 152 compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛): 983BCF 106AB2DC C92F8AEA C6C60BF2 98BB0117 compute 𝐶2 = 𝑀 ⊕ 𝑡: FD55AC 6213C2A8 A040E4CA B5B26A9C FCDA7373 compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀 ∥ 𝑦2 ): 𝑥2 ∥ 𝑀 ∥ 𝑦2 : 0083E628 CF701EE3 141E8873 FE55936A DF24963F 5DC9C648 0566C80F 8A1D8CC5 1B656E63 72797074 696F6E20 7374616E 64617264 01524C64 7F0C0412 DEFD468B DA3AE0E5 A80FCC8F 5C990FEE 11602929 232DCD9F 36 𝐶3 : 73A48625 D3758FA3 7B3EAB80 E9CFCABA 665E3199 EA15A1FA 8189D96F 579125E4 output the ciphertext 𝐶 = 𝐶1 ∥ 𝐶2 ∥ 𝐶3 : 04 019D236D DB305009 AD52C51B B932709B D534D476 FBB7B0DF 9542A8A4 D890A3F2 E100B23B 938DC0A9 4D1DF8F4 2CF45D2D 6601BF63 8C3D7DE7 5A29F02A FB7E45E9 177173A4 8625D375 8FA37B3E AB80E9CF CABA665E 3199EA15 A1FA8189 D96F5791 25E4FD55 AC6213C2 A8A040E4 CAB5B26A 9CFCDA73 73 Related values in steps of the decryption algorithm: compute point [𝑑𝐵 ]𝐶1 = (𝑥2 , 𝑦2 ): coordinate 𝑥2 : 00 83E628CF 701EE314 1E8873FE 55936ADF 24963F5D C9C64805 66C80F8A 1D8CC51B coordinate 𝑦2 :01 524C647F 0C0412DE FD468BDA 3AE0E5A8 0FCC8F5C 990FEE11
-
-== 2DCD9F36
-compute 𝑡 = 𝐾𝐷𝐹(𝑥2 ∥ 𝑦2 , 𝑘𝑙𝑒𝑛): 983BCF 106AB2DC C92F8AEA C6C60BF2 98BB0117 compute 𝑀′ = 𝐶2 ⊕ 𝑡: 656E63 72797074 696F6E20 7374616E 64617264 comput 𝑢 = 𝐻𝑎𝑠ℎ(𝑥2 ∥ 𝑀′ ∥ 𝑦2 ) : 73A48625 D3758FA3 7B3EAB80 E9CFCABA 665E3199 EA15A1FA 8189D96F 579125E4 plaintext 𝑀′: 656E63 72797074 696F6E20 7374616E 64617264, i.e. encryption standard
+NO Step 3: compute [𝑑𝐵 ]𝐶1 = (𝑥 , 𝑦 )
+Step 4: compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛)
+𝑡 = 0?
+YES
+NO Step 5: compute 𝑀′ = 𝐶 ⊕ 𝑡
+Step 6: compute 𝑢 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀′ ∥ 𝑦 )
+𝑢 = 𝐶3 ?
+NO
+YES Step 7: output plaintext 𝑀′ Figure 2: Decryption algorithm process
+Report error and the protocol fails
+Annex A (informative) Examples of message encryption and decryption A.1 General requirements This annex adopts the cryptographic hash function specified in GM/T 0004 SM3 Cryptographic Hash Algorithm, whose input is a bit string of length less than 264 , and output is a hash value of length 256 bits, denoted 𝐻 56 (). In this annex, for all values represented in hexadecimal form, the left is the most significant side and the right is the least significant side. In this annex, plaintexts are denoted as ASCII encoding.
+A.2 Message encryption and decryption on elliptic curves over The elliptic curve equation is: 𝑦 = 𝑥 3 + 𝑎𝑥 + 𝑏 Example 1: 𝐹𝑝 − 192 prime
+: BDB6F4FE 3E8B1D9E 0DA8C0D4 6F4C318C EFE4AFE3 B6B8551F
+coefficient 𝑎: BB8E5E8F BC115E13 9FE6A814 FE48AAA6 F0ADA1AA 5DF91985 coefficient 𝑏: 1854BEBD C31B21B7 AEFC80AB 0ECD10D5 B1B3308E 6DBF11C1 base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ), whose order is 𝑛 coordinate 𝑥𝐺 : 4AD5F704 8DE709AD 51236DE6 5E4D4B48 2C836DC6 E4106640 coordinate 𝑦𝐺 : 02BB3A02 D4AAADAC AE24817A 4CA3A1B0 14B52704 32DB27D2 order 𝑛: BDB6F4FE 3E8B1D9E 0DA8C0D4 0FC96219 5DFAE76F 56564677 message 𝑀 to be encrypted: encryption standard hexadecimal form of message 𝑀: 656E63 72797074 696F6E20 7374616E 64617264 private key 𝑑𝐵 : 58892B80 7074F53F BF67288A 1DFAA1AC 313455FE 60355AFD public key 𝑃𝐵 = (𝑥𝐵 , 𝑦𝐵 ): coordinate 𝑥𝐵 : 79F0A954 7AC6D100 531508B3 0D30A565 36BCFC81 49F4AF4A coordinate 𝑦𝐵 : AE38F2D8 890838DF 9C19935A 65A8BCC8 994BC792 4672F912
+Related values in steps of the encryption algorithm: generate random number 𝑘: 384F3035 3073AEEC E7A16543 30A96204 D37982A3 E15B2CB5 compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve: coordinate 𝑥1 : 23FC680B 124294DF DF34DBE7 6E0C38D8 83DE4D41 FA0D4CF5 coordinate 𝑦1 : 70CF14F2 0DAF0C4D 777F738D 16B16824 D31EEFB9 DE31EE1F
+choose the uncompressed form of 𝐶1 , convert the point to byte string of form single byte and
+∥ 𝑥1 ∥ 𝑦1 where
+is a
+= 04, and denoted still by 𝐶1 .
+compute point [𝑘]𝑃𝐵 = (𝑥 , 𝑦 ) of the elliptic curve: coordinate 𝑥 : 57E7B636 23FAE5F0 8CDA468E 872A20AF A03DED41 BF140377 coordinate 𝑦 : 0E040DC8 3AF31A67 991F2B01 EBF9EFD8 881F0A04 93000603 bit length of message 𝑀: 𝑘𝑙𝑒𝑛 = 152 compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛): 046B04 A9ADF53B 389B9E2A AFB47D90 F4D08978 compute 𝐶 = 𝑀 ⊕ 𝑡: 610567 DBD4854F 51F4F00A DCC01CFE 90B1FB1C compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀 ∥ 𝑦 ): 𝑥 ∥ 𝑀 ∥ 𝑦 : 57E7B636 23FAE5F0 8CDA468E 872A20AF A03DED41 BF140377 656E6372 79707469 6F6E2073 74616E64 6172640E 040DC83A F31A6799 1F2B01EB F9EFD888 1F0A0493 000603 𝐶3 : 6AFB3BCE BD76F82B 252CE5EB 25B57996 86902B8C F2FD8753 6E55EF76 03B09E7C Output the ciphertext 𝐶 = 𝐶1 ∥ 𝐶3 ∥ 𝐶 :
+23FC680B 124294DF DF34DBE7 6E0C38D8 83DE4D41 FA0D4CF5 70CF14F2 0DAF0C4D 777F738D 16B16824 D31EEFB9 DE31EE1F 6AFB3BCE BD76F82B 252CE5EB 25B57996 86902B8C F2FD8753 6E55EF76 03B09E7C 610567DB D4854F51 F4F00ADC C01CFE90 B1FB1C
+Related values in steps of the decryption algorithm: compute point [𝑑𝐵 ]𝐶 = (𝑥 , 𝑦 ): coordinate 𝑥 : 57E7B636 23FAE5F0 8CDA468E 872A20AF A03DED41 BF140377 coordinate 𝑦 : 0E040DC8 3AF31A67 991F2B01 EBF9EFD8 881F0A04 93000603 compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛): 046B04 A9ADF53B 389B9E2A AFB47D90 F4D08978 compute 𝑀′ = 𝐶 ⊕ 𝑡: 656E63 72797074 696F6E20 7374616E 64617264 compute 𝑢 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀′ ∥ 𝑦 ): 6AFB3BCE BD76F82B 252CE5EB 25B57996 86902B8C F2FD8753 6E55EF76 03B09E7C plaintext 𝑀′: 656E63 72797074 696F6E20 7374616E 64617264, i.e. encryption standard
+Example 2: 𝐹𝑝 − 256 prime
+: 8542D69E 4C044F18 E8B92435 BF6FF7DE 45728391 5C45517D 722EDB8B 08F1DFC3
+coefficient 𝑎: 787968B4 FA32C3FD 2417842E 73BBFEFF 2F3C848B 6831D7E0 EC65228B 3937E498 coefficient 𝑏: 63E4C6D3 B23B0C84 9CF84241 484BFE48 F61D59A5 B16BA06E 6E12D1DA 27C5249A base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ), whose order is coordinate 𝑥𝐺 : 421DEBD6 1B62EAB6 746434EB C3CC315E 32220B3B ADD50BDC 4C4E6C14 7FEDD43D coordinate 𝑦𝐺 : 0680512B CBB42C07 D47349D2 153B70C4 E5D7FDFC BFA36EA1 A85841B9 E46E09A2 order 𝑛: 8542D69E 4C044F18 E8B92435 BF6FF7DD 29772063 0485628D 5AE74EE7 C32E79B7
+message 𝑀 to be encrypted: encryption standard hexadecimal form of message 𝑀: 656E63 72797074 696F6E20 7374616E 64617264 private key 𝑑𝐵 : 1649AB77 A00637BD 5E2EFE28 3FBF3535 34AA7F7C B89463F2 08DDBC29 20BB0DA0 public key 𝑃𝐵 = (𝑥𝐵 , 𝑦𝐵 ): coordinate 𝑥𝐵 : 435B39CC A8F3B508 C1488AFC 67BE491A 0F7BA07E 581A0E48 49A5CF70 628A7E0A coordinate 𝑦𝐵 : 75DDBA78 F15FEECB 4C7895E2 C1CDF5FE 01DEBB2C DBADF453 99CCF77B BA076A42
+Related values in steps of the encryption algorithm: generate random number 𝑘: 4C62EEFD 6ECFC2B9 5B92FD6C 3D957514 8AFA1742 5546D490 18E5388D 49DD7B4F compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve: coordinate 𝑥1 : 245C26FB 68B1DDDD B12C4B6B F9F2B6D5 FE60A383 B0D18D1C 4144ABF1 7F6252E7 coordinate 𝑦1 : 76CB9264 C2A7E88E 52B19903 FDC47378 F605E368 11F5C074 23A24B84 400F01B8 choose the uncompressed form of 𝐶1 , convert the point to byte string of form single byte and
+∥ 𝑥1 ∥ 𝑦1 where
+is a
+= 04, and denoted still by 𝐶1 .
+compute point [𝑘]𝑃𝐵 = (𝑥 , 𝑦 ) of the elliptic curve: coordinate 𝑥 : 64D20D27 D0632957 F8028C1E 024F6B02 EDF23102 A566C932 AE8BD613 A8E865FE coordinate 𝑦 : 58D225EC A784AE30 0A81A2D4 8281A828 E1CEDF11 C4219099 84026537 5077BF78 bit length of message 𝑀: 𝑘𝑙𝑒𝑛 = 152 compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛): 006E30 DAE231B0 71DFAD8A A379E902 64491603 compute 𝐶 = 𝑀 ⊕ 𝑡: 650053 A89B41C4 18B0C3AA D00D886C 00286467 compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀 ∥ 𝑦 ): 𝑥 ∥ 𝑀 ∥ 𝑦 : 64D20D27 D0632957 F8028C1E 024F6B02 EDF23102 A566C932 AE8BD613 A8E865FE 656E6372 79707469 6F6E2073 74616E64 61726458 D225ECA7 84AE300A 81A2D482 81A828E1 CEDF11C4 21909984 02653750 77BF78 𝐶3 : 9C3D7360 C30156FA B7C80A02 76712DA9 D8094A63 4B766D3A 285E0748 0653426D output the ciphertext 𝐶 = 𝐶1 ∥ 𝐶3 ∥ 𝐶 :
+245C26FB 68B1DDDD B12C4B6B F9F2B6D5 FE60A383 B0D18D1C 4144ABF1 7F6252E7 76CB9264 C2A7E88E 52B19903 FDC47378 F605E368 11F5C074 23A24B84 400F01B8 9C3D7360 C30156FA B7C80A02 76712DA9 D8094A63 4B766D3A 285E0748 0653426D 650053A8 9B41C418 B0C3AAD0 0D886C00 286467
+Related values in steps of the decryption algorithm: compute point [𝑑𝐵 ]𝐶1 = (𝑥 , 𝑦 ): coordinate 𝑥 : 64D20D27 D0632957 F8028C1E 024F6B02 EDF23102 A566C932 AE8BD613 A8E865FE coordinate 𝑦 : 58D225EC A784AE30 0A81A2D4 8281A828 E1CEDF11 C4219099 84026537 5077BF78 compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛): 006E30 DAE231B0 71DFAD8A A379E902 64491603
+compute 𝑀′ = 𝐶 ⊕ 𝑡: 656E63 72797074 696F6E20 7374616E 64617264 compute 𝑢 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀′ ∥ 𝑦 ): 9C3D7360 C30156FA B7C80A02 76712DA9 D8094A63 4B766D3A 285E0748 0653426D plaintext 𝑀′: 656E63 72797074 696F6E20 7374616E 64617264, i.e. encryption standard
+A.3 Message encryption and decryption on elliptic curves over The elliptic curve equation is: 𝑦 + 𝑥𝑦 = 𝑥 3 + 𝑎𝑥 + 𝑏 Example 3: 𝐹 𝑚 − 193 generator polynomial of base field: 𝑥 1 3 + 𝑥 15 + 1 coefficient 𝑎: 0 coefficient 𝑏: 00 2FE22037 B624DBEB C4C618E1 3FD998B1 A18E1EE0 D05C46FB base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) whose order is 𝑛 coordinate 𝑥𝐺 : D78D47E8 5C936440 71BC1C21 2CF994E4 D21293AA D8060A84 coordinate 𝑦𝐺 : 615B9E98 A31B7B2F DDEEECB7 6B5D8755 86293725 F9D2FC0C order 𝑛: 80000000 00000000 00000000 43E9885C 46BF45D8 C5EBF3A1 message 𝑀 to be encrypted: encryption standard hexadecimal form of message 𝑀: 656E63 72797074 696F6E20 7374616E 64617264 private key 𝑑𝐵 : 6C205C15 89087376 C2FE5FEE E153D4AC 875D643E B8CAF6C5 public key 𝑃𝐵 = (𝑥𝐵 , 𝑦𝐵 ): coordinate 𝑥𝐵 : 00 E788F191 C5591636 FA992CE6 7CDC8D3B 16E4F4D4 6AF267B8 coordinate 𝑦𝐵 : 00 BD6E7E5E 4113D790 20ED5A10 287C14B7 A6767C4D 814ADBFD
+Related values in steps of the encryption algorithm: generate random number 𝑘: 6E51C537 3D5B4705 DC9B94FA 9BCF30A7 37ED8D69 1E76D9F0 compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve: coordinate 𝑥1 : 00 95A8B866 7ACF097F 65CE96EB FE53422F CF15876D 16446B8A coordinate 𝑦1 : 01 7A1EC7C9 BAB0DE07 0522311E 75CD31C3 C4D74150 E84E0A95 choose the uncompressed form of 𝐶1 , convert the point to byte string of form single byte and
+∥ 𝑥1 ∥ 𝑦1 where
+is a
+= 04, and denoted still by 𝐶1 .
+compute point [𝑘]𝑃𝐵 = (𝑥 , 𝑦 ) of the elliptic curve: coordinate 𝑥 : 01 C6271B31 F6BE396A 4166C061 6CF4A8AC DA5BEF4D CBF2DD42 coordinate 𝑦 : 01 47AF35DF A1BFE2F1 61521BCF 59BAB835 64868D92 95881735 bit length of message 𝑀: 𝑘𝑙𝑒𝑛 = 152 compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛): BC5F0D 50F2B2BC F2DC3027 0BAA5249 3B8A67A4
+compute 𝐶 = 𝑀 ⊕ 𝑡: D9316E 228BC2C8 9BB35E07 78DE3327 5FEB15C0 compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀 ∥ 𝑦 ): 𝑥 ∥ 𝑀 ∥ 𝑦 : 01C6271B 31F6BE39 6A4166C0 616CF4A8 ACDA5BEF 4DCBF2DD 42656E63 72797074 696F6E20 7374616E 64617264 0147AF35 DFA1BFE2 F161521B CF59BAB8 3564868D 92958817 35 𝐶3 : F0A41F6F 48AC723C ECFC4B76 7299A5E2 5C064167 9FBD2D4D 20E9FFD5 B9F0DAB8 output the ciphertext 𝐶 = 𝐶1 ∥ 𝐶3 ∥ 𝐶 :
+0095A8B8 667ACF09 7F65CE96 EBFE53422FCF 15876D16 446B 8A017A1E C7C9BAB0 DE070522 311E75CD 31C3C4D7 4150E84E 0A95F0A4 1F6F48AC 723CECFC 4B767299 A5E25C06 41679FBD 2D4D20E9 FFD5B9F0 DAB8D931 6E228BC2 C89BB35E 0778DE33 275FEB15 C0
+Related values in steps of the decryption algorithm: compute point [𝑑𝐵 ]𝐶1 = (𝑥 , 𝑦 ): coordinate 𝑥 : 01 C6271B31 F6BE396A 4166C061 6CF4A8AC DA5BEF4D CBF2DD42 coordinate 𝑦 : 01 47AF35DF A1BFE2F1 61521BCF 59BAB835 64868D92 95881735 compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛): BC5F0D 50F2B2BC F2DC3027 0BAA5249 3B8A67A4 compute 𝑀′ = 𝐶 ⊕ 𝑡: 656E63 72797074 696F6E20 7374616E 64617264 compute 𝑢 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀′ ∥ 𝑦 ): F0A41F6F 48AC723C ECFC4B76 7299A5E2 5C064167 9FBD2D4D 20E9FFD5 B9F0DAB8 plaintext 𝑀′: 656E63 72797074 696F6E20 7374616E 64617264, i.e. encryption standard
+Example 4: 𝐹 𝑚 − 257 generator polynomial of base field: 𝑥 57 + 𝑥 1 + 1 coefficient 𝑎: 0 coefficient 𝑏: 00 E78BCD09 746C2023 78A7E72B 12BCE002 66B9627E CB0B5A25 367AD1AD 4CC6242B base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ), whose order is 𝑛 coordinate 𝑥𝐺 : 00 CDB9CA7F 1E6B0441 F658343F 4B10297C 0EF9B649 1082400A 62E7A748 5735FADD coordinate 𝑦𝐺 : 01 3DE74DA6 5951C4D7 6DC89220 D5F7777A 611B1C38 BAE260B1 75951DC8 060C2B3E order 𝑛: 7FFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF BC972CF7 E6B6F900 945B3C6A 0CF6161D message 𝑀 to be encrypted: encryption standard hexadecimal form of message 𝑀: 656E63 72797074 696F6E20 7374616E 64617264 private key 𝑑𝐵 : 56A270D1 7377AA9A 367CFA82 E46FA526 7713A9B9 1101D077 7B07FCE0 18C757EB public key 𝑃𝐵 = (𝑥𝐵 , 𝑦𝐵 ): coordinate 𝑥𝐵 : 00 A67941E6 DE8A6180 5F7BCFF0 985BB3BE D986F1C2 97E4D888 0D82B821 C624EE57 coordinate 𝑦𝐵 : 01 93ED5A67 07B59087 81B86084 1085F52E EFA7FE32 9A5C8118 43533A87 4D027271
+Related values in steps of the encryption algorithm:
+generate random number 𝑘: 6D3B4971 53E3E925 24E5C122 682DBDC8 705062E2 0B917A5F 8FCDB8EE 4C66663D compute point 𝐶1 = [𝑘]𝐺 = (𝑥1 , 𝑦1 ) of the elliptic curve: coordinate 𝑥1 : 01 9D236DDB 305009AD 52C51BB9 32709BD5 34D476FB B7B0DF95 42A8A4D8 90A3F2E1 coordinate 𝑦1 : 00 B23B938D C0A94D1D F8F42CF4 5D2D6601 BF638C3D 7DE75A29 F02AFB7E 45E91771 choose the uncompressed form of 𝐶1 , convert the point to byte string of form single byte and
+∥ 𝑥1 ∥ 𝑦1 where
+is a
+= 04, and denoted still by 𝐶1 .
+compute point [𝑘]𝑃𝐵 = (𝑥 , 𝑦 ) of the elliptic curve: coordinate 𝑥 : 00 83E628CF 701EE314 1E8873FE 55936ADF 24963F5D C9C64805 66C80F8A 1D8CC51B coordinate 𝑦 : 01 524C647F 0C0412DE FD468BDA 3AE0E5A8 0FCC8F5C 990FEE11 60292923 2DCD9F36 bit length of message 𝑀: 𝑘𝑙𝑒𝑛 = 152 compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛): 983BCF 106AB2DC C92F8AEA C6C60BF2 98BB0117 compute 𝐶 = 𝑀 ⊕ 𝑡: FD55AC 6213C2A8 A040E4CA B5B26A9C FCDA7373 compute 𝐶3 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀 ∥ 𝑦 ): 𝑥 ∥ 𝑀 ∥ 𝑦 : 0083E628 CF701EE3 141E8873 FE55936A DF24963F 5DC9C648 0566C80F 8A1D8CC5 1B656E63 72797074 696F6E20 7374616E 64617264 01524C64 7F0C0412 DEFD468B DA3AE0E5 A80FCC8F 5C990FEE 11602929 232DCD9F 𝐶3 : 73A48625 D3758FA3 7B3EAB80 E9CFCABA 665E3199 EA15A1FA 8189D96F 579125E4 output the ciphertext 𝐶 = 𝐶1 ∥ 𝐶3 ∥ 𝐶 :
+019D236D DB305009 AD52C51B B932709B D534D476 FBB7B0DF 9542A8A4 D890A3F2 E100B23B 938DC0A9 4D1DF8F4 2CF45D2D 6601BF63 8C3D7DE7 5A29F02A FB7E45E9 177173A4 8625D375 8FA37B3E AB80E9CF CABA665E 3199EA15 A1FA8189 D96F5791 25E4FD55 AC6213C2 A8A040E4 CAB5B26A 9CFCDA73 73
+Related values in steps of the decryption algorithm: compute point [𝑑𝐵 ]𝐶1 = (𝑥 , 𝑦 ): coordinate 𝑥 : 00 83E628CF 701EE314 1E8873FE 55936ADF 24963F5D C9C64805 66C80F8A 1D8CC51B coordinate 𝑦 : 01 524C647F 0C0412DE FD468BDA 3AE0E5A8 0FCC8F5C 990FEE11 60292923 2DCD9F36 compute 𝑡 = 𝐾𝐷𝐹(𝑥 ∥ 𝑦 , 𝑘𝑙𝑒𝑛): 983BCF 106AB2DC C92F8AEA C6C60BF2 98BB0117 compute 𝑀′ = 𝐶 ⊕ 𝑡: 656E63 72797074 696F6E20 7374616E 64617264 compute 𝑢 = 𝐻𝑎𝑠ℎ(𝑥 ∥ 𝑀′ ∥ 𝑦 ): 73A48625 D3758FA3 7B3EAB80 E9CFCABA 665E3199 EA15A1FA 8189D96F 579125E4 plaintext 𝑀′: 656E63 72797074 696F6E20 7374616E 64617264, i.e. encryption standard
+──────────

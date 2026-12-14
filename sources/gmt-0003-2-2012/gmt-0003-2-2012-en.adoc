@@ -1,11 +1,11 @@
-= GM/T 0003.2—2012 gmt-0003-2-2012
+= GM/T 0003.2—2012 SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves — Part 2: Digital Signature Algorithm
 :docnumber: 0003.2
 :edition: 1
 :copyright-year: 2012
 :language: en
 :script: Latn
 :title-main-zh: SM2椭圆曲线公钥密码算法 第2部分：数字签名算法
-:title-main-en: gmt-0003-2-2012
+:title-main-en: SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves — Part 2: Digital Signature Algorithm
 :technical-committee-type: technical
 :library-ics: 35.040
 :library-ccs: L80
@@ -17,64 +17,73 @@
 :authority: 国家密码管理局
 :stem:
 
+SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves Part 2: Digital Signature Algorithm
 
-[NOTE]
-====
-本文档为机器转录草稿，未经人工校对，仅供参考。
-This document is a machine-transcribed draft, not yet proofread; for reference only.
-====
+== Contents
 
-Public key cryptographic algorithm SM2 based on elliptic curves Part 2: Digital signature algorithm
+3.4
 
-3.1 3.2 3.3 3.4 3.5
+3.5
 
-5.1 5.2 5.3 5.4 5.4.1 5.4.2 5.4.3 5.5
+5.2
 
-6.1 6.2
-
-7.1 7.2
+6.2
 
 A.2
 
 A.3
 
-Public key cryptographic algorithm SM2 based on elliptic curves Part 2: Digital signature algorithm
+== Foreword
+GM/T 0003 “SM2 public key cryptographic algorithm based on elliptic curves” consists of 5 parts: 
+Part 1: General
+
+Part 2: Digital signature algorithm
+
+Part 3: Key exchange protocol
+
+Part 4: Public key encryption algorithm
+
+Part 5: Parameter definition
+This section is the second part of GM/T 0003.
+Copyright Notice
+This standard is made available for public use. Permission is granted to use, reproduce, and distribute this standard in whole or in part, without modification, for any purpose, provided that the source is acknowledged. This permission does not extend to any derivative works. All other rights are reserved by the copyright holder.
+i
 Scope
-This part of GM/T 0003 specifies the digital signature algorithm of the public key cryptographic algorithm SM2 based on elliptic curves, including the digital signature generation and verification algorithms, and demonstrates examples of digital signature and verification and the corresponding processes. This part is applicable to digital signature generation and verification in commercial cryptographic applications. It meets the security requirements of identity authentication and data integrity and authenticity in many kinds of cryptographic applications. Besides, this part also provides standardization positioning and reference to product and technology for manufacturers of security products, improves the creditability and maneuverability of security products.
+This part of GM/T 0003 specifies the digital signature algorithm of SM2 the public key cryptographic algorithms based on elliptic curves, including the digital signature generation and verification algorithms, and demonstrates examples of digital signature and verification and the corresponding processes. This part is applicable to the generation and verification of digital signatures in commercial cryptographic applications. It meets the security requirements of identity verification and data integrity and authenticity in various types of cryptographic applications. Besides, this part also provides standardization guidance and reference to products and technology for manufacturers of security products, improving the credibility and maneuverability of security products.
 Normative references
-The following parts are necessary for the application of this document. For all the references with noted dates, only the version with noted date is suitable for this document. For the references without dates, the newest version (including all the modified lists) are suitable for this part. GM/T 0003.1‒2012, Public key cryptographic algorithm SM2 based on elliptic curves — Part 1: General
+The following parts are necessary for the application of this document. For all the references with specified dates, only the version with those dates is suitable for this document. For the references without dates, the latest version (including all the modified lists) is suitable for this part. GM/T 0003.1, SM2 Public key cryptographic algorithm based on elliptic curves — Part 1: General
 Terms and definitions
 The following terms and definitions are applicable to this document.
 
 === message
-any bit string of finite length
+any bit string of finite length.
 
 === signed message
-a list of data entry comprised of a message and a digital signature of this message
+group of data elements that consists of a message and its digital signature.
 
 === signature key
-the secret data reserved by the signer in the digital signature process, i.e. the secret key of the signer
+private key of the signer; the secret data element used by the signer in the digital signature generating process.
 
 === signature process
-the process of inputting a message, a signature secret key and system parameters of an elliptic curve and outputting a digital signature
+the process of inputting a message, a signature private key, and system parameters of an elliptic curve and outputting a digital signature.
 
-=== distinguishing identifier
-the information that can identify the identity of an entity without ambiguity
+=== distinguishable identifier
+the information that can unambiguously identify the identity of an entity.
 Symbols
-The following symbols are applicable to this part. A,B: two users who use the public key cryptography system a, b: elements in 𝐹𝑞 which define an elliptic curve E over 𝐹𝑞 𝑑𝐴 : the private key of user A 𝐸(𝐹𝑞 ): the set of rational points on elliptic curves E over 𝐹𝑞 (including the infinity point 𝑂) 𝑒: the output of a cryptographic hash function on input M 𝑒′: the output of a cryptographic hash function on input M′ 𝐹𝑞 : the finite field with 𝑞 elements 𝐺: a base point of an elliptic curve with prime order 𝐻𝑣 (): a cryptographic hash function with 𝑣 bits message digest 𝐼𝐷𝐴 : the distinguishing identifier of user A 𝑀: the message to be signed 𝑀′ : the message to be verified mod 𝑛: the operation of modulo 𝑛, for example, 23 mod 7 = 2 𝑛: the order of a base point 𝐺 where 𝑛 is a prime factor of #𝐸(𝐹𝑞 ) 𝑂: a special point on elliptic curve called the infinity point or zero point. it is the identity of the additive group of elliptic curve 𝑃𝐴 : the public key of user A 𝑞: the number of elements of finite field 𝐹𝑞 𝑥||𝑦: the concatenation of 𝑥 and 𝑦, where 𝑥 and 𝑦 are bit strings or byte strings 𝑍𝐴 : the hash value of the distinguishing identifier of user A, part of the system parameters of elliptic curves and the public key of user A (𝑟, 𝑠): the sent signature (𝑟′, 𝑠′): the received signature [𝑘]𝑃: a point which is 𝑘 times of point 𝑃 on elliptic curves, i.e. [𝑘]𝑃 = 𝑃 ⏟ + 𝑃 + ⋯ + 𝑃, where 𝑘 is a positive integer
-𝑘
-[𝑥, 𝑦]: the set of integers which are greater than or equal to 𝑥 and less than or equal to 𝑦 ⌈𝑥⌉: ceiling function which maps 𝑥 to the smallest integer greater than or equal to 𝑥. For example, ⌈7⌉ = 7, ⌈8.3⌉ = 9.
-⌊𝑥⌋: floor function which maps 𝑥 to the largest integer less than or equal to 𝑥. For example, ⌊7⌋ = 7, ⌊8.3⌋ = 8. #𝐸(𝐹𝑞 ): the number of points on 𝐸(𝐹𝑞 ), called the order of the elliptic curve 𝐸(𝐹𝑞 )
+The following symbols are applicable to this part. A, B: two users who use the public key cryptography system. 𝑎, 𝑏: elements in 𝐹𝑞 which define an elliptic curve E over 𝐹𝑞 . 𝑑𝐴 : the private key of user A. 𝐸(𝐹𝑞 ): the set of rational points on elliptic curves E over 𝐹𝑞 (including the infinity point 𝑂). 𝑒: the output of a cryptographic hash function on input 𝑀. 𝑒′: the output of a cryptographic hash function on input 𝑀′ . 𝐹𝑞 : the finite field with 𝑞 elements. 𝐺: a base point of an elliptic curve with prime order. 𝐻𝑣 ( ): a cryptographic hash function with 𝑣 bits message digest. 𝐼𝐷𝐴 : the distinguishable identifier of user A. 𝑀: the message to be signed. 𝑀′ : the message to be verified. mod 𝑛: the operation of modulo n, for example, 23 mod 7 = 2. 𝑛: the order of a base point 𝐺 where 𝑛 is a prime factor of #𝐸(𝐹𝑞 ). 𝑂: a special point on an elliptic curve called the infinity point or zero point. It is the identity of the additive group of an elliptic curve.
+𝑃𝐴 : the public key of user A. 𝑞: the number of elements of finite field 𝐹𝑞 . 𝑥||𝑦: the concatenation of 𝑥 and 𝑦, where 𝑥 and 𝑦 are bit strings or byte strings. 𝑍𝐴 : the hash value of the distinguishable identifier of user A, part of the system parameters of elliptic curves and the public key of user A. (𝑟, 𝑠): the sent signature. (𝑟 ′ , 𝑠 ′ ): the received signature. [𝑘]𝑃: a point which is k times of point P on elliptic curves, i.e., [𝑘]𝑃 = 𝑃 ⏟+ 𝑃 + ⋯ + 𝑃, 𝐴𝑑𝑑 𝑘 𝑡𝑖𝑚𝑒𝑠
+where 𝑘 is a positive integer. [𝑥, 𝑦]: the set of integers which are greater than or equal to x and less than or equal to y. ⌈𝑥⌉: ceiling function which maps x to the smallest integer greater than or equal to 𝑥. For example, ⌈7⌉ = 7, ⌈8.3⌉ = 9. ⌊𝑥⌋: floor function which maps x to the largest integer less than or equal to 𝑥. For example, ⌊7⌋ = 7, ⌊8.3⌋ = 8. #𝐸(𝐹𝑞 ): the number of points on 𝐸(𝐹𝑞 ), called the order of the elliptic curve 𝐸(𝐹𝑞 ).
 Digital signature algorithm
 
 === General
-The digital signature algorithm generates a digital signature of data by a signer and verifies the validity of the signature by a verifier. Every signer has a private key and a corresponding public key, where the private key is used to generate a signature and the public key is used by the verifier to verify the signature. Before the signature process, ̅ (including 𝑍𝐴 and 𝑀) should be compressed using a cryptographic hash message 𝑀 ̅ ′ (including 𝑍𝐴 and 𝑀′ ) should be function. Before the verification process, 𝑀 compressed using a cryptographic hash function.
+The digital signature algorithm generates a digital signature of data by a signer and verifies the validity of the signature by a verifier. Every signer has a private key and the corresponding public key, where the private key is used to generate a signature, and the public key is used by the verifier to verify the signature. Before the signature generation ̅ (consisting of 𝑍𝐴 and 𝑀 ) should be compressed using a process, message 𝑀 ̅ ′ (consisting of 𝑍𝐴 and cryptographic hash function. Before the verification process, 𝑀 𝑀′ ) should be compressed using a cryptographic hash function.
 
 === System parameters of elliptic curves
-The system parameters of elliptic curves includes the size 𝑞 of finite field 𝐹𝑞 (when 𝑞 = 2𝑚 , also identifiers of representation of elements and reduced polynomial are involed), two element 𝑎, 𝑏 ∈ 𝐹𝑞 which define a equation of the elliptic curves 𝐸(𝐹𝑞 ), a base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 )(𝐺 ≠ 𝑂) over 𝐸(𝐹𝑞 ) where 𝑥𝐺 and 𝑦𝐺 are two elements of 𝐹𝑞 , the order 𝑛 of 𝐺 and other optional parameters (e.g. the cofactor ℎ of 𝑛). The system parameters of elliptic curves and their validation shall be in line with the regulations in Clause 5 of GM/T 0003.1‒2012.
+The system parameters of elliptic curves include the size 𝑞 of finite field 𝐹𝑞 (additionally including identifiers of representation of elements and reduced polynomial when 𝑞 = 2𝑚 ), two elements 𝑎, 𝑏 ∈ 𝐹𝑞 which define an equation of the elliptic curves
+𝐸(𝐹𝑞 ) , a base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 )(𝐺 ≠ 𝑂) over 𝐸(𝐹𝑞 ) where 𝑥𝐺 and 𝑦𝐺 are two elements of 𝐹𝑞 , the order 𝑛 of 𝐺 and other optional parameters (e.g., the cofactor ℎ of 𝑛). The system parameters of elliptic curves and their verification should be in line with the regulations in Clause 5 of GM/T 0003.1.
 
-=== User’s key pair
-The key pair of the user A includes the private key 𝑑𝐴 and the public key 𝑃𝐴 = [𝑑𝐴 ]𝐺 = (𝑥𝐴 , 𝑦𝐴 ). The generation algorithm of user’s key pair and the verification of public key should be in line with the regulations in Clause 6 of GM/T 0003.1‒2012.
+=== User key pair
+The key pair of user A includes the private key 𝑑𝐴 and the public key 𝑃𝐴 = [𝑑𝐴 ]𝐺 = (𝑥𝐴 , 𝑦𝐴 ). The generation algorithm of user’s key pair and the verification of public key should be in line with the regulations in Clause 6 of GM/T 0003.1.
 
 === Auxiliary functions
 
@@ -82,74 +91,83 @@ The key pair of the user A includes the private key 𝑑𝐴 and the public key 
 Two kinds of auxiliary functions are involved in the digital signature algorithm based on elliptic curves specified in this part: cryptographic hash functions and random number generators.
 
 ==== Cryptographic hash functions
-This part adopts the cryptographic hash functions approved by the State Cryptography Administration such as the SM3 cryptographic hash algorithm.
+This part should adopt secure cryptographic hash functions, approved by the State Cryptography Administration, such as the GM/T 0004 SM3, Cryptographic Hash Algorithm.
 
 ==== Random number generators
-This part adopts random number generators approved by the State Cryptography Administration.
+This part should adopt random number generators, approved by the State Cryptography Administration, such as GM/T 0105, software-based random number generators.
 
 === Other information of user
-User A, as the signer, has a distinguishing identifier 𝐼𝐷𝐴 of length 𝑒𝑛𝑡𝑙𝑒𝑛𝐴 bits. Notation 𝐸𝑁𝑇𝐿𝐴 are the two bytes converted from integer 𝑒𝑛𝑡𝑙𝑒𝑛𝐴 . In the digital signature algorithm based on elliptic curves specified in this part, both the signer and the verifier shall use cryptographic hash functions to obtain user A’s hash value 𝑍𝐴 . Convert the data types of the elliptic curve equation parameters 𝑎, 𝑏, the coordinates (𝑥𝐺 , 𝑦𝐺 ) of 𝐺 and 𝑃𝐴 's coordinates (𝑥𝐴 , 𝑦𝐴 ) to bit string as specified in Clauses 4.2.6 and 4.2.5 of GM/T 0003.1‒2012. Then 𝑍𝐴 = 𝐻256 (𝐸𝑁𝑇𝐿𝐴 ||𝐼𝐷𝐴 ||𝑎||𝑏||𝑥𝐺 ||𝑦𝐺 ||𝑥𝐴 ||𝑦𝐴 ).
+User A, as the signer, has a distinguishable identifier 𝐼𝐷𝐴 of length 𝑒𝑛𝑡 𝑒𝑛𝐴 bits. Notation 𝐸
+𝐴
+is the two bytes converted from integer 𝑒𝑛𝑡 𝑒𝑛𝐴 . In the digital
+signature algorithm based on elliptic curves specified in this part, both the signer and the verifier should use cryptographic hash functions to obtain user A’s hash value 𝑍𝐴 . Convert the data types of the elliptic curve equation parameters 𝑎, 𝑏, the coordinates (𝑥𝐺 , 𝑦𝐺 ) of 𝐺, and 𝑃𝐴 's coordinates (𝑥𝐴 , 𝑦𝐴 ) to bit string as specified in Clauses 4.2.6 and 4.2.5 of GM/T 0003.1. Then 𝑍𝐴 = 𝐻2 (𝐸
+𝐴 ||𝐼𝐷𝐴 ||𝑎||𝑏||𝑥𝐺 ||𝑦𝐺 ||𝑥𝐴 ||𝑦𝐴 ).
 Digital signature generation algorithm and its process
 
 === Digital signature generation algorithm
-Let 𝑀 be the message to be signed. In order to obtain a signature (𝑟, 𝑠) of the message 𝑀, user A as a signer should do the following: ̅ = 𝑍𝐴 ∥ 𝑀; A1: Set 𝑀 ̅ ), and convert the type of data 𝑒 to be integer as specified in A2: Compute 𝑒 = 𝐻𝑣 (𝑀 Clauses 4.2.4 and 4.2.3 of GM/T 0003.1‒2012; A3: Generate a random number 𝑘 ∈ [1, 𝑛 − 1] using random number generators; A4: Compute (𝑥1 , 𝑦1 ) = [𝑘]𝐺, and convert the type of data 𝑥1 to be integer as specified in Clause 4.2.8 of GM/T 0003.1‒2012; A5: Compute r = (𝑒 + 𝑥1 ) mod 𝑛. If 𝑟 = 0 or 𝑟 + 𝑘 = 𝑛, then go to A3; A6: Compute 𝑠 = ((1 + 𝑑𝐴 )−1 ⋅ (𝑘 − 𝑟 ⋅ 𝑑𝐴 )) mod 𝑛. If 𝑠 = 0, then go to A3; A7: Convert the type of data 𝑟, 𝑠 to be bit strings according to the details in Clause 4.2.2 of GM/T 0003.1‒2012. Then the signature of message 𝑀 is (𝑟, 𝑠). Note: examples of digital signature generation process, see Annex A. 6.2
+Let 𝑀 be the message to be signed. To obtain a signature (𝑟, 𝑠) of the message 𝑀, user A as a signer should do the following: ̅ = 𝑍𝐴 ∥ 𝑀; A1: Set 𝑀 ̅ ), and convert the type of data 𝑒 to be an integer as specified in A2: Compute 𝑒 = 𝐻𝑣 (𝑀 Clauses 4.2.4 and 4.2.3 of GM/T 0003.1; A3: Generate a random number 𝑘 ∈ [1, 𝑛 − 1] using a random number generator; A4: Compute (𝑥1 , 𝑦1 ) = [𝑘]𝐺, and convert the type of data 𝑥1 to be an integer as specified in Clause 4.2.8 of GM/T 0003.1; A5: Compute r = (𝑒 + 𝑥1 ) mod 𝑛. If 𝑟 = 0 or 𝑟 + 𝑘 = 𝑛, then go to A3; A6: Compute 𝑠 = ((1 + 𝑑𝐴 )−1 ⋅ (𝑘 − 𝑟 ⋅ 𝑑𝐴 )) mod 𝑛. If 𝑠 = 0, then go to A3; A7: Convert the type of data 𝑟, 𝑠 to be bit strings according to the details in Clause 4.2.2 of GM/T 0003.1. Then, the signature of message 𝑀 is (𝑟, 𝑠). Note: for examples of digital signature generation process, see Annex A.
+6.2
 Process of digital signature generation algorithm
 The process of digital signature generation algorithm is depicted in Figure 1.
-Initial data of user A (elliptic curve system parameters, 𝑍𝐴 , 𝑀, 𝑃𝐴 , 𝑑𝐴 )
-̅ = 𝑍𝐴 ∥ 𝑀 Step 1: set 𝑀
+Initial data of user A (elliptic curve system parameters, 𝑍𝐴 , 𝑀, 𝑃𝐴 , 𝑑𝐴 ) ̅ = 𝑍𝐴 ∥ 𝑀 Step 1: set 𝑀
 ̅) Step 2: compute 𝑒 = 𝐻𝑣 (𝑀
 Step 3: generate a random number 𝑘 ∈ [1, 𝑛 − 1]
 Step 4: compute a point (𝑥1 , 𝑦1 ) = [𝑘]𝐺
 Step 5: compute 𝑟 = (𝑒 + 𝑥1 ) mod 𝑛
-YES 𝑟 = 0 or 𝑟 + 𝑘 = 𝑛? NO Step 6: compute 𝑠 = ((1 + 𝑑𝐴 )−1 ⋅ (𝑘 − 𝑟 ⋅ 𝑑𝐴 )) mod 𝑛
-YES 𝑠 = 0? NO Step 7: the signature is (𝑟, 𝑠)
-Output the message 𝑀 and its signature (𝑟, 𝑠) Figure 1: Digital signature generation algorithm process
+YES or
+𝑟=0 𝑟+𝑘 =𝑛 NO
+Step 6: compute 𝑠 = ((1 + 𝑑𝐴 )−1 ⋅ (𝑘 − 𝑟 ⋅ 𝑑𝐴 )) mod 𝑛
+YES 𝑠 = 0? NO
+Step 7: the signature is (𝑟, 𝑠)
+Output the message 𝑀 and its signature (𝑟, 𝑠)
+Figure 1: Digital signature generation algorithm process
 Digital signature verification algorithm and its process
 
 === Digital signature verification algorithm
-To verify the received message 𝑀′ and its digital signature (𝑟 ′ , 𝑠′), as a verifier, user 𝐵 should implement the following operations: B1: Verify whether 𝑟 ′ ∈ [1, 𝑛 − 1] holds; If not, the verifier outputs reject. B2: Verify whether 𝑠 ′ ∈ [1, 𝑛 − 1] holds; If not, the verifier outputs reject. ̅ ′ = 𝑍𝐴 ∥ 𝑀′. B3: Set 𝑀 ̅ ′ ) and convert the type of data 𝑒′ to be integer as specified in B4: Compute 𝑒 ′ = 𝐻𝑣 (𝑀 Clauses 4.2.4 and 4.2.3 of GM/T 0003.1‒2012. B5: Convert the type of data 𝑟 ′ , 𝑠 ′ to be integers as specified in Clause 4.2.3 of GM/T 0003.1‒2012 and compute 𝑡 = (𝑟 ′ + 𝑠 ′ ) mod 𝑛. If 𝑡 = 0, then the verifier output reject. B6: Compute the point (𝑥1′ , 𝑦1′ ) = [𝑠 ′ ]𝐺 + [𝑡]𝑃𝐴 . B7: Convert the type of data 𝑥1 ′ to be integer with the way in Clause 4.2.8 of GM/T 0003.1‒2012. Compute 𝑅 = (𝑒 ′ + 𝑥1′ ) mod 𝑛 and verify whether 𝑅 = 𝑟′ holds. If so, the verifier outputs accept, otherwise outputs reject. Note: If 𝑍𝐴 is not the hash function value of user A, the verifier obviously outputs reject. For examples of digital signature verification process illustration, see Annex A.
+To verify the received message 𝑀′ and its digital signature (𝑟 ′ , 𝑠 ′ ), as a verifier, user 𝐵 should implement the following operations: B1: Verify whether 𝑟 ′ ∈ [1, 𝑛 − 1] holds; If not, the verifier outputs reject. B2: Verify whether 𝑠 ′ ∈ [1, 𝑛 − 1] holds; If not, the verifier outputs reject. ̅ ′ = 𝑍𝐴 ∥ 𝑀′ . B3: Set 𝑀 ̅ ′ ) and convert the type of data 𝑒 ′ to be integer as specified in B4: Compute 𝑒 ′ = 𝐻𝑣 (𝑀 Clauses 4.2.4 and 4.2.3 of GM/T 0003.1. B5: Convert the type of data 𝑟 ′ , 𝑠 ′ to be integers as specified in Clause 4.2.3 of GM/T 0003.1 and compute 𝑡 = (𝑟 ′ + 𝑠 ′ ) mod 𝑛. If 𝑡 = 0, then the verifier outputs reject. B6: Compute the point (𝑥1′ , 𝑦1′ ) = [𝑠 ′ ]𝐺 + [𝑡]𝑃𝐴 . B7: Convert the type of data 𝑥1′ to integer with the way in Clause 4.2.8 of GM/T 0003.1. Compute 𝑅 = (𝑒 ′ + 𝑥1′ ) mod 𝑛 and verify whether 𝑅 = 𝑟 ′ holds. If so, the verifier outputs accept; otherwise outputs reject. Note: If
+is not the hash function value of user A, the verifier obviously outputs
+reject”. For examples of the digital signature verification process, see Annex A.
 7.2 Process of digital signature verification algorithm The process of digital signature verification algorithm is shown in Figure 2.
-Initial data of user B (elliptic curve system parameters, 𝑍𝐴 , 𝑃𝐴 , 𝑀′, (𝑟 ′ , 𝑠 ′ ))
-Step 1: verify 𝑟 ′ ∈ [1, 𝑛 − 1]
+Initial data of user B (elliptic curve system parameters, 𝑍𝐴 , 𝑃𝐴 , 𝑀′, (𝑟 ′ , 𝑠 ′ )) Step 1: verify 𝑟′ ∈ [1, 𝑛 − 1]
 NO
-𝑟 ′ ∈ [1, 𝑛 − 1]? YES Step 2: verify 𝑠 ′ ∈ [1, 𝑛 − 1]
-NO
-𝑠 ′ ∈ [1, 𝑛 − 1]? YES ̅ ′ = 𝑍𝐴 ∥ 𝑀′ Step 3: set 𝑀
-̅ ′) Step 4: compute 𝑒′ = 𝐻𝑣 (𝑀
-Step 5: compute 𝑡 = (𝑟′ + 𝑠′) mod 𝑛
+𝑟′ ∈ [1, 𝑛 − 1]?
+YES Step 2: verify s′ ∈ [1, n − 1] NO 𝑠′ ∈ [1, n − 1]?
+YES ̅ ′ = ZA ∥ M′ Step 3: set M
+̅ ‘) Step 4: compute e’ = Hv (M
+Step 5: compute t = (r′ + s′) mod n
 𝑡 = 0?
 YES
 NO Step 6: compute a point (𝑥1 ′, 𝑦1 ′) = [𝑠′]𝐺 + [𝑡]𝑃𝐴
-Step 7: compute 𝑅 = (𝑒 ′ + 𝑥1 ′) mod 𝑛
-𝑅 = 𝑟′?
-NO
-YES Verification succeeded
-Verification failed
+Step 7: compute 𝑅 = (𝑒 ′ + 𝑥1 ′) mod 𝑛 NO 𝑅 = 𝑟′? YES Verification succeeds
+Verification fails
 Figure 2: Digital signature verification algorithm process
-Annex A (informative) Examples of digital signature and verification A.1 General requirements This annex adopts the cryptographic hash function which is specified in the GM/T 0004‒2012 Cryptographic Hash Algorithm SM3, whose input is bit strings of length less than 264 , and output is a hash values of length 256 bits, denoted by 𝐻256 (⋅). In this annex, for all values represented in hexadecimal form, the left is the most significant side and the right is the least significant side. In this annex, all messages are denoted as ASCII encoding. Suppose user A’s identity is ALICE123@YAHOO.COM. Its ASCII encoding 𝐼𝐷𝐴 is 414C 49434531 32334059 41484F4F 2E434F4D. 𝐸𝑁𝑇𝐿𝐴 = 0090.
-A.2 Digital signature of elliptic curves over 𝑭𝒑 The elliptic curve equation is: 𝑦 2 = 𝑥 3 + 𝑎𝑥 + 𝑏 Example 1: 𝐹𝑝 − 256 prime 𝑝: 8542D69E 4C044F18 E8B92435 BF6FF7DE 45728391 5C45517D 722EDB8B 08F1DFC3 coefficient 𝑎 : 787968B4 FA32C3FD 2417842E 73BBFEFF 2F3C848B 6831D7E0 EC65228B 3937E498 coefficient 𝑏 : 63E4C6D3 B23B0C84 9CF84241 484BFE48 F61D59A5 B16BA06E 6E12D1DA 27C5249A base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) whose order is 𝑛 coordinate 𝑥𝐺 : 421DEBD6 1B62EAB6 746434EB C3CC315E 32220B3B ADD50BDC 4C4E6C14 7FEDD43D coordinate 𝑦𝐺 : 0680512B CBB42C07 D47349D2 153B70C4 E5D7FDFC BFA36EA1 A85841B9 E46E09A2 order 𝑛: 8542D69E 4C044F18 E8B92435 BF6FF7DD 29772063 0485628D 5AE74EE7 C32E79B7 message to be signed 𝑀: message digest private key 𝑑𝐴 :128B2FA8 BD433C6C 068C8D80 3DFF7979 2A519A55 171B1B65 0C23661D 15897263 public key 𝑃𝐴 = (𝑥𝐴 , 𝑦𝐴 ): coordinate 𝑥𝐴 : 0AE4C779 8AA0F119 471BEE11 825BE462 02BB79E2 A5844495
-E97C04FF 4DF2548A coordinate 𝑦𝐴 : 7C0240F8 8F1CD4E1 6352A73C 17B7F16F 07353E53 A176D684 A9FE0C6B B798E857 hash value 𝑍𝐴 = 𝐻256 (𝐸𝑁𝑇𝐿𝐴 ∥ 𝐼𝐷𝐴 ∥ 𝑎 ∥ 𝑏 ∥ 𝑥𝐺 ∥ 𝑦𝐺 ∥ 𝑥𝐴 ∥ 𝑦𝐴 ) 𝑍𝐴 : F4A38489 E32B45B6 F876E3AC 2168CA39 2362DC8F 23459C1D 1146FC3D BFB7BC9A Intermediate values in the steps of generating signature: ̅ = 𝑍𝐴 ∥ 𝑀: 𝑀 F4A38489 E32B45B6 F876E3AC 2168CA39 2362DC8F 23459C1D 1146FC3D BFB7BC9A 6D657373 61676520 64696765 7374 ̅ ): B524F552 CD82B8B0 28476E00 5C377FB1 cryptographic hash value 𝑒 = 𝐻256 (𝑀 9A87E6FC 682D48BB 5D42E3D9 B9EFFE76 generate random number 𝑘: 6CB28D99 385C175C 94F94E93 4817663F C176D925 DD72B727 260DBAAE 1FB2F96F compute point: (𝑥1 , 𝑦1 ) = [𝑘]𝐺 of the elliptic curve: coordinate 𝑥1 : 110FCDA5 7615705D 5E7B9324 AC4B856D 23E6D918 8B2AE477
+Annex A (informative) Examples of digital signature and verification A.1 General requirements This annex adopts the cryptographic hash function, which is specified in the GM/T 0004 Cryptographic Hash Algorithm SM3, whose input is bit strings of length less than 264 , and output is a hash value of length 256 bits, denoted by 𝐻256 ( ). In this annex, for all values represented in the hexadecimal form, the left is the most significant side, and the right is the least significant side. In this annex, all messages are denoted as ASCII encoding. Suppose user A’s identity is ALICE123@YAHOO.COM. Its ASCII encoding 𝐼𝐷𝐴 is 414C
 
-== CE25D112
-coordinate 𝑦1 : 1C65D68A 4A08601D F24B431E 0CAB4EBE 084772B3 817E8581 1A8510B2 DF7ECA1A compute 𝑟 = (𝑒 + 𝑥1 ) mod 𝑛: 40F1EC59 F793D9F4 9E09DCEF 49130D41 94F79FB1 EED2CAA5 5BACDB49 C4E755D1 (1 + 𝑑𝐴 )−1 : 79BFCF30 52C80DA7 B939E0C6 914A18CB B2D96D85 55256E83 122743A7 D4F5F956 compute
-𝑠 = (1 + 𝑑𝐴 )−1 ⋅ (𝑘 − 𝑟 ⋅ 𝑑𝐴 ) 𝑚𝑜𝑑 𝑛 :
-6FC6DAC3
-2C5D5CF1
-0C77DFB2
-0F7C2EB6 67A45787 2FB09EC5 6327A67E C7DEEBE7 The signature of message 𝑚 is (𝑟, 𝑠): Value 𝑟: 40F1EC59 F793D9F4 9E09DCEF 49130D41 94F79FB1 EED2CAA5 5BACDB49 C4E755D1 Value 𝑠: 6FC6DAC3 2C5D5CF1 0C77DFB2 0F7C2EB6 67A45787 2FB09EC5 6327A67E C7DEEBE7 Verify the related values: ̅ ′ ): B524F552 CD82B8B0 28476E00 5C377FB1 cryptographic hash value 𝑒 ′ = 𝐻256 (𝑀 9A87E6FC 682D48BB 5D42E3D9 B9EFFE76
-compute 𝑡 = (𝑟 ′ + 𝑠 ′ ) mod 𝑛: 2B75F07E D7ECE7CC C1C8986B 991F441A D324D6D6 19FE06DD 63ED32E0 C997C801 compute point (𝑥0′ , 𝑦0′ ) = [𝑠 ′ ]𝐺 of the elliptic curve: coordinate 𝑥0′ : 7DEACE5F D121BC38 5A3C6317 249F413D 28C17291 A60DFD83 B835A453 92D22B0A coordinate 𝑦0′ : 2E49D5E5 279E5FA9 1E71FD8F 693A64A3 C4A94611 15A4FC9D 79F34EDC 8BDDEBD0 ′ ′ compute point (𝑥00 , 𝑦00 ) = [𝑡]𝑃𝐴 of the elliptic curve: ′ coordinate 𝑥00 : 1657FA75 BF2ADCDC 3C1F6CF0 5AB7B45E 04D3ACBE 8E4085CF
-A669CB25 64F17A9F ′ coordinate 𝑦00 : 19F0115F 21E16D2F 5C3A485F 8575A128 BBCDDF80 296A62F6
-AC2EB842 DD058E50 compute point (𝑥1′ , 𝑦1′ ) = [𝑠 ′ ]𝐺 + [𝑡]𝑃𝐴 of the elliptic curve coordinate 𝑥1′ : 110FCDA5 7615705D 5E7B9324 AC4B856D 23E6D918 8B2AE477
-
-== CE25D112
-coordinate 𝑦1′ : 1C65D68A 4A08601D F24B431E 0CAB4EBE 084772B3 817E8581 1A8510B2 DF7ECA1A compute 𝑅 = (𝑒 ′ + 𝑥1′ ) 𝑚𝑜𝑑 𝑛: 40F1EC59 F793D9F4 9E09DCEF 49130D41 94F79FB1 EED2CAA5 5BACDB49 C4E755D1
-A.3 Digital signature of elliptic curves over 𝑭𝟐𝒎 The elliptic curve equation is: 𝑦 2 + 𝑥𝑦 = 𝑥 3 + 𝑎𝑥 2 + 𝑏 Example 2: 𝐹2𝑚 − 257 generator polynomial of the base field: 𝑥 257 + 𝑥 12 + 1 coefficient a : 0 coefficient b : 00 E78BCD09 746C2023 78A7E72B 12BCE002 66B9627E CB0B5A25 367AD1AD 4CC6242B base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) with order 𝑛 coordinate 𝑥𝐺 : 00 CDB9CA7F 1E6B0441 F658343F 4B10297C 0EF9B649 1082400A 62E7A748 5735FADD coordinate 𝑦𝐺 : 01 3DE74DA6 5951C4D7 6DC89220 D5F7777A 611B1C38 BAE260B1 75951DC8 060C2B3E order 𝑛: 7FFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF BC972CF7 E6B6F900 945B3C6A 0CF6161D
-message to be signed 𝑀: message digest private key 𝑑𝐴 : 771EF3DB FF5F1CDC 32B9C572 93047619 1998B2BF 7CB981D7 F5B39202 645F0931 public key 𝑃𝐴 = (𝑥𝐴 , 𝑦𝐴 ): coordinate 𝑥𝐴 : 01 65961645 281A8626 607B917F 657D7E93 82F1EA5C D931F40F 6627F357 542653B2 coordinate 𝑦𝐴 : 01 68652213 0D590FB8 DE635D8F CA715CC6 BF3D05BE F3F75DA5 D5434544 48166612 hash value 𝑍𝐴 = 𝐻256 (𝐸𝑁𝑇𝐿𝐴 ∥ 𝐼𝐷𝐴 ∥ 𝑎 ∥ 𝑏 ∥ 𝑥𝐺 ∥ 𝑦𝐺 ∥ 𝑥𝐴 ∥ 𝑦𝐴 ) 𝑍𝐴 : 26352AF8 2EC19F20 7BBC6F94 74E11E90 CE0F7DDA CE03B27F 801817E8 97A81FD5 Intermediate values in the steps of signature generation: ̅ = 𝑍𝐴 ∥ 𝑀: 𝑀 26352AF8 2EC19F20 7BBC6F94 74E11E90 CE0F7DDA CE03B27F 801817E8 97A81FD5 6D657373 61676520 64696765 7374 ̅ ): AD673CBD A3114171 29A9EAA5 F9AB1AA1 cryptographic hash value 𝑒 = 𝐻256 (𝑀 633AD477 18A84DFD 46C17C6F A0AA3B12 generate random number 𝑘: 36CD79FC 8E24B735 7A8A7B4A 46D454C3 97703D64 98158C60 5399B341 ADA186D6 compute point: (𝑥1 , 𝑦1 ) = [𝑘]𝐺 of the elliptic curve: coordinate 𝑥1 : 00 3FD87D69 47A15F94 25B32EDD 39381ADF D5E71CD4 BB357E3C 6A6E0397 EEA7CD66 coordinate 𝑦1 : 00 80771114 6D73951E 9EB373A6 58214054 B7B56D1D 50B4CD6E B32ED387 A65AA6A2 compute 𝑟 = (𝑒 + 𝑥1 ) mod 𝑛: 6D3FBA26 EAB2A105 4F5D1983 32E33581 7C8AC453 ED26D339 1CD4439D 825BF25B (1 + 𝑑𝐴 )−1 : 73AF2954 F951A9DF F5B4C8F7 119DAA1C 230C9BAD E60568D0 5BC3F432 1E1F4260 Compute
-𝑠 = (1 + 𝑑𝐴 )−1 ⋅ (𝑘 − 𝑟 ⋅ 𝑑𝐴 ) 𝑚𝑜𝑑 𝑛 :
-3124C568
-8D95F0A1
-0252A9BE
-D033BEC8 4439DA38 4621B6D6 FAD77F94 B74A9556 Signature (𝑟, 𝑠) of message M : Value 𝑟: 6D3FBA26 EAB2A105 4F5D1983 32E33581 7C8AC453 ED26D339 1CD4439D 825BF25B
-Value 𝑠: 3124C568 8D95F0A1 0252A9BE D033BEC8 4439DA38 4621B6D6 FAD77F94 B74A9556 Verify the related values: ̅ ′ ): AD673CBD A3114171 29A9EAA5 F9AB1AA1 cryptographic hash value 𝑒 ′ = 𝐻256 (𝑀 633AD477 18A84DFD 46C17C6F A0AA3B12 compute 𝑡 = (𝑟’ + 𝑠’) 𝑚𝑜𝑑 𝑛: 1E647F8F 784891A6 51AFC342 0316F44A 042D7194 4C91910F 835086C8 2CB07194 compute the point on elliptic curve (𝑥0′ , 𝑦0′ ) = [𝑠 ′ ]𝐺: coordinate 𝑥0′ : 00 252CF6B6 3A044FCE 553EAA77 3E1E9264 44E0DAA1 0E4B8873 89D11552 EA6418F7 coordinate 𝑦0′ : 00 776F3C5D B3A0D312 9EAE44E0 21C28667 92E4264B E1BEEBCA 3B8159DC A382653A ′ ′ compute point (𝑥00 , 𝑦00 ) = [𝑡]𝑃𝐴 of the elliptic curve ′ coordinate 𝑥00 : 00 07DA3F04 0EFB9C28 1BE107EC C389F56F E76A680B B5FDEE1D
-D554DC11 EB477C88 ′ coordinate 𝑦00 : 01 7BA2845D C65945C3 D48926C7 0C953A1A F29CE2E1 9A7EEE6B
-E0269FB4 803CA68B compute point (𝑥1′ , 𝑦1′ ) = [𝑠 ′ ]𝐺 + [𝑡]𝑃𝐴 of the elliptic curve coordinate 𝑥1′ : 00 3FD87D69 47A15F94 25B32EDD 39381ADF D5E71CD4 BB357E3C 6A6E0397 EEA7CD66 coordinate 𝑦1′ : 00 80771114 6D73951E 9EB373A6 58214054 B7B56D1D 50B4CD6E B32ED387 A65AA6A2 compute 𝑅 = (𝑒 ′ + 𝑥1′ ) 𝑚𝑜𝑑 𝑛: 6D3FBA26 EAB2A105 4F5D1983 32E33581 7C8AC453 ED26D339 1CD4439D 825BF25B
+== 32334059 41484F4F 2E434F4D. 𝐸
+𝐴 = 0090.
+A.2 Digital signature of elliptic curves over The elliptic curve equation is: 𝑦 2 = 𝑥 3 + 𝑎𝑥 + 𝑏 Example 1: 𝐹𝑝 − 256 prime p: 8542D69E 4C044F18 E8B92435 BF6FF7DE 45728391 5C45517D 722EDB8B 08F1DFC3 coefficient a: 787968B4 FA32C3FD 2417842E 73BBFEFF 2F3C848B 6831D7E0 EC65228B 3937E498 coefficient b: 63E4C6D3 B23B0C84 9CF84241 484BFE48 F61D59A5 B16BA06E 6E12D1DA 27C5249A base point G = (xG , yG ) whose order is n coordinate xG : 421DEBD6 1B62EAB6 746434EB C3CC315E 32220B3B ADD50BDC 4C4E6C14 7FEDD43D coordinate yG : 0680512B CBB42C07 D47349D2 153B70C4 E5D7FDFC BFA36EA1 A85841B9 E46E09A2 order n: 8542D69E 4C044F18 E8B92435 BF6FF7DD 29772063 0485628D 5AE74EE7 C32E79B7 message to be signed M: message digest private key dA :128B2FA8 BD433C6C 068C8D80 3DFF7979 2A519A55 171B1B65 0C23661D 15897263 public key PA = (xA , yA ): coordinate xA : 0AE4C779 8AA0F119 471BEE11 825BE462 02BB79E2 A5844495 E97C04FF 4DF2548A coordinate yA: 7C0240F8 8F1CD4E1 6352A73C 17B7F16F 07353E53 A176D684 A9FE0C6B B798E857
+hash value ZA = H2 (ENTLA ∥ IDA ∥ a ∥ b ∥ xG ∥ yG ∥ xA ∥ yA ) ZA : F4A38489 E32B45B6 F876E3AC 2168CA39 2362DC8F 23459C1D 1146FC3D BFB7BC9A
+Intermediate values in the steps of generating signature: ̅ = ZA ∥ M: M F4A38489 E32B45B6 F876E3AC 2168CA39 2362DC8F 23459C1D 1146FC3D BFB7BC9A 6D657373 61676520 64696765 ̅ ): B524F552 CD82B8B0 28476E00 5C377FB1 9A87E6FC 682D48BB 5D42E3D9 cryptographic hash value e = H2 (M B9EFFE76 generate random number k: 6CB28D99 385C175C 94F94E93 4817663F C176D925 DD72B727 260DBAAE 1FB2F96F compute point: (x1 , y1 ) = [k]G of the elliptic curve: coordinate x1 : 110FCDA5 7615705D 5E7B9324 AC4B856D 23E6D918 8B2AE477 59514657 CE25D112 coordinate y1: 1C65D68A 4A08601D F24B431E 0CAB4EBE 084772B3 817E8581 1A8510B2 DF7ECA1A compute r = (e + x1 ) mod n: 40F1EC59 F793D9F4 9E09DCEF 49130D41 94F79FB1 EED2CAA5 5BACDB49 C4E755D1 (1 + dA )−1 : 79BFCF30 52C80DA7 B939E0C6 914A18CB B2D96D85 55256E83 122743A7 D4F5F956 compute s = (1 + dA )−1 ⋅ (k − r ⋅ dA ) mod n: 6FC6DAC3 2C5D5CF1 0C77DFB2 0F7C2EB6 67A45787 2FB09EC5 6327A67E C7DEEBE7 The signature of message m is (r, s): Value r: 40F1EC59 F793D9F4 9E09DCEF 49130D41 94F79FB1 EED2CAA5 5BACDB49 C4E755D1 Value s: 6FC6DAC3 2C5D5CF1 0C77DFB2 0F7C2EB6 67A45787 2FB09EC5 6327A67E C7DEEBE7
+Verify the related values: ̅ ′ ): B524F552 CD82B8B0 28476E00 5C377FB1 9A87E6FC 682D48BB 5D42E3D9 cryptographic hash value e′ = H2 (M B9EFFE76 compute t = (r ′ + s ′ ) mod n: 2B75F07E D7ECE7CC C1C8986B 991F441A D324D6D6 19FE06DD 63ED32E0 C997C801 compute point (x0′ , y0′ ) = [s ′ ]G of the elliptic curve: coordinate x0′ : 7DEACE5F D121BC38 5A3C6317 249F413D 28C17291 A60DFD83 B835A453 92D22B0A coordinate y0′ : 2E49D5E5 279E5FA9 1E71FD8F 693A64A3 C4A94611 15A4FC9D 79F34EDC 8BDDEBD0 ′ ′ compute point (x00 , y00 ) = [t]PA of the elliptic curve: ′ coordinate x00 : 1657FA75 BF2ADCDC 3C1F6CF0 5AB7B45E 04D3ACBE 8E4085CF A669CB25 64F17A9F ′ coordinate y00 : 19F0115F 21E16D2F 5C3A485F 8575A128 BBCDDF80 296A62F6 AC2EB842 DD058E50
+compute point (x1′ , y1′ ) = [s ′ ]G + [t]PA of the elliptic curve coordinate x1′ : 110FCDA5 7615705D 5E7B9324 AC4B856D 23E6D918 8B2AE477 59514657 CE25D112
+coordinate y1′: 1C65D68A 4A08601D F24B431E 0CAB4EBE 084772B3 817E8581 1A8510B2 DF7ECA1A compute R = (e′ + x1′ ) mod n: 40F1EC59 F793D9F4 9E09DCEF 49130D41 94F79FB1 EED2CAA5 5BACDB49 C4E755D1
+A.3 Digital signature of elliptic curves over The elliptic curve equation is: 𝑦 2 + 𝑥𝑦 = 𝑥 3 + 𝑎𝑥 2 + 𝑏 Example 2: 𝐹2𝑚 − 257 generator polynomial of the base field: 𝑥257 + 𝑥12 + 1 coefficient 𝑎 : 0 coefficient 𝑏 : 00 E78BCD09 746C2023 78A7E72B 12BCE002 66B9627E CB0B5A25 367AD1AD 4CC6242B base point 𝐺 = (𝑥𝐺 , 𝑦𝐺 ) with order 𝑛 coordinate 𝑥𝐺 : 00 CDB9CA7F 1E6B0441 F658343F 4B10297C 0EF9B649 1082400A 62E7A748 5735FADD coordinate 𝑦𝐺 : 01 3DE74DA6 5951C4D7 6DC89220 D5F7777A 611B1C38 BAE260B1 75951DC8 060C2B3E order 𝑛: 7FFFFFFF FFFFFFFF FFFFFFFF FFFFFFFF BC972CF7 E6B6F900 945B3C6A 0CF6161D message to be signed 𝑀: message digest private key 𝑑𝐴: 771EF3DB FF5F1CDC 32B9C572 93047619 1998B2BF 7CB981D7 F5B39202 645F0931 public key 𝑃𝐴 = (𝑥𝐴 , 𝑦𝐴 ): coordinate 𝑥𝐴: 01 65961645 281A8626 607B917F 657D7E93 82F1EA5C D931F40F 6627F357 542653B2 coordinate 𝑦𝐴 : 01 68652213 0D590FB8 DE635D8F CA715CC6 BF3D05BE F3F75DA5 D5434544 48166612 hash value 𝑍𝐴 = 𝐻256 (𝐸
+𝐴
+∥ 𝐼𝐷𝐴 ∥ 𝑎 ∥ 𝑏 ∥ 𝑥𝐺 ∥ 𝑦𝐺 ∥ 𝑥𝐴 ∥ 𝑦𝐴 )
+𝑍𝐴: 26352AF8 2EC19F20 7BBC6F94 74E11E90 CE0F7DDA CE03B27F 801817E8 97A81FD5
+Intermediate values in the steps of signature generation: ̅ 𝑀 = 𝑍𝐴 ∥ 𝑀: 26352AF8 2EC19F20 7BBC6F94 74E11E90 CE0F7DDA CE03B27F 801817E8 97A81FD5 6D657373 61676520 64696765 7374 ̅ ): AD673CBD A3114171 29A9EAA5 F9AB1AA1 633AD477 18A84DFD 46C17C6F cryptographic hash value 𝑒 = 𝐻256 (𝑀 A0AA3B12 generate random number 𝑘: 36CD79FC 8E24B735 7A8A7B4A 46D454C3 97703D64 98158C60 5399B341 ADA186D6 compute point: (𝑥1 , 𝑦1 ) = [𝑘]𝐺 of the elliptic curve: coordinate 𝑥1 : 00 3FD87D69 47A15F94 25B32EDD 39381ADF D5E71CD4 BB357E3C 6A6E0397 EEA7CD66 coordinate 𝑦1 : 00 80771114 6D73951E 9EB373A6 58214054 B7B56D1D 50B4CD6E B32ED387 A65AA6A2 compute 𝑟 = (𝑒 + 𝑥1 ) mod 𝑛: 6D3FBA26 EAB2A105 4F5D1983 32E33581 7C8AC453 ED26D339 1CD4439D 825BF25B
+(1 + 𝑑𝐴 )−1 : 73AF2954 F951A9DF F5B4C8F7 119DAA1C 230C9BAD E60568D0 5BC3F432 1E1F4260 Compute 𝑠 = (1 + 𝑑𝐴 )−1 ⋅ (𝑘 − 𝑟 ⋅ 𝑑𝐴 ) 𝑚𝑜𝑑 𝑛 : 3124C568 8D95F0A1 0252A9BE D033BEC8 4439DA38 4621B6D6 FAD77F94 B74A9556 Signature (𝑟, 𝑠) of message M: Value 𝑟: 6D3FBA26 EAB2A105 4F5D1983 32E33581 7C8AC453 ED26D339 1CD4439D 825BF25B Value 𝑠: 3124C568 8D95F0A1 0252A9BE D033BEC8 4439DA38 4621B6D6 FAD77F94 B74A9556
+Verify the related values: ′
+̅ ) : AD673CBD A3114171 29A9EAA5 F9AB1AA1 633AD477 18A84DFD cryptographic hash value 𝑒′ = 𝐻256 (𝑀 46C17C6F A0AA3B12 compute 𝑡 = (𝑟’ + 𝑠’)𝑚𝑜𝑑 𝑛: 1E647F8F 784891A6 51AFC342 0316F44A 042D7194 4C91910F 835086C8 2CB07194 ′
+compute the point on elliptic curve (𝑥′ , 𝑦0 ) = *𝑠′ + 𝐺: ′
+coordinate 𝑥0 : 00 252CF6B6 3A044FCE 553EAA77 3E1E9264 44E0DAA1 0E4B8873 89D11552 EA6418F7 ′
+coordinate 𝑦0 : 00 776F3C5D B3A0D312 9EAE44E0 21C28667 92E4264B E1BEEBCA 3B8159DC A382653A ′
+compute point (𝑥′ , 𝑦 ) = [𝑡]𝑃𝐴 of the elliptic curve 00 00 ′
+coordinate 𝑥00 : 00 07DA3F04 0EFB9C28 1BE107EC C389F56F E76A680B B5FDEE1D D554DC11 EB477C88 ′
+coordinate 𝑦00 : 01 7BA2845D C65945C3 D48926C7 0C953A1A F29CE2E1 9A7EEE6B E0269FB4 803CA68B ′
+′
+compute point (𝑥1 , 𝑦1 ) = *𝑠′ + 𝐺 + [𝑡]𝑃𝐴 of the elliptic curve ′
+coordinate 𝑥1 : 00 3FD87D69 47A15F94 25B32EDD 39381ADF D5E71CD4 BB357E3C 6A6E0397 EEA7CD66 ′
+coordinate 𝑦1 : 00 80771114 6D73951E 9EB373A6 58214054 B7B56D1D 50B4CD6E B32ED387 A65AA6A2 ′
+compute 𝑅 = (𝑒′ + 𝑥1 ) 𝑚𝑜𝑑 𝑛 : 6D3FBA26 EAB2A105 4F5D1983 32E33581 7C8AC453 ED26D339 1CD4439D 825BF25B
+──────────

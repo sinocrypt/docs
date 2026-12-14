@@ -1,0 +1,322 @@
+= GM/T 0001.3—2012 祖冲之序列密码算法 第3部分：基于祖冲之算法的完整性算法
+:docnumber: 0001.3
+:edition: 1
+:copyright-year: 2012
+:language: zh
+:script: Hans
+:title-main-zh: 祖冲之序列密码算法 第3部分：基于祖冲之算法的完整性算法
+:title-main-en: ZUC Stream Cipher Algorithm — Part 3: Integrity Algorithm
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+////
+封面元数据（封面不作为正文转录）：
+
+  ICS 35.040
+  L 80
+  备案号：35824—2012
+  中华人民共和国密码行业标准
+  GM/T 0001.3—2012
+
+  标题：祖冲之序列密码算法
+        第3部分：基于祖冲之算法的完整性算法
+  英文：ZUC stream cipher algorithm—
+        Part 3: The ZUC-based integrity algorithm
+  发布：2012-03-21 发布    2012-03-21 实施
+  发布机构：国家密码管理局 发布
+
+目次（第2页）结构：前言；1 范围；2 规范性引用文件；3 术语和约定；4 符号和缩略语；
+5 算法描述（5.1 算法输入与输出、5.2 算法工作流程）；附录 A（资料性附录）算法计算实例；
+参考文献。
+////
+
+== 前言
+
+GM/T 0001《祖冲之序列密码算法》包括三部分：
+
+第1部分：算法描述；
+
+第2部分：基于祖冲之算法的机密性算法；
+
+第3部分：基于祖冲之算法的完整性算法。
+
+本部分为GM/T 0001的第3部分。
+
+GM/T 0001的本部分依据GB/T 1.1 2009给出的规则起草。
+
+本部分内容同3GPP LTE机密性和完整性算法标准128-EIA3规范（ETSI/SAGE TS 35.221）保持一致性。
+
+请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别这些专利的责任。
+
+本部分附录A为资料性附录。
+
+本部分由国家密码管理局提出并归口。
+
+本部分起草单位：中国科学院软件研究所、中国科学院数据与通信保护研究教育中心。
+
+本部分主要起草人：冯登国、林东岱、冯秀涛、周春芳。
+
+== 范围
+
+GM/T 0001的本部分描述了基于祖冲之算法的完整性算法。该完整性算法可适用于3GPP LTE通信中消息的完整性保护。本部分可用于指导基于祖冲之算法的完整性算法相关产品的研制、检测和使用。
+
+== 规范性引用文件
+
+下列文件对于本文件的应用是必不可少的。凡是注日期的引用文件，仅注日期的版本适用于本文件。凡是不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。
+
+GM/T 0001.1 2012 祖冲之序列密码算法 第1部分：算法描述
+
+== 术语和约定
+
+以下术语和约定适用于本文件。
+
+=== 比特 bit
+
+二进制字符0和1称之为比特。
+
+=== 字节 byte
+
+由8个比特组成的比特串称之为字节。
+
+=== 字 word
+
+由2个以上（包含2个）比特组成的比特串称之为字。
+
+本部分主要使用31比特字和32比特字。
+
+=== 字表示 word representation
+
+本部分字默认采用十进制表示。当字采用其他进制表示时，总是在字的表示之前或之后添加指示符。例如，前缀0x指示该字采用十六进制表示，后缀下标2指示该字采用二进制表示。
+
+=== 高低位次序 bit ordering
+
+本部分规定字的最高位总是位于字表示中的最左边，最低位总是位于字表示中的最右边。
+
+== 符号和缩略语
+
+=== 符号
+
+下列符号适用于本部分。
+
+⊕　　异或运算
+
+a ‖ b　　字符串连接符
+
+⌈x⌉　　不小于x的最小整数
+
+≪k　　左移k位
+
+=== 缩略语
+
+下列缩略语适用于本部分。
+
+IK　　基于祖冲之算法的完整性算法密钥
+
+KEY　　祖冲之算法的初始密钥
+
+IV　　祖冲之算法的初始向量
+
+MAC　　消息认证码
+
+== 算法描述
+
+=== 算法输入与输出
+
+本算法的输入参数见表1，输出参数见表2。
+
+表1 输入参数表
+
+|===
+| 输入参数 | 比特长度 | 含义
+
+| COUNT | 32 | 计数器
+| BEARER | 5 | 承载层标识
+| DIRECTION | 1 | 传输方向标识
+| IK | 128 | 完整性密钥
+| LENGTH | 32 | 输入消息的比特长度
+| M | LENGTH | 输入消息流
+|===
+
+表2 输出参数表
+
+|===
+| 输出参数 | 比特长度 | 含义
+
+| MAC | 32 | 消息认证码
+|===
+
+=== 算法工作流程
+
+==== 初始化
+
+本算法的初始化主要是指根据完整性密钥IK和其他输入参数（见5.1的表1）构造祖冲之算法的初始密钥KEY和初始向量IV。
+
+记完整性密钥
+
+IK = IK[0] ‖ IK[1] ‖ IK[2] ‖ … ‖ IK[15]
+
+和祖冲之算法的初始化密钥
+
+KEY = KEY[0] ‖ KEY[1] ‖ KEY[2] ‖ … ‖ KEY[15]，
+
+其中IK[i]，KEY[i]（0≤i≤15）都是8比特的字节。则有：
+
+KEY[i] = IK[i]，i = 0, 1, 2, …, 15。
+
+记计数器
+
+COUNT = COUNT[0] ‖ COUNT[1] ‖ COUNT[2] ‖ COUNT[3]，
+
+其中COUNT[i]为8比特的字节，i = 0, 1, 2, 3。设祖冲之算法的初始向量IV为
+
+IV = IV[0] ‖ IV[1] ‖ IV[2] ‖ … ‖ IV[15]，
+
+其中IV[i]（0≤i≤15）为8比特的字节。则有：
+
+----
+IV[0] = COUNT[0]，IV[1] = COUNT[1]，
+IV[2] = COUNT[2]，IV[3] = COUNT[3]，
+IV[4] = BEARER ‖ 000，IV[5] = 00000000，
+IV[6] = 00000000，IV[7] = 0000000a，
+IV[8] = IV[0] ⊕ (DIRECTION ≪ 7)，IV[9] = IV[1]，
+IV[10] = IV[2]，IV[11] = IV[3]，
+IV[12] = IV[4]，IV[13] = IV[5]，
+IV[14] = IV[6] ⊕ (DIRECTION ≪ 7)，IV[15] = IV[7]。
+----
+
+==== 产生密钥流
+
+利用5.2.1生成的初始密钥KEY和初始向量IV，祖冲之算法产生L个字的密钥流。将生成的密钥流用比特串表示为k[0]，k[1]，…，k[32×L-1]，其中k[0]为祖冲之算法生成的第一个密钥字的最高位比特，k[31]为最低位比特，其他依此类推。为了计算LENGTH比特消息的MAC值，L的取值为L = ⌈LENGTH/32⌉ + 2。
+
+对于i = 0, 1, 2, …, 32×(L-1)，令
+
+k_i = k[i] ‖ k[i+1] ‖ … ‖ k[i+31]，
+
+则k_i为32比特字。
+
+==== 计算 MAC
+
+设T为32比特字变量，置T = 0。
+
+对i = 0, 1, …, LENGTH-1，如果M[i] = 1，那么
+
+T = T ⊕ k_i。
+
+计算
+
+T = T ⊕ k_LENGTH。
+
+最后计算
+
+MAC = T ⊕ k_32×(L-1)。
+
+== 附录 A（资料性附录）算法计算实例
+
+以下为本算法的计算实例。数据采用16进制表示。
+
+第一组实例：
+
+----
+IK        = 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+COUNT     = 0
+BEARER    = 0
+DIRECTION = 0
+LENGTH    = 1
+M：00000000
+MAC：c8a9595e
+----
+
+第二组实例：
+
+----
+IK        = c9 e6 ce c4 60 7c 72 db 00 0a e4 a8 83 85 ab 0a
+COUNT     = a94059aa
+BEARER    = a
+DIRECTION = 1
+LENGTH    = 241
+M：
+983b41d4 7d780c9e 1ad11d7e b70391b1 de0b35da 2dc62f83 e7b78d63 06ca0ea0 7e941b3b
+e913a4d9 fcb170e2 217fecd9 7f9f08ad b16e5d7d 21e569d2 80ed775c ebde3640 93c53881
+00000000
+MAC：4ae81f0b
+----
+
+第三组实例：
+
+----
+IK        = 6b 8b 08 ce 79 e0 b5 98 2d 6d 12 9c a9 f2 20 eb
+COUNT     = 561eb2dd
+BEARER    = 1c
+DIRECTION = 0
+LENGTH    = 1626
+M：
+5bad7247 10ba1e56 d5a515f8 d40d5c08 8780be8c 8de07b69 92432018 e08ed96a 5734a83b
+ad8a575d 3a111624 85045cc7 7c923571 d305b34e 454a77c1 6e72936b f016ae15 74991084
+3b5d55ca a6dbeab6 97d25b73 e41b8075 dce7954b 8c044f66 1d4485a5 43dd7860 6e0419e8
+059859d3 cb2b67ce 0977603f 811f839e 33185954 4cfbac8d 01ef1a4c 8510fb54 7d6b06c6
+11e9d411 be6107cf a45e06aa b360182b 28dc1ebe 67fbe09b 0516f9a5 b02a1ba8 4bb5018e
+2e89e19b d8125930 d178682f 3862dc51 b656f04e 720c47c5 ce61ad70 d94b9b22 55fbeed0
+6549fc99 18c5d399 47ed5efd 18eddef1 13259e7b 0ed0a76b fd6c63c8 121375c7 9b8fc61d
+85976aa6 d46b4a23 39d8ae51 47f6801b e70f978b 38ef1d7b 21f866a2 2554e193 a94e98a6
+8b74b42b bb2b3b15 f09a1d59 887c9ab6 8459b717 8d5b7b67 7c6b46bf 416a4ca2 161cf1085
+0128f8bd af5c8d49 096afa41 a8b54885 565ed838 a9501ee5 11e3b0a4 f6fb71e5 4dfd169a
+82cecc72 66c850e6 7cbef0ba 96015214 060e71eb 172a75fc 1486835c bee55344 65b055c9
+6a72e410 52241823 25d83041 4b40214d aa8091d3 e0fb010e c15c5de9 0850973b d11e423b
+e148a237 5b7a0c91 34d44b76 05b803d7 43a86a90 399e4ef3 96d3a120 0a1623d9 507962e8
+e5beeed3 da2bb317 237664ac 7a292823 900bc635 03b29e80 665b6067 bf8e1716 ac25beba
+350deb62 a99fe031 85eb4f69 937ecd38 7941fda5 44ba67db 09117749 38b01827 bce59e32
+b3f773a9 42859e40 03398b1f 6bba47b5 7417989a 1d10b2df f98ecdbf 30d65874 64d24878
+cd00c0ca cc8a1a0c 6783a279 79c11b41 db1de3d5 038afaf4 615c682c 3748d8c3 a9ec54c6
+a871275f 16985101 8ef49093 8f9ab6e1 34c2c1df 4841cba8 8e0cf2b6 0bbc8e6a dc671109
+b81981ec 11bb7e5c 531aca50 a56a8a3b 6de59862 d61fa113 d9cd9578 08f08571 d9afbb79
+2af27116 cc6dbb84 c7ec36e3 6be1ed30 8164c31c 7c0afc54 1c000000
+MAC：0ea12792
+----
+
+== 参考文献
+
+[1] ETSI/SAGE TS 35.221. Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 1: 128-EEA3 and 128-EIA3 Specification.
+
+[2] ETSI/SAGE TS 35.222. Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 2: ZUC Specification.
+
+[3] ETSI/SAGE TS 35.223. Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 3: Implementers Test Data.
+
+[4] ETSI/SAGE TR 35.924. Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 4: Design and Evaluation Report.
+
+////
+封底（不作为正文转录）：
+
+  中华人民共和国密码行业标准
+  祖冲之序列密码算法
+  第3部分：基于祖冲之算法的完整性算法
+  GM/T 0001.3—2012
+  中国标准出版社出版发行
+  北京市朝阳区和平里西街甲2号（100013）
+  北京市西城区三里河北街16号（100045）
+  网址 www.spc.net.cn
+  总编室：(010)64275323  发行中心：(010)51780235
+  读者服务部：(010)68523946
+  中国标准出版社秦皇岛印刷厂印刷
+  各地新华书店经销
+  开本 880×1230 1/16  印张 0.75  字数 14千字
+  2012年8月第一版  2012年8月第一次印刷
+  书号：155066·2-23746  定价 16.00元
+  如有印装差错 由本社发行中心调换
+  版权专有 侵权必究
+  举报电话：(010)68510107
+////
