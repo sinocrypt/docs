@@ -1,0 +1,848 @@
+= GM/T 0033—2023 时间戳接口规范
+:docnumber: 0033
+:edition: 1
+:copyright-year: 2023
+:language: zh
+:script: Hans
+:title-main-zh: 时间戳接口规范
+:title-main-en: gmt-0033-2023
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== 前言
+
+本文件按照GB/T 1.1—2020《标准化工作导则　第1部分：标准化文件的结构和起草规则》的规定起草。
+
+本文件代替GM/T 0033—2014《时间戳接口规范》，与GM/T 0033—2014相比，除结构调整和编辑性改动外，主要技术变化如下：
+
+a) 增加了规范性引用文件GM/T 0054（见7.1）、GM/T 0081（见7.2）、GM/Z 4001（见第3章）、RFC 5035（见7.1）、RFC 6211（见7.1），删除了规范性引用文件GM/T 0006（见2014年版的5.1）、RFC 3066（见2014年版的7.2），将规范性引用文件GM/T 0010更改为GB/T 35275（见7.1、2014年版的7.2），将规范性引用文件RFC 3369更改为GB/T 31503（见7.2、2014年版的7.2）；
+
+b) 删除了术语“证书认证机构”（见2014年版的3.1）、“密码杂凑算法”（见2014年版的3.2）、“数字签名”（见2014年版的3.3）、“SM2算法”（见2014年版的3.4）、“时间戳”（见2014年版的3.5）、“时间戳系统”（见2014年版的3.6）；
+
+c) 增加了缩略语“TSA”“HTTPS”（见第4章、2014年版的第4章）；
+
+d) 更改了附录（见6.1、2014年版的6.1）；
+
+e) 更改了时间戳请求文件中的杂凑算法标识的定义，增加了时间戳响应中对算法保护域的要求（见7.1、7.2、2014年版的7.1、7.2）；
+
+f) 更改了8.4的名称，由“HTTP方式”改为“HTTPS/HTTP方式”（见8.4、2014年版的8.4）；
+
+g) 增加了“获取时间戳响应信息”函数STF_GetTSStatus（见9.7）；
+
+h) 更改了STP_CreateTSRequest、STP_CreateTSResponse和STP_VerifyTSValidity的参数，以支持更多的时间戳请求的扩展（见9.4、9.5、9.6、2014年版的9.4、9.5、9.6）；
+
+i) 增加了时间戳错误码STP_TS_ITEM_NOT_EXIST的定义（见附录A）。
+
+请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别专利的责任。
+
+本文件由密码行业标准化技术委员会提出并归口。
+
+本文件起草单位：上海市数字证书认证中心有限公司、北京数字认证股份有限公司、格尔软件股份有限公司、长春吉大正元信息技术股份有限公司、北京海泰方圆科技股份有限公司、无锡江南信息安全工程技术中心、中电网科网络安全技术有限公司、兴唐通信科技股份有限公司、上海隐东网络信息有限公司、万达信息股份有限公司、飞天诚信科技股份有限公司、北京华大智宝电子系统有限公司、北京宏智能科技有限公司、山东得安信息技术有限公司、国家信息安全工程技术研究中心、国家密码管理局商用密码检测中心、三未信安科技股份有限公司。
+
+本文件主要起草人：刘平、刘礼、程久强、李述胜、谭武征、赵丽丽、柳增寿、徐强、李元正、王妮娜、夏东山、李海杰、任华杰、陈跃、胡俊义、孔凡玉、袁峰、李志伟、冯晔、王玉林、岑晓恩、李沁芸、郝波、许冰欣、王朝飞、胡伯良、李国安、施伟平。
+
+本文件及其所代替文件的历次版本发布情况为：
+
+——2014年首次发布为GM/T 0033—2014；
+
+——本次为第一次修订。
+
+== 范围
+
+本文件规定了时间戳服务接口的请求和响应消息的格式、传输方式和时间戳服务接口函数。
+
+本文件适用于基于公钥密码应用技术体系框架内的时间戳服务相关产品的研制。
+
+== 规范性引用文件
+
+下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中，注日期的引用文件，仅该日期对应的版本适用于本文件；不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。
+
+GB/T 20520 信息安全技术 公钥基础设施 时间戳规范 +
+GB/T 31503 信息安全技术 电子文件密码应用格式规范 +
+GB/T 35275 信息安全技术 SM2密码算法加密签名消息语法规范 +
+GM/T 0019 通用密码服务接口规范 +
+GM/T 0028 密码模块安全技术要求 +
+GM/T 0081 SM9密码算法加密签名消息语法规范 +
+GM/Z 4001 密码术语 +
+RFC 3161 Internet X.509公钥基础设施时间戳协议（TSP）[Internet X.509 Public Key Infrastructure Time-Stamp Protocol (TSP)] +
+RFC 5035 增强安全服务（ESS）更新：添加CertID算法支持[Enhanced Security Services (ESS) Update: Adding CertID Algorithm Agilily] +
+RFC 6211 加密消息语法（CMS）算法标识符保护属性[Cryptographic Message Syntax (CMS) Algorithm Identifier Protection Attribute]
+
+== 术语和定义
+
+GM/Z 4001界定的以及下列术语和定义适用于本文件。
+
+3.1
+
+时间戳服务　time stamp service
+
+时间戳系统给用户提供的颁发时间戳的服务。
+
+注：由用户提供文件，时间戳系统给此文件签发时间戳。
+
+== 缩略语
+
+下列缩略语适用于本文件。
+
+DER　可区分编码规则（Distinguished Encoding Rules） +
+HTTP　超文本传输协议（HyperText Transfer Protocol） +
+HTTPS　基于安全套接层的超文本传输协议（HyperText Transfer Protocol over Secure Sockets Layer） +
+MIME　多用途网络邮件扩充协议（Multipurpose Internet Mail Extension） +
+PKI　公钥基础设施（Public Key Infrastructure） +
+SOAP　简单对象访问协议（Simple Object Access Protocol） +
+TSA　时间戳机构（Time Stamp Authority）
+
+== 标识和常量
+
+=== 标识定义
+
+使用到的一般常量、标识按照GB/T 20520中的定义。
+
+=== 密码服务接口
+
+调用的密码服务接口应符合GM/T 0019。
+
+=== 时间戳服务接口常量定义
+
+时间戳服务接口的常量定义见表1。
+
+.表1 时间戳服务接口的常量定义
+|===
+|宏描述 |预定义值 |说明
+
+|STF_TIME_OF_STAMP
+|0x00000001
+|签发时间
+
+|STF_CN_OF_TSSIGNER
+|0x00000002
+|签发者的通用名
+
+|STF_ORIGINAL_DATA_HASH
+|0x00000003
+|生成时间戳请求时使用的原始消息的Hash值
+
+|STF_CERT_OF_TSSERVER
+|0x00000004
+|时间戳服务器的证书
+
+|STF_CERTCHAIN_OF_TSSERVER
+|0x00000005
+|时间戳服务器的证书链
+
+|STF_SOURCE_OF_TIME
+|0x00000006
+|时间源的来源
+
+|STF_TIME_PRECISION
+|0x00000007
+|时间精度
+
+|STF_RESPONSE_TYPE
+|0x00000008
+|响应方式
+
+|STF_SUBJECT_COUNTRY_OF_TSSIGNER
+|0x00000009
+|签发者国家
+
+|STF_SUBJECT_ORGANIZATION_OF_TSSIGNER
+|0x0000000A
+|签发者组织
+
+|STF_SUBJECT_CITY_OF_TSSIGNER
+|0x0000000B
+|签发者城市
+
+|STF_SUBJECT_EMAIL_OF_TSSIGNER
+|0x0000000C
+|签发者联系用电子信箱
+
+|STF_POLICY_OF_TSA
+|0x0000000D
+|TSA策略标识
+
+|STF_NONCE
+|0x0000000E
+|随机数
+
+|STF_EXTENSIONS
+|0x0000000F
+|时间戳请求/响应中的扩展域
+
+|STF_CERTSN_OF_TSSERVER
+|0x00000010
+|时间戳服务器证书序列号
+
+|
+|0x00000011—0x000000FF
+|为其他标识保留
+
+|===
+
+== 时间戳服务描述
+
+=== 时间戳服务接口在公钥密码应用技术体系框架中的位置
+
+本文件规定的时间戳服务接口在上层应用和典型密码应用支撑层之间及典型密码应用支撑层与基础设施安全支撑平台之间提供了时间戳请求和响应的生成、解析、验证接口的定义。
+
+时间戳服务接口在公钥密码应用技术体系框架中的位置如图1所示。
+
+[FIGURE] 图1 时间戳服务接口在公钥密码应用技术体系框架中的位置
+
+=== 时间戳服务接口的逻辑结构
+
+时间戳服务接口位于应用层和通用密码服务接口层之间，应用通过调用时间戳服务接口获取时间戳服务；时间戳服务接口通过通用密码层提供的相应密码服务接口获取签发时间戳所需要的密钥和密码运算能力。
+
+时间戳服务接口的逻辑结构如图2所示。
+
+[FIGURE] 图2 时间戳服务接口逻辑结构
+
+== 时间戳的请求和响应格式
+
+=== 请求格式
+
+定义时间戳请求的ASN.1数据格式如下：
+
+----
+TimeStampReq ::= SEQUENCE {
+    version         INTEGER { v2(2) },
+    messageImprint  MessageImprint,
+    reqPolicy       TSAPolicyId         OPTIONAL,
+    nonce           INTEGER             OPTIONAL,
+    certReq         BOOLEAN             DEFAULT FALSE,
+    extensions      [0] IMPLICIT Extension  OPTIONAL
+}
+----
+
+其中：
+
+——version域表示时间戳申请消息格式的版本号。
+
+——messageImprint域应包含需要加盖时间戳的数据的摘要值。该摘要值的类型是OctetString，长度是具体密码杂凑算法的结果长度。具体格式为：
+
+----
+MessageImprint ::= SEQUENCE {
+    hashAlgorithm   AlgorithmIdentifier,
+    hashedMessage   OCTET STRING
+}
+----
+
+在hashAlgorithm域中表示的算法应使用GM/T 0028中的算法，并在返回消息中设置“badAlg”的pkiStatusInfo结构。
+
+——reqPolicy域表示安全策略。安全策略由TSA提供，用户可选择需要的安全策略设置该域。reqPolicy的类型是TSAPolicyId。TSAPolicyId按照RFC 3161中的定义。
+
+——nonce域是一个随机数，用于在没有可靠的本地时钟的情况下检验响应消息的合法性并防止重放攻击。
+
+——certReq域用于请求TSA公钥证书。如果为true，则TSA应在响应消息中给出其公钥签名证书。SignerInfo及Attribute结构按照GB/T 35275中的定义，在时间戳响应消息中包含SignerInfo结构，SignedInfo结构中包含多个被签名的Attribute结构，其中应存在一项Attribute结构，其值类型为CMSAlgorithmProtection，CMSAlgorithmProtection按照RFC 6211中的定义。当certReq值为true时，应存在一项Attribute结构，其值类型为SigningCertificateV2。SigningCertificateV2按照RFC 5035中的定义。TSA的公钥签名证书应由响应消息中SigningCertificateV2部分包含的ESSCertIDv2域唯一确定。ESSCertIDv2按照RFC 5035中的定义。TSA的公钥签名证书存放在响应消息中SignedData部分的Certificates域中。
+
+——extensions为扩展，用于为申请消息添加额外信息。对于其中任何一个扩展，无论其是否为关键扩展，当它在请求消息中出现且又无法被TSA识别时，TSA应不为该请求生成时间戳，并且返回一个失败消息（unacceptedExtension）。
+
+时间戳请求消息不必给出请求方的身份标识。如果TSA需要鉴别请求方的身份，应对请求方进行身份鉴别，采用何种身份鉴别机制不在本文件中规定。
+
+=== 响应格式
+
+TSA在收到申请消息后，应返回响应消息。
+
+定义时间戳响应消息的ASN.1数据格式如下：
+
+----
+TimeStampResp ::= SEQUENCE {
+    status          PKIStatusInfo,
+    timeStampToken  TimeStampToken    OPTIONAL
+}
+----
+
+其中：
+
+----
+PKIStatusInfo ::= SEQUENCE {
+    status          PKIStatus,
+    statusString    PKIFreeText       OPTIONAL,
+    failInfo        PKIFailureInfo    OPTIONAL
+}
+----
+
+其中：
+
+----
+PKIStatus ::= INTEGER{
+    granted                 (0),
+    grantedWithMods         (1),
+    rejection               (2),
+    waiting                 (3),
+    revocationWarning       (4),
+    revocationNotification  (5)
+}
+----
+
+PKIStatusInfo中的status值为0或者1时，响应消息中应包含TimeStampToken，否则响应消息中应不包含TimeStampToken。
+
+申请失败时用statusString给出一个说明失败原因的字符串。
+
+failInfo用来说明时间戳请求被拒绝的具体原因，其值如下：
+
+----
+PKIFailureInfo ::= BIT STRING{
+    badAlg               (0)， ——申请使用了不支持的算法
+    badRequest           (2)， ——非法的申请
+    badDataFormat        (5)， ——数据格式错误
+    timeNotAvailable     (14)，——TSA的可信时间源出现问题
+    unacceptedPolicy     (15)，——不支持申请消息中声明的策略
+    unacceptedExtension  (16)，——申请消息中包括了不支持的扩展
+    addInfoNotAvailable  (17)，——有不理解或不可用的附加信息
+    systemFailure        (25)  ——系统内部错误
+}
+----
+
+failInfo不能有除PKIFailureInfo外的其他值，请求方如果收到一个未能识别的值，必须报告错误。
+
+TimeStampToken是一个ContentInfo结构。当公钥算法为SM2时，ContentInfo结构按照GB/T 35275中的定义；当公钥算法为SM9时，ContentInfo结构按照GM/T 0081中的定义；当公钥算法为RSA时，ContentInfo结构按照GB/T 31503中的定义。该结构中content type是一个SignedData content type，具体值如下：
+
+----
+TimeStampToken ::= ContentInfo
+    ——content type为id-signedData
+    ——content为SignedData
+----
+
+当公钥算法为SM2时，SignedData结构按照GB/T 35275中的定义；当公钥算法为SM9时，SignedData结构按照GM/T 0081中的定义；当公钥算法为RSA时，SignedData结构按照GB/T 31503中的定义。TimeStampToken应含有TSA签名，TSA证书的证书标识符ESSCertIDv2应包含在SigningCertificateV2属性中，SigningCertificateV2属性应是SignedData中SignerInfo部分的一个子项。
+
+关于TSTInfo的具体定义如下：
+
+----
+TSTInfo ::= SEQUENCE{
+    version         INTEGER{v2(2)},
+    policy          TSAPolicyId,
+    messageImprint  MessageImprint,
+    serialNumber    INTEGER,
+    genTime         GeneralizedTime,
+    accuracy        Accuracy                 OPTIONAL,
+    ordering        BOOLEAN                  DEFAULT FALSE,
+    nonce           INTEGER                  OPTIONAL,
+    tsa             [0] GeneralName          OPTIONAL,
+    extensions      [1] IMPLICIT Extensions  OPTIONAL
+}
+----
+
+TSTInfo的各项解释如下。
+
+——version域指明时间戳的版本号。
+
+——policy域指明响应消息根据TSA的哪个策略生成的。如果类似域（reqPolicy）出现在TimeStampReq中，该域应有相同的值，否则status应返回unacceptedPolicy，policy可包含但不局限于下列类型的信息：
+
+* 该时间戳的使用条件；
+* 时间戳日志的有效性：可用于后继增强时间戳的可信度。
+
+——messageImprint应同TimeStampReq中类似的域有相同的值，前提是杂凑值的长度与hashAlgorithm标识的算法预期的长度相同。
+
+——serialNumber域是TSA分配的一个整数。一个特定的TSA发出的每一个时间戳，serialNumber应是唯一的（即TSA的名字和序列号可以确定一个时间戳标识）。应注意的是，即使经历一个可能的服务中断（例如崩溃）后，该特性也应保留。
+
+——genTime是TSA创建时间戳的时间。应用UTC时间表示，以减少使用本地时区造成的混乱。
+
+——accuracy表示时间可能出现的最大误差，genTime加上accuracy的值，可以求得TSA创建这个时间戳的时间上限，同理，减去accuracy是TSA创建时间戳的时间下限，具体定义如下。
+
+----
+Accuracy ::= SEQUENCE{
+    seconds  INTEGER               OPTIONAL,  ——s
+    millis   [0] INTEGER (1..999)  OPTIONAL,  ——ms
+    micros   [1] INTEGER (1..999)  OPTIONAL   ——μs
+}
+----
+
+如果seconds、millis或者micros未出现，则未出现域的值应被视为0。当accuracy这个可选项不出现时，精确度可以从其他途径得到，例如TSAPolicyId。
+
+——ordering表示时间排序条件。若ordering域出现，或者ordering域出现但被置为false，则genTime域从同一TSA创建时间戳的时间，在这种情况下，当两个时间戳中第一个的genTime与第二个的genTime之差大于这两个genTime的精确度的和，同一个TSA或者不同的TSA签发的时间戳标志才有可能排序。如果ordering域出现并放置为true，同一个TSA发的第一个时间戳都可以依据genTime排序，而不必考虑genTime精确度。
+
+——nonce若想在TimeStampReq中出现，则此处也应出现，其值应等于TimeStampReq中的值。
+
+——tsa域是为识别TSA名字提供的一个不经意，若出现应与验证时间戳的证书里的subjectName中的第一个相同。
+
+——extensions（扩展）域是为请求添加额外的信息而采用的一种可选的假态。特殊的扩展类型可以在组织或者团体进行交易声明注册。
+
+== 时间戳服务接口的通信方式及格式
+
+=== 电子邮件方式
+
+采用电子邮件方式时，用户使用电子邮件向一个TSA指定的电子邮件地址发送时间戳申请，TSA将颁发的时间戳通过电子邮件返回给用户。申请与颁发应使用以下MIME对象。
+
+a) 申请消息
+
+----
+Content-Type:application/timestamp-query
+Content-Transfer-Encoding:base64
+申请消息的DER编码，再用base64编码。
+----
+
+b) 响应消息
+
+----
+Content-Type:application/timestamp-reply
+Content-Transfer-Encoding:base64
+响应消息的DER编码，再用base64编码。
+----
+
+=== 文件方式
+
+采用文件方式时，用户将申请消息保存在一个扩展名为.tsq的文件中传送给TSA，TSA将产生的响应消息保存在一个扩展名为.tsr的文件中返回给用户。请求文件和响应文件应只包含消息的DER编码。
+
+=== Socket方式
+
+采用Socket方式时，用户与TSA应通过安全的socket传输申请消息和响应消息。通信的消息格式应符合RFC 3161 4.3中的格式和定义。
+
+=== HTTPS/HTTP方式
+
+采用HTTPS/HTTP方式时，用户通过HTTPS/HTTP协议将申请消息发送给TSA，TSA通过HTTPS/HTTP协议返回响应消息。
+
+使用HTTPS/HTTP协议传输时间戳申请和响应消息使用的MIME对象如下。
+
+a) 申请消息
+
+----
+Content-Type:application/timestamp-query
+申请消息的DER编码。
+----
+
+b) 响应消息
+
+----
+Content-Type:application/timestamp-reply
+响应消息的DER编码。
+----
+
+=== SOAP方式
+
+采用SOAP方式时，TSA应以同样的格式返回响应消息。
+
+SOAP规范传输格式的内容如下。
+
+a) 申请消息
+
+----
+<soap:Body>
+    <timestamp-query>
+    申请消息的DER编码，再用base64编码。
+    </timestamp-query>
+</soap:Body>
+----
+
+b) 响应消息
+
+----
+<soap:Body>
+    <timestamp-reply>
+    响应消息的DER编码，再用base64编码。
+    </timestamp-reply>
+</soap:Body>
+----
+
+== 时间戳服务接口组成和功能说明
+
+=== 接口组成
+
+规定的时间戳服务接口共提供8个与时间戳服务有关的函数：
+
+----
+——环境函数（用于创建和释放应用进程中时间戳服务接口的上下文的特定属性值）
+    初始化环境      STF_InitEnvironment
+    清除环境        STF_ClearEnvironment
+——时间戳服务函数
+    生成时间戳请求              STF_CreateTSRequest
+    生成时间戳响应              STF_CreateTSResponse
+    获取时间戳响应的状态信息    STF_GetTSStatus
+    验证时间戳有效性            STF_VerifyTSValidity
+    获取时间戳主要信息          STF_GetTSInfo
+    解析时间戳详细信息          STF_GetTSDetail
+----
+
+上述函数的返回值应符合附录A中的要求。
+
+上述函数的调用示例见附录B。
+
+对于时间戳请求及响应使用的通信方式基于第8章，通信接口的定义不在本文件的范围内。
+
+=== 初始化环境函数
+
+----
+原型：  SGD_UINT32 STF_InitEnvironment(void * *phTSHandle)
+描述：  建立时间戳环境句柄。
+参数：  phTSHandle[OUT]:时间戳环境句柄指针
+返回值：STF_TS_OK:成功
+        其他:失败
+----
+
+=== 清除环境函数
+
+----
+原型：  SGD_UINT32 STF_ClearEnvironment(void * hTSHandle)
+描述：  清除时间戳环境句柄。
+参数：  hTSHandle[IN]:时间戳环境句柄
+返回值：STF_TS_OK:成功
+        其他:失败
+----
+
+=== 生成时间戳请求
+
+----
+原型：  SGD_UINT32 STF_CreateTSRequest(void *        hTSHandle,
+                                       SGD_UINT8     *pucInData,
+                                       SGD_UINT32    uiInDataLength,
+                                       SGD_UINT32    uiReqType,
+                                       SGD_UINT8     *pucTSExt,
+                                       SGD_UINT32    uiTSExtLength,
+                                       SGD_UINT8     *pucNonce,
+                                       SGD_UINT32    uiNonceLength,
+                                       SGD_UINT32    uiHashAlgID,
+                                       SGD_UINT8     *pucReqPolicy,
+                                       SGD_UINT32    uiReqPolicyLength,
+                                       SGD_UINT8     *pucTSRequest,
+                                       SGD_UINT32    *puiTSRequestLength);
+描述：  用指定算法对时间戳请求信息进行密码杂凑运算，生成时间戳请求包。
+参数：  hTSHandle [IN]:时间戳环境句柄
+        pucInData [IN]:需要加盖时间戳的用户信息
+        uiInDataLength [IN]:用户信息的长度，以字节为单位
+        uiReqType [IN]:请求的时间戳服务类型
+        pucTSExt [IN]:时间戳请求包的其他扩展，DER编码格式
+        uiTSExtLength [IN]:时间戳请求包扩展的长度，以字节为单位
+        uiHashAlgID [IN]:密码杂凑算法标识
+        pucNonce [IN]:随机数Nonce
+        uiNonceLength [IN]:随机数Nonce的长度
+        pucReqPolicy [IN]:TSA安全策略标识，DER编码格式
+        uiReqPolicyLength [IN]:TSA安全策略标识长度，以字节为单位
+        pucTSRequest [OUT]:时间戳请求
+        puiTSRequestLength [IN/OUT]:时间戳请求的长度，以字节为单位
+返回值：STF_TS_OK:成功
+        其他:失败
+备注：  uiReqType：0代表时间戳响应应包含时间戳服务器的证书，1代表时间戳响应不包含时间戳服务器的证书；
+        pucNonce：在时间戳请求TimeStampReq中Nonce是可选的，当时间戳请求中不包含Nonce时，该变量取值为空指针NULL，uiNonceLength取值为0。
+        pucReqPolicy：在时间戳请求TimeStampReq中reqPolicy是可选的，当时间戳请求中不包含reqPolicy时，该变量取值为空指针NULL，uiReqPolicyLength取值为0。
+        puiTSRequestLength[IN/OUT]：入口值为指定的用于存放时间戳请求的字符数组的最大长度，出口值为时间戳请求的实际长度。
+----
+
+=== 生成时间戳响应
+
+----
+原型：  SGD_UINT32 STF_CreateTSResponse(void *        hTSHandle,
+                                        SGD_UINT8     *pucTSRequest,
+                                        SGD_UINT32    uiTSRequestLength,
+                                        SGD_UINT8     *pucSerialNumber,
+                                        SGD_UINT32    uiSerialNumberLength,
+                                        SGD_UINT32    uiSignatureAlgID,
+                                        SGD_UINT8     *pucTSCert,
+                                        SGD_UINT32    uiTSCertLength,
+                                        SGD_UINT8     *pucTSResponse,
+                                        SGD_UINT32    *puiTSResponseLength);
+描述：  根据时间戳请求生成时间戳响应包。
+参数：  hTSHandle [IN]:时间戳环境句柄
+        pucTSRequest [IN]:时间戳请求
+        uiTSRequestLength [IN]:时间戳请求的长度
+        pucSerialNumber [IN]:TSA为生成的时间戳响应分配的序列号
+        uiSerialNumberLength [IN]:TSA为生成的时间戳响应分配的序列号的长度
+        uiSignatureAlgID [IN]:签名算法标识
+        pucTSCert [IN]:TSA的签名证书
+        uiTSCertLength [IN]:TSA签名证书的长度
+        pucTSResponse [OUT]:时间戳响应
+        puiTSResponseLength [IN/OUT]:时间戳响应的长度
+返回值：STF_TS_OK:成功
+        其他:失败
+备注：  pucTSCert：表示TSA的签名证书，DER编码格式，在时间戳请求中可能会要求TSA在响应中包含TSA的签名证书，此外在计算时间戳响应中包含的ESSCertIDv2时，也要用到TSA的证书。
+        puiTSResponseLength [IN/OUT]：入口值为指定的用于存放时间戳的字符数组的最大长度，出口值为时间戳的实际长度。
+----
+
+=== 获取时间戳响应的状态信息
+
+----
+原型：  SGD_UINT32 STF_GetTSStatus(void *         hTSHandle,
+                                 SGD_UINT8      *pucTSResponse,
+                                 SGD_UINT32     uiTSResponseLength,
+                                 SGD_UINT8      *pucPKIStatus);
+描述：  获取时间戳响应中包含的状态代码的值。
+参数：  hTSHandle [IN]:时间戳环境句柄
+        pucTSResponse [IN]:获取的时间戳响应
+        uiTSResponseLength [IN]:时间戳响应的长度
+        pucPKIStatus [OUT]:时间戳响应中包含的状态信息代码的值
+返回值：STF_TS_OK:成功
+        其他:失败
+备注：  时间戳响应TimeStampResp中包含状态信息代码PKIStatus，该变量可能的取值范围为0～5。当该变量取值为0或1时，响应消息中才会出现TimeStampToken，这时才能从时间戳响应中提取出时间，才有必要验证时间戳响应是否有效。当PKIStatus取其他值时，表示时间戳服务器未能正常响应收到的时间戳请求，时间戳响应中不包含TimeStampToken，此时时间戳响应中不包含有效时间。
+----
+
+=== 验证时间戳有效性
+
+----
+原型：  SGD_UINT32 STF_VerifyTSValidity(void *        hTSHandle,
+                                        SGD_UINT8     *pucTSResponse,
+                                        SGD_UINT32    uiTSResponseLength,
+                                        SGD_UINT8     *pucInDataHash,
+                                        SGD_UINT32    uiInDataHashLength,
+                                        SGD_UINT32    uiHashAlgID,
+                                        SGD_UINT8     *pucTSCert,
+                                        SGD_UINT32    uiTSCertLength);
+描述：  验证时间戳响应是否有效。
+参数：  hTSHandle [IN]:时间戳环境句柄
+        pucTSResponse [IN]:获取的时间戳响应
+        uiTSResponseLength [IN]:时间戳响应的长度
+        pucInDataHash [IN]:生成时间戳请求时使用的原始数据的杂凑值
+        uiInDataHashLength [IN]:生成时间戳请求时使用的原始数据杂凑值长度
+        uiHashAlgID [IN]:生成时间戳请求时使用的密码杂凑算法
+        pucTSCert [IN]:TSA的证书，DER编码格式
+        uiTSCertLength [IN]:TSA证书的长度
+返回值：STF_TS_OK:成功
+        其他:失败
+备注：  该函数验证时间戳响应是否有效。调用本函数的前提是时间戳响应中包含TimeStampToken。对于不包含时间戳服务器证书的响应，需要指定时间戳服务器的证书才能进行验证；对于包含时间戳服务器证书的响应，可以把入口的证书参数为空，使用响应中自带的证书进行验证，否则将使用指定的证书进行验证，即指定的证书优先于自带的证书。
+        验证时间戳时，需要计算原始数据的杂凑值，然后与时间戳响应中TSTInfo部分messageImprint里包含的杂凑值相比较，如果二者不一致则验证失败；还需比较生成时间戳时使用的密码杂凑算法与时间戳响应中TSTInfo部分messageImprint里包含的密码杂凑算法标识是否一致。
+----
+
+=== 获取时间戳主要信息
+
+----
+原型：  SGD_UINT32 STF_GetTSInfo(void *         hTSHandle,
+                                 SGD_UINT8      *pucTSResponse,
+                                 SGD_UINT32     uiTSResponseLength,
+                                 SGD_UINT8      *pucIssuerName,
+                                 SGD_UINT32     *puiIssuerNameLength,
+                                 SGD_UINT8      *pucTime,
+                                 SGD_UINT32     *puiTimeLength);
+描述：  获取时间戳的主要信息。
+参数：  hTSHandle [IN]:时间戳环境句柄
+        pucTSResponse [IN]:获取的时间戳响应
+        uiTSResponseLength [IN]:时间戳响应的长度
+        pucIssuerName [OUT]:TSA的通用名
+        puiIssuerNameLength [IN/OUT]:TSA通用名的长度
+        pucTime [OUT]:时间戳标注的时间值
+        puiTimeLength [IN/OUT]:时间戳标注的时间值长度
+返回值：STF_TS_OK:成功
+        其他:失败
+备注：  该函数解析时间戳的主要信息，包括TSA的通用名和时间戳的签发时间。调用本函数的前提是时间戳响应中包含TimeStampToken。
+        puiIssuerNameLength [IN/OUT]:入口值为指定的用于存放签发者名称的字符数组的最大长度，出口值为签发者名称的实际长度。
+        puiTimeLength [IN/OUT]:入口值为指定的用于存放时间戳标注时间值的字符数组的最大长度，出口值为时间戳标注的时间值的实际长度。
+----
+
+=== 解析时间戳详细信息
+
+----
+原型：  SGD_UINT32 STF_GetTSDetail(void *         hTSHandle,
+                                   SGD_UINT8      *pucTSResponse,
+                                   SGD_UINT32     uiTSResponseLength,
+                                   SGD_UINT32     uiItemNumber,
+                                   SGD_UINT8      *pucItemValue,
+                                   SGD_UINT32     *puiItemValueLength);
+描述：  解析时间戳的详细信息。
+参数：  hTSHandle [IN]:时间戳环境句柄
+        pucTSResponse [IN]:获取的时间戳响应
+        uiTSResponseLength [IN]:时间戳响应的长度
+        uiItemNumber [IN]:指定获取时间戳响应中特定域的编号
+        pucItemValue [OUT]:解析得到的时间戳响应中特定域的相关信息
+        puiItemValueLength [IN/OUT]:时间戳响应中特定域的对应长度
+返回值：STF_TS_OK:成功
+        其他:失败
+备注：  该函数解析时间戳的详细信息，调用本函数的前提是时间戳响应中包含TimeStampToken。uiItemNumber定义如下：
+        STF_TIME_OF_STAMP:签发时间；
+        STF_CN_OF_TSSIGNER:签发者的通用名；
+        STF_ORIGINAL_DATA_HASH:生成时间戳请求时使用的原始消息的杂凑值；
+        STF_CERT_OF_TSSERVER:时间戳服务器证书；
+        STF_CERTSN_OF_TSSERVER:时间戳服务器证书序列号；
+        STF_CERTCHAIN_OF_TSSERVER:时间戳服务器的证书链；
+        STF_SOURCE_OF_TIME:时间源的来源；
+        STF_TIME_PRECISION:时间精度；
+        STF_RESPONSE_TYPE:响应方式；
+        STF_SUBJECT_COUNTRY_OF_TSSIGNER:签发者国家；
+        STF_SUBJECT_ORGANIZATION_OF_TSSIGNER:签发者组织；
+        STF_SUBJECT_CITY_OF_TSSIGNER:签发者城市；
+        STF_SUBJECT_EMAIL_OF_TSSIGNER:签发者联系用电子信箱；
+        STF_NONCE:nonce值；
+        STF_POLICY_OF_TSA:TSA策略标识；
+        STF_EXTENSIONS:扩展域。
+        具体信息的安排又见5.3。
+        当时间戳响应不包含时间戳服务器证书，调用该函数获取时间戳服务器证书、证书链、签发者的国家、组织、城市和电子信箱信息，均返回空值。
+        puiItemValueLength [IN/OUT]：入口时指定用于存放时间戳相关信息的字符数组的最大长度，出口时为时间戳相关信息的实际长度。
+----
+
+== 附录 A（规范性）时间戳服务接口错误代码定义
+
+表A.1给出了时间戳服务接口错误代码定义。
+
+.表A.1 时间戳服务接口错误代码定义
+|===
+|宏描述 |预定义值 |说明
+
+|STF_TS_OK
+|0x0
+|正常返回
+
+|STF_TS_ERROR_BASE
+|0x04000000
+|错误码基础值
+
+|STF_TS_INDATA_TOOLONG
+|0x04000001
+|输入的用户信息超出规定范围
+
+|STF_TS_NOT_ENOUGH_MEMORY
+|0x04000002
+|分配给tsrequest的内存空间不够
+
+|STF_TS_SERVER_ERROR
+|0x04000003
+|找不到服务器或超时响应
+
+|STF_TS_MALFORMAT
+|0x04000004
+|时间戳格式错误
+
+|STF_TS_INVALID_ITEM
+|0x04000005
+|输入域编号无效
+
+|STF_TS_INVALID_SIGNATURE
+|0x04000006
+|签名无效
+
+|STF_TS_INVALID_ALG
+|0x04000007
+|申请使用了不支持的算法
+
+|STF_TS_INVALID_REQUEST
+|0x04000008
+|非法的申请
+
+|STF_TS_INVALID_DATAFORMAT
+|0x04000009
+|数据格式错误
+
+|STF_TS_TIME_NOT_AVAILABLE
+|0x0400000A
+|TSA的可信时间源出现问题
+
+|STF_TS_UNACCEPTED_POLICY
+|0x0400000B
+|不支持申请消息中声明的策略
+
+|STF_TS_UNACCEPTED_EXTENSION
+|0x0400000C
+|申请消息中包括了不支持的扩展
+
+|STF_TS_ADDINFO_NOT_AVAILABLE
+|0x0400000D
+|有不理解或不可用的附加信息
+
+|STF_TS_SYSTEM_FAILURE
+|0x0400000E
+|系统内部错误
+
+|STF_TS_ITEM_NOT_EXIST
+|0x0400000F
+|输入域的值不存在
+
+|……
+|0x04000010～0x040000FF
+|预留
+
+|===
+
+== 附录 B（资料性）时间戳服务接口应用示例
+
+以下例子说明函数的一般使用方法和次序。假设使用STF的时间戳服务，对一段信息加盖时间戳；并对获取到的时间戳信息进行解析和验证。
+
+时间戳请求方主要程序代码如下：
+
+----
+#define SGD_SM3 (1)
+void * handle;
+SGD_UINT32 retcode;
+SGD_UINT8 message[128]="hiShecaI'll5uurgooddone";
+//要加盖时间戳的原始信息
+SGD_UINT8 tsrequest[5120], tsresponse[5120];
+SGD_UINT32 tsrequestlength=5120, tsresponselength=5120, tsresponsestatus;
+SGD_UINT8 tscert[4096];
+SGD_UINT32 tscertlen=4096;
+SGD_UINT8 itemvalue[64];
+SGD_UINT32 itemvaluelength=64;
+SGD_UINT8 datahash[32];
+SGD_UINT32 datahashlength=32;
+
+retcode = STF_InitEnvironment(&handle);
+if(retcode != 0){
+    /* 错误处理 */
+    return;
+}
+/* 生成时间戳请求 */
+retcode = STF_CreateTSRequest(handle, message, strlen(message), 1, NULL, 0,
+SGD_SM3,"12345678",8, NULL,0, tsrequest, &tsrequestlength);
+if(retcode != 0){
+    /* 错误处理 */
+    STF_ClearEnvironment(handle);
+    return;
+}
+/* 采用某种通信方式将tsrequest发送到时间戳服务器端，并接收时间戳服务器的响应，保存到tsresponse中 */
+/* 获取并检查时间戳响应的状态信息 */
+retcode = STF_GetTSStatus(handle, tsresponse, tsresponselength, &tsresponsestatus);
+if(retcode != 0){
+    /* 错误处理 */
+    STF_ClearEnvironment(handle);
+    return;
+}
+if (tsresponsestatus != 0 && tsresponsestatus != 1) {
+    /* 错误处理 */
+    STF_ClearEnvironment(handle);
+    return;
+}
+/* 验证时间戳 */
+/* 待验证HASH值读到datahash里 */
+/* 时间戳服务器证书读到tscert里 */
+retcode = STF_VerifyTSValidity(handle, tsresponse, tsresponselength, datahash, datahashlength, SGD_SM3, tscert, tscertlen);
+if (retcode != 0){
+    /* 错误处理 */
+    STF_ClearEnvironment(handle);
+    return;
+}
+/* 显示时间戳信息 */
+retcode = STF_GetTSDetail(handle, tsresponse, tsresponselength, STF_TIME_OF_STAMP, itemvalue, &itemvaluelength);
+if (retcode != 0) {
+    /* 错误处理 */
+    STF_ClearEnvironment(handle);
+    return;
+}
+STF_ClearEnvironment(handle);
+----
+
+时间戳服务方主要程序代码如下：
+
+----
+#define SGD_SM2_1 (0x00020200)
+void * handle;
+SGD_UINT32 retcode;
+SGD_UINT8 tsrequest[5120], tsresponse[5120], serialnumber[8];
+SGD_UINT32 tsrequestlength=5120, tsresponselength=5120;
+SGD_UINT8 tscert[4096];
+SGD_UINT32 tscertlen=4096;
+
+retcode = STF_InitEnvironment(&handle);
+if(retcode != 0){
+    /* 错误处理 */
+    return;
+}
+/* 采用某种通信方式接受客户端的时间戳请求，保存到tsrequest */
+/* 生成时间戳响应 */
+retcode = STF_CreateTSResponse(handle, tsrequest, tsrequestlength, serialnumber, sizeof(serialnumber), SGD_SM2_1, NULL,0, tsresponse, &tsresponselength);
+if(retcode != 0){
+    /* 错误处理 */
+    STF_ClearEnvironment(handle);
+    return;
+}
+/* 采用某种通信方式将时间戳响应发送到客户端 */
+STF_ClearEnvironment(handle);
+----
