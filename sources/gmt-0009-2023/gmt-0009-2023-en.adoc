@@ -1,0 +1,537 @@
+= GM/T 0009—2023 SM2 cryptography algorithm application specification
+:docnumber: 0009
+:edition: 1
+:copyright-year: 2023
+:language: en
+:script: Latn
+:title-main-zh: SM2密码算法使用规范
+:title-main-en: SM2 cryptography algorithm application specification
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+// Cover metadata (the cover page itself does not output the title line)
+// ICS 35.030; CCS L 80
+// Cryptography industry standard of the People's Republic of China
+// GM/T 0009—2023 (replaces GM/T 0009—2012)
+// Title: SM2 cryptography algorithm application specification
+// English title: SM2 cryptography algorithm application specification
+// Published 2023-12-04; implemented 2024-06-01; issued by the State Cryptography Administration
+
+== Table of contents
+
+[verse]
+
+== Foreword
+
+This document has been drafted in accordance with the rules given in GB/T 1.1—2020, Directives for standardization — Part 1: Rules for the structure and drafting of standardizing documents.
+
+This document replaces GM/T 0009—2012, SM2 cryptography algorithm application specification. Compared with GM/T 0009—2012, in addition to structural and editorial changes, the main technical changes are as follows:
+
+a) the SM2 private key has been changed (see 5.1; 3.1 of the 2012 edition);
+
+b) the SM2 public key has been changed (see 5.2; 5.2 of the 2012 edition);
+
+c) the SM2 public key format has been changed (see 7.1; 7.1 of the 2012 edition);
+
+d) the key pair protection data format has been changed (see 7.4; 7.4 of the 2012 edition);
+
+e) pre-processing 1 has been changed (see 8.1; 8.1 of the 2012 edition).
+
+Attention is drawn to the possibility that some of the contents of this document may be the subject of patent rights. The issuing body of this document shall not be held responsible for identifying any or all such patent rights.
+
+This document was proposed by and is under the jurisdiction of the Cryptography Industry Standardization Technical Committee.
+
+The drafting organizations of this document: Beijing Jiangnan Tai'an Technology Co., Ltd., Beijing Haitai Fangyuan Technology Co., Ltd., Beijing Anzhengtong Information Technology Co., Ltd., Beijing Xiaolei Technology Co., Ltd., Telecom Network Security Technology Co., Ltd., Beijing Guomai Technology Co., Ltd., Wuxi Jiangnan Information Security Engineering Technology Center, Xingtang Communication Technology Co., Ltd., Shandong De'an Information Technology Co., Ltd., Koal Software Co., Ltd., Shandong University.
+
+The main drafters of this document: Liu Ping, Jiang Hongyu, Liu Zengshou, Zeng Yubo, Yuan Feng, Li Yuanzheng, Xu Qiang, Tan Wuzheng, Kong Fanyu, Wang Nina, Wang Zongbin, An Xiaojiang, Luo Jun, Xu Mingyi, Zheng Qiang, Ma Hongfu.
+
+The version history of this document and of the document it replaces is as follows:
+
+——the first edition was published in 2012 as GM/T 0009—2012;
+
+——this edition is the first revision.
+
+== Scope
+
+This document defines the methods of use of the SM2 cryptographic algorithms, and also defines the related data formats.
+
+This document is applicable to the use of the SM2 cryptographic algorithms, and also to the research and development and the testing of devices and systems that support the SM2 cryptographic algorithms.
+
+== Normative references
+
+The contents of the following documents constitute, through normative reference in the text, provisions that are indispensable for the application of this document. For dated references, only the edition cited applies. For undated references, the latest edition of the referenced document (including any amendments) applies.
+
+GB/T 32905—2016, Information security techniques — SM3 cryptographic hash algorithm
+
+GB/T 32918.1—2016, Information security techniques — SM2 elliptic curve public key cryptographic algorithm — Part 1: General
+
+GB/T 32918.2—2016, Information security techniques — SM2 elliptic curve public key cryptographic algorithm — Part 2: Digital signature algorithm
+
+GB/T 32918.3—2016, Information security techniques — SM2 elliptic curve public key cryptographic algorithm — Part 3: Key exchange protocol
+
+GB/T 32918.4—2016, Information security techniques — SM2 elliptic curve public key cryptographic algorithm — Part 4: Public key encryption algorithm
+
+GB/T 32918.5—2017, Information security techniques — SM2 elliptic curve public key cryptographic algorithm — Part 5: Parameter definition
+
+GM/T 0006, Cryptographic application identification specification
+
+GM/Z 4001, Cryptographic terminology
+
+== Terms and definitions
+
+For the purposes of this document, the terms and definitions given in GM/Z 4001 apply.
+
+== Abbreviated terms
+
+The following abbreviated terms apply to this document.
+
+[cols="1,3"]
+|===
+|ECB |Electronic Codebook (ECB) mode
+|ECC |Elliptic Curve Cryptography (ECC)
+|ID |Identity
+|===
+
+== SM2 key pair
+
+=== SM2 private key
+
+An SM2 private key is an integer greater than or equal to 1 and less than n−1, where n is the order of the SM2 algorithm (see GB/T 32918.5—2017 for its value); it is briefly denoted d.
+
+=== SM2 public key
+
+An SM2 public key is a point on the SM2 curve, represented by two components, the abscissa and the ordinate, denoted (x, y) and briefly denoted Q. The public key value is obtained by computing the point multiplication of its corresponding private key d with G (G is the base point of the SM2 elliptic curve; see GB/T 32918.5—2017 for the value of G).
+
+== Data conversion
+
+=== Conversion from a bit string to an octet string
+
+If the length of the bit string is not an integral multiple of 8, zeros shall first be padded on its left to make its length a multiple of 8, and then the octet string shall be constructed. The conversion process is as follows:
+
+Input: a bit string B of length blen.
+
+Output: an octet string M of length mlen, where mlen takes the value of the integer part of (blen+7)/8.
+
+Actions: the bit string B = B_0 B_1 …B_blen-1 is converted to the octet string M = M_0 M_1 …M_mlen-1 by the following method:
+
+For 0≤i≤mlen-1, set: M_i = B_(blen-8-8(mlen-1-i)) B_(blen-7-8(mlen-1-i)) …B_(blen-1-8(mlen-1-i)).
+
+For M_0, the leftmost 8−blen%8 bits are set to 0, and the bits to the right are set to B_0 B_1 …B_(7+blen-8mlen), where % denotes the modulo operation.
+
+Output M.
+
+=== Conversion from an octet string to a bit string
+
+The process of converting an octet string to a bit string is as follows:
+
+Input: an octet string M of length mlen.
+
+Output: a bit string B of length blen = (8 * mlen).
+
+Actions: the octet string M = M_0 M_1 …M_mlen-1 is converted to the bit string B = B_0 B_1 …B_blen-1 by the following method:
+
+For 0≤i≤mlen-1, set: B_8i B_(8i+1) …B_(8i+7) = M_i.
+
+Output B.
+
+=== Conversion from an integer to an octet string
+
+To convert an integer to an octet string, the basic method is to first express the integer in binary, and then convert the resulting bit string to an octet string. The conversion process is as follows:
+
+Input: a non-negative integer x and the desired octet string length mlen. The basic restriction is: 2^(8(mlen)) > x.
+
+Output: an octet string M of length mlen.
+
+Actions: the value of x based on 2^8=256, x = x_mlen-1 2^(8(mlen-1)) + x_mlen-2 2^(8(mlen-2)) +…+ x_1 2^8 + x_0, is converted to an octet string M = M_0 M_1 …M_mlen-1 by the following method:
+
+For 0≤i≤mlen-1, set: M_i = x_mlen-1-i.
+
+Output M.
+
+=== Conversion from an octet string to an integer
+
+An octet string can be regarded as an integer represented in base 256. The conversion process is as follows:
+
+Input: an octet string M of length mlen.
+
+Output: an integer x.
+
+Actions: an octet string M = M_0 M_1 …M_mlen-1 is converted to an integer x by the following method:
+
+Regarding each M_i as an integer in [0～255]: x = Σ_(i=0)^(mlen-1) 2^(8(mlen-1-i)) M_i.
+
+Output x.
+
+== Data formats
+
+=== Key data formats
+
+The ASN.1 definition of the SM2 algorithm private key data format is:
+
+----
+SM2PrivateKey ::= INTEGER
+----
+
+The ASN.1 definition of the SM2 algorithm public key data format is:
+
+----
+SM2PublicKey ::= BIT STRING
+----
+
+SM2PublicKey is of type BIT STRING, with the contents 04 ‖ X ‖ Y, 02 ‖ X or 03 ‖ X, where X and Y are each 256 bits, being the x component and the y component of the public key respectively.
+
+04 ‖ X ‖ Y is the uncompressed format of SM2 algorithm public key data, and both 02 ‖ X and 03 ‖ X are compressed formats of SM2 algorithm public key data. When the least significant bit of the y component of the public key is 0, the compressed format of the public key is 02 ‖ X. When the least significant bit of the y component of the public key is 1, the compressed format of the public key is 03 ‖ X. The SM2 public key format shall comply with the provisions of A.5 in GB/T 32918.1—2016.
+
+=== Encrypted data format
+
+The ASN.1 definition of the data format encrypted with the SM2 algorithm is:
+
+----
+SM2Cipher ::= SEQUENCE {
+  xCoordinate        INTEGER,              -- x component
+  yCoordinate        INTEGER,              -- y component
+  hash               OCTET STRING SIZE(32), -- hash value
+  cipherText         OCTET STRING          -- cipher text
+}
+----
+
+=== Signature data format
+
+The ASN.1 definition of the SM2 algorithm signature data format is:
+
+----
+SM2Signature ::= SEQUENCE {
+  r                  INTEGER,              -- the first part of the signature value
+  s                  INTEGER               -- the second part of the signature value
+}
+----
+
+=== Key pair protection data format
+
+When an SM2 key pair is transferred, the SM2 key pair shall be protected by encryption. The specific protection method is as follows.
+
+a) Generate a symmetric key.
+
+b) Encrypt the SM2 private key plaintext with the algorithm identified by the symmetric cryptographic algorithm identifier to obtain the cipher text of the private key. The private key plaintext is an octet string with the high-order byte first, of fixed length 32 bytes, obtained by converting the binary form of the private key integer after padding it with zeros on the high-bit side to 256 bits. If the symmetric algorithm is a block algorithm, its mode of operation is ECB.
+
+c) Encrypt the symmetric key with an external SM2 public key to obtain the cipher text of the symmetric key.
+
+d) Encapsulate the cipher text of the private key and the cipher text of the symmetric key into the key pair protection data.
+
+The ASN.1 definition of the protection data format for the SM2 key pair is:
+
+----
+SM2EnvelopedKey ::= SEQUENCE {
+  symAlgID          AlgorithmIdentifier,  -- symmetric cryptographic algorithm identifier
+  symEncryptedKey   SM2Cipher,            -- symmetric key cipher text
+  sm2PublicKey      SM2PublicKey,         -- SM2 public key
+  sm2EncryptedPrivateKey   BIT STRING     -- SM2 private key cipher text
+}
+----
+
+The symmetric cryptographic algorithm identifier is SGD_SM4_ECB and shall comply with the provisions of GM/T 0006.
+
+== Pre-processing
+
+=== Pre-processing 1
+
+Pre-processing 1 is the process of obtaining the value Z by computation using the user identity of the signatory and the public key of the signatory. The value Z is used in pre-processing 2, and is also used in the SM2 key agreement protocol.
+
+Input: ID    byte string    user identity
+
+      Q    SM2PublicKey    the user's public key
+
+Output: Z    byte string    output of pre-processing 1
+
+The calculation formula is:
+
+Z = SM3(L ‖ s_ID ‖ a ‖ b ‖ x_G ‖ y_G ‖ x_A ‖ y_A)
+
+where:
+
+Z — output of pre-processing 1;
+
+L — length of the user identity (in bits);
+
+s_ID — user identity;
+
+a — SM2 elliptic curve parameter;
+
+b — SM2 elliptic curve parameter;
+
+x_G — abscissa of the base point;
+
+y_G — ordinate of the base point;
+
+x_A — abscissa of the user's public key;
+
+y_A — ordinate of the user's public key.
+
+L is obtained by converting the binary form of its integer value after padding it with zeros on the high-bit side to 16 bits. a, b, x_G, y_G, x_A and y_A are each obtained by converting the binary form of their integer values after padding them with zeros on the high-bit side to 256 bits.
+
+The detailed computational process shall comply with the provisions of 5.5 in GB/T 32918.2—2016 and of Clause 5 in GB/T 32905—2016.
+
+=== Pre-processing 2
+
+Pre-processing 2 is the process of obtaining the hash value H by SM3 computation using the value Z and the message to be signed. The hash value H is used for SM2 digital signatures.
+
+Input: Z    byte string    output of pre-processing 1
+
+      M    byte string    message to be signed
+
+Output: H    byte string    hash value
+
+The calculation formula is:
+
+H = SM3(Z ‖ M)
+
+where:
+
+H — hash value;
+
+Z — output of pre-processing 1;
+
+M — the message to be signed.
+
+The detailed computational process shall comply with the provisions of 5.5 in GB/T 32918.2—2016 and of Clause 5 in GB/T 32905—2016.
+
+== Computational processes
+
+=== Key generation
+
+SM2 key generation is the process of generating a key pair for the SM2 algorithm, the key pair comprising a private key and the corresponding public key. For its representation, see 7.1.
+
+Input: none
+
+Output: k    SM2PrivateKey    SM2 private key
+
+      Q    SM2PublicKey    SM2 public key
+
+The detailed computational process shall comply with the provisions of Clause 6 in GB/T 32918.1—2016.
+
+=== Encryption
+
+SM2 encryption is the process of performing specific encryption computation on plaintext using a designated public key to generate the corresponding cipher text. The cipher text can only be decrypted with the private key corresponding to that designated public key.
+
+Input: Q    SM2PublicKey    SM2 public key
+
+      m    byte string    plaintext data to be encrypted
+
+Output: c    SM2Cipher    cipher text
+
+where:
+
+the format of the output parameter c shall comply with the definition in 7.2;
+
+the xCoordinate and yCoordinate of the output parameter c are the x component and the y component of a randomly generated public key;
+
+the HASH in the output parameter c is calculated by the formula:
+
+HASH = SM3(Q_x ‖ m ‖ Q_y)
+
+where Q_x and Q_y are, respectively, the octet string representations of length 32 bytes of the x component and the y component of Q;
+
+the cipherText in the output parameter c is the encrypted cipher text, whose length equals the length of the plaintext.
+
+The detailed computational process shall comply with the provisions of Clause 6 in GB/T 32918.4—2016.
+
+=== Decryption
+
+SM2 decryption is the process of performing decryption computation on the cipher text using a designated private key to recover the corresponding plaintext.
+
+Input: d    SM2PrivateKey    SM2 private key
+
+      c    SM2Cipher    cipher text
+
+Output: m    byte string    plaintext corresponding to the cipher text
+
+m is the plaintext obtained by performing the decryption operation on SM2Cipher; the length of this plaintext is the same as the length of CipherText in the input parameter c.
+
+The detailed computational process shall comply with the provisions of Clause 7 in GB/T 32918.4—2016.
+
+=== Digital signature
+
+SM2 signing is the process of obtaining the signature result by signature computation using the result of pre-processing 2 and the signatory's private key.
+
+Input: d    SM2PrivateKey    signatory's private key
+
+      H    byte string    result of pre-processing 2
+
+Output: sign    SM2Signature    signature value
+
+The detailed computational process shall comply with the provisions of Clause 6 in GB/T 32918.2—2016.
+
+=== Signature verification
+
+SM2 signature verification is the process of determining, by verification computation, whether the signature passes verification, using the result of pre-processing 2, the signature value and the signatory's public key.
+
+Input: H    byte string    result of pre-processing 2
+
+      sign    SM2Signature    signature value
+
+      Q    PublicKey    signatory's public key
+
+Output: "true" means "verification passed"; "false" means "verification failed".
+
+The detailed computational process shall comply with the provisions of Clause 7 in GB/T 32918.2—2016.
+
+=== Key agreement
+
+Key agreement is a negotiation process for establishing a shared secret key between two users, by means of which the value of a shared secret key can be determined.
+
+Let the two parties to the key agreement be A and B, with key pairs (d_A, Q_A) and (d_B, Q_B) respectively, and let the bit length of the key data to be obtained by both parties be klen. The key agreement protocol consists of two phases.
+
+Phase 1: generation of temporary key pairs
+
+User A:
+
+The key generation algorithm is invoked to generate the temporary key pair (r_A, R_A); R_A and user A's user identity ID_A are sent to user B.
+
+User B:
+
+The key generation algorithm is invoked to generate the temporary key pair (r_B, R_B); R_B and user B's user identity ID_B are sent to user A.
+
+Phase 2: computation of the shared secret key
+
+User A:
+
+Input parameters:
+
+[cols="1,2,3",options="header"]
+|===
+|Parameter |Type |Description
+
+|Q_A
+|SM2PublicKey
+|user A's public key
+
+|Q_B
+|SM2PublicKey
+|user B's public key
+
+|R_A
+|SM2PublicKey
+|user A's temporary public key
+
+|ID_B
+|OCTET STRING
+|user B's user identity
+
+|R_B
+|SM2PublicKey
+|user B's temporary public key
+
+|ID_A
+|OCTET STRING
+|user A's user identity
+
+|d_A
+|SM2PrivateKey
+|user A's private key
+
+|r_A
+|SM2PrivateKey
+|user A's temporary private key
+
+|klen
+|INTEGER
+|bit length of the key data to be output (in bits)
+|===
+
+Output parameters:
+
+[cols="1,2,3",options="header"]
+|===
+|Parameter |Type |Description
+
+|K
+|OCTET STRING
+|key data of bit length klen
+|===
+
+Steps:
+
+a) invoke pre-processing 1 with ID_A and Q_A as input parameters to obtain Z_A;
+
+b) invoke pre-processing 1 with ID_B and Q_B as input parameters to obtain Z_B;
+
+c) with klen, Z_A, Z_B, d_A, r_A, R_A, Q_B, R_B as input parameters, perform the computation to obtain K.
+
+User B:
+
+Input parameters:
+
+[cols="1,2,3",options="header"]
+|===
+|Parameter |Type |Description
+
+|Q_B
+|SM2PublicKey
+|user B's public key
+
+|Q_A
+|SM2PublicKey
+|user A's public key
+
+|R_B
+|SM2PublicKey
+|user B's temporary public key
+
+|ID_B
+|OCTET STRING
+|user B's user identity
+
+|R_A
+|SM2PublicKey
+|user A's temporary public key
+
+|ID_A
+|OCTET STRING
+|user A's user identity
+
+|d_B
+|SM2PrivateKey
+|user B's private key
+
+|r_B
+|SM2PrivateKey
+|user B's temporary private key
+
+|klen
+|INTEGER
+|length of the key data to be output (in bits)
+|===
+
+Output parameters:
+
+[cols="1,2,3",options="header"]
+|===
+|Parameter |Type |Description
+
+|K
+|OCTET STRING
+|key data of bit length klen
+|===
+
+Steps:
+
+a) invoke pre-processing 1 with ID_B and Q_B as input parameters to obtain Z_B;
+
+b) invoke pre-processing 1 with ID_A and Q_A as input parameters to obtain Z_A;
+
+c) with klen, Z_A, Z_B, d_B, r_B, R_B, Q_A, R_A as input parameters, perform the computation to obtain K.
+
+The detailed computational process shall comply with the provisions of Clause 6 in GB/T 32918.3—2016.
+
+== Default value of the user identity ID
+
+Unless otherwise specified, the user identity ID is a byte string of length 16 bytes, whose default value is, from left to right: 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38.
