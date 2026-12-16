@@ -266,24 +266,25 @@ interface CryptoKey
     readonly attribute object algorithm;
     readonly attribute object usages;
 };
+----
 
 其中，KeyType 为密钥的类型。可识别的密钥类型值为“public”“private”和“secret”。非透明密钥包括对称算法密钥用“secret”表示，非对称算法密钥由公和私钥组成，分别由“public”或“private”表示。
 
 KeyUsage 为密钥的操作类型。可识别的密钥用法包括“encrypt”“decrypt”“sign”“verify”“deriveKey”“deriveBits”“wrapKey”和“unwrapKey”。
 
-每个 CryptoKey 对象有一个内部组成集合，用于存储密钥相关的信息。这些组成部分不作为标准的一部分而暴露。他们表示具体实现本规范时的内部状态。内部组成通过双方括号[[ ]]内的名字进行表述。
+每个 CryptoKey 对象有一个内部组成集合，用于存储密钥相关的信息。这些组成部分不作为标准的一部分而暴露。他们表示具体实现本规范时的内部状态。内部组成通过双方括号\[[ ]]内的名字进行表述。
 
-CryptoKey 对象内部包括[[type]]、[[extractable]]、[[algorithm]]、[[algorithm_cached]]、[[usages]]、[[usages_cached]]和[[handle]]。
+CryptoKey 对象内部包括\[[type]]、\[[extractable]]、\[[algorithm]]、\[[algorithm_cached]]、\[[usages]]、\[[usages_cached]]和\[[handle]]。
 
-[[algorithm]]内部组成应为、或者继承自 KeyAlgorithm。[[usages]]内部组成的内容应为 Sequence<KeyUsage>类型。
+\[[algorithm]]内部组成应为、或者继承自 KeyAlgorithm。\[[usages]]内部组成的内容应为 Sequence<KeyUsage>类型。
 
-Type 反映了[[type]]内部组成，它包含了依赖密钥的类型。
+Type 反映了\[[type]]内部组成，它包含了依赖密钥的类型。
 
-extractable 反映了[[extractable]]内部组成，它指明了密钥是否可以导出至应用。
+extractable 反映了\[[extractable]]内部组成，它指明了密钥是否可以导出至应用。
 
-algorithm 返回与[[algorithm]]内部组成相关的缓冲脚本对象。
+algorithm 返回与\[[algorithm]]内部组成相关的缓冲脚本对象。
 
-usages 返回与[[usages]]内部组成相关的缓冲脚本对象，指明该密钥允许哪些密码操作。
+usages 返回与\[[usages]]内部组成相关的缓冲脚本对象，指明该密钥允许哪些密码操作。
 
 == 密码接口
 
@@ -343,9 +344,9 @@ f) 返回 promise 并异步完成余下的步骤；
 
 g) 若余下的步骤或者调用的过程抛出异常或者拒绝承诺，则结束算法；
 
-h) 若 normalizedAlgorithm 的 name 成员不同于密钥的[[algorithm]]内部组织的 name 属性，抛出 InvalidAccessError；
+h) 若 normalizedAlgorithm 的 name 成员不同于密钥的\[[algorithm]]内部组织的 name 属性，抛出 InvalidAccessError；
 
-i) 若密钥的[[usages]]内部组织不包含“encrypt”条目，抛出 InvalidAccessError；
+i) 若密钥的\[[usages]]内部组织不包含“encrypt”条目，抛出 InvalidAccessError；
 
 j) 将 ciphertext 设置为加密操作的结果，该操作过程指定了 normalizedAlgorithm 加密操作、密钥和明文；
 
@@ -369,9 +370,9 @@ f) 返回 promise 并异步完成余下的步骤；
 
 g) 若余下的步骤或者调用的过程抛出异常或者拒绝承诺，则结束算法；
 
-h) 若 normalizedAlgorithm 的 name 成员不同于密钥的[[algorithm]]内部组织的 name 属性，抛出 InvalidAccessError；
+h) 若 normalizedAlgorithm 的 name 成员不同于密钥的\[[algorithm]]内部组织的 name 属性，抛出 InvalidAccessError；
 
-i) 若密钥的[[usages]]内部组织不包含“decrypt”条目，抛出 InvalidAccessError；
+i) 若密钥的\[[usages]]内部组织不包含“decrypt”条目，抛出 InvalidAccessError；
 
 j) 将 plaintext 设置为解密操作的结果，该操作过程指定了特定密钥、算法和密文下的 normalizedAlgorithm 解密操作；
 
@@ -395,9 +396,9 @@ f) 返回 promise 并异步完成余下的步骤；
 
 g) 若余下的步骤或者调用的过程抛出异常或者拒绝承诺，则结束算法；
 
-h) 若 normalizedAlgorithm 的 name 成员不同于密钥的[[algorithm]]内部组织的 name 属性，抛出 InvalidAccessError；
+h) 若 normalizedAlgorithm 的 name 成员不同于密钥的\[[algorithm]]内部组织的 name 属性，抛出 InvalidAccessError；
 
-i) 若密钥的[[usages]]内部组织不包含“sign”条目，抛出 InvalidAccessError；
+i) 若密钥的\[[usages]]内部组织不包含“sign”条目，抛出 InvalidAccessError；
 
 j) 将 plaintext 设置为解密操作的结果，该操作过程指定了特定密钥、算法和消息数据下的 normalizedAlgorithm 签名操作；
 
@@ -423,9 +424,9 @@ g) 返回 promise 并异步完成余下的步骤；
 
 h) 若余下的步骤或者调用的过程抛出异常或者拒绝承诺，则结束算法；
 
-i) 若 normalizedAlgorithm 的 name 成员不同于密钥的[[algorithm]]内部组织的 name 属性，抛出 InvalidAccessError；
+i) 若 normalizedAlgorithm 的 name 成员不同于密钥的\[[algorithm]]内部组织的 name 属性，抛出 InvalidAccessError；
 
-j) 若密钥的[[usages]]内部组织不包含“verify”条目，抛出 InvalidAccessError；
+j) 若密钥的\[[usages]]内部组织不包含“verify”条目，抛出 InvalidAccessError；
 
 k) 将 result 设置为验签操作的结果，该操作过程指定了特定密钥、算法、签名和消息数据下的 normalizedAlgorithm 验签操作；
 
@@ -473,11 +474,11 @@ g) 将 result 设置为生成密钥操作的结果，该操作过程指定了算
 
 h) 若结果为 CryptoKey 对象；
 
-i) 且结果的[[type]]内部组成为“secret”或“private”、同时用法 usages 为空，则抛出 SyntaxError；
+i) 且结果的\[[type]]内部组成为“secret”或“private”、同时用法 usages 为空，则抛出 SyntaxError；
 
 j) 若结果为 CryptoKeyPair 对象；
 
-k) 且结果的私钥属性的[[usages]]内部组成为空序列，则抛出 SyntaxError；
+k) 且结果的私钥属性的\[[usages]]内部组成为空序列，则抛出 SyntaxError；
 
 l) 将 result 作为 Promise 对象返回。
 
@@ -505,9 +506,9 @@ i) 若 normalizedAlgorithm 的 name 成员不同于支持派生操作的注册�
 
 j) 若 normalizedDerivedKeyAlgorithm 的 name 成员不同于支持取得密钥长度操作的一个注册算法，抛出 aNotSupportedError；
 
-k) 若 normalizedAlgorithm 的 name 成员不同于 baseKey 的[[algorithm]]内部组成的 name 属性，抛出 InvalidAccessError；
+k) 若 normalizedAlgorithm 的 name 成员不同于 baseKey 的\[[algorithm]]内部组成的 name 属性，抛出 InvalidAccessError；
 
-l) 若 baseKey 的[[usages]]内部组成不包含“deriveKey”条目，抛出 InvalidAccessError；
+l) 若 baseKey 的\[[usages]]内部组成不包含“deriveKey”条目，抛出 InvalidAccessError；
 
 m) 将 length 设置为调用取得密钥长度操作的结果，该操作使用 derivedKeyType 作为参数调用 normalizedDerivedKeyAlgorithm；
 
@@ -515,7 +516,7 @@ n) 将 secret 设置为执行派生比特操作的结果，该操作在 key、al
 
 o) 将 result 置为执行导入密钥操作的结果。该操作使用“raw”为 format，secret 为 keyData，derivedKeyType 调用 normalizedDerivedKeyAlgorithm；
 
-p) 若 result 的[[type]]内部组成是“secret”或者“private”，同时 usages 为空，则抛出 SyntaxError；
+p) 若 result 的\[[type]]内部组成是“secret”或者“private”，同时 usages 为空，则抛出 SyntaxError；
 
 q) 将 result 作为 Promise 对象返回。
 
@@ -535,9 +536,9 @@ e) 返回 promise 并异步完成余下的步骤；
 
 f) 若余下的步骤或者调用的过程抛出异常或者若余下的步骤或者调用的过程抛出异常或者拒绝承诺返回错误码，则结束算法承诺，则结束算法；
 
-g) 若 normalizedAlgorithm 的 name 成员不同于 baseKey 的[[algorithm]]的 name 属性，抛出 InvalidAccessError；
+g) 若 normalizedAlgorithm 的 name 成员不同于 baseKey 的\[[algorithm]]的 name 属性，抛出 InvalidAccessError；
 
-h) 若 baseKey 的[[usages]]内部组成不包含“deriveBits”条目，抛出 InvalidAccessError；
+h) 若 baseKey 的\[[usages]]内部组成不包含“deriveBits”条目，抛出 InvalidAccessError；
 
 i) 将 result 置为新的 ArrayBuffer，其中包含了执行派生比特操作的结果，其中的 normalizedAlgorithm 使用了 baseKey、algorithm 和 length 参数；
 
@@ -573,11 +574,11 @@ g) 若余下的步骤或者调用的过程抛出异常或者若余下的步骤�
 
 h) 将 result 置为 CryptoKey 对象，该对象是使用 keyData、algorithm、format、extractable 和 usages 指定 normalizedAlgorithm 导入密钥操作的结果；
 
-i) 若 result 的[[type]]内部组成是“secret”或“private”同时 usages 为空，则抛出 SyntaxError；
+i) 若 result 的\[[type]]内部组成是“secret”或“private”同时 usages 为空，则抛出 SyntaxError；
 
-j) 设置 result 的[[extractable]]内部组成为 extractable；
+j) 设置 result 的\[[extractable]]内部组成为 extractable；
 
-k) 设置 result 的[[usages]]内部组成为 usage 的正规值；
+k) 设置 result 的\[[usages]]内部组成为 usage 的正规值；
 
 l) 将 result 作为 Promise 对象返回。
 
@@ -593,11 +594,11 @@ c) 返回 promise 并异步完成余下的步骤；
 
 d) 若余下的步骤或者调用的过程抛出异常或者若余下的步骤或者调用的过程抛出异常或者拒绝承诺返回错误码，则结束算法；
 
-e) 若 key 的[[algorithm]]内部组成的 name 成员不同于支持导出密钥操作的注册算法，则抛出 NotSupportedError；
+e) 若 key 的\[[algorithm]]内部组成的 name 成员不同于支持导出密钥操作的注册算法，则抛出 NotSupportedError；
 
-f) 若 key 的[[extractable]]内部组成为否，则抛出 InvalidAccessError；
+f) 若 key 的\[[extractable]]内部组成为否，则抛出 InvalidAccessError；
 
-g) 设置 result 为导出密钥操作的结果。该操作由 key 的[[algorithm]]内部组成通过使用密钥值和格式来指定；
+g) 设置 result 为导出密钥操作的结果。该操作由 key 的\[[algorithm]]内部组成通过使用密钥值和格式来指定；
 
 h) 将 result 作为 Promise 对象返回。
 
@@ -621,15 +622,15 @@ g) 若余下的步骤或者调用的过程抛出异常或者若余下的步骤�
 
 h) 若 normalizedAlgorithm 的 name 成员不同于支持加密和封装操作的已注册算法，抛出 NotSupportedError；
 
-i) 若 normalizedAlgorithm 的 name 成员不同于 wrappingKey 的[[algorithm]]内部组成的 name 属性，抛出 InvalidAccessError；
+i) 若 normalizedAlgorithm 的 name 成员不同于 wrappingKey 的\[[algorithm]]内部组成的 name 属性，抛出 InvalidAccessError；
 
-j) 若 wrappingKey 的[[usages]]内部组成不包含“wrapKey”条目，抛出 InvalidAccessError；
+j) 若 wrappingKey 的\[[usages]]内部组成不包含“wrapKey”条目，抛出 InvalidAccessError；
 
-k) 若 key 的[[algorithm]]内部组成所确定的 algorithm 不支持导出密钥的操作，抛出 NotSupportedError；
+k) 若 key 的\[[algorithm]]内部组成所确定的 algorithm 不支持导出密钥的操作，抛出 NotSupportedError；
 
-l) 若 key 的[[extractable]]的内部组成为否，抛出 InvalidAccessError；
+l) 若 key 的\[[extractable]]的内部组成为否，抛出 InvalidAccessError；
 
-m) 将 key 设置为导出密钥操作的的结果，该操作由 key 和 format 指定的[[algorithm]]内部组成来确定；
+m) 将 key 设置为导出密钥操作的的结果，该操作由 key 和 format 指定的\[[algorithm]]内部组成来确定；
 
 若 format 不同于字符串“raw”“pkcs8”或者“spki”：
 
@@ -683,9 +684,9 @@ i) 返回 promise 并异步完成余下的步骤；
 
 j) 若余下的步骤或者调用的过程抛出异常或者若余下的步骤或者调用的过程抛出异常或者拒绝承诺返回错误码，则结束算法；
 
-k) 若 normalizedAlgorithm 的 name 成员不同于 unwrappingKey 的[[algorithm]]内部组成的 name 属性，则抛出 InvalidAccessError；
+k) 若 normalizedAlgorithm 的 name 成员不同于 unwrappingKey 的\[[algorithm]]内部组成的 name 属性，则抛出 InvalidAccessError；
 
-l) 若[[algorithm]]的[[usages]]内部组成不包含“unwrapKey”条目，则抛出 InvalidAccessError；
+l) 若\[[algorithm]]的\[[usages]]内部组成不包含“unwrapKey”条目，则抛出 InvalidAccessError；
 
 m) 若 normalizedAlgorithm 支持解封密钥操作：
 
@@ -711,11 +712,11 @@ n) 若 format 为字符串“raw”“pkcs8”或者“spki”：
 
 o) 将 result 设置为执行导入密钥操作的结果，该操作使用 unwrappedKeyAlgorithm 算法，format、usages 和 extractable，并使用 bytes 作为密钥数据对 normalizedKeyAlgorithm 进行指定；
 
-p) 若 result 的[[type]]内部组成为“secret”或者“private”并且 usages 为空，抛出 SyntaxError；
+p) 若 result 的\[[type]]内部组成为“secret”或者“private”并且 usages 为空，抛出 SyntaxError；
 
-q) 设置 result 的[[extractable]]内部组成为 extractable；
+q) 设置 result 的\[[extractable]]内部组成为 extractable；
 
-r) 设置 result 的[[usages]]内部组成为 usages 的正规化值；
+r) 设置 result 的\[[usages]]内部组成为 usages 的正规化值；
 
 s) 将 result 作为 Promise 对象返回。
 
@@ -768,27 +769,27 @@ d) 令 algorithm 为新的 KeyAlgorithm 对象。
 
 e) 设置 algorithm 的 name 属性为“SM2-KEYEXCHANGE”。
 
-f) 设置 algorithm 的内部接口[[algorithm]]为 algorithm。
+f) 设置 algorithm 的内部接口\[[algorithm]]为 algorithm。
 
 g) 令 publicKey 是与全局对象 this[HTML]相关的新的 CryptoKey，表示了生成密钥对的公钥。
 
-h) 设置 publicKey 的内部接口[[type]]为“public”。
+h) 设置 publicKey 的内部接口\[[type]]为“public”。
 
-i) 设置 publicKey 的内部接口[[algorithm]]为 algorithm。
+i) 设置 publicKey 的内部接口\[[algorithm]]为 algorithm。
 
-j) 设置 publicKey 的内部接口[[extractable]]为 true。
+j) 设置 publicKey 的内部接口\[[extractable]]为 true。
 
-k) 设置 publicKey 的内部接口[[usages]]为空列表。
+k) 设置 publicKey 的内部接口\[[usages]]为空列表。
 
 l) 令 privateKey 是与全局对象 this[HTML]相关的新的 CryptoKey，表示了生成密钥对的私钥。
 
-m) 设置 privateKey 的内部接口[[type]]为“private”。
+m) 设置 privateKey 的内部接口\[[type]]为“private”。
 
-n) 设置 privateKey 的内部接口[[algorithm]]为 algorithm。
+n) 设置 privateKey 的内部接口\[[algorithm]]为 algorithm。
 
-o) 设置 privateKey 的内部接口[[extractable]]为 extractable。
+o) 设置 privateKey 的内部接口\[[extractable]]为 extractable。
 
-p) 设置 publicKey 的内部接口[[usages]]为 usages 与[“deriveKey”“deriveBits”]的交集。
+p) 设置 publicKey 的内部接口\[[usages]]为 usages 与[“deriveKey”“deriveBits”]的交集。
 
 q) 令 result 为新的 CryptoKeyPair 字典。
 
@@ -802,15 +803,15 @@ t) 根据[WEBIDL]中的定义，将 result 转换成 ECMAScript 对象。
 
 派生密钥内容如下。
 
-a) 如果 key 的内部接口[[type]]不是“private”，抛出 InvalidAccessError 异常。
+a) 如果 key 的内部接口\[[type]]不是“private”，抛出 InvalidAccessError 异常。
 
 b) 令 publicKey 为 normalizedAlgorithm 的 public 成员。
 
-c) 如果 publicKey 的内部接口[[type]]不是“public”，抛出 InvalidAccessError 异常。
+c) 如果 publicKey 的内部接口\[[type]]不是“public”，抛出 InvalidAccessError 异常。
 
-d) 如果 publicKey 的内部接口[[algorithm]]的 name 属性不等于 key 的内部接口[[algorithm]]的 name 属性，抛出 InvalidAccessError 异常。
+d) 如果 publicKey 的内部接口\[[algorithm]]的 name 属性不等于 key 的内部接口\[[algorithm]]的 name 属性，抛出 InvalidAccessError 异常。
 
-e) 将 key 为做私钥 d，publicKey 的内部接口[[handle]]作为公钥，执行 SM2 密钥派生操作。
+e) 将 key 为做私钥 d，publicKey 的内部接口\[[handle]]作为公钥，执行 SM2 密钥派生操作。
 
 f) 令 secret 为 SM2 密钥派生输出的结果。
 
@@ -836,10 +837,10 @@ b) 如果 format 为“spki”：
 * 如果解析错误发生或者发现了单位点，抛出 DataError 异常。
 * 令 key 为与全局对象 this[HTML]相关的新的 CryptoKey，表示 publicKey。
 * 如果公钥的值不是 SM2 所规定的椭圆曲线上的合法的点，抛出 DataError 异常。
-* 设置 key 的内部接口[[type]]为“public”。
+* 设置 key 的内部接口\[[type]]为“public”。
 * 令 algorithm 为一个新的 KeyAlgorithm。
 * 设置 algorithm 的 name 属性为“SM2-KEYEXCHANGE”。
-* 设置 algorithm 为 key 的内部接口[[algorithm]]。
+* 设置 algorithm 为 key 的内部接口\[[algorithm]]。
 
 c) 如果 format 是“pkcs8”：
 
@@ -852,10 +853,10 @@ c) 如果 format 是“pkcs8”：
 * 如果解析过程中发生了错误，抛出 DataError 异常。
 * 令 key 为与全局对象 this[HTML]相关的新的 CryptoKey，表示了使用 sm2PrivateKey 的转换步骤中确定的椭圆曲线的私钥。
 * 如果私钥的值不是 SM2 所规定的椭圆曲线上的合法的点，抛出 DataError 异常。
-* 设置 key 的内部接口[[type]]为“private”。
+* 设置 key 的内部接口\[[type]]为“private”。
 * 令 algorithm 为一个新的 KeyAlgorithm。
 * 设置 algorithm 的 name 属性为“SM2-KEYEXCHANGE”。
-* 设置 algorithm 为 key 的内部接口[[algorithm]]。
+* 设置 algorithm 为 key 的内部接口\[[algorithm]]。
 
 d) 如果 format 是“jwk”：
 
@@ -872,17 +873,17 @@ d) 如果 format 是“jwk”：
 ** 令 privateKey 表示根据 JSON web 算法解析 jwk 所识别出的私钥。
 ** 如果 privateKey 不是合法的 SM2 私钥，抛出 DataError 异常。
 ** 令 key 是一个表示 privateKey 的新的 CrytoKey 对象。
-** 设置 key 的内部接口[[type]]为“private”。
+** 设置 key 的内部接口\[[type]]为“private”。
 * 否则：
 ** 如果 jwk 不满足 JSON WEB 算法的 6.4 的需求，抛出 DataError 异常。
 ** 令 publicKey 表示根据 JSON web 算法解析 jwk 所识别出的公钥。
 ** 如果 publicKey 不是合法的 SM2 公钥，抛出 DataError 异常。
 ** 令 key 是一个表示 publicKey 的新的 CrytoKey 对象。
-** 设置 key 的内部接口[[type]]为“public”。
+** 设置 key 的内部接口\[[type]]为“public”。
 * 如果密钥值不是 SM2 所规定的椭圆曲线上的合法的点，抛出 DataError 异常。
 * 令 algorithm 为一个新的 KeyAlgorithm 字典。
 * 设置 algorithm 的 name 属性为“SM2-KEYEXCHANGE”。
-* 设置 key 的内部接口[[algorithm]]为 algorithm。
+* 设置 key 的内部接口\[[algorithm]]为 algorithm。
 
 e) 如果 format 是“raw”：
 
@@ -893,8 +894,8 @@ e) 如果 format 是“raw”：
 * 令 key 是与全局对象 this[HTML]相关的新的 CryptoKey，表示了 Q。
 * 令 algorithm 为 KeyAlgorithm 对象。
 * 设置 algorithm 的 name 属性为“SM2-KEYEXCHANGE”。
-* 设置 key 的内部接口[[type]]为“public”。
-* 设置 key 的内部接口[[algorithm]]为 algorithm。
+* 设置 key 的内部接口\[[type]]为“public”。
+* 设置 key 的内部接口\[[algorithm]]为 algorithm。
 
 f) 如果 foramt 是其他值，抛出 NotSupportedError 异常。
 
@@ -906,25 +907,25 @@ g) 返回 key。
 
 a) 令 key 是要导出的 CryptoKey。
 
-b) 如果 key 的内部接口[[handle]]表示的底层密钥资料不能访问，抛出 OperationError 异常。
+b) 如果 key 的内部接口\[[handle]]表示的底层密钥资料不能访问，抛出 OperationError 异常。
 
 c) 如果 format 是“spki”：
 
-* 如果 key 的内部接口[[type]]不是“public”，抛出 InvalidAccessError 异常。
+* 如果 key 的内部接口\[[type]]不是“public”，抛出 InvalidAccessError 异常。
 * 令 data 是 ASN.1 结构体 subjectPublicKeyInfo 的一个实例。具有下列属性。
 ** 设置 algorithm 域为 ASN.1 类型 AlgorithmIdentifier。
-** 设置 algorithm 的 parameter 域为 ASN.1 类型 SM2Parameters，令其 keyData 是表示 key 的内部接口[[handle]]的所代表的椭圆曲线公钥的字符串，使用了非压缩形式。
+** 设置 algorithm 的 parameter 域为 ASN.1 类型 SM2Parameters，令其 keyData 是表示 key 的内部接口\[[handle]]的所代表的椭圆曲线公钥的字符串，使用了非压缩形式。
 ** 设置 subjectPublicKey 域为 keyData。
 
 * 令 result 是与全局对象 this[HTML]相关的新的 ArrayBuffer，其中包含了 data。
 
 d) 如果 format 是“pkcs8”：
 
-* 如果 key 的内部接口[[type]]不是“private”，抛出 InvalidAccessError 异常。
+* 如果 key 的内部接口\[[type]]不是“private”，抛出 InvalidAccessError 异常。
 * 令 data 是 ASN.1 类型 privateKeyInfo 的实例，具有下列属性：
 ** 设置 version 域为 0。
 ** 设置 privateKeyAlgorithm 域为 ASN.1 类型 PrivateKeyAlgorithmIdentifier。
-** 设置 parameter 域为 ASN.1 类型 SM2Parameters，令其 keyData 为表示 key 的内部接口[[handle]]的所代表的椭圆曲线公钥的字符串的 SM2PrivateKey 结构体的 DER 编码的实例，并满足下列要求：1) parameters 域存在，并且与该 ASN.1 类型 PrivateKeyInfo 的 privateKeyAlgorithm 域的 parameters 域等价；2) publicKey 域存在，并且与 key 的内部接口[[handle]]代表的椭圆曲线私钥相关的椭圆曲线公钥等价。
+** 设置 parameter 域为 ASN.1 类型 SM2Parameters，令其 keyData 为表示 key 的内部接口\[[handle]]的所代表的椭圆曲线公钥的字符串的 SM2PrivateKey 结构体的 DER 编码的实例，并满足下列要求：1) parameters 域存在，并且与该 ASN.1 类型 PrivateKeyInfo 的 privateKeyAlgorithm 域的 parameters 域等价；2) publicKey 域存在，并且与 key 的内部接口\[[handle]]代表的椭圆曲线私钥相关的椭圆曲线公钥等价。
 ** 设置 privateKey 域为 keyData。
 * 令 result 是与全局对象 this[HTML]相关的新的 ArrayBuffer，其中包含了 data。
 
@@ -933,16 +934,16 @@ e) 如果 format 是“jwk”：
 * 令 jwk 是一个新的 JsonWebKey 字典
 * 设置 jwk 的 kty 属性为字符串“SM2”。
 * 根据 JSON WEB 算法的 5.3 中的相应定义设置 jwk 的 x 和 y 属性。
-* 如果 key 的内部接口[[type]]为“private”：
+* 如果 key 的内部接口\[[type]]为“private”：
 ** 根据 JSON WEB 算法的 5.3 中的相应定义设置 jwk 的 d 的属性。
 * 设置 jwk 的 key_ops 属性为 key 的 usages 属性。
-* 设置 jwk 的 ext 属性为 key 的内部接口[[extractable]]。
+* 设置 jwk 的 ext 属性为 key 的内部接口\[[extractable]]。
 * 令 result 为根据[WebIDL]定义的将 jwk 转换成 ECMAScript 对象的结果。
 
 f) 如果 format 是“raw”：
 
-* 如果 key 的内部接口[[type]]不是“public”，抛出 InvalidAccessError 异常。
-* 令 data 为 key 的内部接口[[handle]]代表的椭圆曲线点 Q 所表示的字符串，用了非压缩格式。
+* 如果 key 的内部接口\[[type]]不是“public”，抛出 InvalidAccessError 异常。
+* 令 data 为 key 的内部接口\[[handle]]代表的椭圆曲线点 Q 所表示的字符串，用了非压缩格式。
 * 令 result 为与全局对象 this[HTML]相关的新的 ArrayBuffer，其中包含了 data。
 
 g) 如果 format 是其他值，抛出 NotSupportedError 异常。
@@ -959,7 +960,7 @@ h) 返回 result。
 
 签名内容如下。
 
-a) 如果 key 中的内部接口[[type]]不是“private”，抛出 InvalidAccessError 异常。
+a) 如果 key 中的内部接口\[[type]]不是“private”，抛出 InvalidAccessError 异常。
 
 b) 令 M 是使用 SM3 算法对 message 进行摘要操作的结果。
 
@@ -985,7 +986,7 @@ k) 返回一个与全局对象 this[HTML]相关的新的 ArrayBuffer，其中包
 
 验签内容如下。
 
-a) 如果 key 中的内部接口[[type]]不是“public”，抛出 InvalidAccessError 异常。
+a) 如果 key 中的内部接口\[[type]]不是“public”，抛出 InvalidAccessError 异常。
 
 b) 令 M 是使用 SM3 算法对 message 进行摘要操作的结果。
 
@@ -1015,23 +1016,23 @@ e) 将 algorithm 的 name 属性设置为“SM2”。
 
 f) 令 publicKey 是一个与全局对象 this[HTML]相关的新的 CrytoKey 对象，表示了生成密钥对的公钥。
 
-g) 将 publicKey 的内部接口[[type]]设置为“public”。
+g) 将 publicKey 的内部接口\[[type]]设置为“public”。
 
-h) 将 publicKey 的内部接口[[algorithm]]设置为 algorithm。
+h) 将 publicKey 的内部接口\[[algorithm]]设置为 algorithm。
 
-i) 将 publicKey 的内部接口[[extractable]]设置为 true。
+i) 将 publicKey 的内部接口\[[extractable]]设置为 true。
 
-j) 将 publicKey 的内部接口[[usages]]设置为 usages 和“verify”的交集。
+j) 将 publicKey 的内部接口\[[usages]]设置为 usages 和“verify”的交集。
 
 k) 令 privateKey 是一个与全局对象 this[HTML]相关的新的 CrytoKey 对象，表示了生成密钥对的私钥。
 
-l) 将 privateKey 的内部接口[[type]]设置为“private”。
+l) 将 privateKey 的内部接口\[[type]]设置为“private”。
 
-m) 将 privateKey 的内部接口[[algorithm]]设置为 algorithm。
+m) 将 privateKey 的内部接口\[[algorithm]]设置为 algorithm。
 
-n) 将 privateKey 的内部接口[[extractable]]设置为 extractable。
+n) 将 privateKey 的内部接口\[[extractable]]设置为 extractable。
 
-o) 将 privateKey 的内部接口[[usages]]设置为 usages 和“sign”的交集。
+o) 将 privateKey 的内部接口\[[usages]]设置为 usages 和“sign”的交集。
 
 p) 令 result 为一个新的 CryptoKeyPair 字典。
 
@@ -1059,10 +1060,10 @@ b) 如果 format 是“spki”：
 * 如果解析错误发生或者发现了单位点，抛出 DataError 异常。
 * 令 key 为与全局对象 this[HTML]相关的新的 CryptoKey，表示 publicKey。
 * 如果公钥的值不是 SM2 所规定的椭圆曲线上的合法的点，抛出 DataError 异常。
-* 设置 key 的内部接口[[type]]为“public”。
+* 设置 key 的内部接口\[[type]]为“public”。
 * 令 algorithm 为一个新的 KeyAlgorithm。
 * 设置 algorithm 的 name 属性为“SM2-SIGN-VERIFY”。
-* 设置 algorithm 为 key 的内部接口[[algorithm]]。
+* 设置 algorithm 为 key 的内部接口\[[algorithm]]。
 
 c) 如果 format 是“pkcs8”：
 
@@ -1074,10 +1075,10 @@ c) 如果 format 是“pkcs8”：
 * 如果解析过程中发生了错误，抛出 DataError 异常。
 * 令 key 为与全局对象 this[HTML]相关的新的 CryptoKey，表示了使用 sm2PrivateKey 的转换步骤中确定的椭圆曲线的私钥。
 * 如果私钥的值不是 SM2 所规定的椭圆曲线上的合法的点，抛出 DataError 异常。
-* 设置 key 的内部接口[[type]]为“private”。
+* 设置 key 的内部接口\[[type]]为“private”。
 * 令 algorithm 为一个新的 KeyAlgorithm。
 * 设置 algorithm 的 name 属性为“SM2-SIGN-VERIFY”。
-* 设置 algorithm 为 key 的内部接口[[algorithm]]。
+* 设置 algorithm 为 key 的内部接口\[[algorithm]]。
 
 d) 如果 format 是“jwk”：
 
@@ -1093,17 +1094,17 @@ d) 如果 format 是“jwk”：
 ** 如果 privateKey 不是合法的 SM2 私钥，抛出 DataError 异常。
 
 ** 令 key 是一个表示 privateKey 的新的 CrytoKey 对象。
-** 设置 key 的内部接口[[type]]为“private”。
+** 设置 key 的内部接口\[[type]]为“private”。
 * 否则：
 ** 如果 jwk 不满足 JSON WEB 算法的 6.4 节的需求，抛出 DataError 异常。
 ** 令 publicKey 表示根据 JSON web 算法解析 jwk 所识别出的公钥。
 ** 如果 publicKey 不是合法的 SM2 公钥，抛出 DataError 异常。
 ** 令 key 是一个表示 publicKey 的新的 CrytoKey 对象。
-** 设置 key 的内部接口[[type]]为“public”。
+** 设置 key 的内部接口\[[type]]为“public”。
 * 如果密钥值不是 SM2 所规定的椭圆曲线上的合法的点，抛出 DataError 异常。
 * 令 algorithm 为一个新的 KeyAlgorithm 字典。
 * 设置 algorithm 的 name 属性为“SM2-SIGN-VERIFY”。
-* 设置 key 的内部接口[[algorithm]]为 algorithm。
+* 设置 key 的内部接口\[[algorithm]]为 algorithm。
 
 e) 如果 format 是“raw”：
 
@@ -1114,8 +1115,8 @@ e) 如果 format 是“raw”：
 * 令 key 是与全局对象 this[HTML]相关的新的 CryptoKey，表示了 Q。
 * 令 algorithm 为 KeyAlgorithm 对象。
 * 设置 algorithm 的 name 属性为“SM2”。
-* 设置 key 的内部接口[[type]]为“public”。
-* 设置 key 的内部接口[[algorithm]]为 algorithm。
+* 设置 key 的内部接口\[[type]]为“public”。
+* 设置 key 的内部接口\[[algorithm]]为 algorithm。
 
 f) 如果 foramt 是其他值，抛出 NotSupportedError 异常。
 
@@ -1127,25 +1128,25 @@ g) 返回 key。
 
 a) 令 key 是要导出的 CryptoKey。
 
-b) 如果 key 的内部接口[[handle]]表示的底层密钥资料不能访问，抛出 OperationError 异常。
+b) 如果 key 的内部接口\[[handle]]表示的底层密钥资料不能访问，抛出 OperationError 异常。
 
 c) 如果 format 是“spki”：
 
-* 如果 key 的内部接口[[type]]不是“public”，抛出 InvalidAccessError 异常。
+* 如果 key 的内部接口\[[type]]不是“public”，抛出 InvalidAccessError 异常。
 * 令 data 是 ASN.1 结构体 subjectPublicKeyInfo 的一个实例。
 ** 设置 data 的 algorithm 域为 ASN.1 类型 AlgorithmIdentifier。
-** 设置 algorithm 的 parameter 域为 ASN.1 类型 SM2Parameters，令其 keyData 是表示 key 的内部接口[[handle]]的所代表的椭圆曲线公钥的八字节字符串，使用了非压缩形式。
+** 设置 algorithm 的 parameter 域为 ASN.1 类型 SM2Parameters，令其 keyData 是表示 key 的内部接口\[[handle]]的所代表的椭圆曲线公钥的八字节字符串，使用了非压缩形式。
 * 令 result 是与全局对象 this[HTML]相关的新的 ArrayBuffer，其中包含了 data。
 
 d) 如果 format 是“pkcs8”：
 
-* 如果 key 的内部接口[[type]]不是“private”，抛出 InvalidAccessError 异常。
+* 如果 key 的内部接口\[[type]]不是“private”，抛出 InvalidAccessError 异常。
 * 令 data 是 ASN.1 类型 privateKeyInfo 的实例，具有下列属性：
 ** 设置 version 域为 0。
 ** 设置 privateKeyAlgorithm 域为 ASN.1 类型 PrivateKeyAlgorithmIdentifier。
-** 设置 parameter 域为 ASN.1 类型 SM2Parameters，令其 keyData 为表示 key 的内部接口[[handle]]的所代表的椭圆曲线公钥的八字节字符串的 SM2PrivateKey 结构体
+** 设置 parameter 域为 ASN.1 类型 SM2Parameters，令其 keyData 为表示 key 的内部接口\[[handle]]的所代表的椭圆曲线公钥的八字节字符串的 SM2PrivateKey 结构体
 
-的 DER 编码的实例，并满足下列要求：1) parameters 域存在，并且与该 ASN.1 类型 PrivateKeyInfo 的 privateKeyAlgorithm 域的 parameters 域等价；2) publicKey 域存在，并且与 key 的内部接口[[handle]]代表的椭圆曲线私钥相关的椭圆曲线公钥等价。
+的 DER 编码的实例，并满足下列要求：1) parameters 域存在，并且与该 ASN.1 类型 PrivateKeyInfo 的 privateKeyAlgorithm 域的 parameters 域等价；2) publicKey 域存在，并且与 key 的内部接口\[[handle]]代表的椭圆曲线私钥相关的椭圆曲线公钥等价。
 ** 设置 privateKey 域为 keyData。
 * 令 result 是与全局对象 this[HTML]相关的新的 ArrayBuffer，其中包含了 data。
 
@@ -1154,16 +1155,16 @@ e) 如果 format 是“jwk”：
 * 令 jwk 是一个新的 JsonWebKey 字典。
 * 设置 jwk 的 kty 属性为字符串“SM2”。
 * 根据 JSON WEB 算法的 5.3 中的相应定义设置 jwk 的 x 和 y 属性。
-* 如果 key 的内部接口[[type]]为“private”：
+* 如果 key 的内部接口\[[type]]为“private”：
 ** 根据 JSON WEB 算法的 5.3 中的相应定义设置 jwk 的 d 的属性。
 * 设置 jwk 的 key_ops 属性为 key 的 usages 属性。
-* 设置 jwk 的 ext 属性为 key 的内部接口[[extractable]]。
+* 设置 jwk 的 ext 属性为 key 的内部接口\[[extractable]]。
 * 令 result 为根据[WebIDL]定义的将 jwk 转换成 ECMAScript 对象的结果。
 
 f) 如果 format 是“raw”：
 
-* 如果 key 的内部接口[[type]]不是“public”，抛出 InvalidAccessError 异常。
-* 令 data 为 key 的内部接口[[handle]]代表的椭圆曲线点 Q 所表示的八字节字符串，用了非压缩格式。
+* 如果 key 的内部接口\[[type]]不是“public”，抛出 InvalidAccessError 异常。
+* 令 data 为 key 的内部接口\[[handle]]代表的椭圆曲线点 Q 所表示的八字节字符串，用了非压缩格式。
 * 令 result 为与全局对象 this[HTML]相关的新的 ArrayBuffer，其中包含了 data。
 
 g) 如果 format 是其他值，抛出 NotSupportedError 异常。
@@ -1226,11 +1227,11 @@ g) 设置 algorithm 的 name 属性为“SM4-CBC”。
 
 h) 设置 algorithm 的 length 属性为 128。
 
-i) 设置 key 的内部接口[[algorithm]]为 algorithm。
+i) 设置 key 的内部接口\[[algorithm]]为 algorithm。
 
-j) 设置 key 的内部接口[[extractable]]为 extractable。
+j) 设置 key 的内部接口\[[extractable]]为 extractable。
 
-k) 设置 key 的内部接口[[usages]]为 usages。
+k) 设置 key 的内部接口\[[usages]]为 usages。
 
 l) 返回 key。
 
@@ -1267,7 +1268,7 @@ g) 设置 algorithm 的 name 属性为“SM4-CBC”。
 
 h) 设置 algorithm 的 length 属性为 128。
 
-i) 设置 key 的内部接口[[algorithm]]为 algorithm。
+i) 设置 key 的内部接口\[[algorithm]]为 algorithm。
 
 j) 返回 key。
 
@@ -1275,11 +1276,11 @@ j) 返回 key。
 
 导出密钥内容如下。
 
-a) 如果 key 的内部接口[[handle]]所代表的底层密钥资料不可以访问，抛出 OperationError 异常。
+a) 如果 key 的内部接口\[[handle]]所代表的底层密钥资料不可以访问，抛出 OperationError 异常。
 
 b) 如果 format 是“raw”：
 
-* 令 data 为 key 的内部接口[[handle]]所代表的 key 的原始字节。
+* 令 data 为 key 的内部接口\[[handle]]所代表的 key 的原始字节。
 * 令 reuslt 为与全局对象 this[HTML]相关的新的 ArrayBuffer，并包含 data。
 
 c) 如果 foramt 是“jwk”：
@@ -1287,10 +1288,10 @@ c) 如果 foramt 是“jwk”：
 * 如果 keyData 是 JsonWebKey 字典，令 jwk 为 keyData。
 * 否则抛出 DataError 异常。
 * 设置 jwk 的 kty 属性为“oct”。
-* 设置 jwk 的 k 属性为包含 key 的内部接口[[handle]]所代表的 key 的原始字节的字符串，根据 JSON WEB ALGORITHM 的 6.4 进行编码。
+* 设置 jwk 的 k 属性为包含 key 的内部接口\[[handle]]所代表的 key 的原始字节的字符串，根据 JSON WEB ALGORITHM 的 6.4 进行编码。
 * 设置 jwk 的 alg 属性为“SM4-CBC”。
 * 设置 jwk 的 key_ops 属性为 key 的 usages 属性
-* 设置 jwk 的 ext 属性为 key 的内部接口[[extractable]]。
+* 设置 jwk 的 ext 属性为 key 的内部接口\[[extractable]]。
 * 令 reuslt 为根据[WEBIDL]定义的转换 jwk 为 ECMAScript 对象的结果。
 
 d) 如果 format 为其他值，抛出 NotSupportedError 异常。
@@ -1349,11 +1350,11 @@ g) 设置 algorithm 的 name 属性为“SM4-ECB”。
 
 h) 设置 algorithm 的 length 属性为 128。
 
-i) 设置 key 的内部接口[[algorithm]]为 algorithm。
+i) 设置 key 的内部接口\[[algorithm]]为 algorithm。
 
-j) 设置 key 的内部接口[[extractable]]为 extractable。
+j) 设置 key 的内部接口\[[extractable]]为 extractable。
 
-k) 设置 key 的内部接口[[usages]]为 usages。
+k) 设置 key 的内部接口\[[usages]]为 usages。
 
 l) 返回 key。
 
@@ -1390,7 +1391,7 @@ g) 设置 algorithm 的 name 属性为“SM4-ECB”。
 
 h) 设置 algorithm 的 length 属性为 128。
 
-i) 设置 key 的内部接口[[algorithm]]为 algorithm。
+i) 设置 key 的内部接口\[[algorithm]]为 algorithm。
 
 j) 返回 key。
 
@@ -1398,11 +1399,11 @@ j) 返回 key。
 
 导出密钥内容如下。
 
-a) 如果 key 的内部接口[[handle]]所代表的底层密钥资料不可以访问，抛出 OperationError 异常。
+a) 如果 key 的内部接口\[[handle]]所代表的底层密钥资料不可以访问，抛出 OperationError 异常。
 
 b) 如果 format 是“raw”：
 
-* 令 data 为 key 的内部接口[[handle]]所代表的 key 的原始字节。
+* 令 data 为 key 的内部接口\[[handle]]所代表的 key 的原始字节。
 * 令 reuslt 为与全局对象 this[HTML]相关的新的 ArrayBuffer，并包含 data。
 
 c) 如果 foramt 是“jwk”：
@@ -1410,10 +1411,10 @@ c) 如果 foramt 是“jwk”：
 * 如果 keyData 是 JsonWebKey 字典，令 jwk 为 keyData。
 * 否则抛出 DataError 异常。
 * 设置 jwk 的 kty 属性为“oct”
-* 设置 jwk 的 k 属性为包含 key 的内部接口[[handle]]所代表的 key 的原始字节的字符串，根据 JSON WEB ALGORITHM 的 6.4 进行编码。
+* 设置 jwk 的 k 属性为包含 key 的内部接口\[[handle]]所代表的 key 的原始字节的字符串，根据 JSON WEB ALGORITHM 的 6.4 进行编码。
 * 设置 jwk 的 alg 属性为“SM4-ECB”。
 * 设置 jwk 的 key_ops 属性为 key 的 usages 属性
-* 设置 jwk 的 ext 属性为 key 的内部接口[[extractable]]。
+* 设置 jwk 的 ext 属性为 key 的内部接口\[[extractable]]。
 * 令 reuslt 为根据[WEBIDL]定义的转换 jwk 为 ECMAScript 对象的结果。
 
 d) 如果 format 为其他值，抛出 NotSupportedError 异常。
