@@ -60,6 +60,7 @@ else
   end
 end
 committee_line = committee ? "\n:technical-committee: #{committee}" : ""
+scope = prefix.to_s.start_with?("GB") ? "national" : "sector"
 
 header = <<~ADOC
   = #{prefix} #{number}—#{year} #{title}
@@ -73,7 +74,7 @@ header = <<~ADOC
   :technical-committee-type: technical#{committee_line}
   :library-ics: 35.040
   :library-ccs: L80
-  :scope: sector
+  :scope: #{scope}
   :topic: method
   :prefix: #{prefix}
   :mandate: recommended
