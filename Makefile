@@ -12,6 +12,7 @@ post:
 
 bilingual:
 	ruby scripts/merge_bilingual.rb $(SITE_DIR)/documents
+	ruby scripts/inject_site_nav.rb $(SITE_DIR)
 	ruby scripts/scrub_metanorma.rb $(SITE_DIR)
 	ruby scripts/fix_gb_html.rb $(SITE_DIR)
 
