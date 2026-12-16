@@ -13,6 +13,7 @@ REPLACEMENTS = {
   "metanorma-theme" => "doc-theme",
   "metanorma-font-size" => "doc-font-size",
   "metanorma-sans" => "doc-sans",
+  "metanorma#base.standard.xsl" => "base.standard.xsl",
 }.freeze
 
 modified = 0
