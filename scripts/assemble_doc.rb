@@ -41,6 +41,26 @@ body = File.read(options[:body])
 body = body.gsub(/^(={2,4}) \d+(\.\d+)*\s+/, '\1 ')            # Metanorma auto-numbers clauses
 body = body.gsub(/^(={2,4}) \[\[?[A-Za-z0-9_]+\]?\]\s*/, '\1 ') # drop Word/pandoc heading anchors
 
+# Proposer ("提出") / authority ("归口") / technical committee come from the
+# document's own foreword when it states them; fall back to the historical
+# default (国家密码管理局) otherwise.
+proposer = "国家密码管理局"
+authority = "国家密码管理局"
+committee = nil
+if (m = body.match(/由([^。\n]+?)提出并归口/))
+  proposer = authority = m[1].strip
+  committee = proposer if proposer.include?("委员会")
+else
+  p = body[/由([^。\n]+?)提出/, 1]
+  a = body[/由([^。\n]+?)归口/, 1]
+  if p || a
+    proposer = p.strip if p
+    authority = a.strip if a
+    committee = [p, a].compact.map(&:strip).find { |x| x.include?("委员会") }
+  end
+end
+committee_line = committee ? "\n:technical-committee: #{committee}" : ""
+
 header = <<~ADOC
   = #{prefix} #{number}—#{year} #{title}
   :docnumber: #{number}
@@ -50,15 +70,15 @@ header = <<~ADOC
   :script: #{script}
   :title-main-zh: #{zh_title}
   :title-main-en: #{en_title}
-  :technical-committee-type: technical
+  :technical-committee-type: technical#{committee_line}
   :library-ics: 35.040
   :library-ccs: L80
   :scope: sector
   :topic: method
   :prefix: #{prefix}
   :mandate: recommended
-  :proposer: 国家密码管理局
-  :authority: 国家密码管理局
+  :proposer: #{proposer}
+  :authority: #{authority}
   :stem:
 
 ADOC

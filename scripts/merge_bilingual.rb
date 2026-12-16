@@ -42,10 +42,11 @@ STYLE = <<~'CSS'
   .sc-seg button:hover { color: var(--color-text); background: var(--color-border); }
   .sc-seg button[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); }
   .sc-seg button:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
-  .sc-keys { display: inline-flex; gap: .22rem; }
-  .sc-keys kbd { font-family: var(--font-mono, monospace); font-size: .62rem; line-height: 1;
-    padding: .2rem .32rem; border: 1px solid var(--color-border); border-radius: 5px;
-    color: var(--color-text-muted); background: var(--color-bg-light); }
+  .toc-link.sc-toc-active { background: rgba(156, 96, 193, 0.12); border-left-color: var(--mn-accent);
+    color: var(--mn-primary); font-weight: 500; }
+  [data-theme="dark"] .toc-link.sc-toc-active { background: #1c2858; border-left-color: #6882d4; color: #d0d8f8; }
+  [data-theme="sepia"] .toc-link.sc-toc-active { background: #e0d4b0; border-left-color: #a67c20; color: #6b4423; }
+  [data-theme="oled"] .toc-link.sc-toc-active { background: #0a0a0a; border-left-color: #9C60C1; color: #f0f0f0; }
   .sc-colheads { display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--sc-gap); padding-top: .45rem; margin-top: .1rem;
     border-top: 1px solid var(--color-border); }
@@ -57,6 +58,7 @@ STYLE = <<~'CSS'
     vertical-align: middle; opacity: .7; }
   body.sc-view-both .doc-content { max-width: min(96vw, 1500px); }
   .sc-pair { position: relative; }
+  .sc-pair[id], .sc-lang [id] { scroll-margin-top: calc(var(--header-height, 52px) + 96px); }
   body.sc-view-both .sc-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--sc-gap); padding: 1.15rem 0 1.35rem; }
   body.sc-view-both .sc-pair + .sc-pair { border-top: 1px solid var(--color-border); }
@@ -79,7 +81,6 @@ STYLE = <<~'CSS'
   body:not(.sc-view-en) .toc-nav .sc-toc-en { display: none !important; }
   @media (max-width: 1023px) {
     .sc-seg button[data-view="both"] { display: none; }
-    .sc-keys { display: none; }
     body.sc-view-both .sc-pair { display: block; padding: 0 0 .9rem; border-top: 0; }
     body.sc-view-both .sc-pair::before { display: none; }
     body.sc-view-both .sc-colheads { display: none; }
@@ -102,7 +103,6 @@ BAR = <<~'HTML'
         <button type="button" data-view="zh" aria-pressed="false" title="中文 (2)">中文</button>
         <button type="button" data-view="en" aria-pressed="false" title="English (3)">EN</button>
       </div>
-      <span class="sc-keys" aria-hidden="true"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span>
     </div>
     <div class="sc-colheads" aria-hidden="true"><span>中文 · Chinese</span><span>English</span></div>
   </div>
@@ -134,7 +134,30 @@ SCRIPT = <<~'JS'
       }
       root.setAttribute('lang', view === 'en' ? 'en' : origLang);
       try { localStorage.setItem(KEY, view); } catch (e) {}
+      activeToc();
     }
+    function activeToc() {
+      var stale = document.querySelectorAll('.toc-link.sc-toc-active');
+      for (var k = 0; k < stale.length; k++) stale[k].classList.remove('sc-toc-active');
+      var list = document.querySelector(body.classList.contains('sc-view-en') ? '.sc-toc-en' : '.sc-toc-zh');
+      if (!list) return;
+      var links = Array.prototype.slice.call(list.querySelectorAll('.toc-link'));
+      var cut = Math.max(200, window.innerHeight * 0.3);
+      var active = null;
+      for (var i = 0; i < links.length; i++) {
+        var id = links[i].getAttribute('data-target');
+        var el = id && document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= cut) active = links[i]; else break;
+      }
+      if (active) active.classList.add('sc-toc-active');
+    }
+    var tocTick = false;
+    window.addEventListener('scroll', function () {
+      if (tocTick) return;
+      tocTick = true;
+      window.requestAnimationFrame(function () { tocTick = false; activeToc(); });
+    }, { passive: true });
     buttons.forEach(function (b) {
       b.addEventListener('click', function () { apply(b.getAttribute('data-view')); });
     });
@@ -278,7 +301,7 @@ def copy_en_toc!(zh_doc, en_doc)
     t = a["data-target"]
     a["data-target"] = "en-#{t}" if t
     h = a["href"]
-    a["href"] = "en-#{h}" if h && h.start_with?("#")
+    a["href"] = "#en-#{h[1..]}" if h && h.start_with?("#")
   end
   znav.add_child(frag)
 end
@@ -355,8 +378,6 @@ pairs.each do |zh_path, en_path|
   bar_frag = Nokogiri::HTML::DocumentFragment.parse(BAR)
   unless aligned
     bar_frag.at("button[data-view=both]")&.remove
-    keys = bar_frag.at(".sc-keys")
-    keys.inner_html = "<kbd>1</kbd><kbd>2</kbd>" if keys
     bar_frag.at("#sc-bar")["data-mode"] = "toggle"
   end
   content = zh_doc.at("main.doc-content") || zh_doc.at(".doc-content") || zh_doc.at("main")
