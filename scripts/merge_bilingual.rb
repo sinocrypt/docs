@@ -1,59 +1,217 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Merges a per-language HTML pair (<stem>-zh.html / <stem>-en.html, built by
-# Metanorma from the aligned -zh/-en AsciiDoc sources) into a single
-# <stem>-bilingual.html. Sections are paired by Metanorma section ID, which
-# is derived from the document model and stable across languages. Output is
-# side-by-side by default with a zh/en/both toggle; English anchors are
-# prefixed with "en-" to avoid duplicate IDs.
+# Merges a per-language HTML pair (<stem>-zh.html / <stem>-en.html) into a
+# single <stem>-bilingual.html bilingual reader.
+#
+#  * Clause-aligned documents (same top-level section structure in both
+#    languages) get a parallel edition: one row per clause, Chinese left /
+#    English right, in one scrolling flow so the columns stay aligned. A
+#    sticky language bar switches 对照 / 中文 / EN (keys 1/2/3).
+#  * Documents whose two language structures differ fall back to a
+#    whole-document language toggle (no bogus clause pairing).
+#  * The table of contents follows the chosen language.
+#  * English ids and in-document links are prefixed with "en-"; the zh
+#    document supplies the page shell (head, header, sidebar, scripts).
 
 require "nokogiri"
 
 DOCS_DIR = ARGV[0] || "_site/documents"
+ALIGN_THRESHOLD = 0.9
 
-STYLE = <<~CSS
+STYLE = <<~'CSS'
   <style id="sinocrypt-bilingual-style">
-    .sc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.5em; align-items: start; }
-    .sc-pair > .sc-lang { min-width: 0; }
-    body.sc-view-zh .sc-lang-en, body.sc-view-en .sc-lang-zh { display: none !important; }
-    body.sc-view-zh .sc-pair, body.sc-view-en .sc-pair { grid-template-columns: 1fr; }
-    @media (max-width: 900px) { .sc-pair { grid-template-columns: 1fr; } }
-    #sc-lang-switch { position: sticky; top: 0; z-index: 999; background: #eee;
-      padding: 6px 12px; font-family: system-ui, sans-serif; border-bottom: 1px solid #ccc; }
-    #sc-lang-switch button { margin-right: 6px; padding: 2px 10px; cursor: pointer; }
-    #sc-lang-switch button[aria-pressed="true"] { background: #333; color: #fff; }
-    .sc-lang-zh { border-left: 3px solid #b71c1c33; padding-left: .6em; }
-    .sc-lang-en { border-left: 3px solid #0d47a133; padding-left: .6em; }
+  :root { --sc-gap: clamp(1.5rem, 3vw, 3.5rem); }
+  .sc-bar { position: sticky; top: var(--header-height, 52px); z-index: 70;
+    margin: 0 0 1.75rem; padding: .5rem 0 .5rem;
+    background: var(--color-bg, #fff);
+    border-top: 1px solid var(--color-border, #e0e2ee);
+    border-bottom: 1px solid var(--color-border, #e0e2ee);
+    font-family: var(--font-sans, sans-serif); }
+  .sc-bar-row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+  .sc-brand { display: inline-flex; align-items: center; gap: .5rem; margin-right: auto; white-space: nowrap; }
+  .sc-brand svg { width: 20px; height: 20px; fill: currentColor; opacity: .8; flex: none; }
+  .sc-brand-zh { font-size: .92rem; font-weight: 600; letter-spacing: .08em; color: var(--color-text); }
+  .sc-brand-en { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--color-text-muted); }
+  .sc-seg { display: inline-flex; align-items: center; padding: 2px; gap: 2px;
+    border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-bg-light); }
+  .sc-seg button { appearance: none; -webkit-appearance: none; border: 0; margin: 0; background: transparent;
+    color: var(--color-text-light); font-family: inherit; font-size: .82rem; line-height: 1.3;
+    padding: .34rem .95rem; border-radius: 999px; cursor: pointer;
+    transition: background .16s ease, color .16s ease; }
+  .sc-seg button:hover { color: var(--color-text); background: var(--color-border); }
+  .sc-seg button[aria-pressed="true"] { background: var(--color-text); color: var(--color-bg); }
+  .sc-seg button:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+  .sc-keys { display: inline-flex; gap: .22rem; }
+  .sc-keys kbd { font-family: var(--font-mono, monospace); font-size: .62rem; line-height: 1;
+    padding: .2rem .32rem; border: 1px solid var(--color-border); border-radius: 5px;
+    color: var(--color-text-muted); background: var(--color-bg-light); }
+  .sc-colheads { display: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--sc-gap); padding-top: .45rem; margin-top: .1rem;
+    border-top: 1px solid var(--color-border); }
+  body.sc-view-both .sc-colheads { display: grid; }
+  .sc-colheads span { font-size: .66rem; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--color-text-muted); }
+  .sc-colheads span::before { content: ""; display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--color-text-muted); margin-right: .45rem;
+    vertical-align: middle; opacity: .7; }
+  body.sc-view-both .doc-content { max-width: min(96vw, 1500px); }
+  .sc-pair { position: relative; }
+  body.sc-view-both .sc-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--sc-gap); padding: 1.15rem 0 1.35rem; }
+  body.sc-view-both .sc-pair + .sc-pair { border-top: 1px solid var(--color-border); }
+  body.sc-view-both .sc-pair::before { content: ""; position: absolute; top: .4rem; bottom: .4rem;
+    left: 50%; width: 0; border-left: 1px solid var(--color-border); opacity: .7; pointer-events: none; }
+  .sc-pair > .sc-lang { min-width: 0; }
+  body.sc-view-zh .sc-lang-en, body.sc-view-en .sc-lang-zh { display: none !important; }
+  body.sc-view-zh .main-section > [data-sc-lang="en"],
+  body.sc-view-en .main-section > [data-sc-lang="zh"] { display: none !important; }
+  body.sc-view-zh .sc-pair::before, body.sc-view-en .sc-pair::before { display: none; }
+  body.sc-view-both .sc-pair.sc-pair-solo { display: block; }
+  body.sc-view-both .sc-pair.sc-pair-solo::before { display: none; }
+  .sc-solo-tag { display: inline-block; margin-top: .35rem; padding: .12rem .55rem;
+    font-size: .62rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--color-text-muted); border: 1px solid var(--color-border); border-radius: 999px; }
+  body.sc-view-zh .sc-solo-tag, body.sc-view-en .sc-solo-tag { display: none; }
+  body.sc-view-zh .sc-pair.sc-pair-solo.sc-solo-en,
+  body.sc-view-en .sc-pair.sc-pair-solo.sc-solo-zh { display: none !important; }
+  body.sc-view-en .toc-nav .sc-toc-zh { display: none !important; }
+  body:not(.sc-view-en) .toc-nav .sc-toc-en { display: none !important; }
+  @media (max-width: 1023px) {
+    .sc-seg button[data-view="both"] { display: none; }
+    .sc-keys { display: none; }
+    body.sc-view-both .sc-pair { display: block; padding: 0 0 .9rem; border-top: 0; }
+    body.sc-view-both .sc-pair::before { display: none; }
+    body.sc-view-both .sc-colheads { display: none; }
+    body.sc-view-both .sc-lang-en { display: none !important; }
+  }
+  @media print { .sc-bar { display: none !important; } }
   </style>
 CSS
 
-SWITCH = <<~HTML
-  <div id="sc-lang-switch" role="group" aria-label="Language view">
-    <button type="button" data-view="both" aria-pressed="true">中文 / EN</button>
-    <button type="button" data-view="zh" aria-pressed="false">中文</button>
-    <button type="button" data-view="en" aria-pressed="false">EN</button>
+BAR = <<~'HTML'
+  <div class="sc-bar" id="sc-bar" data-mode="pair">
+    <div class="sc-bar-row">
+      <span class="sc-brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="4" width="8.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="8.5" height="16" rx="1.5" opacity=".55"/></svg>
+        <span class="sc-brand-zh">双语对照</span>
+        <span class="sc-brand-en">Bilingual edition</span>
+      </span>
+      <div class="sc-seg" role="group" aria-label="Language view 语言视图">
+        <button type="button" data-view="both" aria-pressed="true" title="Side by side · 对照 (1)">对照</button>
+        <button type="button" data-view="zh" aria-pressed="false" title="中文 (2)">中文</button>
+        <button type="button" data-view="en" aria-pressed="false" title="English (3)">EN</button>
+      </div>
+      <span class="sc-keys" aria-hidden="true"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span>
+    </div>
+    <div class="sc-colheads" aria-hidden="true"><span>中文 · Chinese</span><span>English</span></div>
   </div>
-  <script>
-  (function () {
-    var body = document.body;
-    body.classList.add("sc-view-both");
-    document.querySelectorAll("#sc-lang-switch button").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        body.classList.remove("sc-view-both", "sc-view-zh", "sc-view-en");
-        body.classList.add("sc-view-" + btn.dataset.view);
-        document.querySelectorAll("#sc-lang-switch button").forEach(function (b) {
-          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
-        });
-      });
-    });
-  })();
-  </script>
 HTML
 
-def top_level_nodes(doc)
-  container = doc.at("main") || doc.at("body")
-  container.element_children.to_a
+SCRIPT = <<~'JS'
+  <script id="sinocrypt-bilingual-script">
+  (function () {
+    var body = document.body;
+    var bar = document.getElementById('sc-bar');
+    if (!body || !bar) return;
+    var mode = bar.getAttribute('data-mode') || 'pair';
+    var mq = window.matchMedia('(max-width: 1023px)');
+    var KEY = 'sinocrypt-lang-view';
+    var root = document.documentElement;
+    var origLang = root.getAttribute('lang') || 'zh';
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('#sc-bar .sc-seg button'));
+    function allowed(v) {
+      if (mode === 'toggle') return v === 'zh' || v === 'en';
+      return v !== 'both' || !mq.matches;
+    }
+    function apply(view) {
+      if (view !== 'zh' && view !== 'en' && view !== 'both') view = 'both';
+      if (!allowed(view)) view = mode === 'toggle' ? 'zh' : (mq.matches ? 'zh' : 'both');
+      body.classList.remove('sc-view-zh', 'sc-view-en', 'sc-view-both');
+      body.classList.add('sc-view-' + view);
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-view') === view ? 'true' : 'false');
+      }
+      root.setAttribute('lang', view === 'en' ? 'en' : origLang);
+      try { localStorage.setItem(KEY, view); } catch (e) {}
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { apply(b.getAttribute('data-view')); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (mode === 'toggle') {
+        if (e.key === '1') apply('zh');
+        else if (e.key === '2') apply('en');
+      } else {
+        if (e.key === '1') apply('both');
+        else if (e.key === '2') apply('zh');
+        else if (e.key === '3') apply('en');
+      }
+    });
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    if (!saved || !allowed(saved)) saved = null;
+    apply(saved || (mode === 'toggle' || mq.matches ? 'zh' : 'both'));
+    var onChange = function () { if (mq.matches && body.classList.contains('sc-view-both')) apply('zh'); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  })();
+  </script>
+JS
+
+def normalize(text)
+  text.to_s.tr("　", " ").gsub(/\s+/, " ").strip
+end
+
+def section_key(node)
+  cls = node["class"].to_s
+  return "cover" if cls.include?("title-section")
+  return "sep" if node.name == "hr"
+  return "theme-intro" if cls.include?("theme-intro")
+  return "doc-title" if node.name == "p" && cls.include?("doc-title")
+
+  h = node.at("h1,h2,h3,h4,h5,h6")
+  head = normalize(h ? h.text : node.text.to_s[0, 120])
+  return "contents" if head =~ /\A(目 ?次|Contents)\b/i
+  return "foreword" if head =~ /\A(前 ?言|Foreword)\b/i
+  return "introduction" if head =~ /\A(引 ?言|Introduction)\b/i
+  return "references" if head =~ /\A(参考文献|Bibliography|References)\b/i
+  return "index" if head =~ /\A(索 ?引|Index)\b/i
+
+  bare = head.sub(/\A\d+(?:\.\d+)*\s*/, "")
+  return "annex:#{Regexp.last_match(1).upcase}" if bare =~ /\A(?:附录|Annex)\s*([A-Z])\b/i
+  return "num:#{Regexp.last_match(1)}" if head =~ /\A(\d+(?:\.\d+)*)\b/
+
+  "other:#{head[0, 16]}"
+end
+
+def align_keys(zk, ek)
+  m = zk.size
+  n = ek.size
+  dp = Array.new(m + 1) { Array.new(n + 1, 0) }
+  (1..m).each do |i|
+    (1..n).each do |j|
+      dp[i][j] = zk[i - 1] == ek[j - 1] ? dp[i - 1][j - 1] + 1 : [dp[i - 1][j], dp[i][j - 1]].max
+    end
+  end
+  pairs = []
+  i = m
+  j = n
+  while i.positive? && j.positive?
+    if zk[i - 1] == ek[j - 1]
+      pairs.unshift([i - 1, j - 1])
+      i -= 1
+      j -= 1
+    elsif dp[i - 1][j] >= dp[i][j - 1]
+      i -= 1
+    else
+      j -= 1
+    end
+  end
+  pairs
 end
 
 def prefix_en_ids!(node)
@@ -70,7 +228,62 @@ def prefix_en_ids!(node)
   node
 end
 
-pairs = Dir.glob(File.join(DOCS_DIR, "**", "*-zh.html")).filter_map do |zh_path|
+def make_lang(doc, node, lang)
+  wrap = Nokogiri::XML::Node.new("div", doc)
+  wrap["class"] = "sc-lang sc-lang-#{lang}"
+  wrap["lang"] = lang
+  wrap.add_child(node)
+  wrap
+end
+
+def build_pair(doc, zh_node, en_node)
+  wrapper = Nokogiri::XML::Node.new("div", doc)
+  wrapper["class"] = "sc-pair"
+  if zh_node["id"]
+    wrapper["id"] = zh_node["id"]
+    zh_node.remove_attribute("id")
+  end
+  wrapper.add_child(make_lang(doc, zh_node, "zh"))
+  wrapper.add_child(make_lang(doc, prefix_en_ids!(en_node), "en"))
+  wrapper
+end
+
+def build_solo(doc, node, lang)
+  wrapper = Nokogiri::XML::Node.new("div", doc)
+  wrapper["class"] = "sc-pair sc-pair-solo sc-solo-#{lang}"
+  wrapper["data-sc-solo"] = lang
+  node = prefix_en_ids!(node) if lang == "en"
+  wrapper.add_child(make_lang(doc, node, lang))
+  tag = Nokogiri::XML::Node.new("div", doc)
+  tag["class"] = "sc-solo-tag"
+  tag.content = lang == "zh" ? "中文 only" : "EN only"
+  wrapper.add_child(tag)
+  wrapper
+end
+
+def copy_en_toc!(zh_doc, en_doc)
+  znav = zh_doc.at("nav.toc-nav")
+  enav = en_doc.at("nav.toc-nav")
+  return unless znav && enav
+
+  zul = znav.at("ul.toc-list")
+  eul = enav.at("ul.toc-list")
+  return unless zul && eul
+
+  zul["class"] = "#{zul['class']} sc-toc-zh"
+  frag = Nokogiri::HTML::DocumentFragment.parse(eul.to_html)
+  root = frag.at("ul.toc-list") || frag
+  root["class"] = "#{root['class']} sc-toc-en"
+  frag.css("a.toc-link").each do |a|
+    t = a["data-target"]
+    a["data-target"] = "en-#{t}" if t
+    h = a["href"]
+    a["href"] = "en-#{h}" if h && h.start_with?("#")
+  end
+  znav.add_child(frag)
+end
+
+pairs = Dir.glob(File.join(DOCS_DIR, "**", "*-zh.html")).sort.filter_map do |zh_path|
   en_path = zh_path.sub(/-zh\.html$/, "-en.html")
   File.exist?(en_path) ? [zh_path, en_path] : nil
 end
@@ -78,57 +291,83 @@ end
 abort "no -zh/-en HTML pairs found under #{DOCS_DIR}" if pairs.empty?
 
 pairs.each do |zh_path, en_path|
-  zh = Nokogiri::HTML(File.read(zh_path))
-  en = Nokogiri::HTML(File.read(en_path))
+  zh_doc = Nokogiri::HTML(File.read(zh_path))
+  en_doc = Nokogiri::HTML(File.read(en_path))
 
-  en_by_id = {}
-  top_level_nodes(en).each { |n| en_by_id[n["id"]] = n if n["id"] }
+  zh_root = zh_doc.at("main.main-section") || zh_doc.at("main") || zh_doc.at("body")
+  en_root = en_doc.at("main.main-section") || en_doc.at("main") || en_doc.at("body")
 
-  zh_nodes = top_level_nodes(zh)
-  en_nodes = top_level_nodes(en)
+  zh_nodes = zh_root.element_children.to_a
+  en_nodes = en_root.element_children.to_a
+  matches = align_keys(zh_nodes.map { |n| section_key(n) }, en_nodes.map { |n| section_key(n) })
+  max = [zh_nodes.size, en_nodes.size].max
+  aligned = !zh_nodes.empty? && matches.size >= (ALIGN_THRESHOLD * max).ceil
 
-  # Pair top-level sections: by matching section ID first; if IDs barely
-  # match across languages (Chinese vs English anchors differ), fall back to
-  # positional pairing, since clause order is identical.
-  pairs = []
-  id_matches = zh_nodes.count { |n| n["id"] && en_by_id.key?(n["id"]) }
-  positional = id_matches < [zh_nodes.size, en_nodes.size].min * 0.5
-
-  if positional
-    [zh_nodes.size, en_nodes.size].max.times do |k|
-      pairs << [zh_nodes[k], en_nodes[k]]
+  if aligned
+    rows = []
+    zi = 0
+    ei = 0
+    matches.each do |a, b|
+      while zi < a
+        rows << [:zh, zi]
+        zi += 1
+      end
+      while ei < b
+        rows << [:en, ei]
+        ei += 1
+      end
+      rows << [:both, a, b]
+      zi = a + 1
+      ei = b + 1
     end
+    while zi < zh_nodes.size
+      rows << [:zh, zi]
+      zi += 1
+    end
+    while ei < en_nodes.size
+      rows << [:en, ei]
+      ei += 1
+    end
+
+    wrappers = rows.map do |kind, a, b|
+      case kind
+      when :both then build_pair(zh_doc, zh_nodes[a], en_nodes[b])
+      when :zh then build_solo(zh_doc, zh_nodes[a], "zh")
+      else build_solo(zh_doc, en_nodes[a], "en")
+      end
+    end
+    zh_root.element_children.each(&:remove)
+    wrappers.each { |w| zh_root.add_child(w) }
+    summary = "mode=pair rows=#{rows.size} pairs=#{matches.size} " \
+              "zh-only=#{rows.count { |r| r[0] == :zh }} en-only=#{rows.count { |r| r[0] == :en }}"
   else
-    zh_nodes.each { |n| pairs << [n, n["id"] && en_by_id.delete(n["id"])] }
-    en_by_id.each { |_, n| pairs << [nil, n] }
+    zh_nodes.each { |n| n["data-sc-lang"] = "zh" }
+    en_nodes.each do |n|
+      prefix_en_ids!(n)
+      n["data-sc-lang"] = "en"
+      zh_root.add_child(n)
+    end
+    summary = "mode=toggle zh=#{zh_nodes.size} en=#{en_nodes.size}"
   end
 
-  paired = solo = 0
-  pairs.each do |zh_node, en_node|
-    solo += 1 and next unless zh_node && en_node
-    next if !zh_node["id"] && !en_node["id"] && zh_node.text.strip.empty?
+  copy_en_toc!(zh_doc, en_doc)
 
-    wrapper = Nokogiri::XML::Node.new("div", zh)
-    wrapper["class"] = "sc-pair"
-
-    zh_wrap = Nokogiri::XML::Node.new("div", zh)
-    zh_wrap["class"] = "sc-lang sc-lang-zh"
-    zh_wrap.add_child(zh_node.dup)
-
-    en_wrap = Nokogiri::XML::Node.new("div", zh)
-    en_wrap["class"] = "sc-lang sc-lang-en"
-    en_wrap.add_child(prefix_en_ids!(en_node.dup))
-
-    wrapper.add_child(zh_wrap)
-    wrapper.add_child(en_wrap)
-    zh_node.replace(wrapper)
-    paired += 1
+  bar_frag = Nokogiri::HTML::DocumentFragment.parse(BAR)
+  unless aligned
+    bar_frag.at("button[data-view=both]")&.remove
+    keys = bar_frag.at(".sc-keys")
+    keys.inner_html = "<kbd>1</kbd><kbd>2</kbd>" if keys
+    bar_frag.at("#sc-bar")["data-mode"] = "toggle"
   end
-
-  zh.at("head").add_child(Nokogiri::HTML::DocumentFragment.parse(zh, STYLE))
-  zh.at("body").first_element_child.before(Nokogiri::HTML::DocumentFragment.parse(zh, SWITCH))
+  content = zh_doc.at("main.doc-content") || zh_doc.at(".doc-content") || zh_doc.at("main")
+  content.prepend_child(bar_frag) if content
+  zh_doc.at("head").add_child(Nokogiri::HTML::DocumentFragment.parse(STYLE))
+  body = zh_doc.at("body")
+  view_class = aligned ? "sc-view-both" : "sc-view-zh"
+  body["class"] = [body["class"], view_class].compact.reject(&:empty?).join(" ")
+  body.add_child(Nokogiri::HTML::DocumentFragment.parse(SCRIPT))
 
   out = zh_path.sub(/-zh\.html$/, "-bilingual.html")
-  File.write(out, zh.to_html)
-  puts "#{File.basename(out)}: paired=#{paired} zh-only=#{solo}"
+  File.write(out, zh_doc.to_html)
+  puts "#{File.basename(out)}: #{summary}"
 end
