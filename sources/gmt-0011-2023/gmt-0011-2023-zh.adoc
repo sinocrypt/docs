@@ -1270,6 +1270,7 @@ TCM2_EC_Ephemeral() 命令用于生成短暂生命周期的密钥(短暂密钥)�
 |TCM2B_DIGEST|C3|杂凑值
 |TCMT_KDF_SCHEME+|inScheme|如果与 keyHandle 关联的 scheme 为 TCM2_ALG_NULL，则要使用 KDF
 
+|===
 .表 42　TCM2_ECC_Decrypt()接口输出参数
 |===
 |类型|名称|描述
@@ -3857,7 +3858,7 @@ TCM2_CAP 的定义见表 A.13。
 |TCM2_CAP_ECC_CURVES|0x00000008|TCM2_ECC_CURVE(1)|TCML_ECC_CURVE
 |TCM2_CAP_LAST|0x00000008||
 |TCM2_CAP_VENDOR_PROPERTY|0x00000100|厂商自定义|厂商自定义的值
-|#TCM2_RC_VALUE||||
+|#TCM2_RC_VALUE|||
 |===
 
 注：TCM2_ALG_ID 或者 TCM2_ECC_CURVE 为 UINT32 类型。
@@ -3879,7 +3880,6 @@ TCM2_PT 的定义见表 A.14。
 |TCM2_PT_DAY_OF_YEAR|PT_FIXED+3|规范的日期
 例如：11/15/2010 为一年中的第 319 天,值为 319
 (00 00 01 3F)
-|===
 |===
 
 .表 A.14　TCM2_PT 定义（续）
@@ -3991,7 +3991,7 @@ TCM2_PT_PCR 的定义见表 A.15。
 |TCM2_PT_PCR_LAST|0x00000014|声明的 TCM2_PT_PCR 属性范围的最大值
 |===
 
-=== A.3.5 句柄
+==== A.3.5 句柄
 
 ===== A.3.5.1 TCM2_HT（句柄类型）
 
@@ -4104,7 +4104,7 @@ TCM2_RH(TCM2_HANDLE)常量的定义见表 A.19。
 |PERMANENT_LAST|TCM2_RH_LAST|
 |===
 
-=== A.3.6 接口类型
+==== A.3.6 接口类型
 
 ===== A.3.6.1 TCM_YES_NO
 
@@ -4640,7 +4640,7 @@ MAX_NV_BUFFER_SIZE 依赖 TCM
 |buffer[size]{:MAX_SYM_BLOCK_SIZE}|BYTE|IV 值
 |===
 
-=== A.4.5 实体名称
+==== A.4.5 实体名称
 
 ===== A.4.5.1 TCMU_NAME
 
@@ -5018,7 +5018,6 @@ TCMU_CAPABILITIES 联合体定义，见表 A.89。
 |handles|TCML_HANDLE|TCM2_CAP_HANDLES|—
 |command|TCML_CCA|TCM2_CAP_COMMANDS|—
 |ppCommands|TCML_CC|TCM2_CAP_PP_COMMANDS|—
-|===
 |auditCommands|TCML_CC|TCM2_CAP_AUDIT_COMMANDS|—
 |assignedPCR|TCML_PCR_SELECTION|TCM2_CAP_PCRS|—
 |tcmProperties|TCML_TAGGED_TCM2_PROPERTY|TCM2_CAP_TCM2_PROPERTIES|—
@@ -5309,7 +5308,7 @@ TCM2B_SENSITIVE_DATA 结构体定义，见表 A.111。
 |buffer[size]{: MAX_SYM_DATA}|BYTE|键控杂凑私有数据结构
 |===
 
-=== A.5.2 非对称算法
+==== A.5.2 非对称算法
 
 ===== A.5.2.1 TCMU_KDF_SCHEME
 
@@ -5368,7 +5367,7 @@ TCMS_ECC_POINT 结构体定义，见表 A.115。
 |buffer[size]{:MAX_ECC_KEY_BYTES}|BYTE|参数数据
 |===
 
-=== A.5.3 签名
+==== A.5.3 签名
 
 ===== A.5.3.1 TCMU_SIGNATURE
 
@@ -5394,7 +5393,7 @@ TCMU_SIGNATURE_COMPOSITE 是特定 TCM 实现所支持的各种签名的联合�
 |[sigAlg]signature|TCMU_SIGNATURE|应为实际的签名信息
 |===
 
-=== A.5.4 秘密交换
+==== A.5.4 秘密交换
 
 ===== A.5.4.1 TCMU_ENCRYPTED_SECRET
 
@@ -5533,7 +5532,7 @@ TCMT_PUBLIC 的字段中允许的所有值的并集，见表 A.122。
 |buffer[size]{:sizeof(TCMT_PUBLIC)}|BYTE|公共结构数据
 |===
 
-=== A.6.2 私钥数据结构
+==== A.6.2 私钥数据结构
 
 ===== A.6.2.1 TCMU_SENSITIVE_COMPOSITE
 
@@ -5585,7 +5584,7 @@ TCM2B_SENSITIVE 结构用作 TCM2_LoadExternal()中的参数，见表 A.131。�
 |buffer[size]{:sizeof(_PRIVATE)}|BYTE|加密的私钥区域
 |===
 
-=== A.6.3 标识对象
+==== A.6.3 标识对象
 
 ===== A.6.3.1 TCMS_ID_OBJECT
 
@@ -5678,7 +5677,6 @@ CLEAR(0):不能使用索引身份验证策略, 读取索引数据
 |24:20|reserved|0
 |25|TCMA_NV_NO_DA|SET(1):索引的授权失败不会影响 DA 逻辑, 并且当 TCM 处于锁定模式时, 索引的授权不会被阻止。
 CLEAR(0):索引的授权失败将增加授权失败计数器, 当 TCM 处于锁定模式时, 不允许对此索引进行授权
-|===
 |26|TCMA_NV_ORDERLY|SET(1):仅当 TCM 执行断电(TCM2_shutdown())时,应保存 NV 索引状态。
 CLEAR(0):在更新索引的命令成功完成之后, 要求 NV Index state 是持久的(NV update 与 update 命令是同步的)
 |27|TCMA_NV_CLEAR_STCLEAR|SET(1):为索引写入的 TCMA_NV_WRITTEN 为 CLEAR, 通过 TCM Reset 或 TCM Restart。
@@ -6226,7 +6224,6 @@ b6b90879d956a7a1109155b301003093bbc434757a164914b00d251a0d70c38a192ac60c4edb2467
 db30de61bc4a226c29db99384a7b1e42811b2a0167c26e006c00203ad3db754b8a7624a79b64e03b9le7d6
 7ac8c537ed706010e7a71f1ede1112edcfe9114dd1056c12ab8a4216297ae201e037d0770c2c71996785c7
 8dd971a67cbci881162b1709269378f2fd08351a2bb5d2b161dad8b91c8b69dd81778c033923fac142
-----
 b534100440020a7a5160912a68176b236533c2ddeacbd9c89cc930a3b6bcbf2bb9150685df17700200018
 3e651527b6e08f1e693415bc5e307877c575a64ac561dc02d9de02be88a0010
 ----
