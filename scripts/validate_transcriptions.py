@@ -50,12 +50,19 @@ def pdf_for(doc_id: str, pdf_dir: str):
             os.path.join(os.path.dirname(pdf_dir), "..", "corpus-2017-2018")]
     pats = [f"GMT {num}-{year}", f"GMT_{num}-{year}", f"GMT {num}-{year}",
             f"gmt-{num}-{year}", f"gmt-{num.replace('.', '-')}-{year}"]
+    hits = []
     for d in dirs:
         for f in glob.glob(os.path.join(d, "*.pdf")) + glob.glob(os.path.join(d, "*.PDF")):
             b = os.path.basename(f)
             if any(b.startswith(x) or b.startswith(x.replace(" ", "_")) for x in pats):
-                return f
-    return None
+                hits.append(f)
+    if len(hits) > 1 and doc_id.startswith("gmt-0125-"):
+        part = doc_id.split("-")[2]
+        pref = [h for h in hits if f"第{part}部分" in h]
+        if pref:
+            return pref[0]
+    return hits[0] if hits else None
+
 
 
 def windows(s: str, win: int = WIN, step: int = 5):
