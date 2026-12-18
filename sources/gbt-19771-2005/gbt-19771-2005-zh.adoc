@@ -708,7 +708,7 @@ DES-MAC OBJECT IDENTIFIER ::= {
 
 本标准使用了对称密钥算法来实现挑战—响应协议和保护私钥传输。在本标准中，以使用 tDEA (Triple Data Encryption Algorithm)算法的 ECB 模式为例说明对称密钥算法的使用。
 
-tDEA 算法在 ANSI X9.52 中定义。tDEA 算法基于 DES 算法，使用 3 个 56 bit 的密钥：K1、K2 和 K3。在本标准中，使用双密钥模式，K1 = K3。tDEA 算法的密钥绝对不能出现在 GB/T 16264.8—2005 证书中。有的情况下，会在 PKIMessage 中传输 tDEA 的密钥，这时候，tDEA 的密钥必须是经过加密的。
+tDEA 算法在 ANSI X9.52 中定义。tDEA 算法基于 DES 算法，使用 3 个 56 bit 的密钥：stem:[K_1]、stem:[K_2] 和 stem:[K_3]。在本标准中，使用双密钥模式，stem:[K_1 = K_3]。tDEA 算法的密钥绝对不能出现在 GB/T 16264.8—2005 证书中。有的情况下，会在 PKIMessage 中传输 tDEA 的密钥，这时候，tDEA 的密钥必须是经过加密的。
 
 下文说明了 tDEA 的双密钥、ECB 模式的加密方法和密钥的编码格式。
 
@@ -747,7 +747,7 @@ mode OBJECT IDENTIFIER ::= { id-ansi-x952 1 }
 tECB OBJECT IDENTIFIER ::= { mode 1 }
 ----
 
-有的情况下，需要对 tDEA 的密钥进行编码，就是两个密钥的直接串接。TwoKeys = [K1 | K2]，TwoKeys 的最高位比特是 K1 的最高位比特。
+有的情况下，需要对 tDEA 的密钥进行编码，就是两个密钥的直接串接。stem:[TwoKeys = [K_1 | K_2\]]，TwoKeys 的最高位比特是 stem:[K_1] 的最高位比特。
 
 === 证书扩展
 
@@ -2243,9 +2243,9 @@ PKIBody 是 cp 元素。也就是 CertRepMessage 格式。如果 CA 签发了新
 
 certifiedKeyPair 将在 certOrEncCert 域中包括证书，在 privateKey 域中包括加密过的私钥。申请者使用临时 RSA 公钥，privateKey 域应该包括 symmAlg、encSymmKey 和 encValue。
 
-* symmAlg 应该包括 tDEA-ecb 的 OID，keyingOption 应该是 option-2(表示 K1 和 K2 是独立产生的，K3 = K1)；
+* symmAlg 应该包括 tDEA-ecb 的 OID，keyingOption 应该是 option-2(表示 stem:[K_1] 和 stem:[K_2] 是独立产生的，stem:[K_3 = K_1])；
 * encSymmKey 是对 CA 产生的对称密钥的加密计算结果，使用临时 RSA 公钥进行加密；
-* 对称密钥 K1 和 K2，应串接为 TwoKeys，见(6.2.2.5)；
+* 对称密钥 stem:[K_1] 和 stem:[K_2]，应串接为 TwoKeys，见(6.2.2.5)；
 * TwoKeys 应该按照 RFC 2313 说明的 RSA 加密方法进行加密；
 * 加密结果编码为 encSymmKey。加密结果编码为 BIT STRING。BIT STRING 的最高位就是加密结果的最高位。
 

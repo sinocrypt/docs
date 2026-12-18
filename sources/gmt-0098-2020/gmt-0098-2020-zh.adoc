@@ -503,7 +503,7 @@ Content-Length: 142
 | 名称 | 简写表示 | 长度（字节） | 描述 | 备注
 
 | 随机信息 | Nonce | 8 | 随机信息 |
-| 签名值 | SignVal | 64 | 请求者对以上信息的 SM2 签名 | Plain_msg=Ver\|N1\|Algo\|ReqTime\|Nonce Hash_I=SM3_Hash(Plain_msg) SignVal=SM2_Sign(Hash_I, Priv_key) Priv_key:请求者私钥
+| 签名值 | SignVal | 64 | 请求者对以上信息的 SM2 签名 | stem:["Plain_msg" = "Ver" ‖ "N1" ‖ "Algo" ‖ "ReqTime" ‖ "Nonce"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "SM2_Sign"(Hash_I, "Priv_key")] stem:["Priv_key"]:请求者私钥
 | 证书长度 | Cert1Len | 2 | 数字证书 1 字节长度 |
 | 证书信息 | Cert1 | Cert1Len | 数字证书 1 | SM2 签名数字证书
 | 证书长度 | Cert2Len | 2 | 数字证书 2 字节长度 |
@@ -555,7 +555,7 @@ Content-length: 142
 | 响应结果 | Res | 4 | 注册处理结果 | 0 为成功，其他为错误码
 | 响应时间 | ResTime | 20 | 响应时间 | 格式为 yyyy.MM.dd HH:mm:ss
 | 随机信息 | Nonce | 8 | 随机信息 | 数据和请求中相同
-| 签名值 | SignVal | 64 | 密钥管理模块对以上信息的 SM2 签名 | Plain_msg=Ver\|N1\|Res\|ResTime\|Nonce Hash_I=SM3_Hash(Plain_msg) SignVal=SM2_Sign(Hash_I, Server_priv_key) Server_priv_key:密管私钥
+| 签名值 | SignVal | 64 | 密钥管理模块对以上信息的 SM2 签名 | stem:["Plain_msg" = "Ver" ‖ "N1" ‖ "Res" ‖ "ResTime" ‖ "Nonce"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "SM2_Sign"(Hash_I, "Server_priv_key")] stem:["Server_priv_key"]:密管私钥
 |===
 
 开户绑定响应 SIP 报文示例如下：
@@ -621,7 +621,7 @@ Content-Length: 365
 | 请求时间 | ReqTime | 20 | 请求时间 | 格式为 yyyy.MM.dd HH:mm:ss
 | 随机信息 | Nonce | 8 | 随机信息 |
 | 签名算法 | SignAlgo | 1 | 签名算法类型 | SM2 算法
-| 签名值 | SignVal | 64 | 主叫或被叫对以上信息的 SM2 签名 | Priv_key:请求者私钥 Plain_msg=Ver\|RoleType\|SessionID\|N1\|N2\|ReqTime\|Nonce Hash_I=SM3_Hash(Plain_msg) SignVal=SM2_Sign(Hash_I, Priv_key)
+| 签名值 | SignVal | 64 | 主叫或被叫对以上信息的 SM2 签名 | stem:["Priv_key"]:请求者私钥 stem:["Plain_msg" = "Ver" ‖ "RoleType" ‖ "SessionID" ‖ "N1" ‖ "N2" ‖ "ReqTime" ‖ "Nonce"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "SM2_Sign"(Hash_I, "Priv_key")]
 |===
 
 密钥分发请求 SIP 报文示例如下：
@@ -677,10 +677,10 @@ Content-length: 142
 | 响应时间 | ResTime | 20 | 响应时间 | 格式为 yyyy.MM.dd HH:mm:ss
 | 随机信息 | Nonce | 8 | 随机信息 | 数据和请求中相同
 | 加密算法类型 | EncAlgo | 1 | 加密密文采用的非对称密码算法 | SM2 算法
-| 会话加密密钥密文 | EncKey | 112 | 会话加密密钥密文，使用主叫方或被叫方的 SM2 公钥加密 | SessionEncKey:密管生成的会话加密密钥 Client_pub_key:请求者的加密公钥 EncKey=SM2_Encrypt(SessionEncKey, Client_pub_key)
-| 会话鉴别密钥密文 | MacKey | 112 | 会话鉴别密钥密文，使用主叫方或被叫方的公钥加密 | SeesionMacKey:密管生成的会话鉴别密钥 Client_pub_key:请求者的加密公钥 MacKey=SM2_Encrypt(SessionMacKey, Client_pub_key)
+| 会话加密密钥密文 | EncKey | 112 | 会话加密密钥密文，使用主叫方或被叫方的 SM2 公钥加密 | stem:["SessionEncKey"]:密管生成的会话加密密钥 stem:["Client_pub_key"]:请求者的加密公钥 stem:["EncKey" = "SM2_Encrypt"("SessionEncKey", "Client_pub_key")]
+| 会话鉴别密钥密文 | MacKey | 112 | 会话鉴别密钥密文，使用主叫方或被叫方的公钥加密 | stem:["SeesionMacKey"]:密管生成的会话鉴别密钥 stem:["Client_pub_key"]:请求者的加密公钥 stem:["MacKey" = "SM2_Encrypt"("SessionMacKey", "Client_pub_key")]
 | 签名算法类型 | SignAlgo | 1 | 签名数据采用的签名算法 | SM2 算法
-| 签名值 | SignVal | 64 | 密钥管理模块对以上信息的 SM2 签名 | Server_priv_key:密管私钥 Plain_msg=Ver\|SessionID\|N1\|N2\|ResTime\|Nonce\|EncKey\|MacKey Hash_I=SM3_Hash(Plain_msg) SignVal=SM2_Sign(Hash_I, Server_priv_key)
+| 签名值 | SignVal | 64 | 密钥管理模块对以上信息的 SM2 签名 | stem:["Server_priv_key"]:密管私钥 stem:["Plain_msg" = "Ver" ‖ "SessionID" ‖ "N1" ‖ "N2" ‖ "ResTime" ‖ "Nonce" ‖ "EncKey" ‖ "MacKey"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "SM2_Sign"(Hash_I, "Server_priv_key")]
 |===
 
 密钥分发响应 SIP 报文示例如下：
@@ -732,7 +732,7 @@ a=key-mgmt: keyexchange<base64 编码值>
 | 证书信息 | Cert1 | Cert1Len | 数字证书 1 | 主叫 SM2 签名数字证书
 | 证书长度 | Cert2Len | 2 | 数字证书 2 字节长度 |
 | 证书信息 | Cert2 | Cert2Len | 数字证书 2 | 主叫 SM2 加密数字证书
-| 签名值 | SignVal | 64 | 主叫对以上信息的 SM2 签名 | Priv_key:请求者私钥 Plain_msg=Ver\|Type\|Time\|CertQty\|Cert1Len\|Cert1\|Cert2Len\|Cert2\|TmpPub Hash_I=SM3_Hash(Plain_msg) SignVal=SM2_Sign(Hash_I, Priv_key)
+| 签名值 | SignVal | 64 | 主叫对以上信息的 SM2 签名 | stem:["Priv_key"]:请求者私钥 stem:["Plain_msg" = "Ver" ‖ "Type" ‖ "Time" ‖ "CertQty" ‖ "Cert1Len" ‖ "Cert1" ‖ "Cert2Len" ‖ "Cert2" ‖ "TmpPub"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "SM2_Sign"(Hash_I, "Priv_key")]
 |===
 
 密钥协商发起 SIP 报文示例如下：
@@ -786,8 +786,8 @@ a=rtpmap:31 H261/90000
 | 证书长度 | Cert2Len | 2 | 数字证书 2 字节长度 |
 | 证书信息 | Cert2 | Cert2Len | 数字证书 2 | 被叫 SM2 加密数字证书
 | 临时公钥 | TmpPub | 64 | 临时公钥 | 密钥方案采用 SM2 密钥交换协议（keyexchange）时有效，否则为空
-| 会话密钥 | SeesionKey | 224 | 会话加密密钥和会话鉴别密钥的密文，使用主叫方或被叫方的公钥加密 | SeesionEncKey:被叫方生成的会话加密密钥 SeesionMacKey:被叫方生成的会话鉴别密钥 SeesionKey=SeesionEncKey\|SessionMacKey Client_pub_key:请求者的公钥 SeesionKey=SM2_Encrypt(SessionKey, Client_pub_key) 密钥方案采用数字信封保护（envelope）时有效，否则为空
-| 签名值 | SignVal | 64 | 被叫对以上信息的 SM2 签名 | priv_key:应答者私钥 Plain_msg=ver\|Type\|Time\|Cert1Len\|Cert1\|Cert2Len\|Cert2\|TmpPub\|SeesionKey Hash_I=SM3_Hash(Plain_msg) SignVal=SM2_Sign(Hash_I, priv_key)
+| 会话密钥 | SeesionKey | 224 | 会话加密密钥和会话鉴别密钥的密文，使用主叫方或被叫方的公钥加密 | stem:["SeesionEncKey"]:被叫方生成的会话加密密钥 stem:["SeesionMacKey"]:被叫方生成的会话鉴别密钥 stem:["SeesionKey" = "SeesionEncKey" ‖ "SessionMacKey"] stem:["Client_pub_key"]:请求者的公钥 stem:["SeesionKey" = "SM2_Encrypt"("SessionKey", "Client_pub_key")] 密钥方案采用数字信封保护（envelope）时有效，否则为空
+| 签名值 | SignVal | 64 | 被叫对以上信息的 SM2 签名 | stem:["priv_key"]:应答者私钥 stem:["Plain_msg" = "ver" ‖ "Type" ‖ "Time" ‖ "Cert1Len" ‖ "Cert1" ‖ "Cert2Len" ‖ "Cert2" ‖ "TmpPub" ‖ "SeesionKey"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "SM2_Sign"(Hash_I, "priv_key")]
 |===
 
 密钥协商响应 SIP 报文示例如下：
@@ -1172,7 +1172,7 @@ Version 参数为算法能力协议版本，当前为 1。
 | 私钥算法 | Algo | 1 | 非对称算法类型 | SM9 算法
 | 请求时间 | ReqTime | 20 | 请求时间 | 格式为 yyyy.MM.dd HH:mm:ss
 | 随机信息 | Nonce | 8 | 随机信息 |
-| 签名值 | SignVal | 64 | 请求者对以上信息的 SM2/SM9 签名 | Priv_key:请求者私钥 Plain_msg=Ver\|N1\|Algo\|ReqTime\|Nonce Hash_I=SM3_Hash(Plain_msg) SignVal=Asym_Sign(Hash_I, Priv_key)，Asym 为 SM9 算法
+| 签名值 | SignVal | 64 | 请求者对以上信息的 SM2/SM9 签名 | stem:["Priv_key"]:请求者私钥 stem:["Plain_msg" = "Ver" ‖ "N1" ‖ "Algo" ‖ "ReqTime" ‖ "Nonce"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "Asym_Sign"(Hash_I, "Priv_key")]，Asym 为 SM9 算法
 | 证书长度 | Cert1Len | 2 | 数字证书 1 字节长度 | SM9 算法此值为 0
 | 证书信息 | Cert1 | Cert1Len | 数字证书 1 | SM9 算法此值为 NULL
 | 证书长度 | Cert2Len | 2 | 数字证书 2 字节长度 | SM9 算法此值为 0
@@ -1209,7 +1209,7 @@ Version 参数为算法能力协议版本，当前为 1。
 | 响应结果 | Res | 4 | 注册处理结果 | 0 为成功，其他为错误码
 | 响应时间 | ResTime | 20 | 响应时间 | 格式为 yyyy.MM.dd HH:mm:ss
 | 随机信息 | Nonce | 8 | 随机信息 | 数据和请求中相同
-| 签名值 | SignVal | 97 | 密钥管理模块对以上信息的 SM9 签名 | Server_priv_key:密管私钥 Plain_msg=Ver\|N1\|Res\|ResTime\|Nonce Hash_I=SM3_Hash(Plain_msg) SignVal=Asym_Sign(Hash_I, Server_priv_key)，Asym 支持 SM9 算法
+| 签名值 | SignVal | 97 | 密钥管理模块对以上信息的 SM9 签名 | stem:["Server_priv_key"]:密管私钥 stem:["Plain_msg" = "Ver" ‖ "N1" ‖ "Res" ‖ "ResTime" ‖ "Nonce"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "Asym_Sign"(Hash_I, "Server_priv_key")]，Asym 支持 SM9 算法
 |===
 
 ==== 密钥分发
@@ -1259,7 +1259,7 @@ Version 参数为算法能力协议版本，当前为 1。
 | 请求时间 | ReqTime | 20 | 请求时间 | 格式为 yyyy.MM.dd HH:mm:ss
 | 随机信息 | Nonce | 8 | 随机信息 |
 | 签名算法 | SignAlgo | 1 | 签名算法类型 | SM9 算法
-| 签名值 | SignVal | 97 | 主叫或被叫对以上信息的 SM9 签名 | Priv_key:请求者私钥 Plain_msg=Ver\|RoleType\|SessionID\|N1\|N2\|ReqTime\|Nonce Hash_I=SM3_Hash(Plain_msg) SignVal=Asym_Sign(Hash_I, Priv_key)，Asym 支持 SM9 算法
+| 签名值 | SignVal | 97 | 主叫或被叫对以上信息的 SM9 签名 | stem:["Priv_key"]:请求者私钥 stem:["Plain_msg" = "Ver" ‖ "RoleType" ‖ "SessionID" ‖ "N1" ‖ "N2" ‖ "ReqTime" ‖ "Nonce"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "Asym_Sign"(Hash_I, "Priv_key")]，Asym 支持 SM9 算法
 |===
 
 ===== 密钥分发响应
@@ -1300,10 +1300,10 @@ Version 参数为算法能力协议版本，当前为 1。
 | 响应时间 | ResTime | 20 | 响应时间 | 格式为 yyyy.MM.dd HH:mm:ss
 | 随机信息 | Nonce | 8 | 随机信息 | 数据和请求中相同
 | 加密算法类型 | EncAlgo | 1 | 加密密文采用的非对称密码算法 | SM9 算法
-| 会话加密密钥密文 | EncKey | 112 | 会话加密密钥密文，使用主叫方或被叫方的 SM9 标识加密 | SessionEncKey:密管生成的会话加密密钥 Client_pub_key:采用 SM9 算法时为请求者的加密标识。 EncKey=Asym_Encrypt(SessionEncKey, Client_pub_key)，Asym 支持 SM9 算法
-| 会话鉴别密钥密文 | MacKey | 112 | 会话鉴别密钥密文，使用主叫方或被叫方的公钥加密 | SeesionMacKey:密管生成的会话鉴别密钥 Client_pub_key:采用 SM9 算法时为请求者的加密标识。 MacKey=Asym_Encrypt(SessionMacKey, Client_pub_key)，Asym 支持 SM9 算法
+| 会话加密密钥密文 | EncKey | 112 | 会话加密密钥密文，使用主叫方或被叫方的 SM9 标识加密 | stem:["SessionEncKey"]:密管生成的会话加密密钥 stem:["Client_pub_key"]:采用 SM9 算法时为请求者的加密标识。 stem:["EncKey" = "Asym_Encrypt"("SessionEncKey", "Client_pub_key")]，Asym 支持 SM9 算法
+| 会话鉴别密钥密文 | MacKey | 112 | 会话鉴别密钥密文，使用主叫方或被叫方的公钥加密 | stem:["SeesionMacKey"]:密管生成的会话鉴别密钥 stem:["Client_pub_key"]:采用 SM9 算法时为请求者的加密标识。 stem:["MacKey" = "Asym_Encrypt"("SessionMacKey", "Client_pub_key")]，Asym 支持 SM9 算法
 | 签名算法类型 | SignAlgo | 1 | 签名数据采用的签名算法 | SM9 算法
-| 签名值 | SignVal | 97 | 密钥管理模块对以上信息的 SM9 签名 | Server_priv_key:密管私钥 Plain_msg=Ver\|SessionID\|N1\|N2\|ResTime\|Nonce\|EncKey\|MacKey Hash_I=SM3_Hash(Plain_msg) SignVal=Asym_Sign(Hash_I, Server_priv_key)，Asym 支持 SM9 算法
+| 签名值 | SignVal | 97 | 密钥管理模块对以上信息的 SM9 签名 | stem:["Server_priv_key"]:密管私钥 stem:["Plain_msg" = "Ver" ‖ "SessionID" ‖ "N1" ‖ "N2" ‖ "ResTime" ‖ "Nonce" ‖ "EncKey" ‖ "MacKey"] stem:["Hash"_I = "SM3_Hash"("Plain_msg")] stem:["SignVal" = "Asym_Sign"(Hash_I, "Server_priv_key")]，Asym 支持 SM9 算法
 |===
 
 ==== 密钥协商
@@ -1335,10 +1335,10 @@ SM9 算法使用 a=key-mgmt: mikey<base64 编码值>
 | 随机信息 | Nonce | 32 | 随机信息 |
 | 主叫 ID | N1 | 16 | 主叫方 ID | 一般应为 VoIP 帐号
 | 被叫 ID | N2 | 16 | 被叫方 ID | 一般应为 VoIP 帐号
-| 被叫 SM9 系统参数标识 | KMS_R | 32 | 被叫方所在标识密码系统参数的标识 | 可选，会话双方在同一个 SM9 系统中则无需传递该域
-| 主叫密钥协商参数 | KR_I | 32 | SM9 密钥交换协议中发起方产生的随机密钥协商参数 | 如果密钥协商方案为 keyexchange，此值即为 SM9 密钥交换协议中的 R_A 值，否则为空
-| 标识密文 | ENC_I | 162 | 标识密文，使用被叫方终端标识公钥进行加密 | 如果密钥协商方案为 mikey，此值的计算过程如下：R_I=[r_i]G，其中 G 为 SM2 椭圆曲线公钥密码算法推荐曲线参数约定的 G,r_i 为随机数，[r_i]G 为 r_i 个 G 之和,ENC_I=SM9_Enc(R_I,N1)。如果密钥协商方案为 keyexchange，此值为空
-| 签名值 | SignVal | 97 | 主叫对以上信息的 SM9 签名 | Hash_I=SM3_Hash(Time \|\| Nonce \|\| N1 \|\| N2 \|\| KMS_I \|\| KMS_R \|\| ENC_I \| KAT_I)，如密钥协商方案为 keyexchange，则 KAT_I=KR_I；如密钥协商方案为 mikey，则 KAT_I=ENC_I。SignVal=SM9_Sign(Hash_I,Priv_key)
+| 被叫 SM9 系统参数标识 | stem:[KMS_R] | 32 | 被叫方所在标识密码系统参数的标识 | 可选，会话双方在同一个 SM9 系统中则无需传递该域
+| 主叫密钥协商参数 | stem:[KR_I] | 32 | SM9 密钥交换协议中发起方产生的随机密钥协商参数 | 如果密钥协商方案为 keyexchange，此值即为 SM9 密钥交换协议中的 stem:[R_A] 值，否则为空
+| 标识密文 | stem:[ENC_I] | 162 | 标识密文，使用被叫方终端标识公钥进行加密 | 如果密钥协商方案为 mikey，此值的计算过程如下：stem:[R_I = [r_i\]G]，其中 stem:[G] 为 SM2 椭圆曲线公钥密码算法推荐曲线参数约定的 stem:[G], stem:[r_i] 为随机数，stem:[[r_i\]G] 为 stem:[r_i] 个 stem:[G] 之和,stem:[ENC_I = "SM9_Enc"(R_I, N1)]。如果密钥协商方案为 keyexchange，此值为空
+| 签名值 | SignVal | 97 | 主叫对以上信息的 SM9 签名 | stem:["Hash"_I = "SM3_Hash"(Time ‖ Nonce ‖ N1 ‖ N2 ‖ KMS_I ‖ KMS_R ‖ ENC_I ‖ KAT_I)]，如密钥协商方案为 keyexchange，则 stem:[KAT_I = KR_I]；如密钥协商方案为 mikey，则 stem:[KAT_I = ENC_I]。stem:["SignVal" = "SM9_Sign"(Hash_I, Priv_key)]
 |===
 
 ===== 密钥协商响应
@@ -1347,7 +1347,7 @@ SM9 算法使用 a=key-mgmt: mikey<base64 编码值>
 
 被叫方首先验证密钥协商请求数据，通过后产生会话密钥，并生成密钥协商响应报文。
 
-密钥协商响应报文基于 SIP 协议 183 Session Progress 或 200 OK 指令进行传输，密钥协商数据仍承载于 SDP 协议的密钥管理属性扩展中。SM9 单报文协议协商的流量加密密钥生成密钥为 R_I，SM9 双报文协议协商的流量加密密钥生成密钥为 DH，具体的由流量加密密钥生成密钥派生会话密钥的过程见 RFC3830。
+密钥协商响应报文基于 SIP 协议 183 Session Progress 或 200 OK 指令进行传输，密钥协商数据仍承载于 SDP 协议的密钥管理属性扩展中。SM9 单报文协议协商的流量加密密钥生成密钥为 stem:[R_I]，SM9 双报文协议协商的流量加密密钥生成密钥为 stem:[DH]，具体的由流量加密密钥生成密钥派生会话密钥的过程见 RFC3830。
 
 采用 SM9 密码算法的密钥协商响应数据见表 A.6。
 
@@ -1360,8 +1360,8 @@ SM9 算法使用 a=key-mgmt: mikey<base64 编码值>
 | 主叫 ID | N1 | 16 | 主叫方 ID | 一般应为 VoIP 帐号
 | 被叫 ID | N2 | 16 | 被叫方 ID | 一般应为 VoIP 帐号
 | 随机信息 | Nonce | 32 | 随机信息 |
-| 被叫密钥协商参数 | KR_R | 32 | SM9 密钥交换协议中响应方产生的随机密钥协商参数 | 如果密钥协商方案为 keyexchange，此值即为 SM9 密钥交换协议中的 R_B 值，否则为空
-| 标识密文 | ENC_R | 194 | 标识密文，使用主叫方终端标识公钥进行加密 | 如果密钥协商方案为 mikey，此值的计算过程如下：R_R=[r_r]G,r_r 为随机数 DH=[r_2]R_I Hash_R=SM3_Hash(Time \|\| Nonce \|\| N1 \|\| N2 R_I \|\| R_R \|\| DH) ENC_R=SM9_Enc(R_R \|\| Hash_R,N1)。如果密钥协商方案为 keyexchange，此值为空
+| 被叫密钥协商参数 | stem:[KR_R] | 32 | SM9 密钥交换协议中响应方产生的随机密钥协商参数 | 如果密钥协商方案为 keyexchange，此值即为 SM9 密钥交换协议中的 stem:[R_B] 值，否则为空
+| 标识密文 | stem:[ENC_R] | 194 | 标识密文，使用主叫方终端标识公钥进行加密 | 如果密钥协商方案为 mikey，此值的计算过程如下：stem:[R_R = [r_r\]G],stem:[r_r] 为随机数 stem:[DH = [r_2\]R_I] stem:[Hash_R = "SM3_Hash"(Time ‖ Nonce ‖ N1 ‖ N2 R_I ‖ R_R ‖ DH)] stem:[ENC_R = "SM9_Enc"(R_R ‖ Hash_R, N1)]。如果密钥协商方案为 keyexchange，此值为空
 |===
 
 === 通信数据

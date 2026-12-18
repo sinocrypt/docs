@@ -1168,7 +1168,7 @@ SM2 算法遵循 GB/T 32918(所有部分)。
 
 ==== TCM2_ECDH_ZGen
 
-该命令使用 TCM 从一个公共的点（Q_B）公钥部分和私钥（d_s）来恢复 Z 的值。它将执行提供的 in-Point（Q_B）与私钥（d_s）的乘法，并返回 point（Z = (x_Z, y_Z) := [h d_s] Q_B；其中 h 是曲线的余因子）坐标的结果。
+该命令使用 TCM 从一个公共的点（stem:[Q_B]）公钥部分和私钥（stem:[d_s]）来恢复 stem:[Z] 的值。它将执行提供的 in-Point（stem:[Q_B]）与私钥（stem:[d_s]）的乘法，并返回 point（stem:[Z = (x_Z, y_Z) := [h d_s\] Q_B]；其中 stem:[h] 是曲线的余因子）坐标的结果。
 
 keyHandle 为已加载的受限属性 CLEAR 和解密属性集(TCM2_RC_ATTRIBUTES)的 ECC 密钥(TCM_RC_KEY)。
 
@@ -1200,12 +1200,12 @@ inPoint 必须位于 keyHandle 引用的密钥的曲线上(TCM_RC_ECC_POINT)。
 | TCM2_ST | tag | 如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出标记应是 TCM2_ST_NO_SESSIONS
 | UINT32 | responseSize | 返回数据大小
 | TCM2_RC | responseCode | 返回码
-| TCM2B_ECC_POINT | outPoint | X 与 Y 坐标乘积 Z = (x_Z, y_Z) := [h d_s] Q_B
+| TCM2B_ECC_POINT | outPoint | X 与 Y 坐标乘积 stem:[Z = (x_Z, y_Z) := [h d_s\] Q_B]
 |===
 
 ==== TCM2_ECDH_KeyGen
 
-这个命令使用 TCM 生成一个临时密钥对（d_e, Q_e，其中 Q_e := [d_e] G）。它使用私有临时密钥和加载的公钥（Q_s）来计算共享密钥值（P := [h d_e] Q_s）。
+这个命令使用 TCM 生成一个临时密钥对（stem:[d_e], stem:[Q_e]，其中 stem:[Q_e := [d_e\] G]）。它使用私有临时密钥和加载的公钥（stem:[Q_s]）来计算共享密钥值（stem:[P := [h d_e\] Q_s]）。
 
 KeyHandle 是加载的 ECC 密钥（TCM 密钥），keyHandle 不需要加载此密钥的敏感部分。
 
@@ -1239,8 +1239,8 @@ zPoint 的返回值可以使用参数加密进行加密。
 | TCM2_ST | tag | 如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出标记应是 TCM2_ST_NO_SESSIONS
 | UINT32 | responseSize | 返回数据大小
 | TCM2_RC | responseCode | 返回码
-| TCM2B_ECC_POINT | zPoint | P := h[d_e]Q_s 的结果
-| TCM2B_ECC_POINT | pubPoint | 产生临时的公共的点（Q_e）
+| TCM2B_ECC_POINT | zPoint | stem:[P := h[d_e\]Q_s] 的结果
+| TCM2B_ECC_POINT | pubPoint | 产生临时的公共的点（stem:[Q_e]）
 |===
 
 === 对称算法命令
@@ -1629,7 +1629,7 @@ ObjectHandle 可以为 TCM2_Load()或 TCM2_CreatePrimary()任意对象。不能�
 
 TCM 将使用对象名、objectHandle 及 creationHash 计算一个测试票据。
 
-HMAC(proof,(TCM2_ST_CREATION||objectHandle→Name||creationHash))
+stem:[HMAC(proof, (TCM2_ST_CREATION||objectHandle→Name||creationHash))]
 
 TCM 将使用生成的票据与输入时提供的票据进行比较，如果不同，TCM 返回 TCM2_RC_TICKET。
 
@@ -1775,7 +1775,7 @@ TCM2_EC_Ephemeral 临时 EC 密钥命令用于为密钥协商过程创建临时�
 | 类型 | 名称 | 描述
 
 | TCM2_RC | responseCode | 返回码
-| TCM2B_ECC_POINT | Q | 临时公钥 Q:=[r]G
+| TCM2B_ECC_POINT | Q | 临时公钥 stem:[Q := [r\]G]
 | UINT16 | counter | commitCount 的低 16 位
 |===
 
@@ -1816,9 +1816,9 @@ TCM_ALG_ECDAA 是唯一定义的匿名方案
 | TCM_ST | tag | 如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出标记应是 TCM2_ST_NO_SESSIONS
 | UINT32 | responseSize | 返回数据大小
 | TCM_RC | responseCode | 返回码
-| TCM2B_ECC_POINT | K | ECC 上的点 K := d_s](x2,y2)
-| TCM2B_ECC_POINT | L | ECC 上的点 L := [r](x2,y2)
-| TCM2B_ECC_POINT | E | ECC 上的点 E := [r]P1
+| TCM2B_ECC_POINT | K | ECC 上的点 stem:[K := d_s\](x_2, y_2)]
+| TCM2B_ECC_POINT | L | ECC 上的点 stem:[L := [r\](x_2, y_2)]
+| TCM2B_ECC_POINT | E | ECC 上的点 stem:[E := [r\]P_1]
 | UINT16 | counter | 计数器的最低有效 16 位
 |===
 
@@ -1906,7 +1906,7 @@ TCM_ALG_ECDAA 是唯一定义的匿名方案
 
 对每一个入口，TCM 将会检测 pcrNum 是否实现了指定的算法。如果实现了，TCM 将会执行下面的操作：
 
-PCR.digestnew[pcrNum][alg]:=Halg(PCR.digestold[pcrNum][alg]||data[alg].buffer)
+stem:[PCR.digestnew[pcrNum\][alg\] := Halg(PCR.digestold[pcrNum\][alg\] || data[alg\].buffer)]
 
 如果指定的 PCR 没有提供摘要值，那么该 PCR 的值将不会改变。
 
@@ -2009,7 +2009,7 @@ TCM 将依序处理每一位表示的 PCR，当 pcrValues 指定的位处理完�
 
 授权对象将会对如下授权限定词的摘要值进行签名：nonceTCM，expiration，cpHashA 以及 policyRef。摘要计算公式如下：
 
-aHash:=HauthAlg(nonceTCM||expiration||cpHashA||policyRef)
+stem:[aHash := HauthAlg(nonceTCM || expiration || cpHashA || policyRef)]
 
 该命令接口输入和输出参数及说明见表 87 和表 88。
 
@@ -2170,7 +2170,7 @@ PolicySession->policyDigest 与被提供的值进行比较。如果当前 policy
 
 TCM 将会改变 pcrs 参数的值，以便清除与未实现的 PCR 相对应的位。如果 policySession 不是试验策略会话，TCM 将会根据已改变的 pcrs 的值去选择 PCR 对应的值进行杂凑计算。使用策略会话指定的杂凑算法对选择的 PCR 进行摘要计算(digestTCM)。如果 pcrDigest 的长度不为零，需要比较 digestTCM 与 pcrDigest 的值，如果不匹配，TCM 将返回 TCM2_RC_VALUE，同时不改变 policySession->policyDigest 的值。如果匹配，或者 pcrDigest 的长度为零，policySession->policyDigest 将被扩展：
 
-policyDigest_new := H_policyAlg (policyDigest_old || TCM2_CC_PolicyPCR || pcrs || digestTCM)
+stem:[policyDigest_new := H_policyAlg (policyDigest_old || TCM2_CC_PolicyPCR || pcrs || digestTCM)]
 
 该命令接口输入和输出参数及说明见表 95 和表 96。
 
@@ -2205,7 +2205,7 @@ policyDigest_new := H_policyAlg (policyDigest_old || TCM2_CC_PolicyPCR || pcrs |
 
 如果命令码没有实现，TCM 将会返回 TCM2_RC_POLICY_CC。如果 TCM 没有返回错误，policySession->policyDigest 将会采用如下值被更新：
 
-policyDigestnew:=HpolicyAlg(policyDigestold||TCM2_CC_PolicyCommandCode||code)
+stem:[policyDigestnew := HpolicyAlg(policyDigestold || TCM2_CC_PolicyCommandCode || code)]
 
 当策略会话用于授权命令，如果 commandCode 与 policySession->commandCode 不匹配，该命令将会失败。
 
@@ -2239,7 +2239,7 @@ policyDigestnew:=HpolicyAlg(policyDigestold||TCM2_CC_PolicyCommandCode||code)
 
 如果该命令成功，policySession->isPPRequired 将会被设置，这表明该策略用于授权时必须被检测。另外，policySession->policyDigest 使用如下值进行扩展：
 
-policyDigestnew:=HpolicyAlg(policyDigestold||TCM2_CC_PolicyPhysicalPresence)
+stem:[policyDigestnew := HpolicyAlg(policyDigestold || TCM2_CC_PolicyPhysicalPresence)]
 
 该命令接口输入和输出参数及说明见表 99 和表 100。
 
@@ -2281,7 +2281,7 @@ policyDigestnew:=HpolicyAlg(policyDigestold||TCM2_CC_PolicyPhysicalPresence)
 
 如果 cpHahsA 检测成功，policySession->cpHash 设置为 cpHashA 值，且 policySession->policyDigest 采用如下值进行更新：
 
-policyDigestnew:=HpolicyAlg(policyDigestold||TCM2_CC_PolicyCpHash||cpHashA)
+stem:[policyDigestnew := HpolicyAlg(policyDigestold || TCM2_CC_PolicyCpHash || cpHashA)]
 
 该命令接口输入和输出参数及说明见表 101 和表 102。
 
@@ -2315,7 +2315,7 @@ policyDigestnew:=HpolicyAlg(policyDigestold||TCM2_CC_PolicyCpHash||cpHashA)
 
 操作如果成功，policySession->policyDigest 将会使用如下值更新：
 
-policyDigest_new := H_policyAlg (policyDigest_old || TCM2_CC_PolicyAuthValue)
+stem:[policyDigest_new := H_policyAlg (policyDigest_old || TCM2_CC_PolicyAuthValue)]
 
 该命令接口输入和输出参数及说明见表 103 和表 104。
 
@@ -3937,7 +3937,7 @@ O——一个对象类型
 | TCM2_PT_ACTIVE_SESSIONS_MAX | PT_FIXED+17 | 一次可激活的授权会话的数量
 | TCM2_PT_PCR_COUNT | PT_FIXED+18 | PCR 声明的个数
 | TCM2_PT_PCR_SELECT_MIN | PT_FIXED+19 | 在 TCMS_PCR_SELECT.sizeOfSelect 中的 8 字节最小值
-| TCM2_PT_CONTEXT_GAP_MAX | PT_FIXED+20 | 两个最大保存的上下文会话 ID 的允许最大值 至少为 2^16−1(65 535).
+| TCM2_PT_CONTEXT_GAP_MAX | PT_FIXED+20 | 两个最大保存的上下文会话 ID 的允许最大值 至少为 stem:[2^16-1](65 535).
 | | PT_FIXED+21 | 放弃
 | TCM2_PT_NV_COUNTERS_MAX | PT_FIXED+22 | 被允许设置 TCMA_NV_COUNTER 的最大 NV 索引值
 | TCM2_PT_NV_INDEX_MAX | PT_FIXED+23 | 最大 NV 索引数据区域
@@ -4793,13 +4793,13 @@ pcrSelect 是一个八位字节数组。通过将 PCR 数除以 8，可找到包
 
 最小：
 
-PCR_SELECT_MIN := (PLATFORM_PCR+7)/8
+stem:[PCR_SELECT_MIN := (PLATFORM_PCR + 7) / 8]
 
 PLATFORM_PCR:平台特定规范要求的 PCR 数量，最小为 24
 
 最大：
 
-PCR_SELECT_MAX := (IMPLEMENTATION_PCR+7)/8
+stem:[PCR_SELECT_MAX := (IMPLEMENTATION_PCR + 7) / 8]
 
 IMPLEMENTATION_PCR:TCM 声明的最大的 PCR 数，由厂商自行定义。
 
