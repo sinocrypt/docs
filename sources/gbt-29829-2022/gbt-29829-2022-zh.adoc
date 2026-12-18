@@ -1606,8 +1606,8 @@ TCM2_EC_Ephemeral()命令用于生成短暂生命周期的密钥（短暂密钥�
 |UINT32|commandSize|命令长度
 |TCM2_CC|commandCode|TCM2_CC_ZGen_2Phase
 |TCMI_DH_OBJECT|@keyA|非限制 ECC 解密密钥句柄 该句柄的私钥为 dS,A 授权索引：1 授权角色：USER
-|TCM2B_ECC_POINT|inQsB|第三方静态密钥公钥 QsB = (XsB, YsB)
-|TCM2B_ECC_POINT|inQeB|第三方短暂密钥公钥 QeB = (XeB, YeB)
+|TCM2B_ECC_POINT|inQsB|第三方静态密钥公钥 stem:[Q_(sB) = (X_(sB), Y_(sB))]
+|TCM2B_ECC_POINT|inQeB|第三方短暂密钥公钥 stem:[Q_(eB) = (X_(eB), Y_(eB))]
 |TCMI_ECC_KEY_EXCHANGE|inScheme|密钥交换策略
 |UINT16|counter|TCM2_EC_Ephemeral()返回的值
 |===
@@ -1680,7 +1680,7 @@ TCM2_EC_Ephemeral()命令用于生成短暂生命周期的密钥（短暂密钥�
 
 ==== TCM2_ECDH_ZGen
 
-该命令使用 TCM 从一个公共的点（Qe）公钥部分和私钥（de）来恢复 Z 的值。它将执行提供的 inPoint(Qe)与私钥(de)的乘法，并返回 point（Z = (xZ, yZ) = [hd]Qe，其中 h 是曲线的余因子）坐标的结果。
+该命令使用 TCM 从一个公共的点（stem:[Q_e]）公钥部分和私钥（stem:[d_e]）来恢复 stem:[Z] 的值。它将执行提供的 stem:["inPoint"(Q_e)]与私钥(stem:[d_e])的乘法，并返回 point（stem:[Z = (x_Z, y_Z) = [hd\]Q_e]，其中 stem:[h] 是曲线的余因子）坐标的结果。
 
 keyHandle 为已加载的受限属性 CLEAR 和解密属性集（TCM_RC_ATTRIBUTES）的 ECC 密钥（TCM_RC_KEY）。
 
@@ -1708,12 +1708,12 @@ inPoint 应位于 keyHandle 引用的密钥的曲线上（TCM_RC_ECC_POINT）。
 |TCM2_ST|tag|如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出 tag 是 TCM2_ST_NO_SESSIONS
 |UINT32|responseSize|返回数据大小
 |TCM2_RC|responseCode|返回码
-|TCM2B_ECC_POINT|outPoint|X 与 Y 坐标乘积，Z = (xZ, yZ) := [hdS]QB
+|TCM2B_ECC_POINT|outPoint|X 与 Y 坐标乘积，stem:[Z = (x_Z, y_Z) := [hd_S\]Q_B]
 |===
 
 ==== TCM2_ECDH_KeyGen
 
-这个命令使用 TCM 生成一个临时密钥对（de，Qe，where Qe := [de]G），它使用私有临时密钥和加载的公钥（Qs）来计算共享密钥值（P := [hde]Qs）。
+这个命令使用 TCM 生成一个临时密钥对（stem:[d_e]，stem:[Q_e]，where stem:[Q_e := [d_e\]G]），它使用私有临时密钥和加载的公钥（stem:[Q_s]）来计算共享密钥值（stem:[P := [h d_e\]Q_s]）。
 
 该命令接口输入和输出具体参数要求见表 45 和表 46。
 
@@ -1743,7 +1743,7 @@ zPoint 的返回值可使用参数加密进行加密。
 |TCM2_ST|tag|如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出 tag 是 TCM2_ST_NO_SESSIONS
 |UINT32|responseSize|返回数据大小
 |TCM2_RC|responseCode|返回码
-|TCM2B_ECC_POINT|zPoint|P := h[de]Qs 的结果
+|TCM2B_ECC_POINT|zPoint|stem:[P := h[d_e\]Q_s] 的结果
 |TCM2B_ECC_POINT|pubPoint|产生临时的公共 point(Qe)
 |===
 
@@ -2096,7 +2096,7 @@ objectHandle 可为 TCM2_Load()或 TCM2_CreatePrimary()任意对象。不能对�
 
 TCM 将使用对象名、objectHandle 及 creationHash 计算一个测试票据。
 
-HMAC(proof, (TCM2_ST_CREATION||objectHandle→Name||CreationHash))
+stem:[HMAC(proof, (TCM2_ST_CREATION||objectHandle→Name||CreationHash))]
 
 TCM 将使用生成的票据与输入时提供的票据进行比较，如果不同，TCM 返回 TCM2_RC_TICKET。
 
@@ -2207,7 +2207,7 @@ TCM2_EC_Ephemeral 命令用于为密钥协商过程创建临时密钥。该命�
 |TCM2_ST|tag|如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出 tag 是 TCM2_ST_NO_SESSIONS
 |UINT32|responseSize|返回数据大小
 |TCM2_RC|responseCode|返回码
-|TCM2B_ECC_POINT|Q|短暂公钥 Qe := [r]G
+|TCM2B_ECC_POINT|Q|短暂公钥 stem:[Q_e := [r\]G]
 |UINT16|counter|commitCount 的低 16 位
 |===
 
@@ -2244,9 +2244,9 @@ TCM2_Commit()执行 ECC 匿名签名操作的第一部分。TCM 将对提供的�
 |TCM2_ST|tag|如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出 tag 是 TCM2_ST_NO_SESSIONS
 |UINT32|responseSize|返回数据大小
 |TCM2_RC|responseCode|返回码
-|TCM2B_ECC_POINT|K|ECC 上的点 K := [ds](x2, y2)
-|TCM2B_ECC_POINT|L|ECC 上的点 L := [r](x2, y2)
-|TCM2B_ECC_POINT|E|ECC 上的点 E := [r]P1
+|TCM2B_ECC_POINT|K|ECC 上的点 stem:[K := [d_s\](x_2, y_2)]
+|TCM2B_ECC_POINT|L|ECC 上的点 stem:[L := [r\](x_2, y_2)]
+|TCM2B_ECC_POINT|E|ECC 上的点 stem:[E := [r\]P_1]
 |UINT16|counter|计数器的最低有效 16 位
 |===
 
@@ -2324,7 +2324,7 @@ d) 如果验证参数 validation 不是 Empty buffer，那么即使签名密钥�
 
 该命令用于更新指定的 PCR 值。digests 参数中包含一个或多个通过算法 ID 绑定的杂凑值。对每个杂凑值，扩展到 pcrHandle 指向的 PCR 中。
 
-对每一个入口，TCM 将会检测 pcrNum 是否实现了指定的算法。如果实现了，TCM 将会执行下面的操作：PCR.digestnew [pcrNum][alg] := H_alg (PCR.digestold [pcrNum][alg] || data[alg].buffer))
+对每一个入口，TCM 将会检测 pcrNum 是否实现了指定的算法。如果实现了，TCM 将会执行下面的操作：stem:[PCR.digestnew [pcrNum\][alg\] := H_alg (PCR.digestold [pcrNum\][alg\] || data[alg\].buffer))]
 
 如果指定的 PCR 没有提供摘要值，那么该 PCR 的值将不会改变。
 
@@ -2411,7 +2411,7 @@ b) TCM 将依序处理每一位表示的 PCR，当 pcrValues 指定的位处理�
 
 如果 policySession 不是试用会话，TCM 将会验证授权；如果是一个有效签名，TCM 只会执行更新操作。授权对象将会对如下授权限定词的摘要值进行签名：nonceTCM、expiration、cpHashA 以及 policyRef。摘要计算公式如下：
 
-aHash := HauthAlg (nonceTCM||expiration||cpHashA||policyRef)
+stem:[aHash := HauthAlg (nonceTCM||expiration||cpHashA||policyRef)]
 
 .表 89　TCM2_PolicySigned()接口输入参数
 |===
@@ -2481,7 +2481,7 @@ aHash := HauthAlg (nonceTCM||expiration||cpHashA||policyRef)
 
 如果检测成功，TCM 使用 timeout、cpHashA、policyRef 以及 keyName 创建一个票据信息，与输入的票据信息进行比较，如果匹配，TCM 将使用 authName 以及使用 PolicyUpdate（）更新的 policySession 的上下文创建一个 TCM2B_NAME(objectName)。
 
-PolicyUpdate(commandCode,authName,policyRef)
+stem:[PolicyUpdate(commandCode,authName,policyRef)]
 
 如果票据的结构 tag 是 TCM2_ST_AUTH_SECRET，commandCode 将是 TCM2_CC_PolicySecret。如果票据的结构 tag 是 TCM2_ST_AUTH_SIGNED，commandCode 将是 TCM2_CC_PolicySigned。
 
@@ -2545,7 +2545,7 @@ PolicySession→policyDigest 与被提供的值进行比较。如果当前 polic
 
 TCM 将会改变 pcrs 参数的值，与未实现的 PCR 相对应的位将会被清空。如果 policySession 不是试用策略会话，TCM 将会根据已改变的 pcrs 的值去选择 PCR 对应的值进行杂凑计算。使用策略会话指定的 SM3 杂凑算法对选择的 PCR 进行摘要计算（digestTCM）。如果 pcrDigest 的长度不为零，需要比较 digestTCM 与 pcrDigest 的值，如果不匹配，TCM 将返回 TCM2_RC_VALUE，同时不改变 policySession→policyDigest 的值。如果匹配，或者 pcrDigest 的长度为零，policySession→policyDigest 将被扩展：
 
-policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyPCR || pcrs || digestTCM)
+stem:[policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyPCR || pcrs || digestTCM)]
 
 .表 97　TCM2_PolicyPCR()接口输入参数
 |===
@@ -2574,7 +2574,7 @@ policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyPCR || pcrs || d
 
 如果 code 没有实现，TCM 将会返回 TCM2_RC_POLICY_CC。如果 TCM 没有返回错误，policySession→policyDigest 将会采用如下值被更新：
 
-policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyCommandCode || code)
+stem:[policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyCommandCode || code)]
 
 当策略会话被用于授权命令，如果 commandCode 与 policySession→commandCode 不匹配，该命令将会失败。
 
@@ -2603,7 +2603,7 @@ policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyCommandCode || c
 
 如果该命令成功，policySession→isPPRequired 将会被设置，这表明该策略被用于授权时应被检测。另外，policySession→policyDigest 使用如下值进行扩展：
 
-policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyPhysicalPresence)
+stem:[policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyPhysicalPresence)]
 
 .表 101　TCM2_PolicyPhysicalPresence()接口输入参数
 |===
@@ -2630,7 +2630,7 @@ policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyPhysicalPresence
 
 如果 policySession→cpHash 已经设置且与 cpHashA 不一样，TCM 将会返回 TCM2_RC_VALUE。如果 cpHashA 与 policySession→policyDigest 大小不一样，TCM 将会返回 TCM2_RC_SIZE。如果 cpHahsA 检测成功，policySession→cpHash 设置为 cpHashA 值，且 policySession→policyDigest 采用如下值进行更新：
 
-policyDigestnew := HpolicyAlg(policyDigestold || TCM2_CC_PolicyCpHash || cpHashA)
+stem:[policyDigestnew := HpolicyAlg(policyDigestold || TCM2_CC_PolicyCpHash || cpHashA)]
 
 .表 103　TCM2_PloicyHash()接口输入参数
 |===
@@ -2658,7 +2658,7 @@ policyDigestnew := HpolicyAlg(policyDigestold || TCM2_CC_PolicyCpHash || cpHashA
 
 如果操作成功，policySession→policyDigest 会使用如下值进行更新：
 
-policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyAuthValue)
+stem:[policyDigestnew := HpolicyAlg (policyDigestold || TCM2_CC_PolicyAuthValue)]
 
 .表 105　TCM2_PolicyAuthValue()接口输入参数
 |===
@@ -4171,7 +4171,7 @@ TCM2_RC 返回码的名称和值见表 A.2。
 |名称|值|描述
 |TCM2_PT_PCR_COUNT|PT_FIXED + 18|PCR 声明的个数
 |TCM2_PT_PCR_SELECT_MIN|PT_FIXED + 19|在 TCMS_PCR_SELECT.sizeOfSelect 中的 8 字节最小值
-|TCM2_PT_CONTEXT_GAP_MAX|PT_FIXED + 20|两个最大保存的上下文会话 ID 的允许最大值至少为 2^16-1（65535）
+|TCM2_PT_CONTEXT_GAP_MAX|PT_FIXED + 20|两个最大保存的上下文会话 ID 的允许最大值至少为 stem:[2^16-1]（65535）
 ||PT_FIXED + 21|放弃
 |TCM2_PT_NV_COUNTERS_MAX|PT_FIXED + 22|被允许设置 TCMA_NV_COUNTER 的最大 NV 索引值
 |TCM2_PT_NV_INDEX_MAX|PT_FIXED + 23|最大 NV 索引数据区域
@@ -4913,11 +4913,11 @@ TCMU_NAME 结构体定义见表 A.62。
 perSelect 是一个八位字节数组。通过将 PCR 数除以 8，可找到包含与特定 PCR 对应的位的八位字节。
 
 最小：
-PCR_SELECT_MIN := (PLATFORM_PCR + 7) / 8
+stem:[PCR_SELECT_MIN := (PLATFORM_PCR + 7) / 8]
 PLATFORM_PCR:平台特定规范要求的 PCR 数量，最小为 24。
 
 最大：
-PCR_SELECT_MAX := (IMPLEMENTATION_PCR + 7) / 8
+stem:[PCR_SELECT_MAX := (IMPLEMENTATION_PCR + 7) / 8]
 IMPLEMENTATION_PCR:TCM 声明的最大的 PCR 数，由厂商自行定义。
 
 .表 A.64　TCMS_PCR_SELECT 结构体定义
@@ -4953,7 +4953,7 @@ TCMS_PCR_SELECTION 结构体定义见表 A.65。
 
 创建票证数据的方法是：
 
-HMACcontextAlg (proof, (ticketType || param { || param {…} }))
+stem:["HMACcontextAlg" (proof, (ticketType || param { || param {…} }))]
 
 式中：
 
@@ -7467,13 +7467,13 @@ TCM2_EvictControl()可使一个临时对象成为持久对象，调用方要指�
 
 在 TCM 重置和 TCM 重启时，所有平台配置寄存器（PCR）都被重置为默认初始状态。部分 PCR 可指定为 TCM Resume 保存。保留的那些将恢复到上次 TCM2_Shutdown(state)操作时的状态。当 TCM2_Startup()成功完成时，TCM Resume 中没有指定保留的 PCR 将处于默认初始状态。
 
-除了 PCR[0]，任何 PCR 的默认初始条件，要么是所有位 CLEAR，要么是所有位 SET。对于 PCR[0]来说，默认的初始条件可能是所有位 CLEAR、所有位 SET，接受 TCM2_Startup()的 locality，或者一个指示值表明来自 CRTM 的度量值。其他平台可使用其他方法来标识访问的 locality。
+除了 stem:[PCR[0\]]，任何 PCR 的默认初始条件，要么是所有位 CLEAR，要么是所有位 SET。对于 stem:[PCR[0\]]来说，默认的初始条件可能是所有位 CLEAR、所有位 SET，接受 TCM2_Startup()的 locality，或者一个指示值表明来自 CRTM 的度量值。其他平台可使用其他方法来标识访问的 locality。
 
 ==== PCR 的扩展
 
 除了上面描述的重置外，改变 PCR 值的唯一方法是扩展它。PCR 的扩展操作定义为：
 
-PCRnew := H_alg (PCRold || digest)
+stem:[PCRnew := H_alg (PCRold || digest)]
 
 每次扩展后，PCR 值对于被扩展的摘要值的特定顺序和组合是唯一的。
 
@@ -7485,7 +7485,7 @@ TCM2_PCR_Extend()有一个句柄，表示要扩展的 PCR 和要扩展的数据�
 
 对于定义 perNum 的每个算法，TCM 应执行以下操作：
 
-PCR.digest[perNum][alg]new := H_alg(PCR.digest[perNum][alg]old || digest)
+stem:[PCR.digest[perNum\][alg\]new := H_alg(PCR.digest[perNum\][alg\]old || digest)]
 
 式中：
 
@@ -7716,7 +7716,7 @@ c) 用于加密 TCM 发送的数据的可选会话。
 
 命令参数杂凑（杂凑值）用于计算命令授权 HMAC，并包含在会话的摘要中（根据策略，杂凑值也可用于授权）。杂凑值 cpHash 是根据命令的参数计算的，如下所示：
 
-cpHash := HsessionAlg (commandCode || Name1 || Name2 || Name3 || ... || parameters)
+stem:[cpHash := HsessionAlg (commandCode || Name1 || Name2 || Name3 || ... || parameters)]
 
 式中：
 
@@ -7734,7 +7734,7 @@ Parameters —— 剩余命令参数。
 
 ==== 响应参数杂凑（rpHash）
 
-rpHash := HsessionAlg (responseCode || commandCode || parameters)
+stem:[rpHash := HsessionAlg (responseCode || commandCode || parameters)]
 
 式中：
 
@@ -7916,7 +7916,7 @@ AuthValue 可能小到零字节，但不会大于用于计算对象名称的算�
 
 所有会话类型的 HMAC 计算都是相同的。sessionKey 值连接到 authValue，创建在命令或响应中计算 HMAC 时使用的值。
 
-authHMAC := HMACsessionAlg ((sessionKey || authValue), (pHash || nonceNewer || nonceOlder || nonceTCMencrypt || nonceTCMdecrypt || sessionAttributes))
+stem:[authHMAC := HMACsessionAlg ((sessionKey || authValue), (pHash || nonceNewer || nonceOlder || nonceTCMencrypt || nonceTCMdecrypt || sessionAttributes))]
 
 式中：
 
@@ -7942,7 +7942,7 @@ sessionAttributes —— 表示与会话的特定用途相关联的属性的八�
 
 HMAC 计算中使用 sessionKey 值，如下式所示。如果 TCMKey 和 bind 都是 TCM_RH_NULL，则将 sessionKey 设置为空缓冲区。否则，创建的 sessionKey 如下：
 
-sessionKey := KDFa(sessionAlg, (authValue || salt), "ATH", nonceTCM, nonceCaller, bits)
+stem:[sessionKey := KDFa(sessionAlg, (authValue || salt), "ATH", nonceTCM, nonceCaller, bits)]
 
 式中：
 
@@ -7968,7 +7968,7 @@ b) 使用这种格式启动的会话可在执行 TCM 命令时用于参数加密
 
 计算 HMAC 时，使用被引用实体的 authValue：
 
-authHMAC := HMACsessionAlg (authValuebuffer, ...)
+stem:[authHMAC := HMACsessionAlg (authValuebuffer, ...)]
 
 如果 authValue 的大小为零，那么调用者可以从中获得密钥。
 
@@ -7978,13 +7978,13 @@ authHMAC := HMACsessionAlg (authValuebuffer, ...)
 
 sessionKey 使用来自 bind 的 authValue 和一个空缓冲区代替 salt 值来计算。
 
-sessionKey := KDFa(sessionAlg, authValuebind, "ATH", nonceTCM, nonceCaller, bits)
+stem:[sessionKey := KDFa(sessionAlg, authValuebind, "ATH", nonceTCM, nonceCaller, bits)]
 
 在执行 HMAC 进行授权时，HMAC 密钥通常是实体的 authValue 与会话 sessionKey 的连接[在 TCM2_StartAuthSession()中创建]。但是，如果授权是针对会话绑定到的实体，则 authValue 不包含在 HMAC 密钥中。见如下公式第二条。当策略要求计算 HMAC 时，它总是按照下列第一条公式来执行。
 
-authHMAC := HMACsessionAlg (sessionKey || authValue, (pHash || nonceNewer || nonceOlder || sessionAttributes))
+stem:[authHMAC := HMACsessionAlg (sessionKey || authValue, (pHash || nonceNewer || nonceOlder || sessionAttributes))]
 
-authHMAC := HMACsessionAlg (sessionKey, (pHash || nonceNewer || nonceOlder || sessionAttributes))
+stem:[authHMAC := HMACsessionAlg (sessionKey, (pHash || nonceNewer || nonceOlder || sessionAttributes))]
 
 TCM 需要跟踪会话绑定到的实体；通过在会话上下文中记录绑定实体的名称来实现。对于 NV 索引或持久句柄，还需要 TCM 记录与实体关联的授权值。
 
@@ -7997,25 +7997,25 @@ TCM 需要跟踪会话绑定到的实体；通过在会话上下文中记录绑�
 
 在 TCM2_StartAuthSession()使用的这个会话密钥生成方法中，bind 是 TCM_RH_NULL，表示没有引用任何实体来提供 authValue，但是 TCMKey 是存在的，并表示一个密钥用于加密 salt 值。sessionKey 是用一个空缓冲区代替 authValue 计算的。
 
-sessionKey := KDFa(sessionAlg, salt, "ATH", nonceTCM, nonceCaller, bits)
+stem:[sessionKey := KDFa(sessionAlg, salt, "ATH", nonceTCM, nonceCaller, bits)]
 
 因为 bind 是 TCM_RH_NULL，所以会话不绑定到任何实体。当会话用于访问任何实体时，HMAC 将使用 sessionKey 和该实体的 authValue。
 
-authHMAC := HMACsessionAlg (sessionKey || authValueentity, (pHash || nonceNewer || nonceOlder || sessionAttributes))
+stem:[authHMAC := HMACsessionAlg (sessionKey || authValueentity, (pHash || nonceNewer || nonceOlder || sessionAttributes))]
 
 Salt 和绑定会话密钥生成：
 
 TCM2_StartAuthSession()创建了一个会话，bind 用于提供一个 authValue，TCMKey 加密 salt 值，sessionKey 同时使用这两种方法计算。
 
-sessionKey := KDFa(sessionAlg, (authValuebind || salt), "ATH", nonceTCM, nonceCaller, bits)
+stem:[sessionKey := KDFa(sessionAlg, (authValuebind || salt), "ATH", nonceTCM, nonceCaller, bits)]
 
 如果会话是 HMAC 会话，因为 bind 存在，所以会话会被绑定到该实体。当会话用于授权使用绑定实体时，HMAC 将使用 sessionKey 而不是 authValue。
 
-authHMAC := HMACsessionAlg (sessionKey, (pHash || nonceNewer || nonceOlder || sessionAttributes))
+stem:[authHMAC := HMACsessionAlg (sessionKey, (pHash || nonceNewer || nonceOlder || sessionAttributes))]
 
 如果这个会话是策略会话：会话不绑定到该实体。当会话用于授权使用任何实体时，HMAC（如果需要）将使用 sessionKey 和 authValue。
 
-authHMAC := HMACsessionAlg (sessionKey || authValueentity, (pHash || nonceNewer || nonceOlder || sessionAttributes))
+stem:[authHMAC := HMACsessionAlg (sessionKey || authValueentity, (pHash || nonceNewer || nonceOlder || sessionAttributes))]
 
 加密 Salt：
 
@@ -8027,7 +8027,7 @@ TCM2_StartAuthSession()的 salt 参数可使用本子句中描述的方法进行
 
 异或混淆：
 
-XOR(encryptedSalt, hashAlg, key, nonceCaller, nullNonce)
+stem:[XOR(encryptedSalt, hashAlg, key, nonceCaller, nullNonce)]
 
 式中：
 
@@ -8109,7 +8109,7 @@ n) 策略断言（Policy Assertion）
 
 策略可用等式表示为一组断言，在策略有效之前应满足所有这些断言。例如，要求 4 个断言为 true 的策略可写成：
 
-a & b & c & d
+stem:[a & b & c & d]
 
 策略逻辑的一个可能实现是同时评估所有断言，以确定策略是否满足要求。这种方法将要求 TCM 资源与需要为策略评估的断言的数量进行伸缩。
 
@@ -8117,29 +8117,29 @@ a & b & c & d
 
 如果策略断言的唯一类型是 AND，那么可由 TCM 评估的策略的价值将是有限的。为了使策略更加灵活，定义了 OR 策略断言。与逻辑或门一样，如果任何输入是有效的，OR 策略断言将是有效的。使用 OR 的简单策略可写成：
 
-(a & b) | (x & y)
+stem:[(a & b) | (x & y)]
 
 或者
 
-(((0 || 0) & a) & b) | (((0 || 0) & x) & y)
+stem:[(((0 || 0) & a) & b) | (((0 || 0) & x) & y)]
 
 分别对 AND 分支进行计算，左边的计算结果为：
 
-Dleft := H(H(0||0...||a) || b)
+stem:[Dleft := H(H(0||0...||a) || b)]
 
 右边为：
 
-Dright := H(H(0||0...||x) || y)
+stem:["Dright" := H(H(0||0...||x) || y)]
 
 然后，2 输入策略或操作的输出将被定义为：
 
-policyDigestnew := H(Dleft || Dright)
+stem:[policyDigestnew := H(Dleft || "Dright")]
 
 注：OR 操作用一个新增值替换 policyDigest，而不是像在 AND 操作中那样扩展它。
 
 评估的顺序：
 
-因为 TCM 使用摘要，所以策略评估的顺序很重要。对于策略评估，(A & B) 与 (B & A) 是不一样的。
+因为 TCM 使用摘要，所以策略评估的顺序很重要。对于策略评估，stem:[(A & B)] 与 stem:[(B & A)] 是不一样的。
 
 b) 策略声明（策略命令）
 
@@ -8393,7 +8393,7 @@ TCM 收发的若干个命令的参数或需加密。可使用基于会话的加�
 
 使用表 C.9 XOR 实现基于会话的参数混淆，具体操作方式如下。
 
-XOR(parameter, hashAlg, sessionValue, nonceNewer, nonceOlder)
+stem:[XOR(parameter, hashAlg, sessionValue, nonceNewer, nonceOlder)]
 
 .表 C.9　XOR 参数
 |===
@@ -8408,7 +8408,7 @@ XOR(parameter, hashAlg, sessionValue, nonceNewer, nonceOlder)
 
 当基于会话的加密使用对称密钥时，加密密钥和 IV 将产生于下表，见表 C.10。
 
-KDFa(hashAlg, sessionKey, "CFB", nonceNewer, nonceOlder, bits)
+stem:[KDFa(hashAlg, sessionKey, "CFB", nonceNewer, nonceOlder, bits)]
 
 .表 C.10　KDFa 参数
 |===
@@ -8443,11 +8443,11 @@ KDFa(hashAlg, sessionKey, "CFB", nonceNewer, nonceOlder, bits)
 
 为了生成对称密钥，在 KDFa()中使用了种子值和对象名，如下列公式所示。此方法用于生成对称密钥以保护附加到层次结构或复制大对象中的敏感数据的敏感区域。
 
-encSensitive := CFBsessionAlg(symKey, symIV, sensitive)
+stem:[encSensitive := CFBsessionAlg(symKey, symIV, sensitive)]
 
 为了生成 HMAC 密钥，如下列公式所示在 KDFa()中使用种子。当 HMAC 用于保护附加到层次结构的敏感区域的完整性或复制大对象中的敏感数据时，将使用此方法。
 
-outerHMAC := HMACsessionAlg (HMACkey, symIV || encSensitive || name.buffer)
+stem:[outerHMAC := HMACsessionAlg (HMACkey, symIV || encSensitive || name.buffer)]
 
 在执行对称加密时，除非多次使用相同的对称密钥，否则使用零的 IV。每次由于 TCM2_ObjectChangeAuth()导致子对象的敏感区域发生更改时，都使用相同的对称密钥。对于子对象的加密，TCM 每次执行加密时都会生成一个随机 IV。
 
@@ -8459,7 +8459,7 @@ outerHMAC := HMACsessionAlg (HMACkey, symIV || encSensitive || name.buffer)
 
 加密的对称密钥计算如下：
 
-symKey := KDFa(pNameAlg, seedValue, "STORAGE", name, NULL, bits)
+stem:[symKey := KDFa(pNameAlg, seedValue, "STORAGE", name, NULL, bits)]
 
 其中，pNameAlg 为对象的存储父节点的 nameAlg，seedValue 为对象父对象敏感区域的对称种子值；“STORAGE”是用于区分 KDF 用途的值，name 为被加密/解密的对象名称，bits 为对称密钥所需的比特数。
 
@@ -8467,7 +8467,7 @@ symKey := KDFa(pNameAlg, seedValue, "STORAGE", name, NULL, bits)
 
 symKey 和 symIV 用来对敏感数据进行加密。
 
-encSensitive := CFBsessionAlg (symKey, symIV, sensitive)
+stem:[encSensitive := CFBsessionAlg (symKey, symIV, sensitive)]
 
 其中，CFBsessionAlg 表明在 CFB 模式下使用父对象的对称算法进行对称加密；symKey 为公式计算得到的对称密钥；symIV 来自 RNG 的 IV 或者 0；sensitive 是一个包含受保护的敏感区域结构的 TCM2B_SENSITIVE。
 
@@ -8478,13 +8478,13 @@ symIV 为零，则不会向加密的数据添加任何值。
 
 完整性的 HMAC 密钥（HMACkey）计算如下：
 
-HMACkey := KDFa(pNameAlg, seedValue, "INTEGRITY", NULL, NULL, bits)
+stem:[HMACkey := KDFa(pNameAlg, seedValue, "INTEGRITY", NULL, NULL, bits)]
 
 其中，pNameAlg 为对象的存储父节点的 nameAlg；seedValue 为对象父对象敏感区域的对称种子值；“INTEGRITY”是用于区分 KDF 用途的值；bits 为 pNameAlg 产生的摘要的比特数。
 
 然后使用 HMACkey 进行完整性计算。HMAC 是在 symIV 和公式中产生的 encSensitive 上执行的。
 
-outerHMAC := HMACsessionAlg (HMACkey, symIV || encSensitive || name.buffer)
+stem:[outerHMAC := HMACsessionAlg (HMACkey, symIV || encSensitive || name.buffer)]
 
 其中，HMACsessionAlg 表明使用对象父对象的 nameAlg 的 HMAC 函数；HMACkey, symIV 与 encSensitive 是之前步骤产生的值；name.buffer 为被保护对象的名称（不包括大小字段）。
 
@@ -8533,7 +8533,7 @@ b) 内部复制包装
 
 对于第一阶段，TCM 计算敏感数据的完整性杂凑。这个杂凑值包含与此对象相关联的公共区域的名称。
 
-innerIntegrity := HsessionAlg (sensitive || name)
+stem:[innerIntegrity := HsessionAlg (sensitive || name)]
 
 式中：
 
@@ -8545,7 +8545,7 @@ name —— 被保护对象的名称。
 
 包含完整性摘要值的 TCM2B_DIGEST 前置于敏感区域，缓冲区（完整性摘要值加敏感值）使用 CFB 加密。
 
-encSensitive := CFBsessionAlg (symKey, 0, innerIntegrity || sensitive)
+stem:[encSensitive := CFBsessionAlg (symKey, 0, innerIntegrity || sensitive)]
 
 式中：
 
@@ -8557,7 +8557,7 @@ innerIntegrity —— 来自 b)中第 1 个公式的值；
 
 sensitive —— 在 b)中第 1 个公式中使用的 sensitive 的值。
 
-encSensitive := sensitive
+stem:[encSensitive := sensitive]
 
 c) 外部复制包装
 
@@ -8565,7 +8565,7 @@ c) 外部复制包装
 
 给定种子的值，对称加密密钥（symKey）通过下列的方式创建：
 
-symKey := KDFa(npNameAlg, seed, "STORAGE", Name, NULL, bits)
+stem:[symKey := KDFa(npNameAlg, seed, "STORAGE", Name, NULL, bits)]
 
 式中：
 
@@ -8582,7 +8582,7 @@ Name —— 被加密的对象的名称；
 bits —— 对称密钥要求的位数。
 式中：
 
-dupSensitive := CFBsymAlg (symKey, 0, encSensitive)
+stem:[dupSensitive := CFBsymAlg (symKey, 0, encSensitive)]
 
 CFBsymAlg —— 在 CFB 模式下使用父对象算法对称加密；
 
@@ -8592,7 +8592,7 @@ encSensitive —— 来自 b)中第 2 和第 3 个公式的值。
 
 接下来，生成一个来自种子的 HMAC 密钥：
 
-HMACkey := KDFa(npNameAlg, seed, "INTEGRITY", NULL, NULL, bits)
+stem:[HMACkey := KDFa(npNameAlg, seed, "INTEGRITY", NULL, NULL, bits)]
 
 式中：
 
@@ -8606,7 +8606,7 @@ bits —— 由 npNameAlg 生成的摘要中的位数。
 
 然后在 dupSensitive 数据上生成 HMAC。相关公共区域的名称包含在 HMAC 计算中，以确保只有在 TCM2_Import()函数中使用适当的公共和私有区域时才会解密敏感区域。
 
-outerHMAC := HMACsessionAlg (HMACkey, dupSensitive || Name)
+stem:[outerHMAC := HMACsessionAlg (HMACkey, dupSensitive || Name)]
 
 式中：
 
@@ -8729,7 +8729,7 @@ TCM 支持用于在 TCM 上分发密钥凭据的隐私保护协议。该过程�
 
 给定种子值，密钥由此生成：
 
-symKey := KDFa(ekNameAlg, seed, "STORAGE", name, NULL, bits)
+stem:[symKey := KDFa(ekNameAlg, seed, "STORAGE", name, NULL, bits)]
 
 式中：
 
@@ -8745,7 +8745,7 @@ bits —— 对称密钥所需的位数。
 
 symKey 用于加密 CV，IV 设为 0。
 
-encIdentity := CFBsymAlg (symKey, 0, CV)
+stem:[encIdentity := CFBsymAlg (symKey, 0, CV)]
 
 式中：
 
@@ -8761,7 +8761,7 @@ CV —— 凭据值（TCM2B_DIGEST）。
 
 HMAC 密钥（HMACkey）完整性由此计算得出。
 
-HMACkey := KDFa(ekNameAlg, seed, "INTEGRITY", NULL, NULL, bits)
+stem:[HMACkey := KDFa(ekNameAlg, seed, "INTEGRITY", NULL, NULL, bits)]
 
 式中：
 
@@ -8774,7 +8774,7 @@ seed —— 对称种子值，使用特定于“EK”的非对称算法类型的
 bits —— ekNameAlg 生成的摘要中的位数。
 然后，HMACkey 用于完整性计算。
 
-identityHMAC := HMACekNameAlg (HMACkey, encIdentity || Name)
+stem:[identityHMAC := HMACekNameAlg (HMACkey, encIdentity || Name)]
 
 式中：
 
@@ -8932,7 +8932,7 @@ seedValue 字段用于对称密钥、HMAC 密钥和数据对象的混淆值。�
 
 对于普通对象，seedValue 能通过从 RNG 中获取值来创建，也能使用与主对象相同的方法生成。该方法使用 KDFa()，如下所示。
 
-seedValue := KDFa(hashAlg, seed, "seedValue", tName, proof, bits)
+stem:[seedValue := KDFa(hashAlg, seed, "seedValue", tName, proof, bits)]
 
 式中：
 
@@ -8963,7 +8963,7 @@ d) 敏感参数值（sensitive）
 
 对于普通对象，可通过从 RNG 中获取位来创建 sensitive，sensitive 也可使用与主对象相同的方法生成。该方法使用 KDFa()，如下所示。
 
-sensitive := KDFa(hashAlg, seed, "sensitive", tName, NULL, bits)
+stem:[sensitive := KDFa(hashAlg, seed, "sensitive", tName, NULL, bits)]
 
 式中：
 
@@ -9142,7 +9142,7 @@ c) 00 00 02H，用于表示一个瞬态对象包含 stClear 属性。
 
 KDFa()用于生成对称加密密钥，IV 用于上下文加密。调用的参数为：
 
-(symKey, symIv) := KDFa(hashAlg, hProof, vendorString, sequence, handle, bits)
+stem:[(symKey, symIv) := KDFa(hashAlg, hProof, vendorString, sequence, handle, bits)]
 
 式中：
 
@@ -9160,7 +9160,7 @@ bits —— 对称密钥和上下文加密所需的位数。
 
 第一个公式中生成的密钥和 IV 用于加密对象或会话上下文：
 
-encContext := CFBsymAlg (symKey, symIv, context)
+stem:["encContext" := CFBsymAlg (symKey, symIv, context)]
 
 式中：
 
@@ -9185,7 +9185,7 @@ HMAC 是使用与对象所属的层次结构相关联的证明值构造的。由
 
 一个已保存上下文的 HMAC 完整性计算为：
 
-contextHMAC := HMACsessionAlg (hProof, resetValue || clearCount || sequence || handle || encContext)
+stem:["contextHMAC" := HMACsessionAlg (hProof, resetValue || clearCount || sequence || handle || "encContext")]
 
 式中：
 
@@ -9480,7 +9480,7 @@ NV 计数器索引
 
 如果 TCMA_NV_ORDERLY 属性为 CLEAR，则该递增将在计数器的 NV 版本上发生（不存在 RAM 版本）。如果 TCMA_NV_ORDERLY 属性为 SET，则该递增将在计数器的 RAM 版本上发生，并且如果引起翻转，则将更新计数器的 NV 版本。
 
-可使用 TCMA_NV_ORDERLY 属性定义一个索引用来指示较高的频率修改索引，并且仅当 TCM 经历有序关周期时才会保留数据。对于计数器，即表示当计数器达到某个阈值时，它将被写入 NV。计数器的阈值（MAX_ORDERLY_COUNT）与实现有关，可使用 TCM2_GetCapability(capability = TCM_CAP_PT_property = TCM_PT_ORDERLY_COUNT)读取。此属性具有 32 个值之一，可表示为（2^N-1），其中 N 在 1~32 之间。
+可使用 TCMA_NV_ORDERLY 属性定义一个索引用来指示较高的频率修改索引，并且仅当 TCM 经历有序关周期时才会保留数据。对于计数器，即表示当计数器达到某个阈值时，它将被写入 NV。计数器的阈值（MAX_ORDERLY_COUNT）与实现有关，可使用 TCM2_GetCapability(capability = TCM_CAP_PT_property = TCM_PT_ORDERLY_COUNT)读取。此属性具有 32 个值之一，可表示为（stem:[2^N-1]），其中 stem:[N] 在 stem:[1 ~ 32] 之间。
 
 读取 NV 计数器时，其值不小于该计数器先前报告的值。
 
@@ -9513,7 +9513,7 @@ NV 扩展索引
 
 在检查 TCMA_NV_WRITTEN 并进行必要的初始化后，TCM 将使用以下方法扩展索引：
 
-nvIndex→dataout := HsessionAlg (nvIndex→dataold || data.buffer)
+stem:[nvIndex→dataout := HsessionAlg (nvIndex→dataold || data.buffer)]
 
 式中：
 
@@ -9788,7 +9788,7 @@ b) 在 VMM 层的信任链传递：
 
 c) 在 VM 层的信任链传递：
 
-1) VMM 管理器作为虚拟的可信度量根，将其度量值映射到 vTCM 实例中的 vPCR[0]里；
+1) VMM 管理器作为虚拟的可信度量根，将其度量值映射到 vTCM 实例中的 stem:[vPCR[0\]]里；
 
 2) vTCM 度量 VM 启动过程中涉及的组件和加载程序等，其流程和在主机可信启动过程类似，这里不做赘述。
 
