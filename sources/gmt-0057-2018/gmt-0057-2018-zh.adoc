@@ -173,33 +173,33 @@ extnValue 表示这个扩展元素的值，字符串类型。
 
 a)　一次传递鉴别
 
-在接收者环境基本可信的情况下适用于一次传递鉴别。其特点是接收者B直接验证发起者A的身份，见图2。
+在接收者环境基本可信的情况下适用于一次传递鉴别。其特点是接收者stem:[B]直接验证发起者stem:[A]的身份，见图2。
 
 [FIGURE] 图 2 一次传递鉴别关系
 
-发起者A发起鉴别过程，由接收者B对其身份进行鉴别。提交的用于验证的数据记作令牌Token，其唯一性/时效性通过产生并验证时间戳或者随机数进行控制。
+发起者stem:[A]发起鉴别过程，由接收者stem:[B]对其身份进行鉴别。提交的用于验证的数据记作令牌stem:["Token"]，其唯一性/时效性通过产生并验证时间戳或者随机数进行控制。
 
 具体内容如下：
 
-A：A向B发送TokenAB，
+stem:[A]：stem:[A]向stem:[B]发送stem:["TokenAB"]，
 
-A to B: ID_A || TokenAB，也可表示为{ ID_A, TokenAB }。
+stem:[A] to stem:[B]: stem:["ID"_A || "TokenAB"]，也可表示为{ stem:["ID"_A], stem:["TokenAB"] }。
 
-发起者A发送给验证者B的令牌记作TokenAB。
+发起者stem:[A]发送给验证者stem:[B]的令牌记作stem:["TokenAB"]。
 
-TokenAB= ID_B || r_A || Text1 || sign_A(ID_B || r_A || Text1)，也可表示为，
+stem:["TokenAB" = "ID"_B || r_A || "Text1" || "sign"_A("ID"_B || r_A || "Text1")]，也可表示为，
 
-TokenAB={ID_B, r_A, Text1, sign_A(ID_B, r_A, Text1)}。
+stem:["TokenAB" = {"ID"_B, r_A, "Text1", "sign"_A("ID"_B, r_A, "Text1")}]。
 
 其中：
 
-ID_B为验证者B的唯一标识。
+stem:["ID"_B]为验证者stem:[B]的唯一标识。
 
-r_A为表示唯一性的时间或者由发起者产生的随机数。
+stem:[r_A]为表示唯一性的时间或者由发起者产生的随机数。
 
-sign_A为发起者A的签名，格式为SM9Signature。
+stem:["sign"_A]为发起者stem:[A]的签名，格式为SM9Signature。
 
-Text1为可选项，其他需要传递的信息。如果有信息需要加密传输，则应以数字信封方式进行封装。
+stem:["Text1"]为可选项，其他需要传递的信息。如果有信息需要加密传输，则应以数字信封方式进行封装。
 
 请求被鉴别的格式如下：
 
@@ -222,23 +222,23 @@ Verifier::= CHOICE{
 
 userSignature 令牌签名SM9Signature类型，参加附录B。
 
-B：验证A的鉴别信息
+stem:[B]：验证stem:[A]的鉴别信息
 
-B接收A发来的含有TokenAB的消息后，进行身份鉴别，见图2。
+stem:[B]接收stem:[A]发来的含有stem:["TokenAB"]的消息后，进行身份鉴别，见图2。
 
 具体内容如下：
 
-1) B根据A的标识生成A的公钥，如果B没有生成A公钥的公共参数，应从公开参数服务系统PPS中获取；
+1) stem:[B]根据stem:[A]的标识生成stem:[A]的公钥，如果stem:[B]没有生成stem:[A]公钥的公共参数，应从公开参数服务系统PPS中获取；
 
-2) 检验包含在令牌中的A的签名信息
+2) 检验包含在令牌中的stem:[A]的签名信息
 
-• 检验 TokenAB 中 ID_B 标识段的值，是否等于实体 B 的标识符；
+• 检验 stem:["TokenAB"] 中 stem:["ID"_B] 标识段的值，是否等于实体 stem:[B] 的标识符；
 
 • 验证数字签名的正确性；
 
 • 检验唯一性/时效性；
 
-• 解析 Text1。
+• 解析 stem:["Text1"]。
 
 若任一验证结果不正确，则停止通联，且反馈：鉴别失败信息。
 
@@ -246,13 +246,13 @@ B接收A发来的含有TokenAB的消息后，进行身份鉴别，见图2。
 
 b)　两次传递鉴别
 
-在接收者环境基本可信的情况下适用于两次传递鉴别。当采用两次传递鉴别方式时r^A代表一个随机数，具体内容如图3：
+在接收者环境基本可信的情况下适用于两次传递鉴别。当采用两次传递鉴别方式时stem:[r^A]代表一个随机数，具体内容如图3：
 
 [FIGURE] 图 3 两次传递鉴别关系
 
-A：A向B发送请求，附带随机数r^A。
+stem:[A]：stem:[A]向stem:[B]发送请求，附带随机数stem:[r^A]。
 
-A发送给B： ID_A || r_A
+stem:[A]发送给stem:[B]： stem:["ID"_A || r_A]
 
 请求被鉴别的格式如下：
 
@@ -263,9 +263,9 @@ RequestHello::=SEQUENCE {
 }
 ----
 
-B：回复A随机数r_B。
+stem:[B]：回复stem:[A]随机数stem:[r_B]。
 
-B发送给A： r_B
+stem:[B]发送给stem:[A]： stem:[r_B]
 
 请求被鉴别的格式如下：
 
@@ -275,15 +275,15 @@ ResponseHello::=SEQUENCE {
 }
 ----
 
-A：A向B发送TokenAB。
+stem:[A]：stem:[A]向stem:[B]发送stem:["TokenAB"]。
 
-A发送给B： ID_A || TokenAB，也可表示为{ID_A, TokenAB}
+stem:[A]发送给stem:[B]： stem:["ID"_A || "TokenAB"]，也可表示为stem:[{"ID"_A, "TokenAB"}]
 
-TokenAB = ID_B || Text1 || sign_A(ID_B || r || Text1)
+stem:["TokenAB" = "ID"_B || "Text1" || "sign"_A("ID"_B || r || "Text1")]
 
-r=r_A || r_B。
+stem:[r = r_A || r_B]。
 
-Text1为需要传送的数据，可选项。
+stem:["Text1"]为需要传送的数据，可选项。
 
 请求被鉴别的格式如下：
 
@@ -294,31 +294,31 @@ RequestAuthenticated::=SEQUENCE {
 }
 ----
 
-B：验证A的鉴别信息
+stem:[B]：验证stem:[A]的鉴别信息
 
-B接收A发来的含有TokenAB的消息后，进行身份鉴别。
+stem:[B]接收stem:[A]发来的含有stem:["TokenAB"]的消息后，进行身份鉴别。
 
 ==== 发起者鉴别接收者身份
 
-在接收者环境基本可信的情况下适用于单向鉴别。其特点是发起者A要求接收者B向A证明自己的身份，要求获取B的签名并验证，见图4。
+在接收者环境基本可信的情况下适用于单向鉴别。其特点是发起者stem:[A]要求接收者stem:[B]向stem:[A]证明自己的身份，要求获取stem:[B]的签名并验证，见图4。
 
 [FIGURE] 图 4 单向鉴别关系
 
-发起者A发起鉴别过程，接收者B回应A的要求并将自身的身份信息返回给A，由A对其身份进行鉴别。提交的用于验证的数据记作令牌Token，其唯一性/时效性通过产生并验证时间戳或者随机数进行控制。
+发起者stem:[A]发起鉴别过程，接收者stem:[B]回应stem:[A]的要求并将自身的身份信息返回给stem:[A]，由stem:[A]对其身份进行鉴别。提交的用于验证的数据记作令牌stem:["Token"]，其唯一性/时效性通过产生并验证时间戳或者随机数进行控制。
 
 具体内容如下：
 
-A：A向B发送获取验证B身份信息的要求。
+stem:[A]：stem:[A]向stem:[B]发送获取验证stem:[B]身份信息的要求。
 
-A发送给B： ID_A || r_A || Text1，也可表示为{ID_A, r_A, Text1}。
+stem:[A]发送给stem:[B]： stem:["ID"_A || r_A || "Text1"]，也可表示为stem:[{"ID"_A, r_A, "Text1"}]。
 
 其中：
 
-ID_A为发起者A的唯一性标识。
+stem:["ID"_A]为发起者stem:[A]的唯一性标识。
 
-r_A为表示唯一性的时间或者由发起者产生的随机数。
+stem:[r_A]为表示唯一性的时间或者由发起者产生的随机数。
 
-Text1为可选项，其他需要传递的信息。
+stem:["Text1"]为可选项，其他需要传递的信息。
 
 要求鉴别对方的格式如下：
 
@@ -330,29 +330,29 @@ RequireAuthenticated::=SEQUENCE {
 }
 ----
 
-B：B向A返回确认其身份的信息。
+stem:[B]：stem:[B]向stem:[A]返回确认其身份的信息。
 
-B发送给A： ID_B || TokenBA，也可表示为{ID_B, TokenBA}。
+stem:[B]发送给stem:[A]： stem:["ID"_B || "TokenBA"]，也可表示为stem:[{"ID"_B, "TokenBA"}]。
 
-接收者B发送给发起者A的令牌记作TokenBA。
+接收者stem:[B]发送给发起者stem:[A]的令牌记作stem:["TokenBA"]。
 
-TokenBA= ID_A || r || Text2 || sign_B(ID_A || r || Text2)，也可表示为：
+stem:["TokenBA" = "ID"_A || r || "Text2" || "sign"_B("ID"_A || r || "Text2")]，也可表示为：
 
-TokenBA={ID_A, r, Text2, sign_B(ID_A, r, Text2)}。
+stem:["TokenBA" = {"ID"_A, r, "Text2", "sign"_B("ID"_A, r, "Text2")}]。
 
 其中：
 
-ID_A为发起者A的唯一性标识。
+stem:["ID"_A]为发起者stem:[A]的唯一性标识。
 
-ID_A为可选项，由于A对该值已知，B在向A返回时可以不再附带之。
+stem:["ID"_A]为可选项，由于stem:[A]对该值已知，stem:[B]在向stem:[A]返回时可以不再附带之。
 
-r=r_A || r_B。
+stem:[r = r_A || r_B]。
 
-r_B为B产生的随机数。
+stem:[r_B]为stem:[B]产生的随机数。
 
-Sign_B为接收者B的签名。
+stem:["Sign"_B]为接收者stem:[B]的签名。
 
-Text2为可选项，其他需要传递的信息。如果有信息需要加密传输，则应以数字信封方式进行封装。
+stem:["Text2"]为可选项，其他需要传递的信息。如果有信息需要加密传输，则应以数字信封方式进行封装。
 
 回应的格式ResponseAuthentication:
 
@@ -373,25 +373,25 @@ Verifier::= CHOICE {
 }
 ----
 
-A：验证B的鉴别信息。
+stem:[A]：验证stem:[B]的鉴别信息。
 
-发起者A接收B发来的含有TokenBA的消息后，进行身份鉴别。
+发起者stem:[A]接收stem:[B]发来的含有stem:["TokenBA"]的消息后，进行身份鉴别。
 
 具体内容如下：
 
-a)　A根据B的标识生成B的公钥，如果A没有生成B公钥的公共参数，应从公开参数服务系统PPS中获取；
+a)　stem:[A]根据stem:[B]的标识生成stem:[B]的公钥，如果stem:[A]没有生成stem:[B]公钥的公共参数，应从公开参数服务系统PPS中获取；
 
-b)　检验包含在令牌中的B的签名信息；
+b)　检验包含在令牌中的stem:[B]的签名信息；
 
-1)　检验 TokenBA 中 ID_A 标识段的值，是否等于实体 A 的标识符，该步骤可选；
+1)　检验 stem:["TokenBA"] 中 stem:["ID"_A] 标识段的值，是否等于实体 stem:[A] 的标识符，该步骤可选；
 
 2)　验证数字签名的正确性；
 
-3) 鉴别 r_A 是不是以前的那个；
+3) 鉴别 stem:[r_A] 是不是以前的那个；
 
 4) 检验唯一性/时效性；
 
-5) 解析 Text2。
+5) 解析 stem:["Text2"]。
 
 若任一验证结果不正确，则停止通联，且反馈：鉴别失败信息。
 
@@ -399,31 +399,31 @@ b)　检验包含在令牌中的B的签名信息；
 
 === 三次传递鉴别
 
-其特点是接收者B验证发起者A的身份，接收者B也向A证明自己的身份，见图5。
+其特点是接收者stem:[B]验证发起者stem:[A]的身份，接收者stem:[B]也向stem:[A]证明自己的身份，见图5。
 
 [FIGURE] 图 5 三次传递鉴别关系
 
-A签名，将签名值发给B；
+stem:[A]签名，将签名值发给stem:[B]；
 
-B直接验证；
+stem:[B]直接验证；
 
-B签名，将签名值发给A；
+stem:[B]签名，将签名值发给stem:[A]；
 
-A直接验证。
+stem:[A]直接验证。
 
-发起者A发起鉴别过程，先由接收者B对其身份进行鉴别。接收者B再将自身的身份信息返回给A，由A对其身份进行鉴别。提交的用于验证的数据记作令牌Token，其唯一性/时效性通过产生并验证时间戳或者随机数进行控制。
+发起者stem:[A]发起鉴别过程，先由接收者stem:[B]对其身份进行鉴别。接收者stem:[B]再将自身的身份信息返回给stem:[A]，由stem:[A]对其身份进行鉴别。提交的用于验证的数据记作令牌stem:["Token"]，其唯一性/时效性通过产生并验证时间戳或者随机数进行控制。
 
 具体内容如下：
 
-B：B向A发送请求附带随机数r_B。
+stem:[B]：stem:[B]向stem:[A]发送请求附带随机数stem:[r_B]。
 
-B发送给A： ID_B || r_B，也可表示为{ID_B，r_B}。
+stem:[B]发送给stem:[A]： stem:["ID"_B || r_B]，也可表示为{stem:["ID"_B]，stem:[r_B]}。
 
 其中：
 
-ID_B为发起者B的唯一性标识。
+stem:["ID"_B]为发起者stem:[B]的唯一性标识。
 
-r_B为表示唯一性的时间或者由发起者产生的随机数。
+stem:[r_B]为表示唯一性的时间或者由发起者产生的随机数。
 
 要求鉴别对方的格式如下：
 
@@ -434,93 +434,93 @@ RequireAuthenticated::=SEQUENCE {
 }
 ----
 
-A：A向B发送TokenAB。
+stem:[A]：stem:[A]向stem:[B]发送stem:["TokenAB"]。
 
-A发送给B： ID_A || TokenAB，也可表示为{ ID_A，TokenAB }。
+stem:[A]发送给stem:[B]： stem:["ID"_A || "TokenAB"]，也可表示为{ stem:["ID"_A]，stem:["TokenAB"] }。
 
-发起者A发送给验证者B的令牌记作TokenAB。
+发起者stem:[A]发送给验证者stem:[B]的令牌记作stem:["TokenAB"]。
 
-TokenAB= ID_B || r_A || r_B || Text1 || sign_A(ID_B || r_A || r_B || Text1)，也可表示为，
+stem:["TokenAB" = "ID"_B || r_A || r_B || "Text1" || "sign"_A("ID"_B || r_A || r_B || "Text1")]，也可表示为，
 
-TokenAB={ID_B，r_A，r_B，Text1，sign_A(ID_B，r_A，r_B，Text1)}。
+stem:["TokenAB"]={stem:["ID"_B]，stem:[r_A]，stem:[r_B]，stem:["Text1"]，stem:["sign"_A("ID"_B, r_A, r_B, "Text1")]}。
 
 其中：
 
-r_A为表示唯一性的时间或者由发起者产生的随机数、随机数。
+stem:[r_A]为表示唯一性的时间或者由发起者产生的随机数、随机数。
 
-sign_A为发起者A的签名。
+stem:["sign"_A]为发起者stem:[A]的签名。
 
-ID_B为验证者B的唯一性标识。
+stem:["ID"_B]为验证者stem:[B]的唯一性标识。
 
-Text1为可选项，其他需要传递的信息。如果有信息需要加密传输，则应以数字信封方式进行封装。
+stem:["Text1"]为可选项，其他需要传递的信息。如果有信息需要加密传输，则应以数字信封方式进行封装。
 
 采用RequireAuthentication定义。
 
-B：验证A的鉴别信息
+stem:[B]：验证stem:[A]的鉴别信息
 
-B接收A发来的含有TokenAB的消息后，进行身份鉴别。
+stem:[B]接收stem:[A]发来的含有stem:["TokenAB"]的消息后，进行身份鉴别。
 
 具体内容如下：
 
-a) B根据A的标识生成A的公钥，如果B没有生成A公钥的公共参数，应从公开参数服务系统PPS中获取；
+a) stem:[B]根据stem:[A]的标识生成stem:[A]的公钥，如果stem:[B]没有生成stem:[A]公钥的公共参数，应从公开参数服务系统PPS中获取；
 
 b) 检验包含在令牌中的信息；
 
-1) 检验 TokenAB 中的 r_B 是否与发送给之前发送给 A 的值相等；
+1) 检验 stem:["TokenAB"] 中的 stem:[r_B] 是否与发送给之前发送给 stem:[A] 的值相等；
 
-2) 检验 TokenAB 中 IDB 标识段的值，是否等于实体 B 的标识符；
+2) 检验 stem:["TokenAB"] 中 IDB 标识段的值，是否等于实体 stem:[B] 的标识符；
 
 3) 验证数字签名的正确性；
 
 4) 检验唯一性/时效性；
 
-5) 解析 Text1。
+5) 解析 stem:["Text1"]。
 
 若任一验证结果不正确，则停止通联，且反馈：鉴别失败信息。
 
 若验证正确，则完成身份鉴别。
 
-B：B向A返回确认其身份的信息。
+stem:[B]：stem:[B]向stem:[A]返回确认其身份的信息。
 
-B发送给A： ID_B || TokenBA，也可表示为{ ID_B，TokenBA }。
+stem:[B]发送给stem:[A]： stem:["ID"_B || "TokenBA"]，也可表示为{ stem:["ID"_B]，stem:["TokenBA"] }。
 
-接收者B发送给发起者A的令牌记作TokenBA。
+接收者stem:[B]发送给发起者stem:[A]的令牌记作stem:["TokenBA"]。
 
-TokenBA= ID_A || r_A || Text2 || sign_B(ID_A || r_A || Text2)，也可表示为，
+stem:["TokenBA" = "ID"_A || r_A || "Text2" || "sign"_B("ID"_A || r_A || "Text2")]，也可表示为，
 
-TokenBA={ID_A，r_A，Text2，sign_B(ID_A，r_A，Text2)}。
+stem:["TokenBA"]={stem:["ID"_A]，stem:[r_A]，stem:["Text2"]，stem:["sign"_B("ID"_A, r_A, "Text2")]}。
 
 其中：
 
-ID_A为发起者A的唯一性标识。
+stem:["ID"_A]为发起者stem:[A]的唯一性标识。
 
-r_A为表示唯一性的时间或者由发起者产生的随机数、随机数。
+stem:[r_A]为表示唯一性的时间或者由发起者产生的随机数、随机数。
 
-Sign_B为接收者B的签名。
+stem:["Sign"_B]为接收者stem:[B]的签名。
 
-Text2为可选项，其他需要传递的信息。如果有信息需要加密传输，则应以数字信封方式进行封装。
+stem:["Text2"]为可选项，其他需要传递的信息。如果有信息需要加密传输，则应以数字信封方式进行封装。
 
 采用RequestAuthenticated定义。
 
-A：验证B的鉴别信息
+stem:[A]：验证stem:[B]的鉴别信息
 
-发起者A接收B发来的含有TokenAB的消息后，进行身份鉴别。
+发起者stem:[A]接收stem:[B]发来的含有stem:["TokenAB"]的消息后，进行身份鉴别。
 
 具体内容如下：
 
-a) A根据B的标识生成B的公钥，如果A没有生成B公钥的公共参数，应从公开参数服务系统PPS中获取；
+a) stem:[A]根据stem:[B]的标识生成stem:[B]的公钥，如果stem:[A]没有生成stem:[B]公钥的公共参数，应从公开参数服务系统PPS中获取；
 
 b) 检验包含在令牌中的信息；
 
-1) 检验 TokenBA 中的 r_A 是否与发送给之前发送给 B 的值相等；
+1) 检验 stem:["TokenBA"] 中的 stem:[r_A] 是否与发送给之前发送给 stem:[B] 的值相等；
 
-2) 检验 TokenBA 中 ID_A 标识段的值，是否等于实体 A 的标识符；
+2) 检验 stem:["TokenBA"] 中 stem:["ID"_A] 标识段的值，是否等于实体 stem:[A] 的标识符；
 
-3) 验证数字签名的正确性，验证签名时要按照 TokenBA 的验证包按照 ID_A || Δr_A || Text2 的格式进行组织；
+3) 验证数字签名的正确性，验证签名时要按照 stem:["TokenBA"] 的验证包按照 stem:["ID"_A || Δr_A || "Text2"] 的格式进行组织；
 
 4) 检验唯一性/时效性；
 
-5) 解析 Text2。
+5) 解析 stem:["Text2"]。
 
 若任一验证结果不正确，则停止通联，且反馈：鉴别失败信息。
 
@@ -842,11 +842,11 @@ SM9SignMasterPublicKey::=BIT STRING
 
 SM9SignMasterPublicKey 为 BIT STRING 类型，内容为：
 
-04 || X₁ || X₂ || Y₁ || Y₂，其中，X₁、X₂和Y₁、Y₂分别标识公钥的各个 x 分量和 y 分量，每个分量长度为 256 bit。或
+stem:["04" ‖ X_1 ‖ X_2 ‖ Y_1 ‖ Y_2]，其中，stem:[X_1]、stem:[X_2]和stem:[Y_1]、stem:[Y_2]分别标识公钥的各个 stem:[x] 分量和 stem:[y] 分量，每个分量长度为 256 bit。或
 
-03 || X₁ || X₂，其中，X₁、X₂分别标识公钥的各个 x 分量，每个分量长度为 256 bit。选取解压后的 Y 根值（Y₁ || Y₂）中最右边 bit 位为 1 的那个值。还原后 Y 根值取最右那个比特为 0 的值，否则 Y₁=基域 q−根Y₁，Y₂=基域 q−根Y₂。或
+stem:["03" ‖ X_1 ‖ X_2]，其中，stem:[X_1]、stem:[X_2]分别标识公钥的各个 stem:[x] 分量，每个分量长度为 256 bit。选取解压后的 stem:[Y] 根值（stem:[Y_1 ‖ Y_2]）中最右边 bit 位为 1 的那个值。还原后 stem:[Y] 根值取最右那个比特为 0 的值，否则 stem:[Y_1]=基域 stem:[q]−根stem:[Y_1]，stem:[Y_2]=基域 stem:[q]−根stem:[Y_2]。或
 
-02 || X₁ || X₂，其中，X₁、X₂分别标识公钥的 2 个 x 分量，每个分量长度为 256 bit。选取解压后的 Y 根值（Y₁ || Y₂）中最右边 bit 位为 0 的选项值。还原后 Y 根值取最右一比特为 0 的选项值，否则 Y₁=基域 q−根Y₁，Y₂=基域 q−根Y₂。
+stem:["02" ‖ X_1 ‖ X_2]，其中，stem:[X_1]、stem:[X_2]分别标识公钥的 2 个 stem:[x] 分量，每个分量长度为 256 bit。选取解压后的 stem:[Y] 根值（stem:[Y_1 ‖ Y_2]）中最右边 bit 位为 0 的选项值。还原后 stem:[Y] 根值取最右一比特为 0 的选项值，否则 stem:[Y_1]=基域 stem:[q]−根stem:[Y_1]，stem:[Y_2]=基域 stem:[q]−根stem:[Y_2]。
 
 c)　SM9 算法加密主私钥数据格式的 ASN.1 定义为：
 
@@ -862,11 +862,11 @@ SM9EncryptMasterPublicKey::=BIT STRING
 
 SM9EncryptMasterPublicKey 为 BIT STRING 类型，内容为：
 
-04 || X || Y，其中，X 和 Y 标识公钥的各个 x 分量和 y 分量，每个分量长度为 256 bit。
+stem:["04" ‖ X ‖ Y]，其中，stem:[X] 和 stem:[Y] 标识公钥的各个 stem:[x] 分量和 stem:[y] 分量，每个分量长度为 256 bit。
 
-03 || X，其中，X 标识公钥的 x 分量，每个分量长度为 256 bit。选取解压后的 Y 根值中最右边 bit 位为 1 的那个值。还原后 Y 根值取最右那个比特为 0 的值，否则 Y=基域 q−根Y。或
+stem:["03" ‖ X]，其中，stem:[X] 标识公钥的 stem:[x] 分量，每个分量长度为 256 bit。选取解压后的 stem:[Y] 根值中最右边 bit 位为 1 的那个值。还原后 stem:[Y] 根值取最右那个比特为 0 的值，否则 stem:[Y]=基域 stem:[q]−根stem:[Y]。或
 
-02 || X，其中，X 分别标识公钥的 x 分量，每个分量长度为 256bit。选取解压后的 Y 根值中最右边 bit 位为 0 的选项值。还原后 Y 根值取最右一比特为 0 的选项值，否则 Y=基域 q−根Y。
+stem:["02" ‖ X]，其中，stem:[X] 分别标识公钥的 stem:[x] 分量，每个分量长度为 256bit。选取解压后的 stem:[Y] 根值中最右边 bit 位为 0 的选项值。还原后 stem:[Y] 根值取最右一比特为 0 的选项值，否则 stem:[Y]=基域 stem:[q]−根stem:[Y]。
 
 e)　SM9 算法用户签名私钥数据格式的 ASN.1 定义为：
 
@@ -908,13 +908,13 @@ SM9Cipher ::= SEQUENCE {
 }
 ----
 
-EnType 为加密的方式，定义 0 代表 M⊕K1 序列密码加密，1 代表分组密码加密。分组密码加密的算法为 GB/T 32907，加密模式为 ECB。加密数据应为分组长度的整倍数。加密密钥和加密运算的详细的计算过程参见 GM/T 0044.4。
+EnType 为加密的方式，定义 0 代表 stem:[M oplus K_1] 序列密码加密，1 代表分组密码加密。分组密码加密的算法为 GB/T 32907，加密模式为 ECB。加密数据应为分组长度的整倍数。加密密钥和加密运算的详细的计算过程参见 GM/T 0044.4。
 
-C1，该部分在 GM/T 0044.4 分中被称为 C1。
+stem:[C_1]，该部分在 GM/T 0044.4 分中被称为 stem:[C_1]。
 
-C3 为 HASH，使用 GB/T 32905 算法对明文数据运算得到的杂凑值，其长度固定为 256bit。
+stem:[C_3] 为 HASH，使用 GB/T 32905 算法对明文数据运算得到的杂凑值，其长度固定为 256bit。
 
-CipherText，为加密密文，长度为 GB/T 32907 分组长度的整倍数。该部分在 GM/T 0044.4 中被称为 C2。采用序列算法模式时与明文等长。
+CipherText，为加密密文，长度为 GB/T 32907 分组长度的整倍数。该部分在 GM/T 0044.4 中被称为 stem:[C_2]。采用序列算法模式时与明文等长。
 
 == 参考文献
 
