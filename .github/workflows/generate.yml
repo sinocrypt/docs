@@ -36,7 +36,7 @@ jobs:
           fail=0
           while IFS= read -r f; do
             echo "Building $f"
-            metanorma -t gb -x html --agree-to-terms "$f" || fail=1
+            RUBYOPT="-r$PWD/scripts/gb_formula_patch.rb" metanorma -t gb -x html --agree-to-terms "$f" || fail=1
           done < <(find sources -name "*.adoc" | sort)
           exit $fail
 
