@@ -201,7 +201,7 @@ ECDAA 系统主要由凭证颁发方（Issuer）、证明方（Prover）和验�
 
 验证方平台主要是通过验证证明方平台提供的证明数据，认证证明方平台 TCM 身份，保证证明方平台的确是采用安全芯片 TCM 作为平台的身份。在验证 TCM 匿名身份的同时，需要向凭证颁发方请求验证 TCM 数字身份是否已经被撤销。
 
-在 ECDAA 系统中，TCM 安全芯片的匿名身份私钥 f 只允许保存在 TCM 芯片内部，不允许被导出。TCM 的匿名身份私钥和匿名证明凭证可以存在多个，但是推荐只使用一个匿名身份私钥和凭证。TCM 匿名证明过程（包括证明和验证）只有 TCM 所有者才能执行，并且只有 TCM 所有者才能够清除不安全的匿名私钥。TCM 匿名身份凭证可以保存在芯片外部的主机平台，或者其他存储设备中。
+在 ECDAA 系统中，TCM 安全芯片的匿名身份私钥 stem:[f] 只允许保存在 TCM 芯片内部，不允许被导出。TCM 的匿名身份私钥和匿名证明凭证可以存在多个，但是推荐只使用一个匿名身份私钥和凭证。TCM 匿名证明过程（包括证明和验证）只有 TCM 所有者才能执行，并且只有 TCM 所有者才能够清除不安全的匿名私钥。TCM 匿名身份凭证可以保存在芯片外部的主机平台，或者其他存储设备中。
 
 证明方平台的核心计算功能由 TCM 的 TCM_ECDAA_Join 和 TCM_ECDAA_Sign 命令来完成，应当只有较高的权限才能执行这些 ECDAA 命令。ECDAA 命令是非常耗费 TCM 和主机计算资源的命令，它需要大量的 TCM 芯片内部资源来完成一系列计算操作。在 TCM 安全芯片执行 ECDAA 命令过程中，需要禁止其他 TCM 命令操作执行。
 
@@ -271,7 +271,7 @@ b) 输出：若设置成功，则输出“有效”；否则输出“无效”�
 
 c) 算法流程：
 
-1) 证明方调用 TCM 的直接匿名证明功能接口 TCM_ECDAA_Setup（详见第 8 章）。具体地，TCM 验证凭证颁发方公钥证书链和凭证颁发方对公共参数的签名 stem:["cre"]，然后根据 stem:["issuerSettings"] 设置 TCM 内部凭证颁发方信息 ECDAA_TCMSpecific -> ECDAA_digestIssuer（按附录 A 定义）。
+1) 证明方调用 TCM 的直接匿名证明功能接口 TCM_ECDAA_Setup（详见第 8 章）。具体地，TCM 验证凭证颁发方公钥证书链和凭证颁发方对公共参数的签名 stem:["cre"]，然后根据 stem:["issuerSettings"] 设置 TCM 内部凭证颁发方信息 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer"]（按附录 A 定义）。
 
 2) 证明方主机将 stem:["gpk"] 可信存储。
 
@@ -361,7 +361,7 @@ TCM 安全芯片应提供 TCM_ECDAA_Setup、TCM_ECDAA_Join 和 TCM_ECDAA_Sign �
 
 对于通用的 TCM 芯片，不同于普通的 TCM 命令，在同一次凭证颁发会话中的 TCM_ECDAA_Join 或同一次证明-验证会话中的 TCM_ECDAA_Sign 将分为多个阶段执行。每个阶段完成一个原子操作，各原子操作合作才能构成完整的直接匿名证明功能。由于每个原子操作只进行少量的运算和存储，多阶段方式一方面可以最大限度地降低 TCM 的资源需求，另一方面可以缩短匿名证明过程独占 TCM 的时间，减小对于用户使用 TCM 的影响。鉴于原子操作之间中断有可能使得 TCM 内部存储的公共参数发生变化，所以应在各执行阶段中检查公共参数的一致性。
 
-TCM 芯片匿名证明实现上可以选择支持多个并行的匿名证明会话或仅支持单个匿名证明会话。如果仅支持单个匿名证明会话，则新调用的 TCM_ECDAA_Setup 命令将清除 TCM 内部原有的匿名证明数据结构。TCM 必须验证公共参数的合法性。公共参数必须由合法的凭证颁发方签名，否则敌手可能选择特殊的公共参数来与 TCM 执行 ECDAA 协议，进而获取 TCM 的秘密值 f 的部分信息。
+TCM 芯片匿名证明实现上可以选择支持多个并行的匿名证明会话或仅支持单个匿名证明会话。如果仅支持单个匿名证明会话，则新调用的 TCM_ECDAA_Setup 命令将清除 TCM 内部原有的匿名证明数据结构。TCM 必须验证公共参数的合法性。公共参数必须由合法的凭证颁发方签名，否则敌手可能选择特殊的公共参数来与 TCM 执行 ECDAA 协议，进而获取 TCM 的秘密值 stem:[f] 的部分信息。
 
 本章规范了 TCM 匿名证明接口以及主要的内部运行流程，除下文规定的步骤之外，还应进行其他必要的运算和检查。例如，应检查通用参数（tag、paramSize、ordinal）和授权相关参数，详见表 1、表 2、表 4、表 5、表 7、表 8，并在发现错误的情况下按照普通 TCM 命令的相关规则予以处理。具体参数格式按 GM/T 0012 的规定执行。
 
@@ -395,7 +395,7 @@ TCM 芯片匿名证明实现上可以选择支持多个并行的匿名证明会�
 
 注 2：输入参数中的消息认证码计算方法为：
 
-HMAC(authData, HASH(ordinal||stage||inputSize0||inputData0||inputSize1||inputData1)||序列号)。
+stem:["HMAC"("authData", "HASH"("ordinal"‖"stage"‖"inputSize0"‖"inputData0"‖"inputSize1"‖"inputData1")‖]序列号stem:[)]。
 ====
 
 ==== 接口输出参数定义
@@ -421,7 +421,7 @@ HMAC(authData, HASH(ordinal||stage||inputSize0||inputData0||inputSize1||inputDat
 
 注 2：输入参数中的消息认证码计算方法为：
 
-HMAC(authData, HASH(returnCode||ordinal||outputSize||outputData)||序列号)，其中 ordinal 与输入参数相同。
+stem:["HMAC"("authData", "HASH"("returnCode"‖"ordinal"‖"outputSize"‖"outputData")‖]序列号stem:[)]，其中 ordinal 与输入参数相同。
 ====
 
 ==== 命令处理流程
@@ -454,17 +454,17 @@ c) 设置 ECDAA_TCMSpecific 中的所有域为 NULL。
 
 d) 设置 ECDAA_session 中的所有域为 NULL。
 
-e) 验证输入参数 0 的长度不超过相应数据结构可存储数值长度的上限值，即验证 sizeOf(inputData0) == sizeOf(ECDAA_TCMSpecific -> ECDAA_count)，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA0。
+e) 验证输入参数 0 的长度不超过相应数据结构可存储数值长度的上限值，即验证 stem:["sizeOf"("inputData0") == "sizeOf"("ECDAA_TCMSpecific" -> "ECDAA_count")]，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA0。
 
-f) 验证 inputData0 > 0，如不满足，则返回错误码 TCM_ECDAA_INPUT_DATA0。
+f) 验证 stem:["inputData0" > 0]，如不满足，则返回错误码 TCM_ECDAA_INPUT_DATA0。
 
-g) 设置 ECDAA_TCMSpecific -> ECDAA_count = inputData0。
+g) 设置 stem:["ECDAA_TCMSpecific" -> "ECDAA_count" = "inputData0"]。
 
 h) 为本次 Setup 会话分配会话句柄，并将 outputData 设置为该句柄。
 
-i) 设置 ECDAA_session -> ECDAA_digestContext= Hash(ECDAA_TCMSpecific)。
+i) 设置 stem:["ECDAA_session" -> "ECDAA_digestContext"= "Hash"("ECDAA_TCMSpecific")]。
 
-j) 设置 ECDAA_session -> ECDAA_stage = 1。
+j) 设置 stem:["ECDAA_session" -> "ECDAA_stage" = 1]。
 
 k) 返回 TCM_SUCCESS。
 
@@ -472,35 +472,35 @@ k) 返回 TCM_SUCCESS。
 
 命令处理流程如下：
 
-a) 验证 ECDAA_session ->ECDAA_stage == 1，如不相等，则返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
+a) 验证 stem:["ECDAA_session" ->"ECDAA_stage" == 1]，如不相等，则返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
 
-b) 验证 ECDAA_session -> ECDAA_digestContext == HASH(ECDAA_TCMSpecific)，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
+b) 验证 stem:["ECDAA_session" -> "ECDAA_digestContext" == "HASH"("ECDAA_TCMSpecific")]，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
 
-c) 如果 ECDAA_session -> ECDAA_scratch == NULL：
+c) 如果 stem:["ECDAA_session" -> "ECDAA_scratch" == "NULL"]：
 
-1) 设置 ECDAA_session -> ECDAA_scratch = inputData0。
+1) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = "inputData0"]。
 
-2) 设置 ECDAA_issuerSettings - >ECDAA_digest_k0 = HASH(ECDAA_session -> ECDAA_scratch)。
+2) 设置 stem:["ECDAA_issuerSettings" - >"ECDAA_digest_k0" = "HASH"("ECDAA_session" -> "ECDAA_scratch")]。
 
-否则如果 ECDAA_session -> ECDAA_scratch != NULL：
+否则如果 stem:["ECDAA_session" -> "ECDAA_scratch" != "NULL"]：
 
-1) 设置 signedData = inputData0。
+1) 设置 stem:["signedData" = "inputData0"]。
 
-2) 设置 signatureValue = inputData1。
+2) 设置 stem:["signatureValue" = "inputData1"]。
 
-3) 以 ECDAA_session -> ECDAA_scratch 作为公钥，验证 signatureValue 是否为对 signedData 的合法签名，如果不是，则返回错误码 TCM_ECDAA_ISSUER_VALIDITY。
+3) 以 stem:["ECDAA_session" -> "ECDAA_scratch"] 作为公钥，验证 stem:["signatureValue"] 是否为对 stem:["signedData"] 的合法签名，如果不是，则返回错误码 TCM_ECDAA_ISSUER_VALIDITY。
 
-4) 设置 ECDAA_session -> ECDAA_scratch = signedData。
+4) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = "signedData"]。
 
-d) ECDAA_TCMSpecific -> ECDAA_count 减 1。
+d) stem:["ECDAA_TCMSpecific" -> "ECDAA_count"] 减 1。
 
-e) 如果 ECDAA_TCMSpecific -> ECDAA_count == 0:ECDAA_session -> ECDAA_stage 加 1。
+e) 如果 stem:["ECDAA_TCMSpecific" -> "ECDAA_count" == 0:"ECDAA_session" -> "ECDAA_stage"] 加 1。
 
-f) 设置 ECDAA_TCMSpecific -> ECDAA_digestIssuer= HASH(ECDAA_issuerSettings)。
+f) 设置 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer"= "HASH"("ECDAA_issuerSettings")]。
 
-g) 设置 ECDAA_session -> ECDAA_digestContext= HASH(ECDAA_TCMSpecific)。
+g) 设置 stem:["ECDAA_session" -> "ECDAA_digestContext"= "HASH"("ECDAA_TCMSpecific")]。
 
-h) 设置 outputData = NULL。
+h) 设置 stem:["outputData" = "NULL"]。
 
 i) 返回 TCM_SUCCESS。
 
@@ -508,33 +508,33 @@ i) 返回 TCM_SUCCESS。
 
 命令处理流程如下：
 
-a) 验证 ECDAA_session ->ECDAA_stage == 2，如不相等，则返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
+a) 验证 stem:["ECDAA_session" ->"ECDAA_stage" == 2]，如不相等，则返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
 
-b) 验证 ECDAA_TCMSpecific -> ECDAA_digestIssuer == HASH(ECDAA_issuerSettings)，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
+b) 验证 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" == "HASH"("ECDAA_issuerSettings")]，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
 
-c) 验证 ECDAA_session -> ECDAA_digestContext == HASH(ECDAA_TCMSpecific)，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
+c) 验证 stem:["ECDAA_session" -> "ECDAA_digestContext" == "HASH"("ECDAA_TCMSpecific")]，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
 
-d) 验证输入参数 0 的长度不超过相应数据结构可存储数值长度的上限值，即验证 sizeOf(inputData0) == sizeOf(TCM_ECDAA_ISSUER)，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA0。
+d) 验证输入参数 0 的长度不超过相应数据结构可存储数值长度的上限值，即验证 stem:["sizeOf"("inputData0") == "sizeOf"("TCM_ECDAA_ISSUER")]，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA0。
 
-e) 设置 X = ECDAA_issuerSettings - >ECDAA_digest_k0。
+e) 设置 stem:[X = "ECDAA_issuerSettings" - >"ECDAA_digest_k0"]。
 
-f) 设置 ECDAA_issuerSettings = inputData0。
+f) 设置 stem:["ECDAA_issuerSettings" = "inputData0"]。
 
-g) 验证 X == ECDAA_issuerSettings - >ECDAA_digest_k0。如不满足，返回错误码 TCM_ECDAA_INPUT_DATA0。
+g) 验证 stem:[X == "ECDAA_issuerSettings" - >"ECDAA_digest_k0"]。如不满足，返回错误码 TCM_ECDAA_INPUT_DATA0。
 
-h) 设置 signatureValue = inputData1。
+h) 设置 stem:["signatureValue" = "inputData1"]。
 
-i) 设置 signedData = ECDAA_issuerSettings。
+i) 设置 stem:["signedData" = "ECDAA_issuerSettings"]。
 
-j) 以 ECDAA_session -> ECDAA_scratch 为公钥，验证 signatureValue 是 signedData 的合法签名，如不满足，返回错误码 TCM_ECDAA_ISSUER_VALIDITY。
+j) 以 stem:["ECDAA_session" -> "ECDAA_scratch"] 为公钥，验证 stem:["signatureValue"] 是 stem:["signedData"] 的合法签名，如不满足，返回错误码 TCM_ECDAA_ISSUER_VALIDITY。
 
-k) 设置 ECDAA_TCMSpecific -> ECDAA_digestIssuer = Hash(ECDAA_issuerSettings)。
+k) 设置 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" = "Hash"("ECDAA_issuerSettings")]。
 
-l) 设置 ECDAA_session -> ECDAA_digestContext= HASH(ECDAA_TCMSpecific)。
+l) 设置 stem:["ECDAA_session" -> "ECDAA_digestContext"= "HASH"("ECDAA_TCMSpecific")]。
 
-m) 设置 ECDAA_session -> ECDAA_scratch = NULL。
+m) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = "NULL"]。
 
-n) 设置 outputData = NULL。
+n) 设置 stem:["outputData" = "NULL"]。
 
 o) 返回 TCM_SUCCESS。
 
@@ -568,7 +568,7 @@ o) 返回 TCM_SUCCESS。
 
 注 2：输入参数中的消息认证码计算方法为：
 
-HMAC(authData, HASH(ordinal||stage||inputSize0||inputData0||inputSize1||inputData1)||序列号)。
+stem:["HMAC"("authData", "HASH"("ordinal"‖"stage"‖"inputSize0"‖"inputData0"‖"inputSize1"‖"inputData1")‖]序列号stem:[)]。
 ====
 
 ==== 接口输出参数定义
@@ -596,7 +596,7 @@ HMAC(authData, HASH(ordinal||stage||inputSize0||inputData0||inputSize1||inputDat
 
 注 2：输入参数中的消息认证码计算方法为：
 
-HMAC(authData,HASH(returnCode||ordinal||outputSize0||outputData0||outputSize1||outputData1)||序列号)，其中 ordinal 与输入参数相同。
+stem:["HMAC"("authData","HASH"("returnCode"‖"ordinal"‖"outputSize0"‖"outputData0"‖"outputSize1"‖"outputData1")‖]序列号stem:[)]，其中 ordinal 与输入参数相同。
 ====
 
 ==== 命令处理流程
@@ -618,7 +618,7 @@ stem:[R_1=h_1^{r_f}]|Join 会话句柄|stem:[F,R_1]|stem:[p]
 |1|stem:[c_h=H_1("gpk"‖C‖R)]|stem:[n_1]|生成 stem:[n_T] +
 stem:[c=H_2(c_h‖n_1‖n_T)] +
 stem:[s_f=r_f+cf(mod p)]|stem:[n_T]|stem:[c,s_f]|无
-|2|无|无|enc(ECDAA_TCMSpecific)|enc(ECDAA_TCMSpecific)|无|无
+|2|无|无|stem:["enc"("ECDAA_TCMSpecific")]|stem:["enc"("ECDAA_TCMSpecific")]|无|无
 |===
 
 ===== 7.3.3.2 详细流程
@@ -629,7 +629,7 @@ stem:[s_f=r_f+cf(mod p)]|stem:[n_T]|stem:[c,s_f]|无
 
 a) 检查当前 TCM 中是否有足够资源执行 ECDAA_Join。如果不足，则返回 TCM_RESOURCES（会话资源不足，需要释放已经建立的授权会话或者传输会话）或 TCM_NOSPACE（密钥存储空间不足，需要释放已经加载的密钥）。
 
-b) 设置 ECDAA_issuerSettings = inputData0。
+b) 设置 stem:["ECDAA_issuerSettings" = "inputData0"]。
 
 c) 验证 ECDAA_issuerSettings 中的所有域都存在，否则返回错误码 TCM_ECDAA_INPUT_DATA0。
 
@@ -637,43 +637,43 @@ d) 设置 ECDAA_session 中的所有域为 NULL。
 
 e) 为会话分配新句柄，设置 outputData0 为新句柄。
 
-f) 验证 ECDAA_TCMSpecific -> ECDAA_digestIssuer == HASH(ECDAA_issuerSettings)，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
+f) 验证 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" == "HASH"("ECDAA_issuerSettings")]，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
 
-g) 设置 ECDAA_generic_h1 = inputData1 -> data0。
+g) 设置 stem:["ECDAA_generic_h1" = "inputData1" -> "data0"]。
 
-h) 验证 HASH(ECDAA_generic_h1) == ECDAA_issuerSettings -> ECDAA_digest_h1，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA1。
+h) 验证 stem:["HASH"("ECDAA_generic_h1") == "ECDAA_issuerSettings" -> "ECDAA_digest_h1"]，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA1。
 
-i) 设置 ECDAA_generic_p = inputData1 -> data1。
+i) 设置 stem:["ECDAA_generic_p" = "inputData1" -> "data1"]。
 
-j) 验证 HASH(ECDAA_generic_p) == ECDAA_issuerSettings -> ECDAA_digest_p，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA1。
+j) 验证 stem:["HASH"("ECDAA_generic_p") == "ECDAA_issuerSettings" -> "ECDAA_digest_p"]，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA1。
 
-k) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 X。
+k) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 stem:[X]。
 
-l) 设置 ECDAA_TCMSpecific -> ECDAA_rekey = X mod ECDAA_generic_p。
+l) 设置 stem:["ECDAA_TCMSpecific" -> "ECDAA_rekey" = X mod "ECDAA_generic_p"]。
 
-m) 设置 X = ECDAA_generic_h1，设置 Y = ECDAA_TCMSpecific -> ECDAA_rekey。
+m) 设置 stem:[X = "ECDAA_generic_h1"]，设置 stem:[Y = "ECDAA_TCMSpecific" -> "ECDAA_rekey"]。
 
-n) 计算 ECDAA_session -> ECDAA_scratch = X^Y。
+n) 计算 stem:["ECDAA_session" -> "ECDAA_scratch" = X^Y]。
 
-o) 设置 outputData1 -> dataSize0 = sizeOf(ECDAA_session -> ECDAA_scratch)，outputData1 -> data0 = ECDAA_session -> ECDAA_scratch。
+o) 设置 stem:["outputData1" -> "dataSize0" = "sizeOf"("ECDAA_session" -> "ECDAA_scratch")]，stem:["outputData1" -> "data0" = "ECDAA_session" -> "ECDAA_scratch"]。
 
-p) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 X。
+p) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 stem:[X]。
 
-q) 设置 ECDAA_session -> ECDAA_rf = X mod ECDAA_generic_p。
+q) 设置 stem:["ECDAA_session" -> "ECDAA_rf" = X mod "ECDAA_generic_p"]。
 
-r) 设置 X = ECDAA_generic_h1，设置 Y = ECDAA_session -> ECDAA_rf。
+r) 设置 stem:[X = "ECDAA_generic_h1"]，设置 stem:[Y = "ECDAA_session" -> "ECDAA_rf"]。
 
-s) 计算 ECDAA_session -> ECDAA_scratch = X^Y。
+s) 计算 stem:["ECDAA_session" -> "ECDAA_scratch" = X^Y]。
 
-t) 设置 outputData1 -> dataSize1 = sizeOf(ECDAA_session -> ECDAA_scratch)，outputData1 -> data1 = ECDAA_session -> ECDAA_scratch。
+t) 设置 stem:["outputData1" -> "dataSize1" = "sizeOf"("ECDAA_session" -> "ECDAA_scratch")]，stem:["outputData1" -> "data1" = "ECDAA_session" -> "ECDAA_scratch"]。
 
-u) 设置 ECDAA_TCMSpecific -> ECDAA_digestIssuer = Hash(ECDAA_issuerSettings)。
+u) 设置 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" = "Hash"("ECDAA_issuerSettings")]。
 
-v) 设置 ECDAA_session -> ECDAA_digestContext = HASH(ECDAA_TCMSpecific)。
+v) 设置 stem:["ECDAA_session" -> "ECDAA_digestContext" = "HASH"("ECDAA_TCMSpecific")]。
 
-w) 设置 ECDAA_session -> ECDAA_scratch = ECDAA_generic_p。
+w) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = "ECDAA_generic_p"]。
 
-x) 设置 ECDAA_session -> ECDAA_stage = 1。
+x) 设置 stem:["ECDAA_session" -> "ECDAA_stage" = 1]。
 
 y) 返回 TCM_SUCCESS。
 
@@ -681,43 +681,43 @@ y) 返回 TCM_SUCCESS。
 
 命令处理流程如下：
 
-a) 验证 ECDAA_session -> ECDAA_stage == 1，如不相等，则返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
+a) 验证 stem:["ECDAA_session" -> "ECDAA_stage" == 1]，如不相等，则返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
 
-b) 验证 ECDAA_TCMSpecific -> ECDAA_digestIssuer == HASH(ECDAA_issuerSettings)，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
+b) 验证 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" == "HASH"("ECDAA_issuerSettings")]，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
 
-c) 验证 ECDAA_session -> ECDAA_digestContext == HASH(ECDAA_TCMSpecific)，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
+c) 验证 stem:["ECDAA_session" -> "ECDAA_digestContext" == "HASH"("ECDAA_TCMSpecific")]，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
 
-d) 设置 ECDAA_generic_p = ECDAA_session -> ECDAA_scratch。
+d) 设置 stem:["ECDAA_generic_p" = "ECDAA_session" -> "ECDAA_scratch"]。
 
-e) 设置 X = inputData0。
+e) 设置 stem:[X = "inputData0"]。
 
-f) 设置 Y = inputData1。
+f) 设置 stem:[Y = "inputData1"]。
 
-g) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 Z。
+g) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 stem:[Z]。
 
-h) 设置 outputData0 = Z。
+h) 设置 stem:["outputData0" = Z]。
 
-i) 设置 ECDAA_session -> ECDAA_scratch = H₂(X||Y||Z)。
+i) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = H_2(X‖Y‖Z)]。
 
-j) 设置 outputData1 -> dataSize0 = sizeOf(ECDAA_session -> ECDAA_scratch)，outputData1 -> data0 = ECDAA_session -> ECDAA_scratch。
+j) 设置 stem:["outputData1" -> "dataSize0" = "sizeOf"("ECDAA_session" -> "ECDAA_scratch")]，stem:["outputData1" -> "data0" = "ECDAA_session" -> "ECDAA_scratch"]。
 
-k) 设置 X = ECDAA_TCMSpecific -> ECDAA_rekey。
+k) 设置 stem:[X = "ECDAA_TCMSpecific" -> "ECDAA_rekey"]。
 
-l) 设置 Y = ECDAA_session->ECDAA_rf。
+l) 设置 stem:[Y = "ECDAA_session"->"ECDAA_rf"]。
 
-m) 设置 Z = ECDAA_session -> ECDAA_scratch。
+m) 设置 stem:[Z = "ECDAA_session" -> "ECDAA_scratch"]。
 
-n) 计算 ECDAA_session -> ECDAA_scratch = Y+(Z*X) mod ECDAA_generic_p。
+n) 计算 stem:["ECDAA_session" -> "ECDAA_scratch" = Y+(Z*X) mod "ECDAA_generic_p"]。
 
-o) 设置 outputData1 -> dataSize1=sizeOf(ECDAA_session -> ECDAA_scratch),outputData1 -> data1 = ECDAA_session -> ECDAA_scratch。
+o) 设置 stem:["outputData1" -> "dataSize1"="sizeOf"("ECDAA_session" -> "ECDAA_scratch")],stem:["outputData1" -> "data1" = "ECDAA_session" -> "ECDAA_scratch"]。
 
-p) 设置 ECDAA_TCMSpecific -> ECDAA_digestIssuer = Hash(ECDAA_issuerSettings)。
+p) 设置 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" = "Hash"("ECDAA_issuerSettings")]。
 
-q) 设置 ECDAA_session -> ECDAA_digestContext= HASH(ECDAA_TCMSpecific)。
+q) 设置 stem:["ECDAA_session" -> "ECDAA_digestContext"= "HASH"("ECDAA_TCMSpecific")]。
 
-r) ECDAA_session -> ECDAA_stage 加 1。
+r) stem:["ECDAA_session" -> "ECDAA_stage"] 加 1。
 
-s) 设置 ECDAA_session -> ECDAA_scratch = NULL。
+s) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = "NULL"]。
 
 t) 返回 TCM_SUCCESS。
 
@@ -725,17 +725,17 @@ t) 返回 TCM_SUCCESS。
 
 命令处理流程如下：
 
-a) 验证 ECDAA_session -> ECDAA_stage == 2，如不相等，返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
+a) 验证 stem:["ECDAA_session" -> "ECDAA_stage" == 2]，如不相等，返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
 
-b) 验证 ECDAA_TCMSpecific -> ECDAA_digestIssuer == HASH(ECDAA_issuerSettings)，如果相等，返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
+b) 验证 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" == "HASH"("ECDAA_issuerSettings")]，如果相等，返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
 
-c) 验证 ECDAA_session -> ECDAA_digestContext == HASH(ECDAA_TCMSpecific)，如不相等，返回错误码 TCM_ECDAA_TCM_SETTINGS。
+c) 验证 stem:["ECDAA_session" -> "ECDAA_digestContext" == "HASH"("ECDAA_TCMSpecific")]，如不相等，返回错误码 TCM_ECDAA_TCM_SETTINGS。
 
-d) 计算 enc(ECDAA_TCMSpecific) 并填充数据结构 TCM_ECDAA_BLOB，设置 outputData0 为加密后的 TCM_ECDAA_BLOB 类型数据，加密密钥为 TCM 的 ECDAA 存储保护密钥 TCM_PERMANENT_DATA ->ecdaaBlobKey。
+d) 计算 stem:["enc"("ECDAA_TCMSpecific")] 并填充数据结构 TCM_ECDAA_BLOB，设置 outputData0 为加密后的 TCM_ECDAA_BLOB 类型数据，加密密钥为 TCM 的 ECDAA 存储保护密钥 stem:["TCM_PERMANENT_DATA" ->"ecdaaBlobKey"]。
 
-e) 设置 ECDAA_session -> ECDAA_scratch = NULL。
+e) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = "NULL"]。
 
-f) 设置 outputData1 = NULL。
+f) 设置 stem:["outputData1" = "NULL"]。
 
 g) 清除会话句柄。
 
@@ -771,7 +771,7 @@ TCM_ECDAA_Sign 命令只能由 TCM 所有者向安全芯片 TCM 发起，命令�
 
 注 2：输入参数中的消息认证码计算方法为：
 
-HMAC(authData, HASH(ordinal||stage||inputSize0||inputData0||inputSize1||inputData1)||序列号)。
+stem:["HMAC"("authData", "HASH"("ordinal"‖"stage"‖"inputSize0"‖"inputData0"‖"inputSize1"‖"inputData1")‖]序列号stem:[)]。
 ====
 
 ==== 接口输出参数定义
@@ -799,7 +799,7 @@ HMAC(authData, HASH(ordinal||stage||inputSize0||inputData0||inputSize1||inputDat
 
 注 2：输入参数中的消息认证码计算方法为：
 
-HMAC(authData,HASH(returnCode||ordinal||outputSize0||outputData0||outputSize1||outputData1)||序列号)，其中 ordinal 与输入参数相同。
+stem:["HMAC"("authData","HASH"("returnCode"‖"ordinal"‖"outputSize0"‖"outputData0"‖"outputSize1"‖"outputData1")‖]序列号stem:[)]，其中 ordinal 与输入参数相同。
 ====
 
 ==== 命令处理流程
@@ -830,7 +830,7 @@ stem:[s_f=r_f+cf(mod p)]|stem:[n_T]|stem:[c,s_f]|无
 
 a) 检查当前 TCM 中是否有足够资源执行 ECDAA_Sign。如果不足，则返回 TCM_RESOURCES（会话资源不足，需要释放已经建立的授权会话或者传输会话）或 TCM_NOSPACE（密钥存储空间不足，需要释放已经加载的密钥）。
 
-b) 设置 ECDAA_issuerSettings = inputData0。
+b) 设置 stem:["ECDAA_issuerSettings" = "inputData0"]。
 
 c) 验证 ECDAA_issuerSettings 中的所有域都存在，否则返回错误码 TCM_ECDAA_INPUT_DATA0。
 
@@ -838,15 +838,15 @@ d) 设置 ECDAA_session 中的所有域为 NULL。
 
 e) 为本次 Sign 会话分配新句柄，设置 outputData0 为新句柄。
 
-f) 设置 ECDAA_TCMSpecific = unwrap(inputData1)，解密密钥为 TCM_PERMANENT_DATA->ecdaaBlobKey。
+f) 设置 stem:["ECDAA_TCMSpecific" = "unwrap"("inputData1")]，解密密钥为 stem:["TCM_PERMANENT_DATA"->"ecdaaBlobKey"]。
 
-g) 验证 ECDAA_TCMSpecific -> ECDAA_digestIssuer == HASH(ECDAA_issuerSettings)，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
+g) 验证 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" == "HASH"("ECDAA_issuerSettings")]，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
 
-h) 设置 outputData1 = NULL。
+h) 设置 stem:["outputData1" = "NULL"]。
 
-i) 设置 ECDAA_session -> ECDAA_digestContext = HASH(ECDAA_TCMSpecific)。
+i) 设置 stem:["ECDAA_session" -> "ECDAA_digestContext" = "HASH"("ECDAA_TCMSpecific")]。
 
-j) 设置 ECDAA_session -> ECDAA_stage = 1。
+j) 设置 stem:["ECDAA_session" -> "ECDAA_stage" = 1]。
 
 k) 返回 TCM_SUCCESS。
 
@@ -854,37 +854,37 @@ k) 返回 TCM_SUCCESS。
 
 命令处理流程如下：
 
-a) 验证 ECDAA_session -> ECDAA_stage == 1，如不相等，则返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
+a) 验证 stem:["ECDAA_session" -> "ECDAA_stage" == 1]，如不相等，则返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
 
-b) 验证 ECDAA_TCMSpecific -> ECDAA_digestIssuer == HASH(ECDAA_issuerSettings)，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
+b) 验证 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" == "HASH"("ECDAA_issuerSettings")]，如不相等，则返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
 
-c) 验证 ECDAA_session -> ECDAA_digestContext == HASH(ECDAA_TCMSpecific)，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
+c) 验证 stem:["ECDAA_session" -> "ECDAA_digestContext" == "HASH"("ECDAA_TCMSpecific")]，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
 
-d) 设置 ECDAA_generic_p = inputData0。
+d) 设置 stem:["ECDAA_generic_p" = "inputData0"]。
 
-e) 验证 HASH(ECDAA_generic_p) == ECDAA_issuerSettings -> ECDAA_digest_p，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA0。
+e) 验证 stem:["HASH"("ECDAA_generic_p") == "ECDAA_issuerSettings" -> "ECDAA_digest_p"]，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA0。
 
-f) 设置 ECDAA_generic_h1 = inputData1。
+f) 设置 stem:["ECDAA_generic_h1" = "inputData1"]。
 
-g) 验证 HASH(ECDAA_generic_h1) == ECDAA_issuerSettings -> ECDAA_digest_h1，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA1。
+g) 验证 stem:["HASH"("ECDAA_generic_h1") == "ECDAA_issuerSettings" -> "ECDAA_digest_h1"]，如不相等，则返回错误码 TCM_ECDAA_INPUT_DATA1。
 
-h) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 Y。
+h) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 stem:[Y]。
 
-i) 设置 ECDAA_session->ECDAA_rf = Y mod ECDAA_generic_p。
+i) 设置 stem:["ECDAA_session"->"ECDAA_rf" = Y mod "ECDAA_generic_p"]。
 
-j) 设置 Y = ECDAA_session->ECDAA_rf。
+j) 设置 stem:[Y = "ECDAA_session"->"ECDAA_rf"]。
 
-k) 设置 X = ECDAA_generic_h1。
+k) 设置 stem:[X = "ECDAA_generic_h1"]。
 
-l) 计算 Z = X^Y。
+l) 计算 stem:[Z = X^Y]。
 
-m) 设置 outputData0 = Z。
+m) 设置 stem:["outputData0" = Z]。
 
-n) 设置 outputData1 = NULL。
+n) 设置 stem:["outputData1" = "NULL"]。
 
-o) ECDAA_session -> ECDAA_stage 加 1。
+o) stem:["ECDAA_session" -> "ECDAA_stage"] 加 1。
 
-p) 设置 ECDAA_session -> ECDAA_scratch = ECDAA_generic_p。
+p) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = "ECDAA_generic_p"]。
 
 q) 返回 TCM_SUCCESS。
 
@@ -892,37 +892,37 @@ q) 返回 TCM_SUCCESS。
 
 命令处理流程如下：
 
-a) 验证 ECDAA_session -> ECDAA_stage == 2，如不相等，返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
+a) 验证 stem:["ECDAA_session" -> "ECDAA_stage" == 2]，如不相等，返回错误码 TCM_ECDAA_STAGE，清除会话句柄。
 
-b) 验证 ECDAA_TCMSpecific -> ECDAA_digestIssuer == HASH(ECDAA_issuerSettings)，如不相等，返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
+b) 验证 stem:["ECDAA_TCMSpecific" -> "ECDAA_digestIssuer" == "HASH"("ECDAA_issuerSettings")]，如不相等，返回错误码 TCM_ECDAA_ISSUER_SETTINGS。
 
-c) 验证 ECDAA_session -> ECDAA_digestContext == HASH(ECDAA_TCMSpecific)，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
+c) 验证 stem:["ECDAA_session" -> "ECDAA_digestContext" == "HASH"("ECDAA_TCMSpecific")]，如不相等，则返回错误码 TCM_ECDAA_TCM_SETTINGS。
 
-d) 设置 ECDAA_generic_p = ECDAA_session -> ECDAA_scratch。
+d) 设置 stem:["ECDAA_generic_p" = "ECDAA_session" -> "ECDAA_scratch"]。
 
-e) 设置 X = inputData0。
+e) 设置 stem:[X = "inputData0"]。
 
-f) 设置 Y = inputData1。
+f) 设置 stem:[Y = "inputData1"]。
 
-g) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 Z。
+g) 利用随机数发生器 RNG 获取 32 字节长随机数，并将其存储于 stem:[Z]。
 
-h) 设置 outputData0 = Z。
+h) 设置 stem:["outputData0" = Z]。
 
-i) 设置 ECDAA_session -> ECDAA_scratch = H₄(X||Y||Z)。
+i) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = H_4(X‖Y‖Z)]。
 
-j) 设置 outputData1 -> dataSize0 = sizeOf(ECDAA_session -> ECDAA_scratch)，outputData1 -> data0 = ECDAA_session -> ECDAA_scratch。
+j) 设置 stem:["outputData1" -> "dataSize0" = "sizeOf"("ECDAA_session" -> "ECDAA_scratch")]，stem:["outputData1" -> "data0" = "ECDAA_session" -> "ECDAA_scratch"]。
 
-k) 设置 X = ECDAA_TCMSpecific->ECDAA_rekey。
+k) 设置 stem:[X = "ECDAA_TCMSpecific"->"ECDAA_rekey"]。
 
-l) 设置 Y = ECDAA_session->ECDAA_rf。
+l) 设置 stem:[Y = "ECDAA_session"->"ECDAA_rf"]。
 
-m) 设置 Z = ECDAA_session -> ECDAA_scratch。
+m) 设置 stem:[Z = "ECDAA_session" -> "ECDAA_scratch"]。
 
-n) 计算 ECDAA_session -> ECDAA_scratch = Y+(Z*X) mod ECDAA_generic_p。
+n) 计算 stem:["ECDAA_session" -> "ECDAA_scratch" = Y+(Z*X) mod "ECDAA_generic_p"]。
 
-o) 设置 outputData1 -> dataSize1 = sizeOf(ECDAA_session -> ECDAA_scratch),outputData1 -> data1 = ECDAA_session -> ECDAA_scratch。
+o) 设置 stem:["outputData1" -> "dataSize1" = "sizeOf"("ECDAA_session" -> "ECDAA_scratch")],stem:["outputData1" -> "data1" = "ECDAA_session" -> "ECDAA_scratch"]。
 
-p) 设置 ECDAA_session -> ECDAA_scratch = NULL。
+p) 设置 stem:["ECDAA_session" -> "ECDAA_scratch" = "NULL"]。
 
 q) 清除会话句柄。
 
@@ -988,9 +988,9 @@ TCM_ECDAA_ISSUER 数据结构见表 A.3。
 |类型|成员域名称|描述
 
 |TCM_STRUCTURE_TAG|Tag|数据结构标识
-|TCM_DIGEST|ECDAA_digest_p|凭证颁发方公钥中 p 的摘要值
-|TCM_DIGEST|ECDAA_digest_h1|凭证颁发方公钥中 h1 的摘要值
-|TCM_DIGEST|ECDAA_digest_k0|凭证颁发方公钥中 k0 的摘要值
+|TCM_DIGEST|ECDAA_digest_p|凭证颁发方公钥中 stem:[p] 的摘要值
+|TCM_DIGEST|ECDAA_digest_h1|凭证颁发方公钥中 stem:[h_1] 的摘要值
+|TCM_DIGEST|ECDAA_digest_k0|凭证颁发方公钥中 stem:[k_0] 的摘要值
 |===
 
 ==== TCM_ECDAA_TCM
@@ -1015,7 +1015,7 @@ TCM_ECDAA_TCM 数据类型见表 A.4。
 
 |TCM_STRUCTURE_TAG|Tag|数据类型标识
 |TCM_DIGEST|ECDAA_digestIssuer|TCM_ECDAA_ISSUER 结构的摘要值
-|BYTE[32]|ECDAA_rekey|ECDAA 过程中 TCM 产生的秘密信息 f
+|BYTE[32]|ECDAA_rekey|ECDAA 过程中 TCM 产生的秘密信息 stem:[f]
 |UNIT32|ECDAA_count|ECDAA 过程中凭证颁发方证书链长度
 |===
 
@@ -1043,7 +1043,7 @@ TCM_ECDAA_CONTEXT 数据类型见表 A.5。
 |TCM_STRUCTURE_TAG|Tag|数据类型标识
 |TCM_DIGEST|ECDAA_digestContext|上下文信息的摘要
 |BYTE[]|ECDAA_scratch|用于存储 ECDAA 过程中各阶段间传递的参数信息
-|BYTE[]|ECDAA_rf|TCM 产生的用于隐藏 f 的随机数
+|BYTE[]|ECDAA_rf|TCM 产生的用于隐藏 stem:[f] 的随机数
 |BYTE|ECDAA_stage|用于记录当前 ECDAA 进行到的阶段信息
 |===
 

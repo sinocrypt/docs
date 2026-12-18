@@ -281,7 +281,7 @@ mac 为消息鉴别码，m 是字节单位的长度。当使用的工作模式�
 
 ==== 最大数据包长度
 
-客户端和服务端应能够处理含有 2¹⁶ 字节或以下的非压缩有效载荷的数据包。
+客户端和服务端应能够处理含有 stem:[2^16] 字节或以下的非压缩有效载荷的数据包。
 
 ==== 数据压缩
 
@@ -425,20 +425,20 @@ SSH_MSG_KEX_REPLY||certificate||random-server||sign
 
 协商会话密钥的密钥交换算法应符合 GB/T 35276 的要求。
 
-客户端在接收到服务端发送的 SSH_MSG_KEX_REPLY 并验证签名之后，产生 32 字节随机数作为密钥 K。对 K 使用服务端加密证书公钥对其进行加密得到 enc(K)。客户端发送消息：
+客户端在接收到服务端发送的 SSH_MSG_KEX_REPLY 并验证签名之后，产生 32 字节随机数作为密钥 stem:[K]。对 stem:[K] 使用服务端加密证书公钥对其进行加密得到 stem:["enc"(K)]。客户端发送消息：
 
 ----
 SSH_MSG_KEX||enc(K)
 ----
 
-双方各自计算会话杂凑值 H：
+双方各自计算会话杂凑值 stem:[H]：
 
 [stem]
 ++++
 H = "HASH"(random-client || random-server || certificate || K)
 ++++
 
-密钥协商产生两个结果：一个会话密钥 K 和一个会话杂凑值 H，分别用于加密和鉴别。第一次密钥协商的会话杂凑 H 也被用于会话标识 session_id，用于标识一个会话连接。会话标识一旦建立，除非断开连接，不应改变。
+密钥协商产生两个结果：一个会话密钥 stem:[K] 和一个会话杂凑值 stem:[H]，分别用于加密和鉴别。第一次密钥协商的会话杂凑 stem:[H] 也被用于会话标识 session_id，用于标识一个会话连接。会话标识一旦建立，除非断开连接，不应改变。
 
 客户端到服务端的初始 IV 为：
 
@@ -447,7 +447,7 @@ H = "HASH"(random-client || random-server || certificate || K)
 IV = "HASH"(K || H || "A" || session_id)
 ++++
 
-其中 K 为 mpint 格式，“A”为 byte 格式，session_id 为原始数据。
+其中 stem:[K] 为 mpint 格式，“A”为 byte 格式，session_id 为原始数据。
 
 服务端到客户端的初始 IV 为：
 

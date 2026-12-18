@@ -579,15 +579,15 @@ PIN 明文：123456
 
 远程密钥下载前，ATM 终端和远程主机应完成以下前提配置，见图 B.1 和图 B.2：
 
-a) 远程主机已获得 CA 的公钥（PK_{CA}）。
+a) 远程主机已获得 CA 的公钥（stem:["PK"_"CA"]）。
 
-b) 远程主机向 CA 提交公钥（PK_{HOST}），CA 使用自己的私钥（SK_{CA}）对远程主机提交的公钥签名，主机得到该公钥签名 Sign(SK_{CA})[PK_{HOST}]。
+b) 远程主机向 CA 提交公钥（stem:["PK"_"HOST"]），CA 使用自己的私钥（stem:["SK"_"CA"]）对远程主机提交的公钥签名，主机得到该公钥签名 stem:["Sign"("SK"_"CA")["PK"_"HOST"\]]。
 
-c) （可选）远程主机拥有合法 ATM 终端的 EPP 序列号的列表。CA 使用自己的私钥（SK_{CA}）对 EPP 序列号进行签名得到 Sign(SK_{CA})[UI_{EPP}] 并载入 ATM 终端。
+c) （可选）远程主机拥有合法 ATM 终端的 EPP 序列号的列表。CA 使用自己的私钥（stem:["SK"_"CA"]）对 EPP 序列号进行签名得到 stem:["Sign"("SK"_"CA")["UI"_"EPP"\]] 并载入 ATM 终端。
 
-d) CA 将自己的公钥（PK_{CA}）载入 ATM 终端，并使用自身私钥（SK_{CA}）对 ATM 终端的公钥（PK_{ATM}）签名，得到 Sign(SK_{CA})[PK_{ATM}] 并载入 ATM 终端。
+d) CA 将自己的公钥（stem:["PK"_"CA"]）载入 ATM 终端，并使用自身私钥（stem:["SK"_"CA"]）对 ATM 终端的公钥（stem:["PK"_"ATM"]）签名，得到 stem:["Sign"("SK"_"CA")["PK"_"ATM"\]] 并载入 ATM 终端。
 
-e) ATM 终端内置自身公私钥对（PK_{ATM} 和 SK_{ATM}）。
+e) ATM 终端内置自身公私钥对（stem:["PK"_"ATM"] 和 stem:["SK"_"ATM"]）。
 
 [FIGURE] 图 B.1 终端 ATM 前提配置
 
@@ -597,19 +597,19 @@ e) ATM 终端内置自身公私钥对（PK_{ATM} 和 SK_{ATM}）。
 
 密钥装载按如下步骤执行，图示见图 B.3：
 
-a) 终端 ATM 将公钥（PK_{ATM}）和 CA 对公钥的签名 Sign(SK_{CA})[PK_{ATM}] 发送到远程主机 HOST，远程主机使用 CA 的公钥（PK_{CA}）对接收到的数据验签，验签通过后获得终端 ATM 的公钥（PK_{ATM}）；
+a) 终端 ATM 将公钥（stem:["PK"_"ATM"]）和 CA 对公钥的签名 stem:["Sign"("SK"_"CA")["PK"_"ATM"\]] 发送到远程主机 HOST，远程主机使用 CA 的公钥（stem:["PK"_"CA"]）对接收到的数据验签，验签通过后获得终端 ATM 的公钥（stem:["PK"_"ATM"]）；
 
-b) （可选）远程主机 HOST 验证步骤 a) 的公钥来自合法的 ATM 终端，方法是 ATM 终端发送 EPP 序列号 UI_{EPP} 和对应的签名 Sign(SK_{CA})[UI_{EPP}] 到远程主机 HOST，远程主机收到数据后使用 CA 的公钥（PK_{CA}）验签，验签通过后得到 UI_{EPP}，并检索保存的 EPP 序列号列表，若对应，则成功；
+b) （可选）远程主机 HOST 验证步骤 a) 的公钥来自合法的 ATM 终端，方法是 ATM 终端发送 EPP 序列号 stem:["UI"_"EPP"] 和对应的签名 stem:["Sign"("SK"_"CA")["UI"_"EPP"\]] 到远程主机 HOST，远程主机收到数据后使用 CA 的公钥（stem:["PK"_"CA"]）验签，验签通过后得到 stem:["UI"_"EPP"]，并检索保存的 EPP 序列号列表，若对应，则成功；
 
-c) 远程主机 HOST 发送公钥（PK_{HOST}）和对应的签名 Sign(SK_{CA})[PK_{HOST}] 给终端 ATM，终端 ATM 使用 CA 公钥（PK_{CA}）验签所得数据，验签通过后获得远程主机的公钥（PK_{HOST}）；
+c) 远程主机 HOST 发送公钥（stem:["PK"_"HOST"]）和对应的签名 stem:["Sign"("SK"_"CA")["PK"_"HOST"\]] 给终端 ATM，终端 ATM 使用 CA 公钥（stem:["PK"_"CA"]）验签所得数据，验签通过后获得远程主机的公钥（stem:["PK"_"HOST"]）；
 
-d) 远程主机 HOST 向终端 ATM 请求 16 字节随机数，终端 ATM 使用随机数生成器产生 16 字节随机数 R_{ATM} 返回远程主机 HOST；
+d) 远程主机 HOST 向终端 ATM 请求 16 字节随机数，终端 ATM 使用随机数生成器产生 16 字节随机数 stem:[R_("ATM")] 返回远程主机 HOST；
 
-e) 远程主机 HOST 生成主密钥 MK，然后使用终端 ATM 公钥（PK_{ATM}）加密生成的主密钥 MK 得到 Crypt(PK_{ATM})[MK]，并附加到步骤 d) 中请求得到的 R_{ATM} 之后，即 R_{ATM}||Crypt(PK_{ATM})[MK]，再使用自身私钥（SK_{HOST}）对 R_{ATM}||Crypt(PK_{ATM})[MK] 签名，得到 Sign(SK_{HOST})[R_{ATM}||Crypt(PK_{ATM})[MK]]；
+e) 远程主机 HOST 生成主密钥 stem:["MK"]，然后使用终端 ATM 公钥（stem:["PK"_"ATM"]）加密生成的主密钥 stem:["MK"] 得到 stem:["Crypt"("PK"_"ATM")["MK"\]]，并附加到步骤 d) 中请求得到的 stem:[R_("ATM")] 之后，即 stem:[R_("ATM") || "Crypt"("PK"_"ATM")["MK"\]]，再使用自身私钥（stem:["SK"_"HOST"]）对 stem:[R_("ATM") || "Crypt"("PK"_"ATM")["MK"\]] 签名，得到 stem:["Sign"("SK"_"HOST")[R_("ATM") || "Crypt"("PK"_"ATM")["MK"\]\]]；
 
-f) 远程主机 HOST 将步骤 e) 中得到的 R_{ATM}||Crypt(PK_{ATM})[MK] 和 Sign(SK_{HOST})[R_{ATM}||Crypt(PK_{ATM})[MK]] 发送到终端 ATM；
+f) 远程主机 HOST 将步骤 e) 中得到的 stem:[R_("ATM") || "Crypt"("PK"_"ATM")["MK"\]] 和 stem:["Sign"("SK"_"HOST")[R_("ATM") || "Crypt"("PK"_"ATM")["MK"\]\]] 发送到终端 ATM；
 
-g) 终端 ATM 接收到步骤 f) 的数据后首先使用远程主机 HOST 的公钥（PK_{HOST}）验签，确认 R_{ATM}||Crypt(PK_{ATM})[MK] 的真实性，然后验证 R_{ATM} 是否与步骤 d) 中远程主机请求的随机数一致，再使用自身私钥（SK_{ATM}）解密 Crypt(PK_{ATM})[MK] 得到主密钥 MK。
+g) 终端 ATM 接收到步骤 f) 的数据后首先使用远程主机 HOST 的公钥（stem:["PK"_"HOST"]）验签，确认 stem:[R_("ATM") || "Crypt"("PK"_"ATM")["MK"\]] 的真实性，然后验证 stem:[R_("ATM")] 是否与步骤 d) 中远程主机请求的随机数一致，再使用自身私钥（stem:["SK"_"ATM"]）解密 stem:["Crypt"("PK"_"ATM")["MK"\]] 得到主密钥 stem:["MK"]。
 
 [FIGURE] 图 B.3 远程密钥装载流程
 
@@ -620,8 +620,8 @@ g) 终端 ATM 接收到步骤 f) 的数据后首先使用远程主机 HOST 的�
 .表 B.1　默认密钥名称和说明
 |===
 |密钥名称|类型|签名方|说明
-|“_CertCenKey_SM”|公钥|N/A|认证中心 CA 的公钥 PK_{CA}
-|“_EPPCryptKey_SM”|公钥/私钥|认证中心 CA 的私钥|EPP 自生成密钥对，用于加密和解密主密钥 MK。远程主机使用公钥 PK_{ATM} 加密主密钥 MK，终端 ATM 使用私钥 SK_{ATM} 解密得到主密钥 MK
+|“_CertCenKey_SM”|公钥|N/A|认证中心 CA 的公钥 stem:["PK"_"CA"]
+|“_EPPCryptKey_SM”|公钥/私钥|认证中心 CA 的私钥|EPP 自生成密钥对，用于加密和解密主密钥 stem:["MK"]。远程主机使用公钥 stem:["PK"_"ATM"] 加密主密钥 stem:["MK"]，终端 ATM 使用私钥 stem:["SK"_"ATM"] 解密得到主密钥 stem:["MK"]
 |===
 
 === 使用的密码算法
