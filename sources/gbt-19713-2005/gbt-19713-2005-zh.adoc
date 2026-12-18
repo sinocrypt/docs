@@ -535,11 +535,12 @@ ServiceLocator ::= SEQUENCE {
 
 如果没有正确配置中间级服务器，或缓存管理出错，那么对 HTTP 高速缓存的信息，可能导致一些意外的结果。在部署 OCSP OVER HTTP 时，本标准建议实施者把 HTTP 缓存机制的可靠性考虑进去。
 
-== 附录A（资料性附录） HTTP 上的 OCSP
+[appendix,obligation=informative]
+== HTTP 上的 OCSP
 
 本附录描述了支持 HTTP 的 OCSP 请求格式和 OCSP 响应格式。
 
-=== A.1 请求
+=== 请求
 
 基于 HTTP 的 OCSP 请求可以使用 GET 或 POST 方法来提交。为了使得 HTTP 缓存生效，较小的请求（经过编码后小于 255 字节）可以用 GET 方法来提交。如果 HTTP 缓存不是很重要，或者请求大于或等于 255 字节，那么请求应该用 POST 方法来提交。在保密性是一个重要需求的时候，基于 HTTP 的 OCSP 会话可以用 TLS/SSL 或其他底层的协议来保障其安全性。
 
@@ -557,7 +558,7 @@ Content-Type 头具有值：“application/ocsp-request”，而消息体是 OCS
 
 本标准建议，实施者只使用 POST 方法，使用 POST 方法还可避免 HTTP 缓存机制带来的麻烦。客户端必须对请求进行签名。
 
-=== A.2 响应
+=== 响应
 
 一个基于 HTTP 的 OCSP 响应由以下方式定义：
 
@@ -568,7 +569,8 @@ Content Type 头具有值：“application/ocsp-response”，Content-Length 头
 注：因业务需求，可能有甲网用户访问乙网用户的 OCSP 服务的情况，可将有关交叉认证的协议融入其中。为了方便实现，访问者证书中应有其签发者的 KeyID，这样在响应器中的 CA 信任链中能更准确的找到验证它的上级证书。
 ====
 
-== 附录B（规范性附录） 采用 ASN.1 定义的 OCSP
+[appendix,obligation=normative]
+== 采用 ASN.1 定义的 OCSP
 
 ----
 OCSP DEFINITIONS EXPLICIT TAGS ::=

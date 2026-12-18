@@ -414,9 +414,10 @@ S = N / T
 
 本标准中，除 7.3.7、7.4 以及 7.5 以外的各项检测中，其任意一项检测结果不合格，判定为产品不合格。
 
-== 附录A（规范性） 消息协议语法规范
+[appendix,obligation=normative]
+== 消息协议语法规范
 
-=== A.1 概述
+=== 概述
 
 签名验签服务的消息协议接口采用请求响应模式，如图 A.1 所示。协议模型由请求者、响应者和它们之间的交互协议组成。通过本协议，请求者将数字签名、验证数字签名等请求发送给响应者，由响应者完成签名验签服务并返回结果。本规范中的接口消息协议包括导出证书、解析证书、验证证书有效性、数字签名、验证数字签名、消息签名、验证消息签名等服务功能，每个服务都按照请求—响应的步骤执行。请求者可通过本协议获得签名验签功能，而不必关心下层 PKI 公钥密码基础设施的实现细节。
 
@@ -426,7 +427,7 @@ S = N / T
 
 下面的协议内容将按照图 A.1 所示的框架进行。
 
-=== A.2 协议内容
+=== 协议内容
 
 协议内容如下：
 
@@ -464,9 +465,9 @@ c) 异常情况：
 
 本标准采用抽象语法表示法（ASN.1）来描述具体协议内容。如果无特殊说明，默认使用 ASN.1 显式标记。
 
-=== A.3 请求协议
+=== 请求协议
 
-==== A.3.1 请求数据格式
+==== 请求数据格式
 
 请求者请求数据的基本格式如下：
 
@@ -529,7 +530,7 @@ verifySignedMessageFinalReq     [18] IMPLICIT VerifySignedMessageFinalReq
 }
 ----
 
-=== A.3.2 SVSRequest 及其结构解释
+==== SVSRequest 及其结构解释
 
 SVSRequest 包含了请求语法中的重要信息，本条将对该结构作详细的描述和解释：
 
@@ -582,9 +583,9 @@ d) 请求时间：
 
 本项描述请求生成时间，该时间即为请求者产生请求的时间，采用 GeneralizedTime 语法表示。
 
-=== A.4 响应协议
+=== 响应协议
 
-==== A.4.1 响应数据格式
+==== 响应数据格式
 
 响应者响应的基本格式如下：
 
@@ -647,7 +648,7 @@ verifySignedMessageFinalResp    [18] IMPLICIT VerifySignedMessageFinalResp
 }
 ----
 
-=== A.4.2 SVSRespond 及其结构解释
+==== SVSRespond 及其结构解释
 
 SVSRespond 包含了响应语法中的重要信息，本条将对该结构作详细的描述和解释：
 
@@ -693,9 +694,9 @@ d) 响应时间：
 
 本项描述响应生成时间，该时间即为响应者产生响应的时间，采用 GeneralizedTime 语法表示。
 
-=== A.5 协议接口功能说明
+=== 协议接口功能说明
 
-==== A.5.1 导出证书
+==== 导出证书
 
 ——ExportCertReq 包：
 
@@ -724,7 +725,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误。
 
 cert 表明导出的证书。
 
-=== A.5.2 解析证书
+==== 解析证书
 
 ——ParseCertReq 包：
 
@@ -756,7 +757,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误。
 
 info 表示获取的证书信息。
 
-=== A.5.3 验证证书有效性
+==== 验证证书有效性
 
 ——ValidateCertReq 包：
 
@@ -788,7 +789,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 state 表明获取的证书 OCSP 状态标识。
 
-=== A.5.4 单包数字签名
+==== 单包数字签名
 
 ——SignDataReq 包：
 
@@ -829,7 +830,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 signature 表示签名值，当公钥算法为 RSA 时，数据的结构遵循 PKCS#1；当公钥算法为 SM2 时，数据的结构遵循 GM/T 0009。
 
-=== A.5.5 单包验证数字签名
+==== 单包验证数字签名
 
 ——VerifySignedDataReq 包：
 
@@ -873,7 +874,7 @@ VerifySignedDataResp::= SEQUENCE {
 
 respValue 表明响应码，0 表示成功，非 0 表示错误。
 
-=== A.5.6 多包数字签名初始化
+==== 多包数字签名初始化
 
 ——SignDataInitReq 包：
 
@@ -917,7 +918,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 hashValue 表示杂凑值。
 
-=== A.5.7 多包数字签名更新
+==== 多包数字签名更新
 
 ——SignDataUpdateReq 包：
 
@@ -958,7 +959,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 hashValue 表示杂凑值。
 
-=== A.5.8 多包数字签名结束
+==== 多包数字签名结束
 
 ——SignDataFinalReq 包：
 
@@ -999,7 +1000,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 signature 表示签名值，当公钥算法为 RSA 时，数据的结构遵循 PKCS#1；当公钥算法为 SM2 时，数据的结构遵循 GM/T 0009。
 
-=== A.5.9 多包验证数字签名初始化
+==== 多包验证数字签名初始化
 
 ——VerifySignedDataInitReq 包：
 
@@ -1043,7 +1044,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 hashValue 表示杂凑值。
 
-=== A.5.10 多包验证数字签名更新
+==== 多包验证数字签名更新
 
 ——VerifySignedDataUpdateReq 包：
 
@@ -1084,7 +1085,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 hashValue 表示杂凑值。
 
-=== A.5.11 多包验证数字签名结束
+==== 多包验证数字签名结束
 
 ——VerifySignedDataFinalReq 包：
 
@@ -1131,7 +1132,7 @@ VerifySignedDataFinalResp ::= SEQUENCE {
 
 respValue 表明响应码，0 表示成功，非 0 表示错误。
 
-=== A.5.12 单包消息签名
+==== 单包消息签名
 
 ——SignMessageReq 包：
 
@@ -1187,7 +1188,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 signedMessage 表示消息签名数据，当公钥算法为 RSA 时，消息的结构遵循 PKCS#7；当公钥算法为 SM2 时，消息的结构遵循 GM/T 0010。
 
-=== A.5.13 单包验证消息签名
+==== 单包验证消息签名
 
 ——VerifySignedMessageReq 包：
 
@@ -1234,7 +1235,7 @@ VerifySignedMessageResp ::= SEQUENCE {
 
 respValue 表明响应码，0 表示成功，非 0 表示错误。
 
-=== A.5.14 多包消息签名初始化
+==== 多包消息签名初始化
 
 ——SignMessageInitReq 包：
 
@@ -1278,7 +1279,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 hashValue 表示杂凑值。
 
-=== A.5.15 多包消息签名更新
+==== 多包消息签名更新
 
 ——SignMessageUpdateReq 包：
 
@@ -1319,7 +1320,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 hashValue 表示杂凑值。
 
-=== A.5.16 多包消息签名结束
+==== 多包消息签名结束
 
 ——SignMessageFinalReq 包：
 
@@ -1360,7 +1361,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误。
 
 signedMessage 表示消息签名数据，当公钥算法为 RSA 时，消息的结构遵循 PKCS#7；当公钥算法为 SM2 时，消息的结构遵循 GM/T 0010。
 
-=== A.5.17 多包验证消息签名初始化
+==== 多包验证消息签名初始化
 
 ——VerifySignedMessageInitReq 包：
 
@@ -1404,7 +1405,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 hashValue 表示杂凑值。
 
-=== A.5.18 多包验证消息签名更新
+==== 多包验证消息签名更新
 
 ——VerifySignedMessageUpdateReq 包：
 
@@ -1445,7 +1446,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误；
 
 hashValue 表示杂凑值。
 
-=== A.5.19 多包验证消息签名结束
+==== 多包验证消息签名结束
 
 ——VerifySignedMessageFinalReq 包：
 
@@ -1486,9 +1487,10 @@ VerifySignedMessageFinalResp ::= SEQUENCE {
 
 respValue 表明响应码，0 表示成功，非 0 表示错误。
 
-== 附录B（规范性） 基于 HTTP 的签名消息协议语法规范
+[appendix,obligation=normative]
+== 基于 HTTP 的签名消息协议语法规范
 
-=== B.1 概述
+=== 概述
 
 附录 A 中描述的 ASN.1 格式是一种二进制格式，考虑到签名验证服务将被广泛用于各种 WEB 系统，而 WEB 系统更善于处理文本，为此在附录 A 的基础上，另行设计了一套基于 HTTP 协议消息协议接口，便于各类 WEB 系统调用。
 
@@ -1496,7 +1498,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误。
 
 本附录只描述了从附录 A 的消息格式到对应 HTTP 格式的转换规则，而不再复述附录 A 中每个请求，响应的业务含义。
 
-=== B.2 ASN.1 数据类型到 HTTP 格式的转化规则
+=== ASN.1 数据类型到 HTTP 格式的转化规则
 
 .表 B.1 ASN.1 数据类型到 HTTP 格式的转化规则
 
@@ -1510,7 +1512,7 @@ respValue 表明响应码，0 表示成功，非 0 表示错误。
 | Certificate | 对 DER 格式的证书进行 BASE64 编码后的结果 |
 |===
 
-=== B.3 附录 A 中的请求与 HTTP 请求的转换规则
+=== 附录 A 中的请求与 HTTP 请求的转换规则
 
 附录 A 中的请求分为两层结构，外层是公共结构。
 
@@ -1568,7 +1570,7 @@ param1=value1&param2=value2…paramN=valueN
 
 signMethod=签名算法类型&keyIndex=私钥的索引&keyValue=私钥权限标识码&inDataLen=1024&inData=Base64 编码的待签名的数据原文。
 
-=== B.4 附录 A 中的响应与 HTTP 响应的转换规则
+=== 附录 A 中的响应与 HTTP 响应的转换规则
 
 附录 A 中的响应分为两层结构，外层是公共结构。
 
@@ -1604,7 +1606,8 @@ Content-Length: 实际响应 body 的长度\r\n
 respValue=0&signature=Base64 编码的签名结果。
 ----
 
-== 附录C（规范性） 响应码定义和说明
+[appendix,obligation=normative]
+== 响应码定义和说明
 
 响应码定义和说明见表 C.1。
 

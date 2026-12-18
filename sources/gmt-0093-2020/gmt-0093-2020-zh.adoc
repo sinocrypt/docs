@@ -505,7 +505,8 @@ userCKX ATTRIBUTE ::= {
 }
 ----
 
-== 附录A（规范性） ASN.1 语法标记
+[appendix,obligation=normative]
+== ASN.1 语法标记
 
 本附录给出了本文件中定义的所有的 ASN.1 类型、值和对象。
 
@@ -623,9 +624,10 @@ userCKX ATTRIBUTE ::= {
 END
 ----
 
-== 附录B（资料性） 双证书及私钥导入导出示例
+[appendix,obligation=informative]
+== 双证书及私钥导入导出示例
 
-=== B.1 需求说明
+=== 需求说明
 
 为了将用户个人信息如双证书（签名证书和加密证书）及对应的私钥从源平台传递到目标平台，满足双证书及私钥同步的迁移需求，本文件可提供类似智能密码钥匙密钥容器的功能，密钥容器示意图见图 B.1。
 
@@ -637,7 +639,7 @@ END
 
 B.2 说明了从双证书及私钥导出 CKX PDU 的过程，B.3 说明了从 CKX PDU 导入双证书及私钥的过程，B.4 从外层到内层阐述了 CKX PDU 的语法格式。
 
-=== B.2 从双证书及私钥导出 CKX PDU
+=== 从双证书及私钥导出 CKX PDU
 
 以创建双证书及对应私钥的 CKX PDU 为例，从内层到外层，步骤如下。
 
@@ -655,7 +657,7 @@ d) 生成内容类型为 Data 的 ContentInfo 实例 T。Data 八位位组流的
 
 e) 对于完整性保护，CKX PDU 通过 HMAC 认证，对 T 中的 Data 内容使用 SM3 算法进行计算，得到 HMAC（也就是说，在八位位组流中排除标签和长度字节）。
 
-=== B.3 从 CKX PDU 导入双证书及私钥
+=== 从 CKX PDU 导入双证书及私钥
 
 从 CKX 中导入双证书和私钥，基本上和建立一个 CKX 的过程相反。从外层到内层，其步骤如下。
 
@@ -677,9 +679,9 @@ i) SafeBag 实例 SB_enc_cert 根据 bagID 域得到是一个 CertBag 类型，�
 
 ii) SafeBag 实例 SB_enc_ shroudedKey 根据 bagID 域得到是一个 shroudedKey 类型，根据 bagValue 和 bagAttributes 域导出加密证书对应的私钥。
 
-=== B.4 双证书及私钥的 CKX PDU 语法
+=== 双证书及私钥的 CKX PDU 语法
 
-==== B.4.1 CKX 语法
+==== CKX 语法
 
 以下从外层到内层，对双证书及私钥的 CKX PDU 的具体语法进行示例。
 
@@ -711,7 +713,7 @@ DigestAlgorithmIdentifier ::= AlgorithmIdentifier
 Digest ::= OCTET STRING
 ----
 
-==== B.4.2 AuthenticatedSafe 语法
+==== AuthenticatedSafe 语法
 
 AuthenticatedSafe 实例由两个 ContentInfo 实例 CI_sign 和 CI_enc 的有序集合构成，其语法结构如下：
 
@@ -728,9 +730,9 @@ ContentInfo::=SEQUENCE{
 
 其中，contentType 域是 EncryptedData 类型，content 域是对 SafeContents 实例 SC_sign 加密封装成 EncryptedData 类型的 BER 编码（包括标签、长度和值的八位位组流）。
 
-==== B.4.3 SafeContents 语法
+==== SafeContents 语法
 
-===== B.4.3.1 SC_sign 语法
+===== SC_sign 语法
 
 SafeContents 实例 SC_sign 的语法结构如下：
 
@@ -777,7 +779,7 @@ SM2EnvelopedKey ::= SEQUENCE{
 }
 ----
 
-===== B.4.3.2 SC_enc 语法
+===== SC_enc 语法
 
 SafeContents 实例 SC_enc 的语法结构如下：
 
