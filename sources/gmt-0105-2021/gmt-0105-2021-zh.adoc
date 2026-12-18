@@ -105,7 +105,7 @@ GB/T 32915—2016、GB/T 37092—2018 和 GM/Z 4001 界定的以及下列术语�
 
 对一个封闭系统的无序性、随机性或变化性等状态的度量。
 
-注：随机变量 X 的熵是对通过观测 X 所获得信息量的一个数学度量。
+注：随机变量 stem:[X] 的熵是对通过观测 stem:[X] 所获得信息量的一个数学度量。
 
 === 熵源 entropy source
 
@@ -123,7 +123,7 @@ GB/T 32915—2016、GB/T 37092—2018 和 GM/Z 4001 界定的以及下列术语�
 
 熵的下界，是对确定样本熵最坏情况的估值。
 
-注：如果 k 为最大值，使得 P(X=x)≤2⁻ᵏ，那么比特串 X（或更准确地说，是形成此类随机比特串的相应的随机变量）的最小熵为 k。也就是说，X 至少包含 k 比特的熵或随机性。
+注：如果 stem:[k] 为最大值，使得 stem:[P(X = x) <= 2^(-k)]，那么比特串 stem:[X]（或更准确地说，是形成此类随机比特串的相应的随机变量）的最小熵为 stem:[k]。也就是说，stem:[X] 至少包含 stem:[k] 比特的熵或随机性。
 
 === 随机数发生器 random number generator;RNG
 
@@ -276,9 +276,9 @@ c) 按需健康测试：
 
 上述三种健康测试方法中，上电健康测试和连续健康测试是应做的。附录 D 给出了连续健康测试方法，包含 2 个测试算法:重复计数测试和自适应比例测试。除了附录 D 中的两种算法外，设计者也可以遵循如下两个要求，根据具体设计提出其他的连续健康测试方法。
 
-a) 如果一个样本在熵源采样序列中连续出现超过 ⌈100/H⌉ 次（H 为通过附录 C 估计的样本最小熵），那么连续健康测试方法应至少以 99% 的概率检测到该值；
+a) 如果一个样本在熵源采样序列中连续出现超过 stem:[⌈100/H⌉] 次（stem:[H] 为通过附录 C 估计的样本最小熵），那么连续健康测试方法应至少以 99% 的概率检测到该值；
 
-b) 令 P=2⁻ᴴ，如果熵源的行为发生了变化，使得观察到特定样本值的概率至少增加到 P*=2⁻ᴴ/2，那么当检查来自该熵源的 5 万个连续样本时，连续健康测试方法应至少以 50% 的概率检测到这种变化。
+b) 令 stem:[P = 2^(-H)]，如果熵源的行为发生了变化，使得观察到特定样本值的概率至少增加到 stem:[P^* = 2^(-H)/2]，那么当检查来自该熵源的 5 万个连续样本时，连续健康测试方法应至少以 50% 的概率检测到这种变化。
 
 === DRNG
 
@@ -304,7 +304,7 @@ DRNG 自身的安全性应不依赖于 nonce 和个性化字符串的保密性�
 
 a) nonce（必选输入）：
 
-• nonce 应至少具有 128 比特熵，或者预期重复概率不大于 2⁻¹²⁸；
+• nonce 应至少具有 128 比特熵，或者预期重复概率不大于 stem:[2^(-128)]；
 
 • nonce 可以是随机值、时间戳、单调递增的计数器值或者它们的组合。
 
@@ -350,7 +350,7 @@ b) 个性化字符串（可选输入）：
 
 a) 距离上一次 DRNG 重播种时间超过 600 s（即，重播种时间阈值为 600 s）；
 
-b) 输出函数已被调用 2²⁰ 次（即，重播种计数器阈值为 2²⁰）。
+b) 输出函数已被调用 stem:[2^20] 次（即，重播种计数器阈值为 stem:[2^20]）。
 
 === GB/T 37092 安全等级二级
 
@@ -358,7 +358,7 @@ b) 输出函数已被调用 2²⁰ 次（即，重播种计数器阈值为 2²�
 
 a) 距离上一次 DRNG 重播种时间超过了 60 s（即，重播种时间阈值为 60 s）；
 
-b) 输出函数已被调用 2¹⁰ 次（即，重播种计数器阈值为 2¹⁰）。
+b) 输出函数已被调用 stem:[2^10] 次（即，重播种计数器阈值为 stem:[2^10]）。
 
 == 实现
 
@@ -409,7 +409,7 @@ b) 输出函数已被调用 2¹⁰ 次（即，重播种计数器阈值为 2¹�
 
 一种基于循环移位寄存器实现熵池更新的方案如下：
 
-随机数发生器的熵池更新基于一个本原多项式，本原多项式的阶数为熵池的大小（以字为单位）。假设熵池大小为 128 个字（512 字节），其本原多项式为 128 阶，即 x¹²⁸+x¹⁰³+x⁷⁶+x⁵¹+x²⁵+x+1。熵池更新的过程可以看作使用循环移位寄存器来加密输入的熵源数据，熵池结构见图 A.1，其中，Pool 代表熵池，j 为熵池中当前位置的索引（本示例中 j 为 0～127）。假设 g 为被添加到熵池中的新的熵数据（大小为 1 个字），则对熵池的更新操作如下：
+随机数发生器的熵池更新基于一个本原多项式，本原多项式的阶数为熵池的大小（以字为单位）。假设熵池大小为 128 个字（512 字节），其本原多项式为 128 阶，即 stem:[x^128 + x^103 + x^76 + x^51 + x^25 + x + 1]。熵池更新的过程可以看作使用循环移位寄存器来加密输入的熵源数据，熵池结构见图 A.1，其中，stem:["Pool"] 代表熵池，stem:[j] 为熵池中当前位置的索引（本示例中 stem:[j] 为 0～127）。假设 stem:[g] 为被添加到熵池中的新的熵数据（大小为 1 个字），则对熵池的更新操作如下：
 
 ----
 temp=g ⊕ Pool[j]
@@ -447,134 +447,134 @@ table[7]=0xa00ae278
 
 本附录给出了基于 SM3 算法的 DRNG 设计实例的伪代码，该发生器的实例为 SM3_RNG，包括内部状态、初始化函数、重播种函数和输出函数等。SM3_RNG 使用的符号及参数含义如下：
 
-||:数据拼接
+stem:[||]:数据拼接
 
-V:比特串 V，为随机数发生器的内部状态变量，在每次调用 DRNG 时更新值
+stem:[V]:比特串 stem:[V]，为随机数发生器的内部状态变量，在每次调用 DRNG 时更新值
 
-C:长度为 seedlen 比特的常量 C，为随机数发生器的内部状态变量，在初始化和重播种时更新值
+stem:[C]:长度为 stem:["seedlen"] 比特的常量 stem:[C]，为随机数发生器的内部状态变量，在初始化和重播种时更新值
 
-seedlen:种子的比特长度
+stem:["seedlen"]:种子的比特长度
 
-reseed_counter:重播种计数器值，是一种内部状态计数器变量，表明自初始化或重播种期间获得新的熵输入以来，请求随机数生成的次数
+stem:["reseed_counter"]:重播种计数器值，是一种内部状态计数器变量，表明自初始化或重播种期间获得新的熵输入以来，请求随机数生成的次数
 
-reseed_interval_in_counter:重播种计数器阈值，在软件随机数发生器重播种前，能够产生随机数的最大请求次数
+stem:["reseed_interval_in_counter"]:重播种计数器阈值，在软件随机数发生器重播种前，能够产生随机数的最大请求次数
 
-last_reseed_time:重播种时间值，指 DRNG 上一次重播种时间值，单位为秒
+stem:["last_reseed_time"]:重播种时间值，指 DRNG 上一次重播种时间值，单位为秒
 
-reseed_interval_in_time:重播种时间阈值，距离上一次 DRNG 重播种的最大时间间隔，单位为秒
+stem:["reseed_interval_in_time"]:重播种时间阈值，距离上一次 DRNG 重播种的最大时间间隔，单位为秒
 
-entropy_input:由熵输入源获得的比特串，用于确定种子材料和生成种子
+stem:["entropy_input"]:由熵输入源获得的比特串，用于确定种子材料和生成种子
 
-personalization_string:个性化字符串
+stem:["personalization_string"]:个性化字符串
 
-additional_input:可选的额外输入的比特串
+stem:["additional_input"]:可选的额外输入的比特串
 
-additional_input_length:可选的额外输入的比特串长度
+stem:["additional_input_length"]:可选的额外输入的比特串长度
 
-min_entropy:最小熵
+stem:["min_entropy"]:最小熵
 
-min_entropy_input_length:最小的熵输入长度
+stem:["min_entropy_input_length"]:最小的熵输入长度
 
-max_entropy_input_length:最大的熵输入长度
+stem:["max_entropy_input_length"]:最大的熵输入长度
 
-nonce:随机比特串
+stem:["nonce"]:随机比特串
 
-outlen:输出函数输出的比特长度
+stem:["outlen"]:输出函数输出的比特长度
 
-seed:种子
+stem:["seed"]:种子
 
-seed_material:种子材料
+stem:["seed_material"]:种子材料
 
-working_state:当前内部状态
+stem:["working_state"]:当前内部状态
 
-new_working_state:新的内部状态
+stem:["new_working_state"]:新的内部状态
 
-status:函数的返回状态
+stem:["status"]:函数的返回状态
 
-temp:一个临时变量
+stem:["temp"]:一个临时变量
 
-input_string:SM3 派生函数（SM3_df）的输入字符串
+stem:["input_string"]:SM3 派生函数（SM3_df）的输入字符串
 
-number_of_bits_to_return:SM3 派生函数（SM3_df）返回的比特长度
+stem:["number_of_bits_to_return"]:SM3 派生函数（SM3_df）返回的比特长度
 
-requested_bits:SM3 派生函数（SM3_df）返回的比特串
+stem:["requested_bits"]:SM3 派生函数（SM3_df）返回的比特串
 
-requested_number_of_bits:输出函数（SM3_RNG_Generate）返回的随机比特串的长度
+stem:["requested_number_of_bits"]:输出函数（SM3_RNG_Generate）返回的随机比特串的长度
 
-returned_bits:每调用 1 次输出函数（SM3_RNG_Generate），返回的随机比特串
+stem:["returned_bits"]:每调用 1 次输出函数（SM3_RNG_Generate），返回的随机比特串
 
 表 B.1、表 B.2 分别列出了 SM3_RNG 使用的参数要求和函数说明。
 
 .表 B.1　SM3_RNG 使用的参数要求
 |===
 | 参数名称 | 参数类型 | 取值要求
-| V | 比特串 | 长度为 seedlen
-| C | 比特串 | 长度为 seedlen
-| outlen | 整型 | 256 比特
-| seedlen | 整型 | 440 比特
-| reseed_interval_in_time | 整型 | 安全等级一级：600 s；安全等级二级：60 s
-| reseed_interval_in_counter | 整型 | 安全等级一级：2²⁰；安全等级二级：2¹⁰
-| last_reseed_time | 整型 | 取值为以秒为单位的时间值
-| reseed_counter | 整型 | 初始值为 1，每调用一次输出函数自动加 1，最大值不超过 reseed_interval_in_counter
-| entropy_input | 比特串 | entropy_input 应至少具有 256 比特熵，其长度范围为 [256, 2³⁵)，单位为比特
-| min_entropy | 整型 | 256 比特
-| min_entropy_input_length | 整型 | 256 比特
-| max_entropy_input_length | 整型 | 2³⁵ 比特
-| nonce | — | nonce 应至少具有 128 比特熵或者预期重复概率不大于 2⁻¹²⁸，nonce 可以是随机值、时间戳、单调递增的计数器值或者它们的组合，长度范围为 [128, 2³⁴)
-| additional_input | 比特串 | 长度不大于 2³⁵ 比特
-| additional_input_length | 整型 | 不大于 2³⁵ 比特
-| personalization_string | 比特串 | 长度不大于 2³⁵ 比特
-| requested_number_of_bits | 整型 | 不大于 256 比特
-| number_of_bits_to_return | 整型 | 长度为 seedlen
+| stem:[V] | 比特串 | 长度为 stem:["seedlen"]
+| stem:[C] | 比特串 | 长度为 stem:["seedlen"]
+| stem:["outlen"] | 整型 | 256 比特
+| stem:["seedlen"] | 整型 | 440 比特
+| stem:["reseed_interval_in_time"] | 整型 | 安全等级一级：600 s；安全等级二级：60 s
+| stem:["reseed_interval_in_counter"] | 整型 | 安全等级一级：stem:[2^20]；安全等级二级：stem:[2^10]
+| stem:["last_reseed_time"] | 整型 | 取值为以秒为单位的时间值
+| stem:["reseed_counter"] | 整型 | 初始值为 1，每调用一次输出函数自动加 1，最大值不超过 stem:["reseed_interval_in_counter"]
+| stem:["entropy_input"] | 比特串 | stem:["entropy_input"] 应至少具有 256 比特熵，其长度范围为 stem:[[256, 2^35)]，单位为比特
+| stem:["min_entropy"] | 整型 | 256 比特
+| stem:["min_entropy_input_length"] | 整型 | 256 比特
+| stem:["max_entropy_input_length"] | 整型 | stem:[2^35] 比特
+| stem:["nonce"] | — | nonce 应至少具有 128 比特熵或者预期重复概率不大于 stem:[2^(-128)]，nonce 可以是随机值、时间戳、单调递增的计数器值或者它们的组合，长度范围为 stem:[[128, 2^34)]
+| stem:["additional_input"] | 比特串 | 长度不大于 stem:[2^35] 比特
+| stem:["additional_input_length"] | 整型 | 不大于 stem:[2^35] 比特
+| stem:["personalization_string"] | 比特串 | 长度不大于 stem:[2^35] 比特
+| stem:["requested_number_of_bits"] | 整型 | 不大于 256 比特
+| stem:["number_of_bits_to_return"] | 整型 | 长度为 stem:["seedlen"]
 |===
 
 .表 B.2　SM3_RNG 使用的函数说明
 |===
 | 函数名称 | 描述
-| leftmost (V,a) | 比特串 V 从左边起的 a 个比特
-| Get_entropy(min_entropy, min_entropy_input_length, max_entropy_input_length) | 从熵源获取一串比特的函数，要求返回的比特串（entropy_input），至少含有 min_entropy 比特熵，长度大于或等于 min_entropy_input_length 比特，小于或等于 max_entropy_input_length 比特
-| SM3(a) | 使用 SM3 对数据进行杂凑运算
-| SM3_df(input_string, number_of_bits_to_return) | SM3 派生函数，对输入字符串进行杂凑运算，返回长度为 number_of_bits_to_return 的比特串
+| stem:["leftmost"(V, a)] | 比特串 stem:[V] 从左边起的 stem:[a] 个比特
+| stem:["Get_entropy"("min_entropy", "min_entropy_input_length", "max_entropy_input_length")] | 从熵源获取一串比特的函数，要求返回的比特串（stem:["entropy_input"]），至少含有 stem:["min_entropy"] 比特熵，长度大于或等于 stem:["min_entropy_input_length"] 比特，小于或等于 stem:["max_entropy_input_length"] 比特
+| stem:["SM3"(a)] | 使用 SM3 对数据进行杂凑运算
+| stem:["SM3_df"("input_string", "number_of_bits_to_return")] | SM3 派生函数，对输入字符串进行杂凑运算，返回长度为 stem:["number_of_bits_to_return"] 的比特串
 |===
 
 .表 B.2　SM3_RNG 使用的函数说明（续）
 |===
 | 函数名称 | 描述
-| SM3_RNG_Instantiate(personalization_string,nonce) | 初始化函数：利用个性化字符串、nonce，对内部状态进行设置
-| SM3_RNG_Reseed(working_state,entropy_input,additional_input) | 重播种函数：在提供新的熵输入的情况下更新内部状态
-| SM3_RNG_Generate(working_state,requested_number_of_bits,additional_input) | 输出函数：利用当前的内部状态和可能的额外输入返回随机数，并对内部状态进行更新
-| Get_current_time_in_second() | 获取当前的时间值，单位为秒
+| stem:["SM3_RNG_Instantiate"("personalization_string", "nonce")] | 初始化函数：利用个性化字符串、nonce，对内部状态进行设置
+| stem:["SM3_RNG_Reseed"("working_state", "entropy_input", "additional_input")] | 重播种函数：在提供新的熵输入的情况下更新内部状态
+| stem:["SM3_RNG_Generate"("working_state", "requested_number_of_bits", "additional_input")] | 输出函数：利用当前的内部状态和可能的额外输入返回随机数，并对内部状态进行更新
+| stem:["Get_current_time_in_second"()] | 获取当前的时间值，单位为秒
 |===
 
 === 内部状态
 
-内部状态组成为 {V, C, reseed_counter, last_reseed_time, reseed_interval_in_counter, reseed_interval_in_time}，定义如下：
+内部状态组成为 stem:[{V, C, "reseed_counter", "last_reseed_time", "reseed_interval_in_counter", "reseed_interval_in_time"}]，定义如下：
 
-——比特串 V，长度为 seedlen，每次随机数生成时会进行更新；
+——比特串 stem:[V]，长度为 stem:["seedlen"]，每次随机数生成时会进行更新；
 
-——比特串 C，长度为 seedlen，每次重播种时会进行更新；
+——比特串 stem:[C]，长度为 stem:["seedlen"]，每次重播种时会进行更新；
 
-——reseed_counter，在初始化或重播种之后，请求随机数的次数，每次执行随机数生成操作时会自动加 1；
+——stem:["reseed_counter"]，在初始化或重播种之后，请求随机数的次数，每次执行随机数生成操作时会自动加 1；
 
-——last_reseed_time，上次 DRNG 重播种的时间值，单位为秒；
+——stem:["last_reseed_time"]，上次 DRNG 重播种的时间值，单位为秒；
 
-——reseed_interval_in_counter，重播种计数器阈值，该值为常量值；
+——stem:["reseed_interval_in_counter"]，重播种计数器阈值，该值为常量值；
 
-——reseed_interval_in_time，重播种时间阈值，单位为秒，该值为常量值。
+——stem:["reseed_interval_in_time"]，重播种时间阈值，单位为秒，该值为常量值。
 
 === 初始化函数
 
-函数定义：SM3_RNG_Instantiate(personalization_string, nonce)
+函数定义：stem:["SM3_RNG_Instantiate"("personalization_string", "nonce")]
 
 输入：
 
-——personalization_string（可选）；
+——stem:["personalization_string"]（可选）；
 
-——nonce。
+——stem:["nonce"]。
 
 输出：
 
-——初始内部状态，即 V，C，reseed_counter，last_reseed_time 的初始值。
+——初始内部状态，即 stem:[V]，stem:[C]，stem:["reseed_counter"]，stem:["last_reseed_time"] 的初始值。
 
 SM3_RNG_Instantiate 流程：
 
@@ -596,37 +596,37 @@ f)  初始化内部状态变量：
 g)  返回 V,C,reseed_counter,last_reseed_time,作为初始内部状态变量。
 ----
 
-函数定义：Get_entropy(min_entropy,min_entropy_input_length,max_entropy_input_length)，下同。
+函数定义：stem:["Get_entropy"("min_entropy", "min_entropy_input_length", "max_entropy_input_length")]，下同。
 
 输入：
 
-——min_entropy，min_entropy_input_length，max_entropy_input_length，均为整型。
+——stem:["min_entropy"]，stem:["min_entropy_input_length"]，stem:["max_entropy_input_length"]，均为整型。
 
 输出：
 
-——status，entropy_input（含有熵的比特串），均为 string 类型。
+——stem:["status"]，stem:["entropy_input"]（含有熵的比特串），均为 string 类型。
 
 Get_entropy 流程：
 
-a) 从合适的熵源获取熵输入 entropy_input，entropy_input 的熵值≥min_entropy，min_entropy_input_length≤entropy_input 长度≤max_entropy_input_length；
+a) 从合适的熵源获取熵输入 stem:["entropy_input"]，stem:["entropy_input"] 的熵值stem:[>= "min_entropy"]，stem:["min_entropy_input_length" <= "entropy_input"] 长度stem:[<= "max_entropy_input_length"]；
 
-b) 返回（status，entropy_input），status 为 Success 或错误信息。
+b) 返回（stem:["status"]，stem:["entropy_input"]），stem:["status"] 为 Success 或错误信息。
 
 === SM3 派生函数
 
 SM3 派生函数 SM3_df 在软件随机数发生器的初始化和重播种阶段使用，对输入字符串进行杂凑运算，并返回请求的随机比特串。定义如下：
 
-函数定义：SM3_df(input_string,number_of_bits_to_return)
+函数定义：stem:["SM3_df"("input_string", "number_of_bits_to_return")]
 
 输入：
 
-——input_string：输入字符串；
+——stem:["input_string"]：输入字符串；
 
-——number_of_bits_to_return：SM3_df 函数返回的比特长度。
+——stem:["number_of_bits_to_return"]：SM3_df 函数返回的比特长度。
 
 输出：
 
-requested_bits：SM3_df 函数返回的结果。
+stem:["requested_bits"]：SM3_df 函数返回的结果。
 
 SM3_df 流程：
 
@@ -646,19 +646,19 @@ f)  返回（Success,requested_bits）。
 
 利用熵输入及额外输入（可选）更新种子，同时对内部状态进行更新。SM3_RNG 的重播种操作函数如下：
 
-函数定义：SM3_RNG_Reseed(working_state,entropy_input,additional_input)
+函数定义：stem:["SM3_RNG_Reseed"("working_state", "entropy_input", "additional_input")]
 
 输入：
 
-——当前内部状态 working_state：V，C，reseed_counter 和 last_reseed_time 的当前值；
+——当前内部状态 stem:["working_state"]：stem:[V]，stem:[C]，stem:["reseed_counter"] 和 stem:["last_reseed_time"] 的当前值；
 
-——熵输入 entropy_input：由熵输入源获得的比特串；
+——熵输入 stem:["entropy_input"]：由熵输入源获得的比特串；
 
-——额外输入 additional_input：来自应用的比特串，其长度可能为 0。
+——额外输入 stem:["additional_input"]：来自应用的比特串，其长度可能为 0。
 
 输出：
 
-——新的内部状态 new_working_state。
+——新的内部状态 stem:["new_working_state"]。
 
 SM3_RNG_Reseed 流程：
 
@@ -675,23 +675,23 @@ d)  返回 V,C,reseed_counter,last_reseed_time 作为新的内部状态，即 ne
 
 === 输出函数
 
-函数定义：SM3_RNG_Generate(working_state,requested_number_of_bits,additional_input)
+函数定义：stem:["SM3_RNG_Generate"("working_state", "requested_number_of_bits", "additional_input")]
 
 输入：
 
-——当前内部状态 working_state：V，C，reseed_counter 和 last_reseed_time 的当前值；
+——当前内部状态 stem:["working_state"]：stem:[V]，stem:[C]，stem:["reseed_counter"] 和 stem:["last_reseed_time"] 的当前值；
 
-——requested_number_of_bits：返回的随机数的长度，最大为 256 比特；
+——stem:["requested_number_of_bits"]：返回的随机数的长度，最大为 256 比特；
 
-——额外输入 additional_input：来自应用的比特串，其长度可能为 0。
+——额外输入 stem:["additional_input"]：来自应用的比特串，其长度可能为 0。
 
 输出：
 
-——状态 status：Success 或者需要执行种子更新的标识；
+——状态 stem:["status"]：Success 或者需要执行种子更新的标识；
 
-——返回的随机数 returned_bits：每调用 1 次输出函数，返回的随机比特；
+——返回的随机数 stem:["returned_bits"]：每调用 1 次输出函数，返回的随机比特；
 
-——新的内部状态 new_working_state：V，C，reseed_counter，last_reseed_time 的新值。
+——新的内部状态 stem:["new_working_state"]：stem:[V]，stem:[C]，stem:["reseed_counter"]，stem:["last_reseed_time"] 的新值。
 
 SM3_RNG_Generate 流程：
 
@@ -717,21 +717,21 @@ i)  返回（Success,returned_bits,V,C,reseed_counter,last_reseed_time）。
 
 === 熵估计方法设计指导
 
-假设熵源输出元素 s 的取值空间为 A={x₁,⋯,xₖ}，且取值概率分别是 P(s=xᵢ)=pᵢ，其中 i=1,2,⋯,k。
+假设熵源输出元素 stem:[s] 的取值空间为 stem:[A = {x_1, ..., x_k}]，且取值概率分别是 stem:[P(s = x_i) = p_i]，其中 stem:[i = 1, 2, ..., k]。
 
-最常用的熵度量方式是香农熵，其在信息论等领域应用广泛，香农熵的计算方式：Hₛ=−∑ᵢ₌₁ᵏ pᵢ * log₂ pᵢ。但是在密码学领域，最小熵更为常用，最小熵的计算方式：Hₘᵢₙ=−log₂[max₁≤ᵢ≤ₖ(pᵢ)]。
+最常用的熵度量方式是香农熵，其在信息论等领域应用广泛，香农熵的计算方式：stem:[H_s = -sum_(i=1)^k p_i * log_2 p_i]。但是在密码学领域，最小熵更为常用，最小熵的计算方式：stem:[H_"min" = -log_2 [max_(1 <= i <= k)(p_i)\]]。
 
-香农熵指熵源的平均熵值，而最小熵给出熵源的熵值的下界，即熵源具有的随机性的下界。在密码学应用中，在熵源随机性最差的情况下仍需保证安全，因此本文件选择最小熵作为熵估计计算方法。此外，最小熵和攻击者猜测熵源输出的最大正确概率密切相关。假设某熵源输出的序列具有最小熵 H，则攻击者猜对该序列的最大概率是 2⁻ᴴ，如果该攻击者拥有 2ʷ 次猜测机会，那么他猜测正确的最大概率是 2ʷ⁻ᴴ。
+香农熵指熵源的平均熵值，而最小熵给出熵源的熵值的下界，即熵源具有的随机性的下界。在密码学应用中，在熵源随机性最差的情况下仍需保证安全，因此本文件选择最小熵作为熵估计计算方法。此外，最小熵和攻击者猜测熵源输出的最大正确概率密切相关。假设某熵源输出的序列具有最小熵 stem:[H]，则攻击者猜对该序列的最大概率是 stem:[2^(-H)]，如果该攻击者拥有 stem:[2^w] 次猜测机会，那么他猜测正确的最大概率是 stem:[2^(w-H)]。
 
-设计者应根据设计的随机数发生器提供对熵源最大可能输出概率 max pᵢ 的估计 p̂，进而得到最小熵估计 Ĥ=−log₂ p̂。
+设计者应根据设计的随机数发生器提供对熵源最大可能输出概率 stem:[max p_i] 的估计 stem:[hat p]，进而得到最小熵估计 stem:[hat H = -log_2 hat p]。
 
-如果对熵源的分布有较好的了解，且熵源输出服从独立同分布，则可以根据熵源输出的最大频数计算 p̂。例如，熵源是投掷一枚硬币，该熵源有两个输出，分别是正面和反面，可以记作 0 和 1。虽然不知道投掷该硬币得到正面或反面的理论概率 p₀ 和 p₁，但是可以通过多次投掷的实验结果得到 p₀ 和 p₁ 的估计 p̂₀ 和 p̂₁。假设，投掷 n 次得到 h 次正面，则 p̂₀=h/n，对于任意的 ε>0，存在足够大的 n 使得 P(|h/n−p₀|<ε)→1。进而可计算出该熵源的最小熵估计 Ĥ=−log₂ max(p̂₀,p̂₁)。
+如果对熵源的分布有较好的了解，且熵源输出服从独立同分布，则可以根据熵源输出的最大频数计算 stem:[hat p]。例如，熵源是投掷一枚硬币，该熵源有两个输出，分别是正面和反面，可以记作 0 和 1。虽然不知道投掷该硬币得到正面或反面的理论概率 stem:[p_0] 和 stem:[p_1]，但是可以通过多次投掷的实验结果得到 stem:[p_0] 和 stem:[p_1] 的估计 stem:[hat p_0] 和 stem:[hat p_1]。假设，投掷 stem:[n] 次得到 stem:[h] 次正面，则 stem:[hat p_0 = h/n]，对于任意的 stem:[epsilon > 0]，存在足够大的 stem:[n] 使得 stem:[P(|h/n - p_0| < epsilon) -> 1]。进而可计算出该熵源的最小熵估计 stem:[hat H = -log_2 max(hat p_0, hat p_1)]。
 
-如果熵源的概率分布复杂，设计者也可以自行设计基于预测器的熵估计方法。根据已知熵源输出序列预测熵源的下一输出，预测器预测正确的概率即可作为估计 p̂，进而得到最小熵估计。一种基于马尔可夫预测器的熵估计方法参见 C.3，更多熵估计方法参见文献[2][5]。
+如果熵源的概率分布复杂，设计者也可以自行设计基于预测器的熵估计方法。根据已知熵源输出序列预测熵源的下一输出，预测器预测正确的概率即可作为估计 stem:[hat p]，进而得到最小熵估计。一种基于马尔可夫预测器的熵估计方法参见 C.3，更多熵估计方法参见文献[2][5]。
 
 === 熵估计流程
 
-为了确保软件随机数发生器熵源的熵率与其设计者所声称的熵率一致，需要对熵源进行测试验证，图 C.1 给出了熵源测试的一般流程。这里假设设计者声称的熵估计值为 H_submitter。
+为了确保软件随机数发生器熵源的熵率与其设计者所声称的熵率一致，需要对熵源进行测试验证，图 C.1 给出了熵源测试的一般流程。这里假设设计者声称的熵估计值为 stem:[H_"submitter"]。
 
 [FIGURE] 图 C.1 软件随机数发生器熵源测试流程示例
 
@@ -739,19 +739,19 @@ i)  返回（Success,returned_bits,V,C,reseed_counter,last_reseed_time）。
 
 第一步：数据收集。软件随机数发生器的设计者需要提供采集的数据用于熵估计计算，数据收集方法和收集量如下：需要直接从熵源采集至少 100 万个样本；如果无法连续采集 100 万个样本，那么可以拼接几个较小的连续样本集（来自同一熵源），每个样本集至少包含 1 000 个样本，拼接后的数据至少包含 100 万个样本。
 
-第二步：统计熵估计。选择合适的统计熵估计方法，对收集的数据进行熵估计，熵估计结果记为 H_original。此时，熵源的初始熵估计值为 H₁=min(H_original, H_submitter)。
+第二步：统计熵估计。选择合适的统计熵估计方法，对收集的数据进行熵估计，熵估计结果记为 stem:[H_"original"]。此时，熵源的初始熵估计值为 stem:[H_1 = min(H_"original", H_"submitter")]。
 
-第三步：重启测试。重启独立性测试是检查重新启动随机数发生器后产生序列之间的关系，并将结果与初始熵估计值 H₁ 进行比较，以确保随机数发生器在每次重启之后产生的随机数都是随机的，即多次重启后产生的多组数据不应具有相关性。对于不同类型熵源的软件随机数发生器而言，重启操作可能是各不相同的，例如所在设备重新上电、重新启动程序、延迟一段时间后再采样等。因此，软件随机数发生器的设计者需要明确指出所设计的发生器的重启操作。
+第三步：重启测试。重启独立性测试是检查重新启动随机数发生器后产生序列之间的关系，并将结果与初始熵估计值 stem:[H_1] 进行比较，以确保随机数发生器在每次重启之后产生的随机数都是随机的，即多次重启后产生的多组数据不应具有相关性。对于不同类型熵源的软件随机数发生器而言，重启操作可能是各不相同的，例如所在设备重新上电、重新启动程序、延迟一段时间后再采样等。因此，软件随机数发生器的设计者需要明确指出所设计的发生器的重启操作。
 
-本附录给出如下软件随机数发生器重启独立性测试方法供参考。对软件随机数发生器进行 1 000 次重启操作，并将随机数发生器输出的前 1 000 个数据存入矩阵 M[i][j]。i 表示重启序数，j 表示每组数据中的元素位置，i 和 j 均为 1 到 1 000 的整数。重启独立性测试步骤如下：
+本附录给出如下软件随机数发生器重启独立性测试方法供参考。对软件随机数发生器进行 1 000 次重启操作，并将随机数发生器输出的前 1 000 个数据存入矩阵 stem:[M[i\][j\]]。stem:[i] 表示重启序数，stem:[j] 表示每组数据中的元素位置，stem:[i] 和 stem:[j] 均为 1 到 1 000 的整数。重启独立性测试步骤如下：
 
-a) 记 p=2⁻ᴴ¹，α=0.000 005；
+a) 记 stem:[p = 2^(-H_1)]，stem:[alpha = 0.000 005]；
 
-b) 对于矩阵 M 每一行的 1 000 个数据，求出相同元素出现的最大频数记为 X_R；
+b) 对于矩阵 stem:[M] 每一行的 1 000 个数据，求出相同元素出现的最大频数记为 stem:[X_R]；
 
-c) 对于矩阵 M 每一列的 1 000 个数据，求出相同元素出现的最大频数记为 X_C；
+c) 对于矩阵 stem:[M] 每一列的 1 000 个数据，求出相同元素出现的最大频数记为 stem:[X_C]；
 
-d) 记 X_max=max(X_R,X_C)；
+d) 记 stem:[X_"max" = max(X_R, X_C)]；
 
 e) 计算
 
@@ -760,17 +760,17 @@ e) 计算
 c = P(X >= X_max) = sum_(j=X_max)^1000 ((1 000),(j)) p^j (1-p)^(1 000-j)
 ++++
 
-f) 如果 c 小于 α，则重启独立性测试失败，表明熵源测试失败；
+f) 如果 stem:[c] 小于 stem:[alpha]，则重启独立性测试失败，表明熵源测试失败；
 
-g) 如果 c 大于 α，则对矩阵 M 的每一行和每一列数据分别采用上述第二步中选用的统计熵估计方法进行熵估计，熵估计结果分别记为 H_R 和 H_C。理想情况下，我们期望重启测试中所采集数据矩阵 M 的每一行和每一列数据的熵估计值与 H₁ 接近。如果 min(H_R,H_C)<H₁/2，则熵源测试失败；否则，熵源的最终熵估计结果为 min(H_R,H_C,H₁)。
+g) 如果 stem:[c] 大于 stem:[alpha]，则对矩阵 stem:[M] 的每一行和每一列数据分别采用上述第二步中选用的统计熵估计方法进行熵估计，熵估计结果分别记为 stem:[H_R] 和 stem:[H_C]。理想情况下，我们期望重启测试中所采集数据矩阵 stem:[M] 的每一行和每一列数据的熵估计值与 stem:[H_1] 接近。如果 stem:[min(H_R, H_C) < H_1/2]，则熵源测试失败；否则，熵源的最终熵估计结果为 stem:[min(H_R, H_C, H_1)]。
 
 === 基于马尔可夫预测器的熵估计方法示例
 
-假设待测样本数据为 S={s₁,⋯,s_L}，共包含 L 个样本，其中 L=10⁶，每个样本 sᵢ∈A={x₁,⋯,xₖ}。其中，A 为样本空间，k 为样本空间的大小，如对于二元序列，k 为 2，A={0,1}；对于三元序列，k 为 8，A={0,1,⋯,7}。对于 D 阶马尔可夫模型，基于马尔可夫预测器的熵估计计算过程如下。
+假设待测样本数据为 stem:[S = {s_1, ..., s_L}]，共包含 stem:[L] 个样本，其中 stem:[L = 10^6]，每个样本 stem:[s_i in A = {x_1, ..., x_k}]。其中，stem:[A] 为样本空间，stem:[k] 为样本空间的大小，如对于二元序列，stem:[k] 为 2，stem:[A = {0, 1}]；对于三元序列，stem:[k] 为 8，stem:[A = {0, 1, ..., 7}]。对于 stem:[D] 阶马尔可夫模型，基于马尔可夫预测器的熵估计计算过程如下。
 
-a) 初始化参数 D=16，N=L−2，winner=1。分别创建包含 D 个值的列表 subpredict，scoreboard，entries 来记录 D 个子预测器的预测值、预测正确的次数以及已经记录的不同模板的个数，并分别初始化为 Null、0、0。其中，entries 的最大值为 maxEntries=100 000。创建数组 correct 包含 N 个值，初始化为全 0，用来记录马尔可夫预测器 N 次预测的结果。
+a) 初始化参数 stem:[D = 16]，stem:[N = L - 2]，stem:["winner" = 1]。分别创建包含 stem:[D] 个值的列表 stem:["subpredict"]，stem:["scoreboard"]，stem:["entries"] 来记录 stem:[D] 个子预测器的预测值、预测正确的次数以及已经记录的不同模板的个数，并分别初始化为 Null、0、0。其中，stem:["entries"] 的最大值为 stem:["maxEntries" = 100 000]。创建数组 stem:["correct"] 包含 stem:[N] 个值，初始化为全 0，用来记录马尔可夫预测器 stem:[N] 次预测的结果。
 
-b) 将 d 的值从 1 取到 D 分别代表 16 个不同的子预测器。设置 M_d 是一组计数器，M_d[x,y] 记录模板为 x，其后一个输出为 y 的元组(x,y)的出现次数。
+b) 将 stem:[d] 的值从 1 取到 stem:[D] 分别代表 16 个不同的子预测器。设置 stem:[M_d] 是一组计数器，stem:[M_d[x, y\]] 记录模板为 stem:[x]，其后一个输出为 stem:[y] 的元组(stem:[x, y])的出现次数。
 
 ----
 c)  For i=3 to L:
@@ -788,25 +788,25 @@ c)  For i=3 to L:
             ii) If scoreboard_d≥scoreboard_winner，记 winner=d。
 ----
 
-d) 记 C 为 correct 中 1 的个数。
+d) 记 stem:[C] 为 stem:["correct"] 中 1 的个数。
 
-e) 计算整体预测正确率：对于一个预测器估计器来说，首先需要对整体预测正确率进行一个直接的估计，基础整体预测正确率 P_global=C/N，其中 N 是总共的预测次数，C 是预测正确的个数。接着计算基础整体预测正确率的 99% 置信区间的上界，作为修正后的整体预测正确率，记作 P′_global，计算公式如下：
+e) 计算整体预测正确率：对于一个预测器估计器来说，首先需要对整体预测正确率进行一个直接的估计，基础整体预测正确率 stem:[P_"global" = C/N]，其中 stem:[N] 是总共的预测次数，stem:[C] 是预测正确的个数。接着计算基础整体预测正确率的 99% 置信区间的上界，作为修正后的整体预测正确率，记作 stem:[P′_"global"]，计算公式如下：
 
 [stem]
 ++++
 P'_global = {(1 - 0.01^(1/N), "如果" P_global = 0), (min(1, P_global + 2.576 sqrt((P_global (1 - P_global))/(N - 1))), "其他情况"):}
 ++++
 
-f) 计算局部预测正确率：局部预测正确率根据局部出现的最长连续正确预测子序列的长度 r 计算。局部预测正确率 P_local 满足以下方程式：
+f) 计算局部预测正确率：局部预测正确率根据局部出现的最长连续正确预测子序列的长度 stem:[r] 计算。局部预测正确率 stem:[P_"local"] 满足以下方程式：
 
 [stem]
 ++++
 0.99 = (1 - P_local x)/((r + 1 - r x) q) xx 1/x^(N+1)
 ++++
 
-其中，q=1−P_local，N 是预测的次数，x 是方程 1−x+qP^r_local x^{r+1}=0 的正实数解[4]。
+其中，stem:[q = 1 - P_"local"]，stem:[N] 是预测的次数，stem:[x] 是方程 stem:[1 - x + q P_"local"^r x^(r+1) = 0] 的正实数解[4]。
 
-g) 计算最小熵估计 Ĥ=−log₂ max(P′_global, P_local, 1/k)。
+g) 计算最小熵估计 stem:[hat H = -log_2 max(P′_"global", P_"local", 1/k)]。
 
 [appendix,obligation=normative]
 == 连续健康测试方法
@@ -815,22 +815,22 @@ g) 计算最小熵估计 Ĥ=−log₂ max(P′_global, P_local, 1/k)。
 
 本附录给出了两种连续健康测试方法：重复计数测试和自适应比例测试。这两种连续健康测试方法都被设计为需要最少的资源，在熵源输出样本时进行实时计算。如果熵源的连续健康测试中包括这两项健康测试，则不需要其他测试。但是，建议设计者、开发者在开发中包含针对熵源量身定制的其他连续健康测试。
 
-和所有统计测试一样，这两种测试都具有假阳性概率，即正常运行的熵源的输出无法通过测试的概率。在许多应用中，对于 I 类错误概率（即假阳性概率）的合理选择是 α=2⁻²⁰。该值将在本附录其余部分的所有计算中使用。熵源的开发人员应根据熵源及其使用方法的详细信息，确定 I 类错误的合理概率和相应的临界值。
+和所有统计测试一样，这两种测试都具有假阳性概率，即正常运行的熵源的输出无法通过测试的概率。在许多应用中，对于 I 类错误概率（即假阳性概率）的合理选择是 stem:[alpha = 2^(-20)]。该值将在本附录其余部分的所有计算中使用。熵源的开发人员应根据熵源及其使用方法的详细信息，确定 I 类错误的合理概率和相应的临界值。
 
 === 重复计数测试
 
 重复计数测试的目的是快速检测出灾难性故障，这些故障会导致熵源长时间输出相同的值。
 
-给定一个熵源的估计最小熵 H，该熵源连续生成 n 个相同样本的概率¹⁾最大为 2⁻ᴴ⁽ⁿ⁻¹⁾。如果样本重复 C 次或更多次，该测试将给出一个错误指示。临界值 C 可由可接受的假阳性概率 α 和熵估计值 H 按照如下公式计算：
+给定一个熵源的估计最小熵 stem:[H]，该熵源连续生成 stem:[n] 个相同样本的概率¹⁾最大为 stem:[2^(-H(n-1))]。如果样本重复 stem:[C] 次或更多次，该测试将给出一个错误指示。临界值 stem:[C] 可由可接受的假阳性概率 stem:[alpha] 和熵估计值 stem:[H] 按照如下公式计算：
 
 [stem]
 ++++
 C = 1 + ceil((-log_2 alpha)/H)
 ++++
 
-C 是满足不等式 α≥2⁻ᴴ⁽ᶜ⁻¹⁾ 的最小整数，这可以确保从 C 个连续熵源样本获得相同值的序列的概率最大为 α。例如，对于 α=2⁻²⁰，每个样本 H=2.0 比特的熵源的重复计数测试临界值 C 为 1+⌈20/2.0⌉=11。
+stem:[C] 是满足不等式 stem:[alpha >= 2^(-H(c-1))] 的最小整数，这可以确保从 stem:[C] 个连续熵源样本获得相同值的序列的概率最大为 stem:[alpha]。例如，对于 stem:[alpha = 2^(-20)]，每个样本 stem:[H = 2.0] 比特的熵源的重复计数测试临界值 stem:[C] 为 stem:[1 + ⌈20/2.0⌉ = 11]。
 
-假设 next() 为熵源输出的下一个样本，给定连续的熵源采样序列和临界值，重复计数测试执行过程如下：
+假设 stem:["next"()] 为熵源输出的下一个样本，给定连续的熵源采样序列和临界值，重复计数测试执行过程如下：
 
 ----
 a)  A=next()；
@@ -845,19 +845,19 @@ d)  If(X=A)
     B=1；
 ----
 
-1) 该概率由以下方法计算得到，令随机变量取值的概率为 pᵢ，对于 i=1,⋯,k，其中 p₁≥p₂≥⋯≥pₖ，则产生 C 个连续相同样本的概率为 ∑pᵢᶜ，因为 ∑pᵢᶜ≤p₁p₁ᶜ⁻¹+p₂p₁ᶜ⁻¹+⋯+pₖp₁ᶜ⁻¹=(p₁+p₂+⋯+pₖ)p₁ᶜ⁻¹=p₁ᶜ⁻¹=2⁻ᴴ⁽ᶜ⁻¹⁾。
+1) 该概率由以下方法计算得到，令随机变量取值的概率为 stem:[p_i]，对于 stem:[i = 1, ..., k]，其中 stem:[p_1 >= p_2 >= ... >= p_k]，则产生 stem:[C] 个连续相同样本的概率为 stem:[sum p_i^c]，因为 stem:[sum p_i^c <= p_1 p_1^(c-1) + p_2 p_1^(c-1) + ... + p_k p_1^(c-1) = (p_1 + p_2 + ... + p_k) p_1^(c-1) = p_1^(c-1) = 2^(-H(c-1))]。
 
 e) 重复步骤 c)。
 
-该测试的临界值 C 可以适用于任何熵估计值 H，包括非常小和非常大的熵估计值。需要注意的是，重复计数测试作用有限，它只能检测到熵源的灾难性故障。例如，假设样本最小熵估计值为 8 比特的熵源的临界值 C 为 6（即重复 6 次），以确保每生成 10¹² 个样本的假阳性率约为 1 次。如果该熵源某种程度上未能使每个样本有 1/16 的概率与先前样本相同，从而每个样本仅提供 4 比特的最小熵，那么在重复计数测试发现这个问题之前，仍然需要抽取大约 100 万个样本。
+该测试的临界值 stem:[C] 可以适用于任何熵估计值 stem:[H]，包括非常小和非常大的熵估计值。需要注意的是，重复计数测试作用有限，它只能检测到熵源的灾难性故障。例如，假设样本最小熵估计值为 8 比特的熵源的临界值 stem:[C] 为 6（即重复 6 次），以确保每生成 stem:[10^12] 个样本的假阳性率约为 1 次。如果该熵源某种程度上未能使每个样本有 stem:[1/16] 的概率与先前样本相同，从而每个样本仅提供 4 比特的最小熵，那么在重复计数测试发现这个问题之前，仍然需要抽取大约 100 万个样本。
 
 === 自适应比例测试
 
 自适应比例测试的目的是检测由于某些物理故障或环境变化影响熵源而可能发生的大量熵损失。该测试连续测量一系列熵源样本中样本值的局部出现频率，以确定样本是否出现得过于频繁。因此，给定每个样本的评估熵，该测试能够检测出何时一些值比预期更频繁地出现。相比于重复计数测试，该测试可以检测熵源的更多的细微故障，而不像重复计数测试那样检测熵源的整体故障。
 
-该测试从熵源中抽取一个样本，然后统计该抽取样本与熵源接下来输出的 W−1 个样本中值相同出现的次数。如果统计数值达到临界值 C，该测试将给出一个错误指示。窗口大小 W 根据样本空间大小进行设定。如果熵源的输出序列是二元序列（即熵源仅产生两个不同的值），那么 W 为 1 024；如果熵源输出不是二元序列（即，熵源会产生两个以上的不同值），那么 W 为 512。
+该测试从熵源中抽取一个样本，然后统计该抽取样本与熵源接下来输出的 stem:[W - 1] 个样本中值相同出现的次数。如果统计数值达到临界值 stem:[C]，该测试将给出一个错误指示。窗口大小 stem:[W] 根据样本空间大小进行设定。如果熵源的输出序列是二元序列（即熵源仅产生两个不同的值），那么 stem:[W] 为 1 024；如果熵源输出不是二元序列（即，熵源会产生两个以上的不同值），那么 stem:[W] 为 512。
 
-假设 next() 为熵源输出的下一个样本，给定连续的熵源采样序列、临界值 C 和窗口大小 W，自适应比例测试执行过程如下：
+假设 stem:["next"()] 为熵源输出的下一个样本，给定连续的熵源采样序列、临界值 stem:[C] 和窗口大小 stem:[W]，自适应比例测试执行过程如下：
 
 ----
 a)  A=next()；
@@ -870,23 +870,23 @@ c)  For i=1 to W−1
 d)  返回步骤 a)。
 ----
 
-选择临界值 C，使得在 W 的窗口大小中观察到 C 个或更多个相同样本的概率最大为 α。C 满足以下关系式：
+选择临界值 stem:[C]，使得在 stem:[W] 的窗口大小中观察到 stem:[C] 个或更多个相同样本的概率最大为 stem:[alpha]。stem:[C] 满足以下关系式：
 
 [stem]
 ++++
 P_r(B >= C) <= alpha
 ++++
 
-对于二进制的熵源，开发人员可以通过检查 W−B≥C 来扩展测试，这可以确保出现频率太高的二进制值在第一个测试窗口中被捕获。
+对于二进制的熵源，开发人员可以通过检查 stem:[W - B >= C] 来扩展测试，这可以确保出现频率太高的二进制值在第一个测试窗口中被捕获。
 
 对于样本空间较大的熵源（例如，样本空间大于 256），设计者可以使用合理的方法将样本空间减小为一个较小的值。
 
-表 D.1 给出了当 α=2⁻²⁰ 时，给定窗口大小、样本的不同最小熵估计值对应的自适应比例测试的临界值 C。
+表 D.1 给出了当 stem:[alpha = 2^(-20)] 时，给定窗口大小、样本的不同最小熵估计值对应的自适应比例测试的临界值 stem:[C]。
 
 .表 D.1　自适应比例测试的临界值示例
 |===
-| 二进制数据 W=1 024 | 二进制数据 W=1 024 | 非二进制数据 W=512 | 非二进制数据 W=512
-| 熵 | 临界值 C | 熵 | 临界值 C
+| 二进制数据 stem:[W = 1 024] | 二进制数据 stem:[W = 1 024] | 非二进制数据 stem:[W = 512] | 非二进制数据 stem:[W = 512]
+| 熵 | 临界值 stem:[C] | 熵 | 临界值 stem:[C]
 | 0.2 | 941 | 0.5 | 410
 | 0.4 | 840 | 1 | 311
 | 0.6 | 748 | 2 | 177
@@ -901,141 +901,141 @@ P_r(B >= C) <= alpha
 
 本附录给出了基于 SM4 算法的 DRNG 设计实例的伪代码，该发生器的实例为 SM4_RNG，包括内部状态、初始化函数、重播种函数和输出函数等。SM4_RNG 使用的符号及参数含义如下：
 
-||:数据拼接
+stem:[||]:数据拼接
 
-V:比特串 V，为随机数发生器的内部状态变量，在每次调用 DRNG 时更新值
+stem:[V]:比特串 stem:[V]，为随机数发生器的内部状态变量，在每次调用 DRNG 时更新值
 
-Key:内部状态变量
+stem:["Key"]:内部状态变量
 
-keylen:分组密码算法使用的密钥的长度
+stem:["keylen"]:分组密码算法使用的密钥的长度
 
-reseed_counter:重播种计数器值，是一种内部状态计数器变量，表明自初始化或重播种期间获得新的熵输入以来，请求随机数生成的次数
+stem:["reseed_counter"]:重播种计数器值，是一种内部状态计数器变量，表明自初始化或重播种期间获得新的熵输入以来，请求随机数生成的次数
 
-reseed_interval_in_counter:重播种计数器阈值，在软件随机数发生器重播种前，能够产生随机数的最大请求次数
+stem:["reseed_interval_in_counter"]:重播种计数器阈值，在软件随机数发生器重播种前，能够产生随机数的最大请求次数
 
-last_reseed_time:重播种时间值，指 DRNG 上一次重播种时间值，单位为秒
+stem:["last_reseed_time"]:重播种时间值，指 DRNG 上一次重播种时间值，单位为秒
 
-reseed_interval_in_time:重播种时间阈值，距离上一次 DRNG 重播种的最大时间间隔，单位为秒
+stem:["reseed_interval_in_time"]:重播种时间阈值，距离上一次 DRNG 重播种的最大时间间隔，单位为秒
 
-entropy_input:由熵输入源获得的比特串，用于确定种子材料和生成种子
+stem:["entropy_input"]:由熵输入源获得的比特串，用于确定种子材料和生成种子
 
-personalization_string:个性化字符串
+stem:["personalization_string"]:个性化字符串
 
-additional_input:可选的额外输入的比特串
+stem:["additional_input"]:可选的额外输入的比特串
 
-min_entropy_input_length:最小的熵输入长度
+stem:["min_entropy_input_length"]:最小的熵输入长度
 
-max_entropy_input_length:最大的熵输入长度
+stem:["max_entropy_input_length"]:最大的熵输入长度
 
-nonce:随机比特串
+stem:["nonce"]:随机比特串
 
-seedlen:种子的比特长度
+stem:["seedlen"]:种子的比特长度
 
-outlen:输出函数输出的比特长度
+stem:["outlen"]:输出函数输出的比特长度
 
-blocklen:分组密码算法的输出分组的长度
+stem:["blocklen"]:分组密码算法的输出分组的长度
 
-seed_material:种子材料
+stem:["seed_material"]:种子材料
 
-min_entropy:从熵源获得并在种子中提供的最小熵值
+stem:["min_entropy"]:从熵源获得并在种子中提供的最小熵值
 
-working_state:当前内部状态
+stem:["working_state"]:当前内部状态
 
-new_working_state:新的内部状态
+stem:["new_working_state"]:新的内部状态
 
-status:函数的返回状态
+stem:["status"]:函数的返回状态
 
-input_string:SM4 派生函数（SM4_df）操作的比特串，长度为 8 的倍数
+stem:["input_string"]:SM4 派生函数（SM4_df）操作的比特串，长度为 8 的倍数
 
-number_of_bits_to_return:由 SM4 派生函数（SM4_df）返回的比特数
+stem:["number_of_bits_to_return"]:由 SM4 派生函数（SM4_df）返回的比特数
 
-requested_bits:SM4 派生函数（SM4_df）返回的比特串
+stem:["requested_bits"]:SM4 派生函数（SM4_df）返回的比特串
 
-output_block:SM4 算法返回的比特串
+stem:["output_block"]:SM4 算法返回的比特串
 
-requested_number_of_bits:输出函数（SM4_RNG_Generate）返回的随机比特串的长度
+stem:["requested_number_of_bits"]:输出函数（SM4_RNG_Generate）返回的随机比特串的长度
 
-returned_bits:输出函数（SM4_RNG_Generate）返回的随机比特串
+stem:["returned_bits"]:输出函数（SM4_RNG_Generate）返回的随机比特串
 
 表 E.1、表 E.2 分别列出了 SM4_RNG 使用的参数要求和函数说明。
 
 .表 E.1　SM4_RNG 使用的参数要求
 |===
 | 参数名称 | 参数类型 | 要求
-| V | 比特串 | 长度为 blocklen
-| Key | 比特串 | 长度为 keylen
-| outlen | 整型 | 128 比特
-| keylen | 整型 | 128 比特
-| blocklen | 整型 | 128 比特
-| seedlen=outlen+ keylen | 整型 | 256 比特
-| entropy_input | 比特串 | entropy_input 应至少具有 256 比特熵，其长度范围为 [256, 2³⁵)，单位为比特
-| min_entropy_input_length | 整型 | 256 比特
-| max_entropy_input_length | 整型 | 2³⁵ 比特
-| nonce | — | nonce 应至少具有 128 比特熵或者预期重复概率不大于 2⁻¹²⁸，nonce 可以是随机值、时间戳、单调递增的计数器值或者它们的组合，长度范围为 [128, 2³⁴)
-| additional_input | 比特串 | 长度不大于 2³⁵ 比特
-| additional_input_length | 整型 | [seenlen, 2³⁵)，单位为比特
-| personalization_string | 比特串 | 长度不大于 2³⁵ 比特
-| requested_number_of_bits | 整型 | 不大于 128 比特
-| reseed_interval_in_time | 整型 | 安全等级一级：600 s；安全等级二级：60 s
-| reseed_interval_in_counter | 整型 | 安全等级一级：2²⁰；安全等级二级：2¹⁰
-| last_reseed_time | 整型 | 取值为以秒为单位的时间值
-| reseed_counter | 整型 | 初始值为 1，每调用一次输出函数自动加 1，最大值不超过 reseed_interval_in_counter
+| stem:[V] | 比特串 | 长度为 stem:["blocklen"]
+| stem:["Key"] | 比特串 | 长度为 stem:["keylen"]
+| stem:["outlen"] | 整型 | 128 比特
+| stem:["keylen"] | 整型 | 128 比特
+| stem:["blocklen"] | 整型 | 128 比特
+| stem:["seedlen" = "outlen" + "keylen"] | 整型 | 256 比特
+| stem:["entropy_input"] | 比特串 | stem:["entropy_input"] 应至少具有 256 比特熵，其长度范围为 stem:[[256, 2^35)]，单位为比特
+| stem:["min_entropy_input_length"] | 整型 | 256 比特
+| stem:["max_entropy_input_length"] | 整型 | stem:[2^35] 比特
+| stem:["nonce"] | — | nonce 应至少具有 128 比特熵或者预期重复概率不大于 stem:[2^(-128)]，nonce 可以是随机值、时间戳、单调递增的计数器值或者它们的组合，长度范围为 stem:[[128, 2^34)]
+| stem:["additional_input"] | 比特串 | 长度不大于 stem:[2^35] 比特
+| stem:["additional_input_length"] | 整型 | stem:[[seenlen, 2^35)]，单位为比特
+| stem:["personalization_string"] | 比特串 | 长度不大于 stem:[2^35] 比特
+| stem:["requested_number_of_bits"] | 整型 | 不大于 128 比特
+| stem:["reseed_interval_in_time"] | 整型 | 安全等级一级：600 s；安全等级二级：60 s
+| stem:["reseed_interval_in_counter"] | 整型 | 安全等级一级：stem:[2^20]；安全等级二级：stem:[2^10]
+| stem:["last_reseed_time"] | 整型 | 取值为以秒为单位的时间值
+| stem:["reseed_counter"] | 整型 | 初始值为 1，每调用一次输出函数自动加 1，最大值不超过 stem:["reseed_interval_in_counter"]
 |===
 
 .表 E.2　SM4_RNG 使用的函数说明
 |===
 | 函数名称 | 描述
-| leftmost（V,a） | 比特串 V 从左边起的 a 个比特
-| rightmost（V,a） | 比特串 V 从右边起的 a 个比特
-| len（a） | 比特串 a 的长度
-| Get_entropy（min_entropy, min_entropy_input_length, max_entropy_input_length） | 从熵源获取一串比特的函数，要求返回的比特串（entropy_input），至少含有 min_entropy 比特熵，长度大于或等于 min_entropy_input_length 比特，小于或等于 max_entropy_input_length 比特
-| select（V,a,b） | 比特串 V 从比特位置 a 到 b 的子串
-| SM4(K,V) | 使用 SM4 算法 ECB 工作模式加密 V（ECB 工作模式按 GB/T 17964）
-| SM4_RNG_Instantiate（personalization_string,nonce） | 初始化函数：利用个性化字符串、nonce，对内部状态进行设置
+| stem:["leftmost"(V, a)] | 比特串 stem:[V] 从左边起的 stem:[a] 个比特
+| stem:["rightmost"(V, a)] | 比特串 stem:[V] 从右边起的 stem:[a] 个比特
+| stem:["len"(a)] | 比特串 stem:[a] 的长度
+| stem:["Get_entropy"("min_entropy", "min_entropy_input_length", "max_entropy_input_length")] | 从熵源获取一串比特的函数，要求返回的比特串（stem:["entropy_input"]），至少含有 stem:["min_entropy"] 比特熵，长度大于或等于 stem:["min_entropy_input_length"] 比特，小于或等于 stem:["max_entropy_input_length"] 比特
+| stem:["select"(V, a, b)] | 比特串 stem:[V] 从比特位置 stem:[a] 到 stem:[b] 的子串
+| stem:["SM4"(K, V)] | 使用 SM4 算法 ECB 工作模式加密 stem:[V]（ECB 工作模式按 GB/T 17964）
+| stem:["SM4_RNG_Instantiate"("personalization_string", "nonce")] | 初始化函数：利用个性化字符串、nonce，对内部状态进行设置
 |===
 
 .表 E.2　SM4_RNG 使用的函数说明（续）
 |===
 | 函数名称 | 描述
-| SM4_RNG_Update (seed_material,Key,V) | 内部状态更新函数
-| SM4_df(input_string,number_of_bits_to_return) | SM4 派生函数，对输入字符串进行密码运算，返回长度为 number_of_bits_to_return 的比特串
-| CBC_MAC(Key,data_to_MAC) | 一种基于 SM4 算法的 CBC 工作模式计算消息鉴别码的方法，按 GB/T 15852.1
-| SM4_RNG_Reseed（working_state, additional_input） | 重播种函数：在提供新的熵输入的情况下更新内部状态
-| SM4_RNG_Generate（working_state, requested_number_of_bits, additional_input） | 输出函数：用当前的内部状态和可能的额外输入返回随机数，并对内部状态进行更新
-| Get_current_time_in_second() | 获取当前的时间值，单位为秒
+| stem:["SM4_RNG_Update"("seed_material", "Key", "V")] | 内部状态更新函数
+| stem:["SM4_df"("input_string", "number_of_bits_to_return")] | SM4 派生函数，对输入字符串进行密码运算，返回长度为 stem:["number_of_bits_to_return"] 的比特串
+| stem:["CBC_MAC"("Key", "data_to_MAC")] | 一种基于 SM4 算法的 CBC 工作模式计算消息鉴别码的方法，按 GB/T 15852.1
+| stem:["SM4_RNG_Reseed"("working_state", "additional_input")] | 重播种函数：在提供新的熵输入的情况下更新内部状态
+| stem:["SM4_RNG_Generate"("working_state", "requested_number_of_bits", "additional_input")] | 输出函数：用当前的内部状态和可能的额外输入返回随机数，并对内部状态进行更新
+| stem:["Get_current_time_in_second"()] | 获取当前的时间值，单位为秒
 |===
 
 === 内部状态
 
-内部状态组成为 working_state{V,Key,reseed_counter,last_reseed_time,reseed_interval_in_counter,reseed_interval_in_time}，定义如下：
+内部状态组成为 stem:["working_state"{V, "Key", "reseed_counter", "last_reseed_time", "reseed_interval_in_counter", "reseed_interval_in_time"}]，定义如下：
 
-——比特串 V，长度为 blocklen，每次一组长度为 blocklen 随机数生成时会进行更新；
+——比特串 stem:[V]，长度为 stem:["blocklen"]，每次一组长度为 stem:["blocklen"] 随机数生成时会进行更新；
 
-——比特串 Key，长度为 keylen，当生成预定组数的输出时，会进行更新；
+——比特串 stem:["Key"]，长度为 stem:["keylen"]，当生成预定组数的输出时，会进行更新；
 
-——reseed_counter，在初始化或重播种之后，请求随机数的次数，每次执行随机数生成操作时会自动加 1；
+——stem:["reseed_counter"]，在初始化或重播种之后，请求随机数的次数，每次执行随机数生成操作时会自动加 1；
 
-——last_reseed_time，上次 DRNG 重播种的时间值，单位为秒。
+——stem:["last_reseed_time"]，上次 DRNG 重播种的时间值，单位为秒。
 
-——reseed_interval_in_counter，重播种计数器阈值，该值为常量值；
+——stem:["reseed_interval_in_counter"]，重播种计数器阈值，该值为常量值；
 
-——reseed_interval_in_time，重播种时间阈值，单位为秒，该值为常量值。
+——stem:["reseed_interval_in_time"]，重播种时间阈值，单位为秒，该值为常量值。
 
 === 初始化函数
 
 SM4_RNG 的初始化函数如下。
 
-函数定义：SM4_RNG_Instantiate(personalization_string,nonce)
+函数定义：stem:["SM4_RNG_Instantiate"("personalization_string", "nonce")]
 
 输入：
 
-——personalization_string（可选）；
+——stem:["personalization_string"]（可选）；
 
-——nonce。
+——stem:["nonce"]。
 
 输出：
 
-——初始内部状态，即 V，Key，reseed_counter，last_reseed_time 的初始值。
+——初始内部状态，即 stem:[V]，stem:["Key"]，stem:["reseed_counter"]，stem:["last_reseed_time"] 的初始值。
 
 SM4_RNG Instantiate 流程：
 
@@ -1060,23 +1060,23 @@ k)  Return(V,Key,reseed_counter,last_reseed_time)。
 
 === 更新函数
 
-更新函数 SM4_RNG_Update 使用 seed_material 更新 SM4_RNG 的内部状态。
+更新函数 SM4_RNG_Update 使用 stem:["seed_material"] 更新 SM4_RNG 的内部状态。
 
-函数定义：SM4_RNG_Update(seed_material,Key,V)
+函数定义：stem:["SM4_RNG_Update"("seed_material", "Key", "V")]
 
 输入：
 
-——seed_material：在初始化，重播种和输出函数中产生的比特串，长度为 seedlen；
+——stem:["seed_material"]：在初始化，重播种和输出函数中产生的比特串，长度为 stem:["seedlen"]；
 
-——Key：当前 Key 的值；
+——stem:["Key"]：当前 stem:["Key"] 的值；
 
-——V：当前 V 的值。
+——stem:[V]：当前 stem:[V] 的值。
 
 输出：
 
-——Key：Key 的更新值；
+——stem:["Key"]：stem:["Key"] 的更新值；
 
-——V：V 的更新值。
+——stem:[V]：stem:[V] 的更新值。
 
 SM4_RNG_Update 流程：
 
@@ -1095,17 +1095,17 @@ g)  Return(Key,V)。
 
 === SM4 派生函数
 
-函数定义：SM4_df(input_string,number_of_bits_to_return)
+函数定义：stem:["SM4_df"("input_string", "number_of_bits_to_return")]
 
 输入：
 
-——input_string：函数操作的比特串，长度为 8 的倍数；
+——stem:["input_string"]：函数操作的比特串，长度为 8 的倍数；
 
-——number_of_bits_to_return：由 SM4_df 返回的比特数。
+——stem:["number_of_bits_to_return"]：由 SM4_df 返回的比特数。
 
 输出：
 
-——requested_bits：执行 SM4_df 的结果。
+——stem:["requested_bits"]：执行 SM4_df 的结果。
 
 SM4_df 流程：
 
@@ -1143,17 +1143,17 @@ n)  Return(Success,requested_bits)。
 
 CBC_MAC 函数是一种计算消息鉴别码的方法，使用 SM4 算法的 CBC 模式。
 
-函数定义：CBC_MAC(Key,data_to_MAC)
+函数定义：stem:["CBC_MAC"("Key", "data_to_MAC")]
 
 输入：
 
-——Key：SM4 的加密密钥；
+——stem:["Key"]：SM4 的加密密钥；
 
-——data_to_MAC：要操作的数据（数据长度应是 outlen 的整数倍）。
+——stem:["data_to_MAC"]：要操作的数据（数据长度应是 stem:["outlen"] 的整数倍）。
 
 输出：
 
-——output_block：CBC_MAC 函数返回的结果。
+——stem:["output_block"]：CBC_MAC 函数返回的结果。
 
 CBC_MAC 流程：
 
@@ -1171,15 +1171,15 @@ f)  Return(output_block)。
 
 === 重播种函数
 
-函数定义：SM4_RNG_Reseed(working_state,additional_input)
+函数定义：stem:["SM4_RNG_Reseed"("working_state", "additional_input")]
 
 输入：
 
-——working_state：当前内部状态，即 V，Key，reseed_counter 和 last_reseed_time 的当前值；
+——stem:["working_state"]：当前内部状态，即 stem:[V]，stem:["Key"]，stem:["reseed_counter"] 和 stem:["last_reseed_time"] 的当前值；
 
-——additional_input：额外输入（可选）。
+——stem:["additional_input"]：额外输入（可选）。
 
-——new_working_state：新的内部状态，即 V，Key，reseed_counter 和 last_reseed_time 的更新值。
+——stem:["new_working_state"]：新的内部状态，即 stem:[V]，stem:["Key"]，stem:["reseed_counter"] 和 stem:["last_reseed_time"] 的更新值。
 
 SM4_RNG_Reseed 流程：
 
@@ -1199,21 +1199,21 @@ g)  Return(V,Key,reseed_counter,last_reseed_time)。
 
 === 输出函数
 
-函数定义：SM4_RNG_Generate(working_state,requested_number_of_bits,additional_input)
+函数定义：stem:["SM4_RNG_Generate"("working_state", "requested_number_of_bits", "additional_input")]
 
 输入：
 
-——working_state：当前内部状态，即 V，Key，reseed_counter 和 last_reseed_time 的当前值；
+——stem:["working_state"]：当前内部状态，即 stem:[V]，stem:["Key"]，stem:["reseed_counter"] 和 stem:["last_reseed_time"] 的当前值；
 
-——requested_number_of_bits：返回的随机数的长度，最大为 128 比特；
+——stem:["requested_number_of_bits"]：返回的随机数的长度，最大为 128 比特；
 
-——additional_input：额外输入（可选）。
+——stem:["additional_input"]：额外输入（可选）。
 
 输出：
 
-——new_working_state：新的内部状态，即 V，Key，reseed_counter 和 last_reseed_time 的新值；
+——stem:["new_working_state"]：新的内部状态，即 stem:[V]，stem:["Key"]，stem:["reseed_counter"] 和 stem:["last_reseed_time"] 的新值；
 
-——returned_bits：每调用 1 次输出函数，返回的随机数。
+——stem:["returned_bits"]：每调用 1 次输出函数，返回的随机数。
 
 SM4_RNG_Generate 流程：
 
