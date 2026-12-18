@@ -1,0 +1,1369 @@
+= GM/T 0049—2016 Cryptography test specification for EPP
+:docnumber: 0049
+:edition: 1
+:copyright-year: 2016
+:language: en
+:script: Latn
+:title-main-zh: 密码键盘密码检测规范
+:title-main-en: Cryptography test specification for EPP
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+Foreword ······ I
+
+1 Scope ······ 1
+
+2 Normative references ······ 1
+
+3 Terms and definitions ······ 1
+
+4 Abbreviated terms ······ 3
+
+5 Security levels of the encrypting PIN pad ······ 3
+
+6 Test contents and test methods ······ 3
+
+6.1 Security management function test ······ 3
+
+6.2 Cryptographic algorithm test ······ 6
+
+6.3 Key primality test (optional) ······ 8
+
+6.4 Random number quality test ······ 8
+
+6.5 Environmental failure protection test ······ 8
+
+6.6 Cryptographic algorithm stability test ······ 9
+
+6.7 Algorithm performance test ······ 11
+
+6.8 Device security test ······ 13
+
+6.9 Security requirement test ······ 13
+
+6.10 Technical documentation requirements for submission ······ 18
+
+7 Pass/fail determination conditions ······ 19
+
+Annex A (informative) PIN block padding format ······ 20
+
+Annex B (informative) CBC-MAC calculation method ······ 21
+
+Annex C (informative) Monte Carlo test method ······ 22
+
+== Foreword
+
+This standard was drafted in accordance with the rules given in GB/T 1.1—2009.
+
+Attention is drawn to the possibility that some of the contents of this document may involve patents. The issuing authority of this document shall not be held responsible for identifying such patents.
+
+This standard is proposed by the Cryptographic Industry Standardization Technical Committee and is under its jurisdiction.
+
+Drafting organizations of this standard: Shenzhen Zhengtong Electronics Co., Ltd., Commercial Cryptography Testing Center of the State Cryptography Administration, Great Wall Information Industry Co., Ltd., Shanghai Aisino Aerospace Chip Electronic Technology Co., Ltd., Shenzhen Kaimingyang Technology Co., Ltd.
+
+Principal drafters of this standard: Qin Yunchuan, Huang Hong, Yu Siyang, Zhang Weijun, Zhang Wen, Zhu Wenchu, Li Dawei, Deng Kaiyong, Luo Peng, Lin Chun, Zeng Lizhi, Zhang Heng, Chen Jinling, Liu Hongming, Lu Xueming.
+
+== Scope
+
+This standard specifies the security level classification, test contents and test methods, and pass/fail determination rules for encrypting PIN pad products.
+
+This standard applies to the cryptographic testing, inspection and grading of encrypting PIN pad products.
+
+== Normative references
+
+The following documents are indispensable for the application of this document. For dated references, only the edition cited applies. For undated references, the latest edition (including all amendments) applies.
+
+GB/T 21078.1—2007 Banking — Personal identification number management and security — Part 1: Basic principles and requirements for online PIN handling in ATM and POS systems
+
+GB/T 32915—2016 Information security technology — Randomness testing methods for binary sequences
+
+GB/T 32918.3—2016 Information security technology — Public key cryptographic algorithm SM2 based on elliptic curves — Part 3: Key exchange protocol
+
+GM/Z 0001 Cryptographic terminology
+
+GM/T 0008—2012 Cryptographic test criterion for security chips
+
+GM/T 0028—2014 Security requirements for cryptographic modules
+
+GM/T 0039 Security test requirements for cryptographic modules
+
+ISO/IEC 18032:2005 Information technology — Security techniques — Prime number generation
+
+== Terms and definitions
+
+The terms and definitions given in GB/T 21078.1—2007, GM/T 0028—2014 and GM/Z 0001, and the following, apply to this document.
+
+=== **encrypting PIN Pad; EPP**
+
+A standalone cryptographic module used to protect the security of PIN input and to encrypt the PIN. It includes external encrypting PIN pads for devices such as POS hosts and encrypting PIN keypads for unattended (self-service) terminals.
+
+=== **external authentication**
+
+Identity authentication of the encrypting PIN pad. The authentication method may be one-way authentication based on a random number or public key authentication based on a random number. The one-way authentication method based on a random number uses a symmetric algorithm, while the public key authentication based on a random number uses an asymmetric algorithm.
+
+=== **power-on self-test**
+
+A functional correctness test automatically performed by the encrypting PIN pad when the keyboard is powered on.
+
+=== **software/firmware integrity test**
+
+A test of the integrity of the software and firmware of the encrypting PIN pad.
+
+=== **conditional self-test**
+
+A functional correctness test performed by the encrypting PIN pad before its operation when a specified test condition occurs.
+
+NOTE: Modified from GM/T 0028—2014, definition 3.12.
+
+=== **PIN block test**
+
+A test of the correctness of the PIN block generated by the encrypting PIN pad.
+
+=== **symmetric cryptographic algorithm encryption and decryption test**
+
+A functional correctness test of the encryption and decryption performed by the symmetric cryptographic algorithm in the encrypting PIN pad.
+
+=== **MAC test**
+
+A functional correctness test of the MAC algorithm in the encrypting PIN pad.
+
+=== **asymmetric cryptographic algorithm test**
+
+A test of the functional correctness of the encryption, decryption, signing and signature verification of the asymmetric cryptographic algorithm in the encrypting PIN pad.
+
+=== **hash algorithm compression test**
+
+A test of the functional correctness of the hash algorithm in the encrypting PIN pad.
+
+=== **key management test**
+
+A test of the functional correctness of key diversification, key primality and key agreement in the encrypting PIN pad.
+
+=== **random quality test**
+
+A test of whether the quality of the random numbers generated by the encrypting PIN pad is acceptable.
+
+=== **environmental failure protection test**
+
+A test of the requirements and characteristics of the encrypting PIN pad in terms of environmental failure.
+
+NOTE: Modified from GM/T 0028—2014, definition 3.26.
+
+=== **cryptographic algorithm stability test**
+
+A test of the functional stability of the symmetric cryptographic algorithm, asymmetric cryptographic algorithm and cryptographic hash algorithm in the encrypting PIN pad.
+
+=== **Monte Carlo test**
+
+A method that repeatedly tests a cryptographic algorithm using the principle of repeated random sampling.
+
+=== **algorithm performance test**
+
+A test of the performance of the symmetric cryptographic algorithm, asymmetric cryptographic algorithm and hash algorithm in the encrypting PIN pad.
+
+=== **security function test**
+
+An evaluation mechanism used to evaluate the level of the encrypting PIN pad in terms of physical security.
+
+=== **key security test**
+
+A test that evaluates the security level of the encrypting PIN pad in terms of key storage, key input and output, and key zeroization.
+
+=== **fault induction**
+
+A technique in which brief voltage, radiation, laser or clock offset techniques are applied to cause changes in the operational behavior of hardware.
+
+=== **operational environment**
+
+The collection of all software, hardware and firmware required for the secure operation of the encrypting PIN pad.
+
+NOTE: Modified from GM/T 0028—2014, definition 3.60.
+
+=== **software/firmware security**
+
+A test of the evaluation of the security level of the software/firmware of the encrypting PIN pad.
+
+=== **security state**
+
+The security status of the encrypting PIN pad in terms of software/firmware, hardware and identity information.
+
+=== **authentication**
+
+An evaluation mechanism for evaluating the security level of the encrypting PIN pad in terms of identity authentication.
+
+== Abbreviated terms
+
+The following abbreviations apply to this document.
+
+CBC  Cipher Block Chaining
+
+EFP  Environmental Failure Protection
+
+EFT  Environmental Failure Testing
+
+MAC  Message Authentication Code
+
+== Security levels of the encrypting PIN pad
+
+The security level of the encrypting PIN pad represents the level of its security capability.
+
+This standard specifies four progressively increasing security levels for encrypting PIN pads, of which security level 1 is the lowest and security level 4 is the highest.
+
+Encrypting PIN pads of security levels 1 to 4 shall all pass the basic test items (6.1 to 6.8, 6.10) and the corresponding items of the security requirements (6.9).
+
+== Test contents and test methods
+
+=== Security management function test
+
+==== External authentication test
+
+===== 6.1.1.1 Correct case test
+
+The test steps are as follows:
+
+a) Import the correct authentication key into the encrypting PIN pad;
+
+b) Perform authentication testing with the correct authentication key; the encrypting PIN pad returns a response indicating successful authentication;
+
+c) Perform a key-related operation before authentication; the encrypting PIN pad returns a response indicating that the security state is not satisfied;
+
+d) If the encrypting PIN pad responds normally in all the above steps, the correct case test passes.
+
+===== 6.1.1.2 Abnormal case test
+
+The test steps are as follows:
+
+a) Import the correct authentication key into the encrypting PIN pad;
+
+b) Perform authentication testing with an incorrect authentication key; the encrypting PIN pad returns a response indicating authentication failure and indicates the number of remaining authentication attempts. When the number of remaining authentication attempts reaches zero, external authentication is locked (the lock is automatically released after all keys in the encrypting PIN pad are deleted, or automatically released after 24 h);
+
+c) If external authentication is locked and the encrypting PIN pad enters an error state, the abnormal case test passes.
+
+If both the correct case test and the abnormal case test pass, the external authentication test passes.
+
+==== Self-test
+
+===== 6.1.2.1 Power-on self-test
+
+====== 6.1.2.1.1 Software/firmware integrity test
+
+The test contents are as follows:
+
+a) If a MAC is used for the software/firmware integrity test, the test steps are as follows:
+
+1) The tester confirms that the submitting organization has submitted the test documentation for the MAC calculation and verification process;
+
+2) The tester confirms that the submitting organization has submitted the source code for the software/firmware integrity self-test;
+
+3) Through review of the source code and documentation, the tester confirms whether the software/firmware integrity test implemented by the source code is consistent with the documentation description;
+
+4) If they are consistent, the software/firmware integrity test passes.
+
+b) If an approved digital signature is used for the software/firmware integrity test, the test steps are as follows:
+
+1) The tester shall confirm that the submitting organization has submitted the test documentation for the digital signature calculation and verification process;
+
+2) The tester shall confirm that the submitting organization has submitted the source code for the firmware integrity self-test;
+
+3) Through review of the source code and documentation, the tester confirms whether the software/firmware integrity test implemented by the source code is consistent with the documentation description;
+
+4) If they are consistent, the software/firmware integrity test passes.
+
+If the encrypting PIN pad passes the test using either of the above two methods, the software/firmware integrity test passes.
+
+====== 6.1.2.1.2 Random number self-test
+
+The test steps are as follows:
+
+a) The tester confirms that the submitting organization has submitted the self-test documentation for the random number self-test and the source code for the random number self-test;
+
+b) Through review of the documentation and source code, the tester confirms whether the random number self-test implemented by the source code is consistent with the documentation description;
+
+c) If they are consistent and the random number test method is the method specified in GB/T 32915—2016, the random number self-test passes.
+
+====== 6.1.2.1.3 Critical function self-test
+
+The test steps are as follows:
+
+a) The tester shall confirm that the submitting organization has submitted the description documentation for all critical functions and the self-test documentation for testing critical functions (including the cryptographic algorithm engine and the security state);
+
+b) The tester shall confirm that the submitting organization has submitted the source code for the critical function self-test;
+
+c) Through review of the documentation and source code, the tester confirms whether the critical function self-test implemented by the source code is consistent with the documentation description;
+
+d) If they are consistent, the critical function self-test passes.
+
+===== 6.1.2.2 Conditional self-test
+
+====== 6.1.2.2.1 Symmetric cryptographic algorithm self-test
+
+The test steps are as follows:
+
+a) The tester confirms that the submitting organization has submitted the self-test documentation for the symmetric cryptographic algorithm (including symmetric algorithm encryption and decryption) self-test and the source code for the symmetric cryptographic algorithm self-test;
+
+b) Through review of the documentation and source code, the tester confirms whether the symmetric algorithm self-test implemented by the source code is consistent with the documentation description;
+
+c) If they are consistent, the symmetric algorithm self-test passes.
+
+====== 6.1.2.2.2 Asymmetric cryptographic algorithm self-test (optional)
+
+The asymmetric cryptographic algorithm self-test is an optional test item depending on whether the product supports this type of algorithm. The test steps are as follows:
+
+a) The tester confirms that the submitting organization has submitted the self-test documentation for the asymmetric algorithm (including asymmetric encryption/decryption and asymmetric signature/signature verification) self-test and the source code for the asymmetric cryptographic algorithm self-test;
+
+b) Through review of the documentation and source code, the tester confirms whether the asymmetric algorithm self-test implemented by the source code is consistent with the documentation description;
+
+c) If they are consistent, the asymmetric algorithm self-test passes.
+
+====== 6.1.2.2.3 Hash algorithm self-test (optional)
+
+The hash algorithm self-test is an optional test item depending on whether the product supports this type of algorithm. The test steps are as follows:
+
+a) The tester confirms that the submitting organization has submitted the self-test documentation for the hash algorithm self-test and the source code for the hash algorithm self-test;
+
+b) Through review of the documentation and source code, the tester confirms whether the hash algorithm self-test implemented by the source code is consistent with the documentation description;
+
+c) If they are consistent, the hash algorithm self-test passes.
+
+===== 6.1.3 PIN block test
+
+====== 6.1.3.1 PIN block padding format
+
+The encrypting PIN pad submitted for testing shall support the PIN block padding format described in Annex A. If the encrypting PIN pad also supports other PIN block padding formats, the submitting organization shall provide documentation describing the PIN block padding formats.
+
+====== 6.1.3.2 Correct case test
+
+The test steps are as follows:
+
+a) Import the predetermined PIN block encryption key into the encrypting PIN pad;
+
+b) Enter the predetermined PIN from the encrypting PIN pad;
+
+c) Set the predetermined primary account number;
+
+d) Obtain the ciphertext PIN block and compare the ciphertext PIN block returned by the encrypting PIN pad with the expected ciphertext PIN block;
+
+e) If the comparison result matches, the correct case test passes.
+
+====== 6.1.3.3 Abnormal case test
+
+The test steps are as follows:
+
+a) Import an incorrect PIN block encryption key from the test platform into the encrypting PIN pad;
+
+b) Enter the correct PIN from the encrypting PIN pad;
+
+c) Set the correct primary account number on the test platform (the host computer software capable of testing the encrypting PIN pad according to this standard);
+
+d) Obtain the ciphertext PIN block from the encrypting PIN pad and compare the ciphertext PIN block returned by the encrypting PIN pad with the expected ciphertext PIN block;
+
+e) If the comparison result matches, the abnormal case test fails; if the comparison result does not match, continue with the following tests;
+
+f) Import the correct PIN block encryption key from the test platform into the encrypting PIN pad;
+
+g) Enter an incorrect PIN from the encrypting PIN pad;
+
+h) Repeat steps c) to d);
+
+i) If the comparison result matches, the abnormal case test fails; if the comparison result does not match, continue with the following tests;
+
+j) Import the correct PIN block encryption key from the test platform into the encrypting PIN pad;
+
+k) Enter the correct PIN from the encrypting PIN pad;
+
+l) Set an incorrect primary account number;
+
+m) Repeat step d);
+
+n) If the comparison result does not match, the abnormal case test passes.
+
+If the correct case test and the abnormal case test pass, the PIN block test passes.
+
+=== Cryptographic algorithm test
+
+==== Symmetric cryptographic algorithm encryption and decryption test
+
+===== 6.2.1.1 Encryption test
+
+The test steps are as follows:
+
+a) The testing organization provides test data such as plaintext, keys and test parameters, and tests the data lengths and operation modes supported by the cryptographic algorithm (padding is performed by appending "0");
+
+b) Perform encryption on the test data with the specified key; the encrypting PIN pad returns the operation result;
+
+c) Compare the operation result returned by the encrypting PIN pad with the result of the testing organization;
+
+d) If the results match, the encryption test passes.
+
+===== 6.2.1.2 Decryption test
+
+The test steps are as follows:
+
+a) The testing organization provides test data such as ciphertext, keys and test parameters, and tests the data lengths and operation modes supported by the cryptographic algorithm (padding is performed by appending "0");
+
+b) Perform decryption on the test data with the specified key; the encrypting PIN pad returns the operation result;
+
+c) Compare the operation result returned by the encrypting PIN pad with the result of the testing organization;
+
+d) If the results match, the decryption test passes. If both the encryption test and the decryption test pass, the symmetric cryptographic algorithm encryption and decryption test passes.
+
+==== MAC algorithm test
+
+===== 6.2.2.1 MAC calculation method
+
+The encrypting PIN pad submitted for testing is required to support at least the CBC-MAC algorithm; the CBC-MAC calculation method is given in Annex B.
+
+If the encrypting PIN pad also supports other MAC algorithms, the submitting organization shall provide documentation describing the specific MAC algorithm calculation.
+
+===== 6.2.2.2 MAC algorithm test
+
+The test steps are as follows:
+
+a) The testing organization sends the test data to the encrypting PIN pad;
+
+b) The encrypting PIN pad uses the MAC parameters provided by the testing organization to perform the cryptographic operation on the received data;
+
+c) Compare the MAC generated by the encrypting PIN pad with the MAC of the testing organization;
+
+d) If they match, the MAC algorithm test passes.
+
+==== Asymmetric cryptographic algorithm function test (optional)
+
+===== 6.2.3.1 General
+
+The asymmetric cryptographic algorithm function test is an optional test item depending on whether the product supports this type of algorithm.
+
+===== 6.2.3.2 Asymmetric key pair generation test
+
+The test steps are as follows:
+
+a) Use the encrypting PIN pad to generate 10 key pairs, and then send the 10 key pairs to the testing organization;
+
+b) The testing organization determines the correctness of the 10 key pairs;
+
+c) If all 10 key pairs provided by the encrypting PIN pad are correct, the asymmetric key pair generation test passes.
+
+===== 6.2.3.3 Asymmetric cryptographic algorithm encryption and decryption test
+
+====== 6.2.3.3.1 Encryption test
+
+The test steps are as follows:
+
+a) Use the public key provided by the testing organization to encrypt the test plaintext; the encrypting PIN pad returns the operation result;
+
+b) The testing organization determines whether the operation result returned by the encrypting PIN pad is correct;
+
+c) If the result is correct, the encryption test passes.
+
+====== 6.2.3.3.2 Decryption test
+
+The test steps are as follows:
+
+a) Use the private key provided by the testing organization to decrypt the encrypted result; the encrypting PIN pad returns the operation result;
+
+b) The testing organization determines whether the result returned by the encrypting PIN pad is correct;
+
+c) If the result is correct, the decryption test passes. If both the encryption test and the decryption test pass, the asymmetric cryptographic algorithm encryption and decryption test passes.
+
+===== 6.2.3.4 Asymmetric cryptographic algorithm signature and signature verification test
+
+====== 6.2.3.4.1 Signature test
+
+The test steps are as follows:
+
+a) The testing organization provides test data (signer information, message to be signed and key pair) to the encrypting PIN pad;
+
+b) The encrypting PIN pad uses the asymmetric cryptographic algorithm to sign the test data and returns the operation result;
+
+c) The testing organization determines whether the signed result is correct by means of signature verification;
+
+d) If the result is correct, the signature test passes.
+
+====== 6.2.3.4.2 Signature verification test
+
+The test contents are as follows:
+
+a) Correct case test; the test steps are as follows:
+
+1) Input the correct signature result and the test data (signer information, message to be signed and key pair) into the encrypting PIN pad;
+
+2) The encrypting PIN pad uses the asymmetric cryptographic algorithm to verify the signature of the received data;
+
+3) Compare the verification result with the expected result;
+
+4) If they are consistent, the correct case test passes.
+
+b) Abnormal case test; the test steps are as follows:
+
+1) Input the incorrect signature result and the test data (signer information, message to be signed and key pair) into the encrypting PIN pad;
+
+2) The encrypting PIN pad uses the asymmetric cryptographic algorithm to verify the signature of the received data;
+
+3) If the verification result returns a message error and signature verification fails, the abnormal case test passes.
+
+If both the correct case test and the abnormal case test pass, the signature verification test passes.
+
+===== 6.2.3.5 Key agreement test
+
+The test steps are as follows:
+
+a) The test platform and the encrypting PIN pad perform key agreement using the method specified in GB/T 32918.3—2016;
+
+b) The encrypting PIN pad encrypts a set of known data and sends the resulting ciphertext to the test platform;
+
+c) The test platform decrypts the received ciphertext using the secret key and displays the decrypted plaintext; the testing organization determines whether the decrypted plaintext is correct;
+
+d) If the plaintext result is determined to be correct, the test passes.
+
+==== Hash algorithm data compression test (optional)
+
+The data compression test of the hash algorithm is an optional test item depending on whether the product supports this type of algorithm. The test steps are as follows:
+
+a) The testing organization provides test data to the encrypting PIN pad;
+
+b) The encrypting PIN pad uses the hash algorithm to perform the operation on the test data and returns the operation result;
+
+c) Compare the result returned by the encrypting PIN pad with the result of the testing organization;
+
+d) If the results match, the hash algorithm data compression test passes.
+
+=== Key primality test (optional)
+
+The key primality test verifies whether the cryptographic parameters of an asymmetric cryptographic algorithm are prime numbers; it is required only when the product contains an algorithm with a primality requirement on keys.
+
+The key primality test method shall be carried out in accordance with the method specified in ISO/IEC 18032:2005.
+
+=== Random number quality test
+
+The test steps are as follows:
+
+a) Use the encrypting PIN pad to generate random numbers until 128 MB has been collected;
+
+b) Test the random numbers using the method specified in GB/T 32915—2016 and determine whether they pass the test.
+
+=== Environmental failure protection test
+
+==== General requirements for environmental failure protection
+
+The general requirements for environmental failure protection are as follows:
+
+a) For security level 1 and security level 2 encrypting PIN pads, environmental failure protection (EFP) features or environmental failure testing (EFT) are not required;
+
+b) Security level 3 encrypting PIN pads shall have EFP features or shall have undergone EFT; security level 4 encrypting PIN pads shall have EFP features;
+
+c) If the temperature or voltage exceeds the normal operating range of the encrypting PIN pad, the protection circuit shall shut down the pad to prevent continued operation or immediately zeroize all sensitive information.
+
+==== Environmental failure testing process
+
+Testing shall be carried out in accordance with 7.7.4.3 of GM/T 0028—2014.
+
+=== Cryptographic algorithm stability test
+
+==== Symmetric cryptographic algorithm stability test
+
+===== 6.6.1.1 Known result test
+
+The test steps are as follows:
+
+a) With the key and initial vector fixed, the testing organization provides the specified N (N≥100) pairs of plaintext and ciphertext test data;
+
+b) Input the test data (plaintext/ciphertext, key, and the initial vector IV required by the mode);
+
+c) Output the encryption result/decryption result;
+
+d) Compare the encryption result/decryption result with the reference data of the testing organization;
+
+e) Repeat the encryption/decryption operation N times; if the N encryption results/decryption results all match the reference data provided by the testing organization, the known result test passes;
+
+f) Then test a key of another length or the next operation mode, and repeat steps a) to e);
+
+g) If all key lengths and modes pass the test, the known result test passes.
+
+===== 6.6.1.2 Multi-data-block test
+
+The test steps are as follows:
+
+a) The testing organization provides N (N≥100) groups of plaintext/ciphertext data blocks and the initial vectors required by certain operation modes;
+
+b) Input the test data (plaintext/ciphertext, key, and the initial vector IV required by the mode);
+
+c) Output the encryption result/decryption result;
+
+d) Compare the encryption result/decryption result with the reference data of the testing organization;
+
+e) Repeat the encryption/decryption operation N times; if the N encryption results/decryption results all match the reference data provided by the testing organization, the test passes;
+
+f) Then test a key of another length or the next operation mode, and repeat the test steps a) to e);
+
+g) If the results for all key lengths and operation modes are the same as the reference data of the testing organization, the multi-data-block test passes.
+
+===== 6.6.1.3 Monte Carlo test
+
+The test principle is given in Annex C. The test steps are as follows:
+
+a) With the key and initial vector fixed, the testing organization provides one group of plaintext/ciphertext data blocks;
+
+b) Input the test data (plaintext/ciphertext, key, and the initial vector IV required by the mode);
+
+c) Output the encryption result/decryption result;
+
+d) Use the encryption result/decryption result of each round as the plaintext/ciphertext input for the next round, and repeat the encryption/decryption operation N (N≥100) times;
+
+e) If the encryption result/decryption result after N operations matches the reference data provided by the testing organization, the test passes;
+
+f) Then test a key of another length or the next operation mode, and repeat the test steps a) to e) until all key lengths and modes pass the test;
+
+g) If the results for all key lengths and operation modes are the same as the reference data of the testing organization, the Monte Carlo test passes.
+
+==== Asymmetric cryptographic algorithm stability test (optional)
+
+===== 6.6.2.1 General
+
+The asymmetric cryptographic algorithm stability test is an optional test item depending on whether the product of the submitting organization supports this type of algorithm.
+
+===== 6.6.2.2 Key generation test
+
+The test steps are as follows:
+
+a) Input the parameters given by the testing organization;
+
+b) Output the public key and private key;
+
+c) The test platform determines the correctness of each key pair;
+
+d) If N (N≥100) groups of operations are completed and all results are correct, the key generation test passes.
+
+===== 6.6.2.3 Asymmetric cryptographic algorithm public key encryption test
+
+The test steps are as follows:
+
+a) The testing organization generates N (N≥100) groups of test plaintext;
+
+b) Input the test plaintext provided by the testing organization and the public key;
+
+c) Output the ciphertext after encryption with the public key;
+
+d) The testing organization performs reverse testing on the result;
+
+e) If N groups of operations are completed and the results are all consistent, the asymmetric cryptographic algorithm public key encryption test passes.
+
+===== 6.6.2.4 Asymmetric cryptographic algorithm private key decryption test
+
+The test steps are as follows:
+
+a) Input the N (N≥100) groups of ciphertext produced by the public key encryption in the previous section, and the private key corresponding to the public key;
+
+b) Output the plaintext decrypted with the private key;
+
+c) Compare the plaintext with the reference values of the testing organization;
+
+d) If N groups of operations are completed and the results are all consistent, the asymmetric cryptographic algorithm private key decryption test passes.
+
+===== 6.6.2.5 Asymmetric cryptographic algorithm signature test
+
+The test steps are as follows:
+
+a) The testing organization provides N (N≥100) groups of random data to be signed;
+
+b) Input the data to be signed, signer information and key pair; the encrypting PIN pad signs the input data;
+
+c) The testing organization determines whether the signed result is correct by signature verification;
+
+d) If N groups of operations are completed and the results are all correct, the asymmetric cryptographic algorithm signature test passes.
+
+===== 6.6.2.6 Asymmetric cryptographic algorithm signature verification test
+
+====== 6.6.2.6.1 Correct case
+
+The test steps are as follows:
+
+a) The testing organization provides N (N≥100) groups of correct test data (e.g., correct signature results, signer information, messages to be signed and key pairs);
+
+b) Input the test data; the encrypting PIN pad verifies the signature of the input data;
+
+c) If the encrypting PIN pad returns N groups of correct signature verification results, the correct case test passes.
+
+====== 6.6.2.6.2 Abnormal case
+
+The test steps are as follows:
+
+a) The testing organization provides N (N≥100) groups of abnormal test data (e.g., abnormal signature results, signer information, messages to be signed and key pairs);
+
+b) Input the test data; the encrypting PIN pad uses the input data to verify the signature;
+
+c) If the encrypting PIN pad returns N groups of erroneous signature verification results, the abnormal case test passes.
+
+===== 6.6.3 Hash algorithm stability test (optional)
+
+The hash algorithm stability test is an optional test item depending on whether the product of the submitting organization supports this type of algorithm. The test steps are as follows:
+
+a) The testing organization provides N (N≥100) groups of test data;
+
+b) Input the test data;
+
+c) Output the hash value;
+
+d) Compare the output hash value with the data of the testing organization;
+
+e) If the hash values of N operations all match the data of the testing organization, the hash algorithm stability test passes.
+
+=== Algorithm performance test
+
+==== Symmetric cryptographic algorithm encryption and decryption performance test
+
+The test steps are as follows:
+
+a) The testing organization determines the total number of bytes of the test data (total number of bytes ≥20 480) and a set of symmetric algorithm keys;
+
+b) Divide the total number of bytes into equal groups (the group length may be 64 bytes, 128 bytes, or a length recommended by the submitting organization), where the number of bytes in each group is L and the total number of groups is N;
+
+c) The tester operates the encrypting PIN pad to sequentially encrypt each group of data using the key, and records the total time T taken to complete the operation;
+
+d) Calculate the operation rate S using formula (1), with S₁ = S;
+
+[formula]
+S = 8LN / T    ·······························（1）
+
+Where:
+
+S — operation rate per second, in bits per second (bit/s);
+
+L — number of bytes of the test data;
+
+N — number of test runs;
+
+T — total time spent on the test, in seconds (s).
+
+e) Repeat steps a) to d) twice to obtain S₂ and S₃;
+
+f) Average S₁, S₂ and S₃ to obtain S′;
+
+g) The decryption performance test steps are the same as steps a) to f), with the decryption operation performed in step c);
+
+h) If S′ meets the parameters declared by the manufacturer in the Product Specification, the symmetric cryptographic algorithm encryption and decryption performance test passes.
+
+==== MAC calculation performance test
+
+The test steps are as follows:
+
+a) The testing organization determines the total number of bytes of the test data (total number of bytes ≥20 480), a set of initialization vectors and a set of symmetric algorithm keys;
+
+b) Divide the total number of bytes into equal groups (the group length may be 64 bytes, 128 bytes, or a length recommended by the submitting organization), where the number of bytes in each group is L and the total number of groups is N;
+
+c) The tester operates the encrypting PIN pad to sequentially perform MAC calculation on each group of data using the key, and records the total time T taken to complete the operation;
+
+d) Calculate the operation rate S using formula (1), with S₁ = S;
+
+e) Repeat steps a) to d) twice to obtain S₂ and S₃;
+
+f) Average S₁, S₂ and S₃ to obtain S′;
+
+g) If S′ meets the parameters declared by the manufacturer in the Product Specification, the symmetric cryptographic algorithm MAC calculation performance test passes.
+
+==== Asymmetric cryptographic algorithm performance test (optional)
+
+===== 6.7.3.1 General
+
+The asymmetric cryptographic algorithm performance test is an optional test item depending on whether the product of the submitting organization supports this type of algorithm.
+
+===== 6.7.3.2 Asymmetric cryptographic algorithm encryption and decryption performance test
+
+The test steps are as follows:
+
+a) The testing organization determines the total number of bytes of the test data (total number of bytes ≥20 480) and a set of asymmetric algorithm key pairs;
+
+b) Divide the total number of bytes into equal groups (the group length may be 64 bytes, 128 bytes, or a length recommended by the submitting organization), where the number of bytes in each group is L and the total number of groups is N;
+
+c) The tester operates the encrypting PIN pad to sequentially encrypt each group of data using the public key, and records the total time T taken to complete the operation;
+
+d) Calculate the operation rate S₁ using formula (1);
+
+e) Repeat steps a) to d) twice to obtain S₂ and S₃;
+
+f) Average S₁, S₂ and S₃ to obtain S′, and compare S′ with the parameters declared by the manufacturer in the Product Specification;
+
+g) If S′ meets the manufacturer's declaration, the asymmetric cryptographic algorithm encryption performance test passes;
+
+h) For the decryption algorithm performance test, repeat steps a) to b);
+
+i) The tester operates the encrypting PIN pad to sequentially decrypt each group of data using the private key, and records the total time T taken to complete the operation;
+
+j) Calculate the operation rate S₄ using formula (1);
+
+k) Repeat steps d) to f);
+
+l) Average S₄, S₅ and S₆ to obtain S″, and compare S″ with the parameters declared by the manufacturer in the Product Specification;
+
+m) If S″ meets the parameters declared by the manufacturer in the Product Specification, the asymmetric cryptographic algorithm decryption performance test passes.
+
+===== 6.7.3.3 Asymmetric cryptographic algorithm signature and signature verification performance test
+
+The test steps are as follows:
+
+a) The testing organization provides a set of test data, such as an algorithm key pair, signer ID and N (N≥1 000) groups of data to be signed;
+
+b) The encrypting PIN pad performs N signing operations using the provided data, and the total time T to complete is recorded;
+
+c) Calculate the number of signatures per second n₁ using N/T;
+
+d) Repeat steps a) to c) twice to obtain n₂ and n₃;
+
+e) Average n₁, n₂ and n₃ to obtain n′, and compare n′ with the parameters declared by the manufacturer in the Product Specification;
+
+f) If n′ matches the parameters declared by the manufacturer, the asymmetric cryptographic algorithm signature performance test passes;
+
+g) For the signature verification performance test, repeat steps a) to b);
+
+h) Calculate the number of signature verifications per second n₄ using N/T;
+
+i) Repeat steps g) to h) twice to obtain n₅ and n₆;
+
+j) Average n₄, n₅ and n₆ to obtain n″, and compare n″ with the parameters declared by the manufacturer in the Product Specification;
+
+k) If n″ meets the parameters declared by the manufacturer in the Product Specification, the asymmetric cryptographic algorithm signature verification performance test passes.
+
+===== 6.7.3.4 Asymmetric key generation performance test
+
+The test steps are as follows:
+
+a) The encrypting PIN pad generates N (N≥1 000) key pairs, and the testing organization records the total time T to complete;
+
+b) Calculate the number of key pair generations per second n₁ using N/T;
+
+c) Repeat steps a) to b) twice to obtain n₂ and n₃;
+
+d) Average n₁, n₂ and n₃ to obtain n′, and compare n′ with the parameters declared by the manufacturer in the Product Specification;
+
+e) If n′ meets the parameters declared by the manufacturer in the Product Specification, the asymmetric key generation performance test passes.
+
+===== 6.7.3.5 Asymmetric cryptographic algorithm key agreement performance test
+
+The test steps are as follows:
+
+a) The encrypting PIN pad and the test platform perform key agreement N (N≥1 000) times, and the testing organization records the total time T to complete;
+
+b) Calculate the number of key agreements per second n₁ using N/T;
+
+c) Repeat steps a) to b) twice to obtain n₂ and n₃;
+
+d) Average n₁, n₂ and n₃ to obtain n′, and compare n′ with the parameters declared by the manufacturer in the Product Specification;
+
+e) If n′ meets the parameters declared by the manufacturer in the Product Specification, the asymmetric key agreement performance test passes.
+
+==== Hash algorithm performance test (optional)
+
+The hash algorithm performance test is an optional test item depending on whether the product of the submitting organization supports this type of algorithm. The test steps are as follows:
+
+a) The testing organization determines the total number of bytes of the test data, total number of bytes ≥20 480;
+
+b) Divide the total number of bytes into equal groups (the group length may be 64 bytes, 128 bytes, or a length recommended by the submitting organization), where the number of bytes in each group is L and the total number of groups is N;
+
+c) The encrypting PIN pad performs N hash operations, and the testing organization records the total time T taken to complete the operation;
+
+d) Calculate the rate S₁ for each data length using formula (1);
+
+e) Repeat steps a) to d) twice to obtain S₂ and S₃;
+
+f) Average S₁, S₂ and S₃ to obtain S′, and compare S′ with the parameters declared by the manufacturer in the Product Specification;
+
+g) If S′ meets the parameters declared by the manufacturer in the Product Specification, the hash algorithm performance test passes.
+
+=== Device security test
+
+The security testing of the encrypting PIN pad shall be carried out in accordance with the requirements of GM/T 0039.
+
+=== Security requirement test
+
+==== Security function test
+
+===== 6.9.1.1 Security level 1
+
+The test steps are as follows:
+
+a) Check whether the components of the encrypting PIN pad are production-grade components and whether the components use standard passivation techniques. If yes, continue with the following tests; otherwise, the test fails.
+
+b) Check whether the encrypting PIN pad can be zeroized by the operator according to the prescribed procedure, or automatically zeroized by the encrypting PIN pad, when the operation and maintenance function is running. If yes, continue with the following tests; otherwise, the test fails.
+
+c) Check whether the enclosure of the encrypting PIN pad is a production-grade enclosure made of metal or hard plastic. If yes, the test passes.
+
+===== 6.9.1.2 Security level 2
+
+In addition to passing the security level 1 test, a security level 2 encrypting PIN pad shall also pass the following tests:
+
+a) Check whether the cover, enclosure or seals of the encrypting PIN pad provide explicit evidence of tampering. If yes, continue with the following tests; otherwise, the test fails.
+
+b) Check whether the enclosure of the encrypting PIN pad prevents information collection on the internal operation of critical areas of the encrypting PIN pad within the visible spectrum. If yes, continue with the following tests; otherwise, the test fails.
+
+c) Check whether the encrypting PIN pad has ventilation holes or openings; if none exists, continue with the following tests. If ventilation holes or openings exist, check whether such holes or openings have a special construction that ensures that the internal structure of the encrypting PIN pad cannot be directly observed and information cannot be collected from components. If yes, continue with the following tests; otherwise, the test fails.
+
+d) Check whether the encrypting PIN pad becomes inoperative after the enclosure is removed. If yes, continue with the following tests; otherwise, the test fails.
+
+e) Check whether the encrypting PIN pad contains tamper-response and zeroization circuitry that zeroizes all sensitive information once tampering is detected. If yes, the test passes.
+
+===== 6.9.1.3 Security level 3
+
+In addition to passing the security level 2 test, a security level 3 encrypting PIN pad shall also pass the following tests:
+
+a) Check whether the encrypting PIN pad has EFP features or has undergone EFT. If yes, continue with the following tests; otherwise, the test fails.
+
+b) Check whether the enclosure maintains its strength or hardness characteristics when the temperature exceeds the expected temperature range for operation, storage and distribution. If yes, continue with the following tests; otherwise, the test fails.
+
+c) Check whether the encrypting PIN pad has a cover or access interface; if none exists, continue with the following tests. If one exists, check whether the encrypting PIN pad immediately zeroizes sensitive information when the enclosure is disassembled or the access interface is maintained. If yes, continue with the following tests; otherwise, the test fails.
+
+d) Check whether the encrypting PIN pad has ventilation holes or openings; if none exists, continue with the following tests. If they exist, check whether the ventilation holes or openings have a special construction that ensures that the interior of the pad cannot be physically probed. If yes, continue with the following tests; otherwise, the test fails.
+
+e) Check whether the encrypting PIN pad has seals; if none exists, the test is complete. If seals exist, check whether the seals of the encrypting PIN pad are unique and identifiable. If yes, the test passes.
+
+===== 6.9.1.4 Security level 4
+
+In addition to passing the security level 3 test, a security level 4 encrypting PIN pad shall also pass the following tests:
+
+a) Check whether the encrypting PIN pad has a removal-resistant hard opaque coating or the capability of immediate zeroization upon tampering. If yes, continue with the following tests; otherwise, the test fails.
+
+b) Check whether the encrypting PIN pad has EFP features. If yes, continue with the following tests; otherwise, the test fails.
+
+c) Check whether the encrypting PIN pad can prevent fault injection attacks. If yes, continue with the following tests; otherwise, the test fails.
+
+d) Check whether the encrypting PIN pad is enclosed in an enclosure with one or more tamper detection mechanisms and can respond to access to sensitive information. If yes, the test passes.
+
+==== Key security test
+
+===== 6.9.2.1 Key storage
+
+====== 6.9.2.1.1 Security level 1
+
+No requirement; no testing is required. An encrypting PIN pad is deemed to meet security level 1 by default.
+
+====== 6.9.2.1.2 Security level 2
+
+A security level 2 encrypting PIN pad shall pass the following tests:
+
+a) Check whether the stored keys carry a check value. If yes, continue with the following tests; otherwise, the test fails.
+
+b) Check whether the keys are stored in a controllable and dedicated area and whether unauthorized access is possible. If yes, the test passes.
+
+====== 6.9.2.1.3 Security level 3
+
+In addition to passing the security level 2 test, a security level 3 encrypting PIN pad shall also undergo the following test: whether working keys are stored in encrypted form using a symmetric cryptographic algorithm. If yes, the test passes.
+
+====== 6.9.2.1.4 Security level 4
+
+Same as security level 3.
+
+===== 6.9.2.2 Key input and output
+
+====== 6.9.2.2.1 Security level 1
+
+The test steps are as follows:
+
+a) Check whether the keys of the encrypting PIN pad can be input manually or imported in other ways. If yes, continue with the following tests; otherwise, the test fails.
+
+b) Check whether the keys of the encrypting PIN pad can be exported. If yes, the test fails; otherwise, the test passes.
+
+====== 6.9.2.2.2 Security level 2
+
+The test steps are as follows:
+
+a) Check whether the keys of the encrypting PIN pad can be imported in the form of key components or ciphertext and are transmitted through a trusted channel. If yes, the test passes; otherwise, the test fails.
+
+b) Check whether the keys of the encrypting PIN pad can be exported. If yes, the test fails; otherwise, the test passes.
+
+====== 6.9.2.2.3 Security level 3
+
+The test steps are as follows:
+
+a) If the encrypting PIN pad supports manual input, check whether manually entered keys are generated using a knowledge-splitting process; if yes, proceed to step b); otherwise, the test fails. If the encrypting PIN pad supports remote update, check whether keys are imported by means of digital-signature-based remote loading; if yes, proceed to step b); otherwise, the test fails. If the encrypting PIN pad supports ciphertext import, check whether the encryption key is pre-stored in the encrypting PIN pad by one of the above two methods; if yes, proceed to step b); otherwise, the test fails.
+
+b) Check whether all keys of the encrypting PIN pad other than the public key can be exported. If yes, the test fails; otherwise, the test passes.
+
+====== 6.9.2.2.4 Security level 4
+
+The test steps are as follows:
+
+a) If the encrypting PIN pad supports manual input, check whether manually entered keys are generated using a knowledge-splitting process, and whether the input of each component is permitted only after identity authentication; if yes, proceed to step b); otherwise, the test fails. If the encrypting PIN pad supports remote update, check whether keys are imported by means of security-certificate-based remote loading; if yes, proceed to step b); otherwise, the test fails. If the encrypting PIN pad supports ciphertext import, the encryption key shall be pre-stored in the encrypting PIN pad by one of the above two methods; if yes, proceed to step b); otherwise, the test fails.
+
+b) Check whether all keys of the encrypting PIN pad other than the public key can be exported. If yes, the test fails; otherwise, the test passes.
+
+===== 6.9.2.3 Key zeroization
+
+====== 6.9.2.3.1 Security level 1
+
+No requirement; no testing is required. An encrypting PIN pad is deemed to meet security level 1 by default.
+
+====== 6.9.2.3.2 Security level 2
+
+A security level 2 encrypting PIN pad shall pass the following tests:
+
+a) Check whether the unprotected keys and the temporary keys that have been used are zeroized in the encrypting PIN pad, and whether a completion status indication is output. If yes, continue with the following tests; otherwise, the test fails.
+
+b) Perform an illegal operation on the encrypting PIN pad and check whether the keys are zeroized. If yes, the test passes.
+
+====== 6.9.2.3.3 Security level 3
+
+In addition to passing the security level 2 test, a security level 3 encrypting PIN pad shall also pass the following tests:
+
+a) Check whether the zeroization operation of the encrypting PIN pad can be interrupted. If yes, the test fails; otherwise, continue with the following tests.
+
+b) Check whether data that has been zeroized can be recovered during the zeroization operation of the encrypting PIN pad. If yes, the test fails; otherwise, the test passes.
+
+====== 6.9.2.3.4 Security level 4
+
+Same as security level 3.
+
+===== 6.9.3 Security state test
+
+====== 6.9.3.1 Software/firmware security
+
+====== 6.9.3.1.1 Security level 1
+
+No requirement; no testing is required. An encrypting PIN pad is deemed to meet security level 1 by default.
+
+====== 6.9.3.1.2 Security level 2
+
+A security level 2 encrypting PIN pad shall pass the following tests:
+
+a) By examining the Product Specification of the pad, confirm whether the firmware of the encrypting PIN pad can be exported. If it cannot be exported, continue with the following tests; otherwise, the test fails.
+
+b) Check whether the software/firmware of the encrypting PIN pad contains only executable form code. If yes, continue with the following tests; otherwise, the test fails.
+
+c) Check whether the operator of the encrypting PIN pad can initiate or execute debugging techniques through an interface. If not, the test passes; otherwise, the test fails.
+
+====== 6.9.3.1.3 Security level 3
+
+In addition to passing the security level 2 test, a security level 3 encrypting PIN pad shall also pass the following tests:
+
+a) Examine the Product Specification provided by the manufacturer to confirm whether the firmware is stored in encrypted form. If yes, continue with the following tests; otherwise, the test fails.
+
+b) Check whether the encrypting PIN pad uses MAC checking or signature verification when updating its software/firmware. If yes, the test passes.
+
+====== 6.9.3.1.4 Security level 4
+
+In addition to passing the security level 3 test, a security level 4 encrypting PIN pad shall also be tested for whether it uses signature verification when updating its software/firmware. If yes, the test passes.
+
+====== 6.9.3.2 Authentication (optional)
+
+====== 6.9.3.2.1 General
+
+The encrypting PIN pad may need an authentication mechanism to authenticate the operator accessing the pad; this is an optional test item depending on whether the product of the submitting organization supports this type of function.
+
+====== 6.9.3.2.2 Security level 1
+
+No requirement; no testing is required. An encrypting PIN pad is deemed to meet security level 1 by default.
+
+====== 6.9.3.2.3 Security level 2
+
+A security level 2 encrypting PIN pad shall be tested for whether it uses role-based authentication to control access to the pad. If yes, the test passes.
+
+====== 6.9.3.2.4 Security level 3
+
+In addition to passing the security level 2 test, a security level 3 encrypting PIN pad shall also be tested for whether it uses identity-based authentication to control access to the pad. If yes, the test passes.
+
+====== 6.9.3.2.5 Security level 4
+
+In addition to passing the security level 3 test, a security level 4 encrypting PIN pad shall also be tested for whether it uses identity-based multi-factor authentication to control access to the pad. If yes, the test passes.
+
+===== 6.9.4 Cryptographic algorithm test
+
+====== 6.9.4.1 Random number generation
+
+====== 6.9.4.1.1 Security level 1
+
+Test in accordance with 5.1.1 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.1.2 Security level 2
+
+Same as security level 1.
+
+====== 6.9.4.1.3 Security level 3
+
+Test in accordance with 5.1.2 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.1.4 Security level 4
+
+Test in accordance with 5.1.3 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.2 Symmetric cryptographic algorithm
+
+====== 6.9.4.2.1 Security level 1
+
+Test in accordance with 5.2.1 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.2.2 Security level 2
+
+Same as security level 1.
+
+====== 6.9.4.2.3 Security level 3
+
+Test in accordance with 5.2.2 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.2.4 Security level 4
+
+Test in accordance with 5.2.3 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.3 Asymmetric cryptographic algorithm (optional)
+
+====== 6.9.4.3.1 General
+
+The security requirements for asymmetric cryptographic algorithms are an optional test item depending on whether the product of the submitting organization supports this type of algorithm.
+
+====== 6.9.4.3.2 Security level 1
+
+Test in accordance with 5.3.1 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.3.3 Security level 2
+
+Same as security level 1.
+
+====== 6.9.4.3.4 Security level 3
+
+Test in accordance with 5.3.2 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.3.5 Security level 4
+
+Test in accordance with 5.3.3 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.4 Hash cryptographic algorithm (optional)
+
+====== 6.9.4.4.1 General
+
+The security requirements for hash cryptographic algorithms are an optional test item depending on whether the product of the submitting organization supports this type of algorithm.
+
+====== 6.9.4.4.2 Security level 1
+
+Test in accordance with 5.4.1 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.4.3 Security level 2
+
+Same as security level 1.
+
+====== 6.9.4.4.4 Security level 3
+
+Test in accordance with 5.4.2 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+====== 6.9.4.4.5 Security level 4
+
+Test in accordance with 5.4.3 of GM/T 0008—2012. If the requirements are met, the test passes.
+
+=== Technical documentation requirements for submission
+
+Relevant documentation shall be submitted in accordance with the testing requirements as the basis for testing. The documentation shall include, but not be limited to, the following:
+
+a) Product Specification of the encrypting PIN pad;
+
+b) Interface description of the encrypting PIN pad;
+
+c) Product function interfaces and example interface code (if the submitting organization does not provide "product function interfaces and example interface code", the product communication protocol, test tools and test methods shall be provided);
+
+d) Description of the system architecture;
+
+e) Description of the cryptographic subsystem architecture and functional flow;
+
+f) Hardware description related to the cryptographic implementation and use;
+
+g) List of cryptographic algorithms used in the product submitted for testing;
+
+h) Cryptographic self-test or self-assessment report;
+
+i) Product technical manual and user manual;
+
+j) Life cycle assurance description;
+
+k) Overall product design description;
+
+l) Product security design report;
+
+m) Description of mitigations against other attacks;
+
+n) Source code and description;
+
+o) Clear color photographs of the product (overall photographs and photographs of the front and rear panels, with the manufacturer's nameplate, device model and serial number clearly shown in the photographs), and color photographs of the hardware parts related to the cryptographic implementation and use (with the names, models and other markings of chips or components clearly identifiable).
+
+== Pass/fail determination conditions
+
+After all test items have been completed for the product, the pass/fail determination shall be made. Only when all basic test items (see Table 1 for the basic test items) pass will the security level determination testing be entered.
+
+If the product passes all items required for the corresponding security level (see Table 2), the product is determined to have reached that security level.
+
+Table 1 Basic test items
+
+|===
+|No. |Category |Test item |Clause of this standard |Individual requirement |Overall conclusion
+
+|1
+|Basic test items
+|Security management function test
+|6.1
+|Pass
+|—
+
+|2
+|Basic test items
+|Cryptographic algorithm test
+|6.2
+|Pass
+|—
+
+|3
+|Basic test items
+|Key primality test
+|6.3
+|Pass
+|—
+
+|4
+|Basic test items
+|Random number quality test
+|6.4
+|Pass
+|—
+
+|5
+|Basic test items
+|Environmental failure protection test
+|6.5
+|Pass
+|—
+
+|6
+|Basic test items
+|Cryptographic algorithm stability test
+|6.6
+|Pass
+|—
+
+|7
+|Basic test items
+|Algorithm performance test
+|6.7
+|Pass
+|—
+
+|8
+|Basic test items
+|Device security test
+|6.8
+|Pass
+|—
+
+|9
+|Basic test items
+|Technical documentation review
+|6.10
+|Pass
+|—
+|===
+
+Table 2 Test results of security level requirements and security level determination
+
+|===
+|No. |Category |Test item |Clause of this standard |Individual determination result |Overall conclusion
+
+|1
+|Security requirement test items
+|Security function test
+|6.9.1
+|Pass level N
+|The lowest individual determination level is the final security level of the product (if some optional items in the basic tests of 6.1 to 6.9 of this standard are not tested, then even if the individual determination result of the security requirement test of the product is higher than level 2, the final security level of the product is still determined as security level 2)
+
+|1
+|Security requirement test items
+|Key security test
+|6.9.2
+|Pass level N
+|
+
+|1
+|Security requirement test items
+|Security state test
+|6.9.3
+|Pass level N
+|
+
+|1
+|Security requirement test items
+|Cryptographic algorithm test
+|6.9.4
+|Pass level N
+|
+|===
+
+== Annex A (informative) PIN block padding format
+
+=== A.1 PIN block padding format
+
+PIN block padding refers to ISO 9564 format 0. The PIN block format is formed by applying an exclusive-OR to the plaintext PIN field and the primary account number field, and is extended from the original 64-bit length to 128 bits; the encryption algorithm is changed to a symmetric algorithm approved by the competent state cryptography administration department. Its format is shown below.
+
+=== A.2 Plaintext PIN field
+
+First 8 bytes (bits 1 to 64):
+
+|===
+|C |N |P |P |P |P |P/F |P/F |P/F |P/F |P/F |P/F |P/F |P/F |F |F
+|===
+
+Last 8 bytes (bits 65 to 128):
+
+|===
+|F |F |F |F |F |F |F |F |F |F |F |F |F |F |F |F
+|===
+
+NOTE 1: C — 4-bit control code, %B0000.
+
+NOTE 2: N — PIN length (4-bit).
+
+NOTE 3: P — 4-bit binary PIN digit.
+
+NOTE 4: P/F — 4-bit binary PIN digit/fill nibble.
+
+NOTE 5: F — 4-bit %B1111 (fill nibble).
+
+=== A.3 Primary account number field
+
+First 8 bytes (bits 1 to 64):
+
+|===
+|0 |0 |0 |0 |0 |0 |0 |0 |0 |0 |0 |0 |0 |0 |0 |0
+|===
+
+Last 8 bytes (bits 65 to 128):
+
+|===
+|0 |0 |0 |0 |A1 |A2 |A3 |A4 |A5 |A6 |A7 |A8 |A9 |A10 |A11 |A12
+|===
+
+NOTE 1: 0 — 4-bit fill nibble, %B0000.
+
+NOTE 2: A1 to A12 — the rightmost 12 digits of the primary account number (excluding the rightmost check digit); if the primary account number has fewer than 12 digits, pad with 0s on the left (the primary account number is all 0s by default).
+
+== Annex B (informative) CBC-MAC calculation method
+
+Divide the data to be processed into 128-bit blocks, and append the minimum number of 0s to the last block so that its length equals 128 bits. Encrypt the data in CBC mode (the encryption algorithm is a symmetric algorithm approved by the competent state cryptography administration department), and take the first 4 bytes or first 8 bytes of the last block as the MAC result.
+
+== Annex C (informative) Monte Carlo test method
+
+The principle of the Monte Carlo test is to perform encryption/decryption operations on N (N≥100) groups of pseudo-random numbers; the input test data, key and the vector IV required by the mode are a pseudo-random number at each operation.
+
+In operation modes that do not require a vector IV, the plaintext/ciphertext input for each operation is the result of the previous encryption/decryption, and the key input for each operation is the exclusive-OR of the previous key and the encryption/decryption result.
+
+When the key is 128 bits, key[i+1] = key[i] xor result[i].
+
+When the key is 192 bits, key[i+1] = key[i] xor {result[i-1][63:0], result[i]}.
+
+When the key is 256 bits, key[i+1] = key[i] xor {result[i-1], result[i]}.

@@ -1,0 +1,536 @@
+= GM/T 0047—2024 Cryptography test specification for secure electronic seal signature
+:docnumber: 0047
+:edition: 1
+:copyright-year: 2024
+:language: en
+:script: Latn
+:title-main-zh: 安全电子签章密码检测规范
+:title-main-en: Cryptography test specification for secure electronic seal signature
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+Foreword …… III
+1 Scope …… 1
+2 Normative references …… 1
+3 Terms and definitions …… 1
+4 Test content …… 2
+4.1 Test objects …… 2
+4.2 Digital signature algorithm test …… 2
+4.3 Electronic seal data test …… 2
+4.4 Electronic seal verification test …… 2
+4.5 Electronic seal signing data test …… 3
+4.6 Electronic seal signing verification test …… 3
+5 Test methods …… 4
+5.1 Digital signature algorithm test …… 4
+5.2 Electronic seal data test …… 4
+5.3 Electronic seal verification test …… 4
+5.4 Electronic seal signing data test …… 6
+5.5 Electronic seal signing verification test …… 6
+6 Requirements for technical documentation submitted for testing …… 9
+7 Judgement rules …… 9
+
+== Foreword
+
+This document is drafted in accordance with GB/T 1.1—2020, Directives for standardization—Part 1: Rules for the structure and drafting of standardizing documents.
+
+This document replaces GM/T 0047—2016, Cryptography test specification for secure electronic seal signature. Compared with GM/T 0047—2016, in addition to structural adjustments and editorial changes, the main technical changes are as follows:
+
+a) changed the “test objects”, refining the general “cryptographic algorithm application” into the specific “digital signature algorithm”, etc. (see 4.1; 5.1 of the 2016 edition);
+
+b) added the test method for an electronic seal when the electronic seal maker certificate has expired (see 5.3.5);
+
+c) added the test content and test method for the validity of the electronic seal making time (see 4.4.6 and 5.3.6);
+
+d) added the test content and test method for the electronic seal timestamp (see 4.4.4 and 4.6.4);
+
+e) added the test content and test method for the electronic seal signing timestamp (see 5.3.4 and 5.5.4);
+
+f) changed the method for verifying the validity of the electronic seal in electronic seal signing data, moving the verification step for whether the electronic seal signing time falls within the validity period of the electronic seal uniformly into the method for verifying the validity of the electronic seal signing time (see 5.5.7 and 5.5.9; 6.5.8 of the 2016 edition);
+
+g) changed the “requirements for technical documentation submitted for testing”, adding the documentation requirement for a physical product image (see Clause 6; Clause 7 of the 2016 edition);
+
+h) changed the “judgement rules”, clarifying that the judgement conclusion is changed from “product unqualified” to “cryptographic technology test failed” (see Clause 7; Clause 8 of the 2016 edition).
+
+Attention is drawn to the possibility that some of the elements of this document may be the subject of patent rights. The issuing body of this document shall not be held responsible for identifying any or all such patent rights.
+
+This document is proposed by and is under the jurisdiction of the Cryptography Industry Standardization Technical Committee.
+
+Drafting organizations of this document: Beijing Certificate Authority Co., Ltd., Commercial Cryptography Testing and Certification Center, Xingtang Communication Technology Co., Ltd., Shanghai Electronic Certification Authority Co., Ltd., Shanghai Koal Software Co., Ltd., CETC Cyberspace Security Technology Co., Ltd.
+
+Main drafters of this document: Liu Yan, Zhao Zixuan, Xie Feng, Fu Dapeng, Liu Zhong, Ma Caiyun, Li Hongfang, Liu Wei, Li Dawei, Deng Kaiyong, Luo Peng, Xiao Qiulin, Ma Ailiang, Li Dong, Zhu Yafei, Chen Xi, Han Lin, Yan Xiaqiang, Zhang Zhouqun, Li Gengyu, Zheng Qiang, Niu Pengfei, Lei Yinhua, Gao Chaohang.
+
+The previous editions of this document and of the documents it replaces are as follows:
+
+——2016, first published as GM/T 0047—2016;
+
+——this is the first revision.
+
+== Scope
+
+This document specifies the test content, test methods, requirements for technical documentation submitted for testing, and conformity judgement conditions for secure electronic seal cryptographic technology.
+
+This document applies to the testing of cryptographic technologies related to the digital signature algorithm, electronic seal data, electronic seal data verification, electronic seal signing data, and electronic seal signing data verification used in electronic seal systems developed in accordance with GM/T 0031.
+
+== Normative references
+
+The following documents contain provisions which, through normative reference in this text, constitute essential provisions of this document. For dated references, only the edition cited applies. For undated references, the latest edition of the referenced document (including any amendments) applies.
+
+GB/T 20520—2006　Information security technology—Public key infrastructure—Time stamp specification
+
+GB/T 25069　Information security technology—Terminology
+
+GB/T 32905　Information security technology—SM3 cryptographic hash algorithm
+
+GB/T 32918 (All parts)　Information security technology—SM2 elliptic curve public key cryptographic algorithm
+
+GB/T 35276　Information security technology—SM2 cryptographic algorithm usage specification
+
+GM/T 0031　Cryptographic technique specification for secure electronic seal
+
+GM/Z 4001　Cryptographic terminology
+
+== Terms and definitions
+
+The terms and definitions defined in GB/T 25069, GB/T 32905, GB/T 32918 and GM/Z 4001 and listed below apply to this document.
+
+=== electronic document
+
+A file formed in digital devices and environments, stored in digital form on media such as magnetic tape, magnetic disk, or optical disc, read, processed, and transmitted over a communication network by means of digital devices such as computers.
+
+NOTE: In this document, the original text to be signed refers to an electronic document.
+
+=== electronic seal maker
+
+An organization in an electronic seal system that has the authority to make and manage electronic seals.
+
+NOTE: The image and related information in an electronic seal shall be digitally signed by the electronic seal maker, and the electronic seal maker certificate in an electronic seal shall be the organization certificate of that organization.
+
+=== electronic seal signer
+
+The owner of an electronic seal.
+
+=== electronic seal
+
+Data signed by the electronic seal maker that includes the electronic seal signer information and graphical content, and can be used to sign electronic documents.
+
+=== electronic seal signing
+
+The process of signing electronic documents using an electronic seal.
+
+NOTE: Electronic seal signing can achieve a visual effect similar to stamping a paper document, and can ensure the authenticity of the data source, the integrity of the data, and the non-repudiation of the signer’s behavior.
+
++[Source: GB/T 25069—2022, 3.120, modified]+
+
+=== electronic seal signing data
+
+Data generated in the electronic seal signing process that contains information such as the electronic seal, the original text information, and the digital signature.
+
+=== electronic seal system
+
+A system having functions such as electronic seal management, making, signing, seal verification, and log auditing.
+
+=== SM2 algorithm
+
+An elliptic curve public key cryptographic algorithm defined in GB/T 32918.
+
+=== SM3 algorithm
+
+A cryptographic hash algorithm defined in GB/T 32905.
+
+== Test content
+
+=== Test objects
+
+The test objects are the digital signature algorithm, electronic seal data, electronic seal verification, electronic seal signing data, and electronic seal signing verification used in the electronic seal system.
+
+NOTE: The cryptographic products equipped in the electronic seal system are products that have obtained a commercial cryptography product certification certificate and are within the validity period.
+
+=== Digital signature algorithm test
+
+Verify whether the digital signature algorithm meets the requirements of GM/T 0031. If the signature algorithm uses SM2, it shall be verified whether the signature data structure meets the requirements of GB/T 35276.
+
+=== Electronic seal data test
+
+Verify whether the content and encoding format of the electronic seal meet the requirements for the electronic seal format in GM/T 0031.
+
+=== Electronic seal verification test
+
+==== Overview
+
+Electronic seal data verification test includes six test items: electronic seal data format verification, electronic seal signature value verification, electronic seal timestamp verification (when applicable), electronic seal maker certificate validity verification, seal making time validity verification, and electronic seal validity period verification.
+
+==== Electronic seal data format verification
+
+Verify whether the electronic seal data format meets the requirements for the electronic seal format in GM/T 0031.
+
+==== Electronic seal signature value verification
+
+Verify whether the signature value in the electronic seal signature information is correct according to the seal information data, the electronic seal maker certificate, and the signature algorithm identifier.
+
+==== Electronic seal timestamp verification
+
+If the electronic seal contains a timestamp, it shall be verified whether the timestamp format meets the TimeStampToken format requirements specified in 8.4.2 of GB/T 20520—2006, and whether the timestamp verification method meets the requirements specified in 7.5.2 of GB/T 20520—2006.
+
+==== Electronic seal maker certificate validity verification
+
+Verify whether the electronic seal maker certificate is valid; the verification items include at least: electronic seal maker certificate trust chain verification, electronic seal maker certificate validity period verification, whether the electronic seal maker certificate has been revoked, and whether the key usage is correct.
+
+==== Seal making time validity verification
+
+Verify whether the seal making time is valid according to the validity period of the electronic seal maker certificate and the timestamp time.
+
+==== Electronic seal validity period verification
+
+Verify whether the electronic seal is within its validity period according to the seal validity start date and the seal validity end date in the seal attributes.
+
+=== Electronic seal signing data test
+
+Verify whether the content and encoding format of the electronic seal signing data meet the requirements for the electronic seal signing data format in GM/T 0031.
+
+=== Electronic seal signing verification test
+
+==== Overview
+
+Electronic seal signing data verification test includes eight test items: electronic seal signing data format verification, electronic seal signing signature value verification, electronic seal signing timestamp verification (when applicable), electronic seal signer certificate list verification, electronic seal signer certificate validity verification, electronic seal signing time validity verification, electronic seal signing original text hash verification, and electronic seal validity verification in electronic seal signing data.
+
+==== Electronic seal signing data format verification
+
+Verify whether the electronic seal signing data format meets the requirements for the electronic seal signing data format in GM/T 0031.
+
+==== Electronic seal signing signature value verification
+
+Verify whether the electronic seal signing signature value is correct according to the seal signing information, the seal signer certificate, and the signature algorithm identifier. The seal signing information includes: version number, electronic seal, seal signing time, original text hash value, original text attributes, and custom data.
+
+==== Electronic seal signing timestamp verification
+
+If the electronic seal signing data contains a timestamp, it shall be verified whether the timestamp format meets the TimeStampToken format requirements specified in 8.4.2 of GB/T 20520—2006, and whether the timestamp verification method meets the requirements specified in 7.5.2 of GB/T 20520—2006.
+
+==== Electronic seal signer certificate information list verification
+
+Verify whether the seal signer certificate is included in the electronic seal signer certificate information list of the electronic seal.
+
+==== Electronic seal signer certificate validity verification
+
+Verify whether the seal signer certificate is valid; the verification items include at least: seal signer certificate trust chain verification, seal signer certificate validity period verification, whether the seal signer certificate has been revoked, and whether the key usage is correct.
+
+==== Electronic seal signing time validity verification
+
+Verify whether the seal signing time is within the validity period according to the validity period of the seal signer’s digital certificate, the validity period of the electronic seal, and the timestamp time.
+
+==== Electronic seal signing original text hash verification
+
+Verify whether the hash value is correct according to the original text and the hash algorithm. If the hash algorithm uses SM3, the original text shall be hashed in accordance with GB/T 32905.
+
+==== Electronic seal validity verification in electronic seal signing data
+
+Verify whether the electronic seal in the electronic seal signing data is valid according to the test content of 4.3 and 4.4.
+
+== Test methods
+
+=== Digital signature algorithm test
+
+Verify the signature result against the original text to be signed, and inspect the data format of the signature result.
+
+Test judgement: if the requirements of the test content in 4.2 are met, this test item passes; otherwise, the test fails.
+
+=== Electronic seal data test
+
+Use an electronic seal data visualization tool to convert the electronic seal generated by the electronic seal system under test into a visual format, and check the correctness of the content and encoding format.
+
+Test judgement: if the content and encoding format meet the requirements of the test content in 4.3, this test item passes; otherwise, the test fails.
+
+=== Electronic seal verification test
+
+==== Overview
+
+Electronic seal verification test mainly tests the test content related to electronic seal verification in 4.4. If all of the following six tests pass, the electronic seal verification test passes.
+
+==== Electronic seal format verification
+
+Test steps:
+
+a) Input an electronic seal that meets the electronic seal format requirements in GM/T 0031, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input an electronic seal that does not meet the electronic seal format requirements in GM/T 0031, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 2 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal signature value verification
+
+Test steps:
+
+a) Input a correct electronic seal, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input an electronic seal with an incorrect signature value, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 2 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal timestamp verification
+
+If the electronic seal contains a timestamp, the timestamp shall be verified. The timestamp format shall meet the TimeStampToken format requirements specified in 8.4.2 of GB/T 20520—2006, and the timestamp verification method shall meet the requirements of 7.5.2 of GB/T 20520—2006.
+
+Test steps:
+
+a) Input an electronic seal that meets the timestamp format requirements, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input an electronic seal that does not meet the timestamp format requirements, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+c) Input an electronic seal that meets the timestamp verification method requirements, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+d) Input an electronic seal that does not meet the timestamp verification method requirements, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 4 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal maker certificate validity verification
+
+Test steps:
+
+a) Input an electronic seal with a correct certificate trust chain and a correct electronic seal maker certificate, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input an incorrect certificate trust chain, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+c) Input an electronic seal whose electronic seal maker certificate has expired and whose seal making time is within the certificate validity period, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+d) Input an electronic seal whose electronic seal maker certificate revocation time is before the seal making time, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+e) Input an electronic seal whose electronic seal maker certificate revocation time is after the seal making time, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+f) Input an electronic seal whose electronic seal maker certificate key usage is a non-signature key usage, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 6 steps pass, this test item passes; otherwise, the test fails.
+
+==== Seal making time validity verification
+
+Test steps:
+
+a) If the electronic seal contains a timestamp, input an electronic seal whose seal making time is not after the timestamp time, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) If the electronic seal contains a timestamp, input an electronic seal whose seal making time is after the timestamp time, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+c) Input an electronic seal whose seal making time is within the validity period of the electronic seal maker’s digital certificate and whose certificate is valid, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+d) Input an electronic seal whose seal making time is not within the validity period of the electronic seal maker’s digital certificate, verify it using the electronic seal system, and the verification fails;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+e) Input an electronic seal whose seal making time is within the validity period of the electronic seal maker’s digital certificate, but whose certificate was revoked before the seal making, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+f) Input an electronic seal whose seal making time is within the validity period of the electronic seal maker’s digital certificate, but whose certificate was revoked after the seal making, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+g) If the electronic seal contains a timestamp, verify the validity of the time in the timestamp according to steps c) to f);
+Test judgement: if all verifications pass, this step passes; otherwise, the test fails.
+
+If all of the above 7 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal validity period verification
+
+Test steps:
+
+a) Input an electronic seal for which the current system time is within the validity period of the electronic seal, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input an electronic seal for which the current system time is outside the validity period of the electronic seal, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 2 steps pass, this test item passes; otherwise, the test fails.
+
+=== Electronic seal signing data test
+
+Use an electronic seal signing data visualization tool to convert the electronic seal signing data generated by the electronic seal system under test into a visual format, and check the correctness of the data content and encoding format.
+
+Test judgement: if the data content and encoding format meet the requirements of the test content in 4.5, the test passes; otherwise, the test fails.
+
+=== Electronic seal signing verification test
+
+==== Overview
+
+Electronic seal signing data verification test mainly tests the test content related to electronic seal signing verification in 4.6. If all of the following eight tests pass, the electronic seal signing verification test passes.
+
+==== Electronic seal signing data format verification
+
+Test steps:
+
+a) Input electronic seal signing data in the correct data format, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input electronic seal signing data in an incorrect data format, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 2 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal signing signature value verification
+
+Test steps:
+
+a) Input electronic seal signing data with a correct signature value, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input electronic seal signing data with an incorrect signature value, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 2 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal signing timestamp verification
+
+If the electronic seal signing data contains a timestamp, the timestamp shall be verified. The timestamp format shall meet the TimeStampToken format requirements specified in 8.4.2 of GB/T 20520—2006, and the timestamp verification method shall meet the requirements of 7.5.2 of GB/T 20520—2006.
+
+Test steps:
+
+a) Input electronic seal signing data whose timestamp format meets the requirements, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input electronic seal signing data whose timestamp format does not meet the requirements, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+c) Input electronic seal signing data that meets the timestamp verification method requirements, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+d) Input electronic seal signing data that does not meet the timestamp verification method requirements, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 4 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal signer certificate information list verification
+
+Test steps:
+
+a) Input electronic seal signing data in which the seal signer certificate is in the electronic seal signer certificate list of the electronic seal, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input electronic seal signing data in which the seal signer certificate is not in the electronic seal signer certificate list of the electronic seal, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 2 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal signer certificate validity verification
+
+Test steps:
+
+a) Input electronic seal signing data with a correct certificate trust chain and a correct seal signer certificate, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input an incorrect certificate trust chain, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+c) Input electronic seal signing data whose seal signer certificate has expired and whose seal signing time is within the certificate validity period, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+d) Input electronic seal signing data whose seal signer certificate revocation time is before the seal signing time, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+e) Input electronic seal signing data whose seal signer certificate revocation time is after the seal signing time, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+f) Input electronic seal signing data whose seal signer certificate key usage is a non-signature key usage, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 6 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal signing time validity verification
+
+Test steps:
+
+a) If the electronic seal signing data contains a timestamp, input electronic seal signing data whose seal signing time is not after the timestamp time, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) If the electronic seal signing data contains a timestamp, input electronic seal signing data whose seal signing time is after the timestamp time, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+c) Input electronic seal signing data whose seal signing time is within the validity period of the seal signer’s digital certificate and whose certificate is valid, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+d) Input electronic seal signing data whose seal signing time is not within the validity period of the seal signer’s digital certificate, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+e) Input electronic seal signing data whose seal signing time is within the validity period of the seal signer’s digital certificate, but whose certificate was revoked before the seal signing, and verify it using the electronic seal system;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+f) Input electronic seal signing data whose seal signing time is within the validity period of the seal signer’s digital certificate, but whose certificate was revoked after the seal signing, and verify it using the electronic seal system;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+g) Input electronic seal signing data whose seal signing time is within the validity period of the electronic seal, then use the electronic seal system to perform validity verification;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+h) Input electronic seal signing data whose seal signing time is not within the validity period of the electronic seal, then use the electronic seal system to perform validity verification;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+i) If the electronic seal signing data contains a timestamp, verify the validity of the time in the timestamp according to steps c) to h);
+Test judgement: if all verifications pass, this step passes; otherwise, the test fails.
+
+If all of the above 9 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal signing original text hash verification
+
+Test steps:
+
+a) Input correct electronic seal signing data and the corresponding original text to be signed, then use the electronic seal system to verify the hash value of the original text to be signed;
+Test judgement: if verification passes, this step passes; otherwise, the test fails;
+
+b) Input correct electronic seal signing data and a modified original text to be signed, then use the electronic seal system to verify the hash value of the original text to be signed;
+Test judgement: if verification fails, this step passes; otherwise, the test fails;
+
+c) Input electronic seal signing data with a modified hash value and the corresponding original text to be signed, then use the electronic seal system to verify the hash value of the original text to be signed;
+Test judgement: if verification fails, this step passes; otherwise, the test fails.
+
+If all of the above 3 steps pass, this test item passes; otherwise, the test fails.
+
+==== Electronic seal validity verification in electronic seal signing data
+
+Test steps:
+
+The test method for electronic seal validity is in accordance with 5.3.
+
+Test judgement: if verification passes, this test item passes; otherwise, the test fails.
+
+== Requirements for technical documentation submitted for testing
+
+Submit the relevant documentation in accordance with the testing requirements of the commercial cryptography testing and certification body, as the basis for testing. The documentation shall include, but is not limited to, the following:
+
+a) structural block diagrams, flowcharts, and source code of the basic functions of the electronic seal system;
+
+b) technical work summary report;
+
+c) security design report;
+
+d) user manual;
+
+e) physical product image.
+
+== Judgement rules
+
+Clause 5 of this document specifies the test steps and test judgement corresponding to each specific test content. If the test result of any test item fails, the cryptographic technology test of the electronic seal system shall be judged as failed.

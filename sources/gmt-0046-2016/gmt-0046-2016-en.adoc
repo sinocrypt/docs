@@ -1,0 +1,979 @@
+= GM/T 0046—2016 Test specification for financial cryptographic server
+:docnumber: 0046
+:edition: 1
+:copyright-year: 2016
+:language: en
+:script: Latn
+:title-main-zh: 金融数据密码机检测规范
+:title-main-en: Test specification for financial cryptographic server
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+Foreword ······ Ⅲ
+
+1 Scope ······ 1
+
+2 Normative references ······ 1
+
+3 Terms and definitions ······ 1
+
+4 Abbreviated terms ······ 3
+
+5 Test environment requirements ······ 4
+
+6 Test content and test methods ······ 4
+
+6.1 Test items ······ 4
+
+6.2 Appearance and structure inspection ······ 5
+
+6.3 Functional testing ······ 5
+
+6.3.1 Initialization test ······ 5
+
+6.3.2 Cryptographic operation test ······ 5
+
+6.3.3 Key management test ······ 6
+
+6.3.4 Random number test ······ 7
+
+6.3.5 Access control test ······ 7
+
+6.3.6 Device management test ······ 7
+
+6.3.7 Log audit test ······ 7
+
+6.3.8 Device self-test ······ 8
+
+6.3.9 Data message interface test ······ 8
+
+6.4 Performance test ······ 8
+
+6.4.1 Calculation method of performance indicators ······ 8
+
+6.4.2 PIN encryption performance test ······ 9
+
+6.4.3 PIN translation performance test ······ 9
+
+6.4.4 MAC calculation performance test ······ 9
+
+6.4.5 ARQC verification performance test ······ 9
+
+6.4.6 Encryption and decryption performance test of symmetric cryptographic algorithms ······ 9
+
+6.4.7 Encryption and decryption performance test of asymmetric cryptographic algorithms ······ 9
+
+6.4.8 Data hash algorithm performance test ······ 10
+
+6.4.9 Random number generator performance test ······ 10
+
+6.4.10 Asymmetric key generation performance test ······ 10
+
+6.4.11 Signature and signature verification performance test of asymmetric algorithms ······ 10
+
+6.5 Other tests ······ 10
+
+6.5.1 Device security test ······ 10
+
+6.5.2 Environmental adaptability test ······ 10
+
+6.5.3 Reliability test ······ 10
+
+7 Technical documentation requirements for submission ······ 10
+
+8 Conformity criteria ······ 11
+
+Annex A (normative) Test item list ······ 12
+
+Bibliography ······ 18
+
+== Foreword
+
+This standard was drafted in accordance with the rules given in GB/T 1.1—2009.
+
+Please note that some elements of this document may involve patents. The issuing organization of this document does not assume the responsibility for identifying these patents.
+
+This standard was proposed by and is under the jurisdiction of the Cryptography Industry Standardization Technical Committee.
+
+Main drafting organizations of this standard: Wuxi Jiangnan Information Security Engineering Technology Center, Commercial Cryptography Testing Center of the State Cryptography Administration, Westone Information Industry Inc., Xingtang Communication Technology Co., Ltd., Shandong De'an Information Technology Co., Ltd.
+
+Main drafters of this standard: Zhang Suocheng, Qi Chuanbing, Li Dawei, Deng Kaiyong, Luo Peng, Li Guoyou, Liu Chang, Xiao Qiulin, Ding Yuquan, Liu Xianxiang, Li Yuanzheng, Wang Nina, Kong Fanyu.
+
+== Scope
+
+This standard specifies the test requirements and test methods for financial cryptographic servers.
+
+This standard applies to the testing of financial cryptographic servers and to the development of such cryptographic devices.
+
+== Normative references
+
+The following referenced documents are indispensable for the application of this document. For dated references, only the edition cited applies. For undated references, the latest edition (including all amendments) applies.
+
+GB/T 32915 Information security technology — Randomness test methods for binary sequence
+
+GM/T 0028 Security requirements for cryptographic modules
+
+GM/T 0039 Security test requirements for cryptographic modules
+
+GM/T 0045—2016 Technical specification for financial cryptographic server
+
+GM/T 0050 Cryptographic device management — Device management technical specification
+
+== Terms and definitions
+
+The following terms and definitions apply to this document.
+
+=== financial cryptographic server
+
+A cryptographic device used in the financial field to protect the security of financial data, mainly implementing cryptographic service functions such as PIN encryption, PIN translation, MAC generation and verification, data encryption and decryption, signature verification, and key management.
+
+=== symmetric cryptographic algorithm
+
+A cryptographic algorithm in which the same key is used for encryption and decryption.
+
+=== asymmetric cryptographic algorithm/public key cryptographic algorithm
+
+A cryptographic algorithm in which different keys are used for encryption and decryption. One key (the public key) may be made public, while the other key (the private key) shall be kept secret, and it is computationally infeasible to derive the private key from the public key.
+
+=== HASH algorithm
+
+Also known as a hash algorithm, cryptographic hash algorithm, or hash algorithm. This algorithm maps an arbitrary-length bit string to a fixed-length bit string and satisfies the following three properties:
+
+a) it is computationally difficult for a given output to find an input that maps to that output;
+
+b) it is computationally difficult for a given input to find another input that maps to the same output;
+
+c) it is computationally difficult to find distinct inputs that map to the same output.
+
+=== encipherment/encryption
+
+The process of applying a cryptographic transformation to data to produce ciphertext.
+
+=== decipherment/decryption
+
+The inverse process corresponding to encryption.
+
+=== electronic codebook operation mode
+
+ECB
+
+A mode of operation for block cipher algorithms, characterized in that a plaintext block is used directly as the input to the algorithm, and the corresponding output is used as the ciphertext block.
+
+=== cipher block chaining operation mode
+
+CBC
+
+A mode of operation for block cipher algorithms, characterized in that the current plaintext block is XORed with the previous ciphertext block and then encrypted to obtain the current ciphertext block.
+
+=== SM2 algorithm
+
+An elliptic curve public key cryptographic algorithm whose key length is 256 bits.
+
+=== SM3 algorithm
+
+A cryptographic hash algorithm whose output is 256 bits.
+
+=== SM4 algorithm
+
+A block cipher algorithm with a block length of 128 bits and a key length of 128 bits.
+
+=== physical secure environment
+
+PSE
+
+An environment with access control mechanisms or other security mechanisms, designed to prevent any unauthorized access such as partial or full disclosure of keys or disclosure of other secret data stored in the environment. For example, a room or secure entity with continuous access control, physical security protection, and monitoring.
+
+=== physical protection
+
+PP
+
+Protecting hardware cryptographic devices and their keys or sensitive information by physical means, for example, using anti-pry means to prevent the cryptographic device from being opened illegally.
+
+=== master key
+
+MK
+
+In the hierarchy of key encryption keys and transport keys, the highest-level key encryption key is called the master key. It may also be called the master file key or local master key.
+
+=== key separation
+
+KS
+
+Ensuring that each cryptographic operation uses only a specified key type; for example, a MAC key can only be used to generate a message authentication code.
+
+=== data key
+
+DK
+
+The key used to protect PINs and calculate MACs, including the MAC key (MAK) and the PIN key (PIK); also called a working key.
+
+=== check value
+
+CV
+
+A result value calculated by an irreversible algorithm; a check value is usually the result of applying a cryptographic transformation to an arbitrary string under a key. Without knowledge of the key, it is infeasible to calculate the correct check value, and a key cannot be determined from the check value.
+
+=== personal identification number
+
+PIN
+
+In financial business, a numeric identity code in an authorization request message used to authenticate the cardholder; a PIN contains only decimal digits.
+
+=== key loading
+
+KL
+
+The process of transferring keys into a financial cryptographic server by manual or electronic means.
+
+=== manual key distribution
+
+MKD
+
+A key distribution method in which keys are usually distributed in plaintext form (using physical protection measures) by non-electronic means such as cryptographic envelopes.
+
+=== manual key entry
+
+MKE
+
+Entering keys into a financial cryptographic server using a keyboard or similar means.
+
+== Abbreviated terms
+
+The following abbreviations apply to this document:
+
+API　　Application Program Interface　　application program interface, abbreviated as application interface
+
+ARQC　Authorization Request Cryptogram　　authorization request cryptogram
+
+CBC　　Cipher Block Chaining　　(of block ciphers) cipher block chaining (mode of operation)
+
+CMAC　Cipher-Based Message Authentication Code　　message authentication code based on an encryption algorithm
+
+DK　　 Data Key　　data key
+
+ECB　　Electronic Codebook　　(of block ciphers) electronic codebook (mode of operation)
+
+HASH　 HASH Algorithm　　hash function operation, also called hash operation
+
+LMK　　Local Master Key　　local master key
+
+MAC　　Message Authentication Code　　message authentication code
+
+MAK　　MAC Key　　key for calculating MAC, a data key
+
+MK　　 Master Key　　master key
+
+PAN　　Primary Account Number　　primary account number
+
+PIK　　PIN Key　　PIN encryption key, a data key
+
+PIN　　Personal Identification Number　　personal identification number
+
+TAK　　Terminal MAC Key　　terminal MAC calculation key
+
+TEK　　Terminal Encryption Key　　terminal encryption key
+
+TMK　　Terminal Master Key　　terminal master key
+
+TPK　　Terminal PIN Key　　terminal PIN encryption key
+
+ZAK　　Zone MAC Key　　zone MAC calculation key
+
+ZEK　　Zone Encryption Key　　zone encryption key
+
+ZMK　　Zone Master Key　　zone master key
+
+ZPK　　Zone PIN Key　　zone PIN encryption key
+
+== Test environment requirements
+
+The test environment for financial cryptographic servers is used to test the functions and performance of financial cryptographic servers. The topology of the test environment may refer to Figure 1.
+
+[FIGURE] Figure 1 Topology diagram of the financial cryptographic server test environment
+
+(Labels in the figure: management terminal, printer, test platform, print port, management port, service port, financial cryptographic server)
+
+The test environment mainly consists of the financial cryptographic server, management terminal, printer, test platform, and related communication links. The management terminal is used for initialization testing, key management testing, access control testing, log audit testing, and device self-test of the financial cryptographic server; the test platform is used for cryptographic operation testing, application program interface testing, random number testing, device management testing, and performance testing; the printer is used for testing the function of printing password envelopes during application program interface testing.
+
+== Test content and test methods
+
+=== Test items
+
+The test content includes appearance and structure inspection, inspection of submitted documents, functional testing, performance testing, environmental adaptability testing, and stability testing, etc. For specific test items, see Annex A.
+
+=== Appearance and structure inspection
+
+According to the physical parameters of the product, the appearance, dimensions, internal components, and accessories of the financial cryptographic server shall be inspected.
+
+The financial cryptographic server shall have the following components or ports:
+
+a) the panel lettering shall be clear, the nameplate shall be firmly attached, the overall enclosure shall have no obvious scratches, and the accessories shall be complete;
+
+b) it shall have a power indicator light;
+
+c) it shall have a status indicator light;
+
+d) it shall have a fault indicator light;
+
+e) it shall have at least one service port;
+
+f) it shall have at least one management port;
+
+g) if key storage adopts a micro-electric protection storage method, it shall have a key self-destruction mechanism.
+
+The financial cryptographic server should have the following components or ports:
+
+a) it should have one print port;
+
+b) if keys will appear in plaintext in the memory of the financial cryptographic server during use, it should have a memory clearing mechanism;
+
+c) it should have a chassis grounding device;
+
+d) it should have a redundant power supply;
+
+e) it should have an IC card socket;
+
+f) it should have a USB port;
+
+g) it should have a human-machine interaction component.
+
+=== Functional testing
+
+==== Initialization test
+
+The financial cryptographic server shall have an initialization function to realize the transition of the device from the initial state to the working state.
+
+The initialization operations of the financial cryptographic server mainly include system initial configuration, initializing the administrator or operator, and initial key generation (or recovery) and installation. The financial cryptographic server may provide cryptographic services only after the initialization operations are completed. A financial cryptographic server that has been initialized and configured may automatically enter the working state and provide cryptographic services.
+
+If initialization configuration has not been performed, the financial cryptographic server shall alarm through indicator lights and sound at startup to prompt the user to initialize; in this case, the financial cryptographic server shall not provide cryptographic services.
+
+The initialization of the financial cryptographic server shall support:
+
+a) uninitialized state indication;
+
+b) generation of the administrator;
+
+c) configuration of the service port of the financial cryptographic server, such as configuration and query of the IP address and mask;
+
+d) configuration of the management port of the financial cryptographic server.
+
+==== Cryptographic operation test
+
+The scope of cryptographic operation testing shall include each functional function of each symmetric cryptographic algorithm, asymmetric cryptographic algorithm, and hash algorithm approved/authorized by the competent national cryptographic administration.
+
+When the financial cryptographic server performs cryptographic operation function testing, test keys need to be pre-set; the test keys are determined by the test platform.
+
+The cryptographic operation test method is: the test platform generates test data and invokes the financial cryptographic server to perform the cryptographic operation, then the test platform invokes its own cryptographic operation module to verify the operation result. If the verification result is correct, the test passes; otherwise, the test fails.
+
+The algorithms that the financial cryptographic server shall support:
+
+a) SM4 ECB encryption;
+
+b) SM4 ECB decryption;
+
+c) SM4 CBC encryption;
+
+d) SM4 CBC decryption;
+
+e) SM3 hash;
+
+f) SM2 key generation;
+
+g) SM2 signature;
+
+h) SM2 signature verification;
+
+i) SM2 encryption;
+
+j) SM2 decryption;
+
+k) SM2 key agreement.
+
+Test methods for cryptographic operations of the financial cryptographic server:
+
+a) SM4 ECB encryption: encrypt the given plaintext with the given key in ECB mode; the result is exactly the same as the given ciphertext;
+
+b) SM4 ECB decryption: decrypt the given ciphertext with the given key in ECB mode; the result is exactly the same as the given plaintext;
+
+c) SM4 CBC encryption: encrypt the given plaintext with the given IV and key in CBC mode; the result is exactly the same as the given ciphertext;
+
+d) SM4 CBC decryption: decrypt the given ciphertext with the given IV and key in CBC mode; the result is exactly the same as the given plaintext;
+
+e) SM3 hash: invoke the SM3 algorithm on the given message to calculate a hash value; the result is exactly the same as the given hash value;
+
+f) SM2 key generation: invoke the financial cryptographic server to generate an SM2 key pair, then sign specified data with its private key; the test platform then verifies whether the signature result is correct with its public key;
+
+g) SM2 signature: invoke the SM2 signature function of the financial cryptographic server multiple times to sign specified data; the test platform checks:
+
+1) whether the signature result is correct;
+
+2) the signature result shall be different each time.
+
+h) SM2 signature verification: the test platform performs SM2 signing and invokes the SM2 signature verification function of the financial cryptographic server to check:
+
+1) a correct signature shall pass verification;
+
+2) an incorrect signature shall fail verification.
+
+i) SM2 encryption: invoke the SM2 encryption function of the financial cryptographic server multiple times to encrypt specified data; the test platform checks:
+
+1) whether the encryption result is correct;
+
+2) the encryption result shall be different each time.
+
+j) SM2 decryption: the test platform performs SM2 encryption and invokes the SM2 decryption function of the financial cryptographic server to check whether the decryption result is correct;
+
+k) SM2 key agreement: invoke the SM2 key agreement function of the financial cryptographic server, and at the same time the test platform invokes its own SM2 key agreement interface to check whether the agreement results are consistent.
+
+==== Key management test
+
+The financial cryptographic server shall have complete key management functions. Key management includes key generation, injection, import/export, backup/recovery, query, and destruction. The financial cryptographic server shall ensure the security of keys in all phases of their life cycle.
+
+The key management functions of the financial cryptographic server are tested using the key management tool of the financial cryptographic server itself. The management tool shall have the following functions:
+
+a) generate the master key. The management tool generates the master key according to the specified parameters and stores it in a secure medium in a secure manner;
+
+b) import the master key. The management tool imports the master key through an external secure medium and displays the master key check value;
+
+c) query the master key. The management tool queries the master key according to the specified query parameters and displays the master key check value;
+
+d) destroy keys. The management tool destroys keys according to the specified key destruction parameters; if the financial cryptographic server provides a hardware destruction method, the keys are destroyed through the destruction switch. After key destruction, a query through the management tool shall show that the keys do not exist;
+
+e) key self-destruction mechanism. If key storage adopts a micro-electric protection storage method, the keys shall be automatically destroyed when the chassis is opened both when the cryptographic device is powered and when it is not powered.
+
+The financial cryptographic server should have the following functions:
+
+a) inject a member master key through the key management tool and display its check value;
+
+b) back up internally stored keys to a secure medium in a secure manner through the key management tool;
+
+c) restore keys backed up on the secure medium to the financial cryptographic server in a secure manner through the key management tool; the status of keys restored to the financial cryptographic server can be queried by the management tool;
+
+d) synchronize keys to another identical device securely through the backup medium;
+
+e) if keys will appear in plaintext in the memory of the financial cryptographic server during use, opening the chassis while powered shall automatically clear the keys from the memory.
+
+==== Random number test
+
+The financial cryptographic server shall have a true random number generation function. The true random number generator shall be implemented using physical noise source chips approved by the competent national cryptographic administration, and shall use at least two independent physical noise source chips. True random numbers shall be used for key generation and initial PIN generation.
+
+The financial cryptographic server shall have a random number collection interface and be able to generate test samples meeting the test requirements according to the random number test specification. The random number bit stream generated by the financial cryptographic server is used as the test sample and input into the random number test program to test the quality of the random numbers. The generation and use of random numbers shall comply with the requirements of GM/T 0045—2016, and the random number quality test shall be performed in accordance with the requirements of GB/T 32915.
+
+The random number test content includes: factory testing, power-on testing, and usage testing, where usage testing includes periodic testing and one-time testing. The test method is to review the source code to confirm whether the generation, self-test, and use of random numbers comply with the standard requirements.
+
+==== Access control test
+
+The financial cryptographic server shall provide measures to prevent unauthorized opening of the device; opening the financial cryptographic server shall be restricted by physical access control measures.
+
+The access control test is performed using the management tool or management interface provided with the financial cryptographic server.
+
+Different management operations shall be assigned different operation permissions, and the management tool for logging in to the financial cryptographic server shall have a complete identity authentication mechanism; the financial cryptographic server shall reject any unauthorized access or operation.
+
+The access control of the financial cryptographic server shall meet the following requirements:
+
+a) provide physical protection measures to prevent unauthorized opening of the device;
+
+b) management permissions have clear role division, with at least three types of roles: administrator, auditor, and operator;
+
+c) management operation authorization has a strict identity authentication mechanism;
+
+d) critical security operations of the financial cryptographic server shall be performed only after authorization by the administrator. Critical security operations include: key injection, key backup/recovery, key generation, key diversification, key import/export, key archiving, and key destruction;
+
+e) the service port of the financial cryptographic server shall be designed with an authorized access mechanism.
+
+==== Device management test
+
+The implementation of the device management function of the financial cryptographic server shall comply with the requirements of GM/T 0050.
+
+The financial cryptographic server shall correctly respond to management instructions issued by the cryptographic device management center in accordance with GM/T 0050.
+
+==== Log audit test
+
+The financial cryptographic server shall provide log recording, viewing, and export functions. The log audit test is performed using the log management tool or interface provided with the financial cryptographic server.
+
+The log content of the financial cryptographic server shall include:
+
+a) administrator operation behavior, including login authentication, system configuration, key management, and other operations;
+
+b) abnormal events, including records of self-test failure, authentication failure, illegal access, and other abnormal events.
+
+The log content of the financial cryptographic server should include:
+
+a) power-on startup event records, including power-on time, system status at power-on, etc.;
+
+b) restart records of the cryptographic service program, recording events in which the cryptographic service program is restarted due to program bugs or memory overflow, including restart time, system status, etc.;
+
+c) other abnormal events, such as port connection anomalies and insufficient system resources.
+
+==== Device self-test
+
+The device self-test function of the financial cryptographic server mainly includes cryptographic algorithm correctness testing, quality testing of the random numbers generated by the random number generator, integrity testing of stored keys and data, and correctness testing of key components.
+
+The financial cryptographic server shall support power-on/reset self-test, manual self-test, and periodic self-test.
+
+The power-on/reset self-test is executed automatically after each power-on/reset startup. If the self-test succeeds, the financial cryptographic server automatically enters the management state or working state. If the self-test fails, the financial cryptographic server shall report the test result and stop providing cryptographic services externally.
+
+The manual self-test is executed through the management interface after the financial cryptographic server starts, and the test result shall be reported after the self-test is completed.
+
+The periodic self-test is executed automatically at a set period while the financial cryptographic server is running. If the self-test fails, the financial cryptographic server shall report the test result and stop providing cryptographic services externally.
+
+==== Data message interface test
+
+The test platform tests the application program interfaces specified in GM/T 0045—2016 one by one. The test is considered passed only when all interface tests are correct.
+
+a) Under a correct calling environment and calling procedure, the API function shall return the correct result and complete the corresponding function;
+
+b) Under an incorrect calling environment and calling procedure, the API function shall return the corresponding error code.
+
+=== Performance test
+
+==== Calculation method of performance indicators
+
+The purpose of performance testing is to test the speed indicators of various cryptographic operations.
+
+The content of performance testing includes: symmetric cryptographic algorithm performance, asymmetric cryptographic algorithm performance, hash algorithm performance, and common calculation method performance (PIN, MAC).
+
+The test amount in each of the following speed performance tests is determined by the data message length and the number of tests. The number of tests may be selected according to a geometric sequence based on the specific time consumption of each test item; for example, the number of tests N may be 1, 10, 100, 1 000, etc., and the performance sequence at different numbers of tests is obtained after testing respectively. The choice of data message length is defined separately in each speed performance test item.
+
+The speed performance of the test items contained in 6.4.6, 6.4.8, and 6.4.9 is calculated as shown in formula (1):
+
+S = 8LN/(1 024 × 1 024T)    ······················（1）
+
+where:
+
+S — the speed of each test item, in megabits per second (Mbit/s);
+
+L — the length of the data message, in bytes (byte);
+
+N — the number of tests;
+
+T — the time consumed by the measurement, in seconds (s).
+
+The speed performance of the test items contained in 6.4.2, 6.4.3, 6.4.4, 6.4.5, 6.4.7, 6.4.10, and 6.4.11 is calculated as shown in formula (2):
+
+S = N/T    ······················（2）
+
+where:
+
+S — the speed of each test item, in operations (pairs) per second (tps);
+
+N — the number of tests;
+
+T — the time consumed by the measurement, in seconds (s).
+
+The number of tests N is set to different values according to different test items. The number of tests N shall not be too small, so as to ensure the accuracy of the test results; at the same time, N shall not be too large, so as to avoid an excessively long test time.
+
+==== PIN encryption performance test
+
+Encrypt one PIN, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. The test shall be performed multiple times, and the results shall be averaged. The unit of PIN encryption performance is uniformly tps (operations/second).
+
+The financial cryptographic server shall support: SM4 PIN encryption.
+
+==== PIN translation performance test
+
+Translate a PIN block protected by LMK into a PIN block protected by ZPK, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. The test shall be performed multiple times, and the results shall be averaged. The unit of PIN translation performance is uniformly tps (operations/second).
+
+The financial cryptographic server shall support: SM4 PIN translation.
+
+==== MAC calculation performance test
+
+Calculate the MAC value of random 256-byte data, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. The test shall be performed multiple times, and the results shall be averaged. The unit of MAC calculation performance is uniformly tps (operations/second).
+
+The financial cryptographic server shall support: SM4 MAC calculation.
+
+==== ARQC verification performance test
+
+Verify one ARQC value, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. The test shall be performed multiple times, and the results shall be averaged. The unit of ARQC verification performance is uniformly tps (operations/second).
+
+The financial cryptographic server shall support: SM4 ARQC verification.
+
+==== Encryption and decryption performance test of symmetric cryptographic algorithms
+
+Perform an encryption/decryption operation on a fixed-length data message, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. The test shall be performed multiple times, and the results shall be averaged. The unit of encryption and decryption performance of symmetric cryptographic algorithms is uniformly Mbps (megabits/second).
+
+The financial cryptographic server shall support:
+
+a) SM4 ECB encryption;
+
+b) SM4 ECB decryption;
+
+c) SM4 CBC encryption;
+
+d) SM4 CBC decryption.
+
+==== Encryption and decryption performance test of asymmetric cryptographic algorithms
+
+Perform an encryption/decryption operation on a fixed-length data message, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. The test shall be performed multiple times, and the results shall be averaged. If multiple asymmetric algorithms are supported, all supported asymmetric cryptographic algorithms and their various application modes shall be tested. The unit of encryption and decryption performance of asymmetric cryptographic algorithms is uniformly tps (operations/second).
+
+The financial cryptographic server shall support:
+
+a) SM2 encryption;
+
+b) SM2 decryption.
+
+==== Data hash algorithm performance test
+
+Perform a digest operation on a fixed-length data message, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. The test shall be performed multiple times, and the results shall be averaged. The unit of data hash algorithm performance is uniformly Mbit/s (megabits/second).
+
+The financial cryptographic server shall support: SM3 hash algorithm.
+
+==== Random number generator performance test
+
+Have the financial cryptographic server generate and output N groups of random sequences of length L that satisfy randomness characteristics, and measure the completion time T. The test shall be performed multiple times, and the results shall be averaged. The unit of random number generator performance is uniformly Mbit/s (megabits/second).
+
+==== Asymmetric key generation performance test
+
+Have the financial cryptographic server generate and output a specified number of key pairs, and measure the completion time T. The test shall be performed multiple times, and the results shall be averaged. The unit of asymmetric key generation performance is uniformly tps (pairs/second).
+
+The financial cryptographic server shall support: SM2 key generation.
+
+==== Signature and signature verification performance test of asymmetric algorithms
+
+Perform a signature/signature verification operation on a fixed-length data message, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. The test shall be performed multiple times, and the results shall be averaged. If multiple asymmetric algorithms are supported, the signature/signature verification performance of all supported asymmetric cryptographic algorithms shall be tested. The unit of signature/signature verification performance of asymmetric cryptographic algorithms is uniformly tps (operations/second).
+
+The financial cryptographic server shall support:
+
+a) SM2 signature;
+
+b) SM2 signature verification.
+
+=== Other tests
+
+==== Device security test
+
+The device security test of the financial cryptographic server follows GM/T 0039.
+
+==== Environmental adaptability test
+
+The environmental adaptability test of the financial cryptographic server device shall meet the requirements of 6.4 in GM/T 0045—2016.
+
+==== Reliability test
+
+The reliability test of the financial cryptographic server device shall meet the requirements of 6.5 in GM/T 0045—2016.
+
+== Technical documentation requirements for submission
+
+The developer of the financial cryptographic server shall submit relevant documents and materials according to the testing requirements of the competent national cryptographic administration, as the basis for testing the financial cryptographic server. The documents and materials shall include, but are not limited to, the following:
+
+a) structural block diagrams and flowcharts of the backend service program, application program interfaces, and client management software;
+
+b) description of the working principle of the power-on self-test;
+
+c) description of the working principle of the self-test program;
+
+d) description of the storage and use of sensitive data information;
+
+e) description of physical protection measures;
+
+f) technical work summary report;
+
+g) security design report;
+
+h) installation and use instructions;
+
+i) source code and description;
+
+j) description of algorithm self-test;
+
+k) description of the principle of random number self-test;
+
+l) clear color photographs of the product.
+
+== Conformity criteria
+
+Among the test items specified in 6.2, 6.3.1, 6.3.2, 6.3.3, 6.3.4, 6.3.5, 6.3.8, 6.3.9, 6.5.1 and Chapter 7 of this standard, if the test result of any mandatory function item is unqualified, the product is judged to be unqualified.
+
+== Annex A (normative) Test item list
+
+Table A.1 Appearance and structure test items
+
+|===
+| Test item | Test content | Remarks
+
+| Appearance and structure inspection | Clear panel lettering, nameplate firmly attached, no obvious scratches on the overall enclosure, complete accessories |
+.2+| Appearance and structure inspection | The financial cryptographic server shall have the following main components or ports: +
+a) a power indicator light; +
+b) a status indicator light; +
+c) a fault indicator light; +
+d) at least one service port; +
+e) at least one management port; +
+f) if key storage adopts a micro-electric protection storage method, a key self-destruction mechanism |
+| The financial cryptographic server should have the following components or ports: +
+a) one print port; +
+b) if keys will appear in plaintext in the memory of the financial cryptographic server during use, a memory clearing mechanism; +
+c) a chassis grounding device; +
+d) a redundant power supply; +
+e) an IC card socket; +
+f) a USB port; +
+g) a human-machine interaction component |
+|===
+
+Table A.2 Initialization test items
+
+|===
+| Test item | Test content | Remarks
+
+| Initialization test | Whether an alarm is prompted if not initialized |
+| Initialization test | Whether the working state can be entered after initialization |
+| Initialization test | Administrator generation |
+| Initialization test | Service port configuration |
+| Initialization test | Management port configuration |
+|===
+
+Table A.3 Cryptographic operation test items
+
+|===
+| Test item | Test content | Remarks
+
+| Cryptographic operation test | SM4 ECB encryption |
+| Cryptographic operation test | SM4 ECB decryption |
+| Cryptographic operation test | SM4 CBC encryption |
+|===
+
+Table A.3 (continued)
+
+|===
+| Test item | Test content | Remarks
+
+| Cryptographic operation test | SM4 CBC decryption |
+| Cryptographic operation test | SM3 hash |
+| Cryptographic operation test | SM2 key generation |
+| Cryptographic operation test | SM2 signature |
+| Cryptographic operation test | SM2 signature verification |
+| Cryptographic operation test | SM2 encryption |
+| Cryptographic operation test | SM2 decryption |
+| Cryptographic operation test | SM2 key agreement |
+|===
+
+Table A.4 Key management test items
+
+|===
+| Test item | Test sub-item | Remarks
+
+.2+| Key management test | The key management of the financial cryptographic server shall have the following functions: +
+a) generate the master key: generate the master key and store it in a secure medium in a secure manner. +
+b) import the master key: import the master key from the secure medium. +
+c) query the master key: display the master key status. +
+d) destroy keys: destroy keys through the management tool or a hardware switch. +
+e) key self-destruction mechanism: if key storage adopts a micro-electric protection storage method, open the chassis under both powered and unpowered conditions, and then check whether the key is automatically destroyed |
+| The key management of the financial cryptographic server should have the following functions: +
+a) inject the member master key: inject the member master key in a secure manner and display its check value. +
+b) key backup: back up the keys stored inside the financial cryptographic server to a secure medium in a secure manner. +
+c) key recovery: clear the keys in the financial cryptographic server, then restore the keys backed up on the secure medium to the financial cryptographic server in a secure manner, and then query the keys. +
+d) key synchronization: synchronize keys to another identical device securely through the backup medium. +
+e) clear keys from memory: if keys will appear in plaintext in the memory of the financial cryptographic server during use, opening the chassis while powered shall automatically clear the keys from the memory |
+|===
+
+Table A.5 Random number test items
+
+|===
+| Test item | Test content | Remarks
+
+| Random number test | Random number generator chip model, number of random sources |
+| Random number test | Random number quality test |
+| Random number test | Factory test |
+| Random number test | Power-on test |
+| Random number test | Periodic test |
+| Random number test | One-time test |
+|===
+
+Table A.6 Access control test items
+
+|===
+| Test item | Test content | Remarks
+
+| Access control test | Physical access control |
+| Access control test | Management permission role division |
+| Access control test | Authorized identity authentication mechanism |
+| Access control test | Critical security operations must be authorized by the administrator |
+| Access control test | Authorized access mechanism for the service port |
+|===
+
+Table A.7 Device management test items
+
+|===
+| Test item | Test content | Remarks
+
+| Device management test | Test in accordance with the requirements of GM/T 0050 |
+|===
+
+Table A.8 Log audit test items
+
+|===
+| Test item | Test content | Remarks
+
+| Log audit test | The log content of the financial cryptographic server shall include: +
+a) administrator operation behavior, including login authentication, system configuration, key management, and other operations; +
+b) abnormal events, including records of self-test failure, authentication failure, illegal access, and other abnormal events. +
+The log content of the financial cryptographic server should include: +
+a) power-on startup event records, including power-on time, system status at power-on, etc.; +
+b) restart records of the cryptographic service program, recording events in which the cryptographic service program is restarted due to program bugs or memory overflow, including restart time, system status, etc.; +
+c) other abnormal events, such as port connection anomalies and insufficient system resources |
+|===
+
+Table A.9 Device self-test items
+
+|===
+| Test item | Test content | Remarks
+
+| Device self-test | Power-on/reset self-test |
+| Device self-test | Manual self-test |
+| Device self-test | Periodic self-test |
+|===
+
+Table A.10 Data message interface (API) test items
+
+|===
+| Test item | Test content | Remarks
+
+| Data message interface test | X0 Generate key |
+| Data message interface test | A6 Import key |
+| Data message interface test | A8 Export key |
+| Data message interface test | GG Generate ZMK |
+| Data message interface test | X2 LMK-encrypt key |
+| Data message interface test | AG TAK from LMK to TMK |
+| Data message interface test | MG TAK from LMK to ZMK |
+| Data message interface test | MI TAK from ZMK to LMK |
+| Data message interface test | KA Generate key check value |
+| Data message interface test | BA Encrypt PIN |
+| Data message interface test | NG Decrypt PIN |
+| Data message interface test | BE PIN verification |
+| Data message interface test | JE PIN block from ZPK to LMK |
+| Data message interface test | JC PIN block from TPK to LMK |
+| Data message interface test | JG PIN block from LMK to ZPK |
+| Data message interface test | MA Generate terminal MAC |
+| Data message interface test | MC Verify terminal MAC |
+| Data message interface test | ME Verify and translate terminal MAC |
+| Data message interface test | CW Generate CVV |
+| Data message interface test | CY Verify card verification code CVV |
+| Data message interface test | PE Print password envelope |
+| Data message interface test | V2 Diversified key encryption |
+| Data message interface test | EI Generate RSA key pair |
+| Data message interface test | UA Decompose RSA private key components |
+| Data message interface test | UK Public key operation |
+| Data message interface test | VA External private key operation |
+| Data message interface test | GM Generate message digest |
+| Data message interface test | EW RSA signature |
+| Data message interface test | VC Secure message calculation |
+| Data message interface test | EY RSA signature verification |
+| Data message interface test | VM ARQC/ARPC generation or verification |
+| Data message interface test | VI Script encryption/decryption |
+| Data message interface test | VK Calculate script MAC |
+|===
+
+Table A.10 (continued)
+
+|===
+| Test item | Test content | Remarks
+
+| Data message interface test | VS IC card issuance data translation protection |
+| Data message interface test | WO PIN translation |
+| Data message interface test | UO Generate SM2 key pair |
+| Data message interface test | UQ SM2 signature |
+| Data message interface test | US SM2 signature verification |
+| Data message interface test | UU SM2 public key encryption |
+| Data message interface test | UW SM2 private key decryption |
+| Data message interface test | UY Translate SM2 private key |
+| Data message interface test | B8 Data encryption/decryption |
+|===
+
+Table A.11 Performance test items
+
+|===
+| Test item | Test content | Remarks
+
+| Performance test | PIN encryption: call command BA to encrypt a PIN with the SM4 cryptographic algorithm |
+| Performance test | PIN translation: call command JE to translate a PIN block from ZPK encryption to LMK encryption with the SM4 cryptographic algorithm |
+| Performance test | MAC calculation: call command MA to calculate the MAC of 256-byte data with the SM4 cryptographic algorithm |
+| Performance test | ARQC verification: call command VM to verify the ARQC of 256-byte data with the SM4 cryptographic algorithm |
+| Performance test | SM4 ECB encryption: call command B8 to encrypt 4 096-byte data with the SM4 cryptographic algorithm |
+| Performance test | SM4 ECB decryption: call command B8 to decrypt 4 096-byte data with the SM4 cryptographic algorithm |
+| Performance test | SM4 CBC encryption: call command B8 to encrypt 4 096-byte data with the SM4 cryptographic algorithm |
+| Performance test | SM4 CBC decryption: call command B8 to decrypt 4 096-byte data with the SM4 cryptographic algorithm |
+| Performance test | SM2 encryption: call command UU to encrypt 256-byte data with the SM2 public key |
+| Performance test | SM2 decryption: call command UW to decrypt the encryption result of command UU with the SM2 private key |
+| Performance test | SM3 hash: call command GM to calculate the hash value of 4 096-byte data with the SM3 hash algorithm |
+| Performance test | Random number generation performance: call command XO to generate random numbers |
+| Performance test | SM2 key generation: call command UO to generate an SM2 key pair |
+| Performance test | SM2 signature: call command UQ to sign 32-byte data |
+| Performance test | SM2 signature verification: call command US to verify the signature of 32-byte data |
+|===
+
+Table A.12 Device security test items
+
+|===
+| Test item | Test content | Remarks
+
+| Device security test | The device security test follows GM/T 0039 |
+|===
+
+Table A.13 Environmental adaptability test items
+
+|===
+| Test item | Test content | Remarks
+
+| Environmental adaptability test | The environmental adaptability test of the device shall meet the requirements of 6.4 in GM/T 0045—2016 |
+|===
+
+Table A.14 Reliability test items
+
+|===
+| Test item | Test content | Remarks
+
+| Reliability test | The reliability test of the device shall meet the requirements of 6.5 in GM/T 0045—2016 |
+|===
+
+== Bibliography
+
+[1] GB/T 4943—1995 Information technology — Safety of equipment (including electrical business equipment)
+
+[2] GB/T 9813—2000 General specification for microcomputers
+
+[3] GB/T 17903.3—1999 Information technology — Security techniques — Key management — Part 1: Framework
+
+[4] GB/T 17903.3—1999 Information technology — Security techniques — Key management — Part 2: Mechanisms using symmetric techniques
+
+[5] GB/T 17903.3—1999 Information technology — Security techniques — Key management — Part 3: Mechanisms using asymmetric techniques
+
+[6] GB/T 17964—2000 Information technology — Security techniques — Encryption algorithms — Part 1: General
+
+[7] GB/T 17964—2000 Information technology — Security techniques — Encryption algorithms — Part 2: Asymmetric ciphers
+
+[8] GB/T 17964—2000 Information technology — Security techniques — Encryption algorithms — Part 3: Symmetric ciphers
+
+[9] GB/T 17964—2008 Information technology — Security techniques — Modes of operation for a block cipher
+
+[10] GB/T 18336—2001 Information technology — Security techniques — Evaluation criteria for IT security
+
+[11] GB/T 18238.1—2000 Information technology — Security techniques — Hash functions — Part 1: General
+
+[12] GB/T 18238.2—2002 Information technology — Security techniques — Hash functions — Part 2: Hash functions using an n-bit block cipher
+
+[13] GB/T 18238.3—2002 Information technology — Security techniques — Hash functions — Part 3: Dedicated hash functions
+
+[14] GB/T 32905—2016 Information security technology — SM3 cryptographic hash algorithm
+
+[15] GB/T 32907—2016 Information security technology — SM4 block cipher algorithm
+
+[16] GB/T 32918.1—2016 Information security technology — SM2 elliptic curve public key cryptographic algorithm — Part 1: General
+
+[17] GB/T 32918.4—2016 Information security technology — SM2 elliptic curve public key cryptographic algorithm — Part 4: Public key encryption algorithm
+
+[18] GM/Z 0001 Cryptographic terminology

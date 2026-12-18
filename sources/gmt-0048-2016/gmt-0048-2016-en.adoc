@@ -1,0 +1,2253 @@
+= GM/T 0048—2016 Cryptography test specification for cryptographic smart token
+:docnumber: 0048
+:edition: 1
+:copyright-year: 2016
+:language: en
+:script: Latn
+:title-main-zh: 智能密码钥匙密码检测规范
+:title-main-en: Cryptography test specification for cryptographic smart token
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+Foreword ······ Ⅲ
+
+1 Scope ······ 1
+
+2 Normative references ······ 1
+
+3 Terms and definitions ······ 1
+
+4 Abbreviated terms ······ 2
+
+5 Test environment ······ 3
+
+5.1 Test environment topology ······ 3
+
+5.2 Test instruments ······ 3
+
+5.3 Test software ······ 3
+
+6 Test contents ······ 3
+
+6.1 Functional testing ······ 3
+
+6.2 Performance testing ······ 4
+
+6.3 Security testing ······ 4
+
+7 Test methods ······ 4
+
+7.1 Functional testing ······ 4
+
+7.1.1 Device management ······ 4
+
+7.1.2 Access control ······ 5
+
+7.1.3 Application management ······ 9
+
+7.1.4 File management ······ 11
+
+7.1.5 Container management ······ 13
+
+7.1.6 Cryptographic services ······ 16
+
+7.2 Performance testing ······ 31
+
+7.2.1 File read/write performance ······ 31
+
+7.2.2 Symmetric algorithm performance ······ 31
+
+7.2.3 Asymmetric algorithm performance ······ 32
+
+7.2.4 Hash algorithm performance ······ 32
+
+7.3 Security testing ······ 32
+
+Bibliography ······ 33
+
+== Foreword
+
+This standard was drafted in accordance with the rules given in GB/T 1.1—2009.
+
+Attention is drawn to the possibility that some of the elements of this document may be the subject of patent rights. The issuing organizations shall not be held responsible for identifying any or all such patent rights.
+
+This standard was proposed and is under the jurisdiction of the Cryptographic Industry Standardization Technical Committee.
+
+Drafting organizations of this standard: Beijing Watchdata Intelligent Technology Co., Ltd., Feitian Technologies Co., Ltd., Beijing Haitai Fangyuan Technology Co., Ltd., Beijing Huada Zhibao Electronic System Co., Ltd., Commercial Cryptography Testing Center of the State Cryptography Administration, Shanghai Koal Software Co., Ltd., Beijing Chuangyuan Tiandi Technology Co., Ltd.
+
+Main drafters of this standard: Wang Xuelin, Li Dawei, Chen Guo, Zhu Pengfei, Jiang Hongyu, Chen Baoru, Deng Kaiyong, Luo Peng, Lin Chun, Lei Yinhua, Han Lin.
+
+== Scope
+
+This standard specifies the cryptographic test environment, test contents and test methods for cryptographic smart tokens.
+
+This standard applies to cryptographic testing of cryptographic smart tokens, and can also be used to guide the development and use of cryptographic smart tokens.
+
+== Normative references
+
+The following documents are indispensable for the application of this document. For dated references, only the edition cited applies. For undated references, the latest edition of the referenced document (including any amendments) applies.
+
+GB/T 32915　Information security technology — Randomness test methods for binary sequences
+
+GM/T 0006　Cryptographic application identifier specification
+
+GM/T 0017—2012　Cryptographic smart token cryptographic application interface data format specification
+
+GM/T 0027　Technical specification for cryptographic smart token
+
+GM/T 0028　Security requirements for cryptographic modules
+
+GM/T 0039　Security test requirements for cryptographic modules
+
+== Terms and definitions
+
+The following terms and definitions apply to this document.
+
+=== **cryptographic smart token**
+
+A terminal cryptographic device that implements cryptographic computation and key management functions and provides cryptographic services.
+
+=== **command**
+
+A message sent to a cryptographic smart token that initiates an operation or requests a response.
+
+=== **response**
+
+A message returned to the application interface by the cryptographic smart token after it has processed the received command message.
+
+=== **message authentication code**
+
+Also known as message authentication code; the output of a message authentication algorithm.
+
+=== **administrator PIN**
+
+The password of the administrator, which is an ASCII character string.
+
+=== **user PIN**
+
+The password of the user, which is an ASCII character string.
+
+=== **application**
+
+A structure comprising containers, device authentication keys and files, with independent privilege management.
+
+=== **container**
+
+Specifically refers to a key container; a logical object used to store asymmetric key pairs and session keys.
+
+=== **device authentication**
+
+Authentication of an application program by the cryptographic smart token.
+
+=== **device authentication key**
+
+A key used for device authentication.
+
+=== **label**
+
+An alias of the device, which can be set by the user and stored inside the device.
+
+=== **SM2 algorithm**
+
+An elliptic curve public key cryptographic algorithm with a key length of 256 bits.
+
+=== **SM3 algorithm**
+
+A cryptographic hash algorithm with an output of 256 bits.
+
+=== **SM4 algorithm**
+
+A block cipher algorithm with a block length of 128 bits and a key length of 128 bits.
+
+=== **verify equipment**
+
+A testing instrument or device used for benchmark operations of cryptographic algorithms.
+
+=== **reference data**
+
+A set of data used to judge the correctness of cryptographic algorithm implementations, including source data and target data.
+
+=== **Rivest-Shamir-Adleman algorithm; RSA**
+
+A public key cryptographic algorithm based on the integer factorization problem.
+
+== Abbreviated terms
+
+The following abbreviations apply to this document:
+
+API　　Application Program Interface, abbreviated as application interface
+
+CBC　　Cipher Block Chaining (cipher block chaining working mode for block ciphers)
+
+ECB　　Electronic Codebook (electronic codebook working mode for block ciphers)
+
+ID　　　Identifier
+
+MAC　　Message Authentication Code
+
+== Test environment
+
+=== Test environment topology
+
+The reference topology of the cryptographic smart token test environment is shown in Figure 1.
+
+[FIGURE] Figure 1 Reference topology of the cryptographic smart token test environment
+
+(Figure: the test sample (cryptographic smart token) is connected to the test PC via USB, and the test PC is connected to the verify equipment.)
+
+NOTE: This standard only defines the test environment and test methods based on the USB communication interface; for other communication interfaces, the device provider shall provide the corresponding test instruments and test software.
+
+=== Test instruments
+
+The test instruments are shown in Table 1.
+
+.Table 1 List of test instruments
+|===
+| Instrument name | Remarks
+
+| Test PC
+| Used to run the operating system and test software
+
+| Verify equipment
+| Used for benchmark operations of cryptographic algorithms; a cryptographic smart token or other device used for verification
+|===
+
+=== Test software
+
+The test software is shown in Table 2.
+
+.Table 2 List of test software
+|===
+| Software name | Remarks
+
+| Test platform software
+| Software tool used to perform testing
+
+| Operating system
+| Operating system used to run the test platform software
+|===
+
+== Test contents
+
+=== Functional testing
+
+The purpose of functional testing of cryptographic smart tokens is to test the correctness of the implementation and operation of the cryptographic smart token. Functional testing includes testing in the following 6 aspects:
+
+——Device management;
+
+——Access control;
+
+——Application management;
+
+——File management;
+
+——Container management;
+
+——Cryptographic services.
+
+=== Performance testing
+
+The purpose of performance testing of cryptographic smart tokens is to test the efficiency of file operations and cryptographic algorithm computations of the cryptographic smart token. Performance testing includes testing in the following 4 aspects:
+
+——File read/write performance;
+
+——Symmetric algorithm performance;
+
+——Asymmetric algorithm performance;
+
+——Hash algorithm performance.
+
+=== Security testing
+
+The purpose of security testing of cryptographic smart tokens is to test the security of the cryptographic smart token in its design and implementation process, specifically including: specification, interfaces, roles, services and authentication, software and firmware security, operating environment, physical security, non-invasive attack security, management of sensitive security parameters, self-tests, lifecycle assurance, and mitigation of other attacks.
+
+The security of cryptographic smart tokens shall satisfy GM/T 0028, and their security shall be tested and evaluated in accordance with GM/T 0039.
+
+== Test methods
+
+=== Functional testing
+
+==== Device management
+
+===== 7.1.1.1 Set device label
+
+Test purpose:
+
+Verify whether the label of the device can be correctly set or modified.
+
+Test conditions:
+
+The test sample is in the factory state.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the GetDevInfo command specified in GM/T 0017—2012 to obtain device information, and record the device label in its response;
+
+2)　Step 2: Send the SetLabel command specified in GM/T 0017—2012 to set the device label; the name set shall differ from the device label recorded in Step 1;
+
+3)　Step 3: Send the GetDevInfo command specified in GM/T 0017—2012 again to obtain device information; the device label name in the response shall be the same as the name set in Step 2.
+
+b)　Abnormal case testing
+
+1)　The device label name length exceeds the maximum length specified in GM/T 0017—2012; it shall fail;
+
+2)　The device label length is 0; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.1.2 Get device information
+
+Test purpose:
+
+Verify whether certain characteristic information of the device can be correctly obtained, including the device label, vendor information, supported algorithms, etc.
+
+Test conditions:
+
+The test sample is in the factory state.
+
+Test procedure:
+
+This test item is tested as part of 7.1.1.1.
+
+==== Access control
+
+===== 7.1.2.1 Device authentication
+
+Test purpose:
+
+Verify whether the device can correctly authenticate an application program.
+
+Test conditions:
+
+The test sample is in the factory state, and the current device authentication key is known.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the EnumApplication command specified in GM/T 0017—2012 to obtain the current application list;
+
+2)　Step 2: Send the DevAuth command specified in GM/T 0017—2012, using the correct device authentication key;
+
+3)　Step 3: Send the CreateApplication command specified in GM/T 0017—2012 to create an application; the application name shall differ from the names in the application list obtained in Step 1;
+
+4)　Step 4: Send the EnumApplication command specified in GM/T 0017—2012; it shall succeed, and the current application list obtained shall contain the application name created in Step 3.
+
+b)　Abnormal case testing
+
+1)　Using an incorrect device authentication key; it shall fail;
+
+2)　Send the DevAuth command specified in GM/T 0017—2012 using an incorrect device authentication key, and repeat the operation until the "authentication locked" status code is returned; then perform normal case testing again; it shall fail;
+
+3)　Perform normal case testing and skip Step 2; it shall fail;
+
+4)　Perform normal case testing and, after Step 2, clear the security status; continuing shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.2.2 Modify device authentication key
+
+Test purpose:
+
+Verify whether the device authentication key can be correctly modified.
+
+Test conditions:
+
+The test sample is in the factory state, and the current device authentication key is known.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the ChangeDevAuthKey command specified in GM/T 0017—2012, using the correct original device authentication key, and the new device authentication key shall differ from the original device authentication key;
+
+2)　Step 2: Perform device authentication using the new device authentication key; it shall succeed.
+
+b)　Abnormal case testing
+
+1)　Using an incorrect original device authentication key; it shall fail;
+
+2)　Send the DevAuth command specified in GM/T 0017—2012 using an incorrect device authentication key, and repeat the operation until the "authentication locked" status code is returned; then perform normal case testing again; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.2.3 Get PIN information
+
+Test purpose:
+
+Verify whether the PIN information under a specified application can be correctly obtained, including the maximum number of retries, the current number of remaining retries, and whether the current PIN is the factory default PIN.
+
+Test conditions:
+
+The application required for testing already exists, and the user PIN and administrator PIN are the factory default PINs.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Obtain user PIN information:
+
+——Step 1: Send the GetPinInfo command specified in GM/T 0017—2012 to obtain user PIN information; the response message shall conform to the provisions of GM/T 0017—2012;
+
+——Step 2: Send the ChangePIN command specified in GM/T 0017—2012 to modify the user PIN;
+
+——Step 3: Send the VerifyPIN command specified in GM/T 0017—2012, using an incorrect user PIN;
+
+——Step 4: Send the GetPinInfo command specified in GM/T 0017—2012 again to obtain user PIN information.
+
+2)　Obtain administrator PIN information:
+
+——Step 1: Send the GetPinInfo command specified in GM/T 0017—2012 to obtain administrator PIN information; the response message shall conform to the provisions of GM/T 0017—2012;
+
+——Step 2: Send the ChangePIN command specified in GM/T 0017—2012 to modify the administrator PIN;
+
+——Step 3: Send the VerifyPIN command specified in GM/T 0017—2012, using an incorrect administrator PIN;
+
+——Step 4: Send the GetPinInfo command specified in GM/T 0017—2012 again to obtain administrator PIN information.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.2.4 Modify PIN
+
+Test purpose:
+
+Verify whether the administrator PIN or user PIN of a specified application can be correctly modified.
+
+Test conditions:
+
+The test sample has at least one application whose user PIN is not locked and for which file creation requires user PIN verification, and the application name and user PIN are known; the test sample has at least one application whose administrator PIN is not locked and for which file creation requires administrator PIN verification, and the application name and administrator PIN are known.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Modify the user PIN:
+
+——Step 1: Send the ChangePIN command specified in GM/T 0017—2012, using the correct original user PIN, and the new user PIN shall differ from the original user PIN;
+
+——Step 2: Verify the user PIN using the new user PIN; it shall succeed.
+
+2)　Modify the administrator PIN:
+
+——Step 1: Send the ChangePIN command specified in GM/T 0017—2012, using the correct original administrator PIN, and the new administrator PIN shall differ from the original administrator PIN;
+
+——Step 2: Verify the administrator PIN using the new administrator PIN; it shall succeed.
+
+b)　Abnormal case testing
+
+1)　Using an incorrect original user PIN; it shall fail;
+
+2)　After the user PIN is successfully modified, use the user PIN before modification as the original user PIN to modify the user PIN again; it shall fail;
+
+3)　Send the VerifyPIN command specified in GM/T 0017—2012 to verify with an incorrect user PIN, and repeat the operation until the "PIN locked" status code is returned; then modify the user PIN again; it shall fail;
+
+4)　Modify the administrator PIN using an incorrect original administrator PIN; it shall fail;
+
+5)　After the administrator PIN is successfully modified, use the administrator PIN before modification as the original administrator PIN to modify the administrator PIN again; it shall fail;
+
+6)　Send the VerifyPIN command specified in GM/T 0017—2012 to verify with an incorrect administrator PIN, and repeat the operation until the "PIN locked" status code is returned; then modify the administrator PIN again; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.2.5 Verify PIN
+
+Test purpose:
+
+Verify whether the administrator PIN or user PIN of a specified application can be correctly verified.
+
+Test conditions:
+
+The test sample has at least one application whose user PIN is not locked and for which file creation requires user PIN verification, and the application name and user PIN are known; the test sample has at least one application whose administrator PIN is not locked and for which file creation requires administrator PIN verification, and the application name and administrator PIN are known.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Verify the user PIN:
+
+——Step 1: Select an application whose user PIN is not locked and for which file creation requires user PIN verification, and send the EnumFiles command specified in GM/T 0017—2012 to obtain the current file list;
+
+——Step 2: Send the VerifyPIN command specified in GM/T 0017—2012 to verify the user PIN, using the correct user PIN;
+
+——Step 3: Send the CreateFile command specified in GM/T 0017—2012 to create a file; the file name shall differ from the names in the current file list, and the file size shall not exceed the currently available space of the device;
+
+——Step 4: Send the EnumFiles command specified in GM/T 0017—2012; it shall succeed, and the current file list obtained shall contain the file name used in Step 3.
+
+2)　Verify the administrator PIN:
+
+——Step 1: Select an application whose administrator PIN is not locked and for which file creation requires administrator PIN verification, and send the EnumFiles command specified in GM/T 0017—2012 to obtain the current file list;
+
+——Step 2: Send the VerifyPIN command specified in GM/T 0017—2012 to verify the administrator PIN, using the correct administrator PIN;
+
+——Step 3: Send the CreateFile command specified in GM/T 0017—2012 to create a file; the file name shall differ from the names in the current file list, and the file size shall not exceed the currently available space of the device;
+
+——Step 4: Send the EnumFiles command specified in GM/T 0017—2012; it shall succeed, and the file list obtained shall contain the file name used in Step 3.
+
+b)　Abnormal case testing
+
+1)　Verify the user PIN using an incorrect user PIN; it shall fail;
+
+2)　Send the VerifyPIN command specified in GM/T 0017—2012 to verify with an incorrect user PIN, and repeat the operation until the "PIN locked" status code is returned; then verify the correct user PIN again; it shall fail;
+
+3)　Verify the administrator PIN using an incorrect administrator PIN; it shall fail;
+
+4)　Send the VerifyPIN command specified in GM/T 0017—2012 to verify with an incorrect administrator PIN, and repeat the operation until the "PIN locked" status code is returned; then verify the correct administrator PIN again; it shall fail;
+
+5)　After successfully verifying the user PIN/administrator PIN, clear the security status; subsequent operations shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.2.6 Unblock PIN
+
+Test purpose:
+
+Verify whether a locked user PIN of a specified application can be correctly unblocked.
+
+Test conditions:
+
+The test sample has an application whose administrator PIN is not locked and for which file creation requires user PIN verification; the application name, administrator PIN and user PIN are known.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the VerifyPIN command specified in GM/T 0017—2012 to verify with an incorrect user PIN, and repeat the operation until the "PIN locked" status code is returned;
+
+2)　Step 2: Send the UnblockPIN command specified in GM/T 0017—2012, using the correct administrator PIN, and the new user PIN shall differ from the original user PIN;
+
+3)　Step 3: Using the new user PIN as the correct user PIN, perform the Verify PIN test; the expected result shall be obtained.
+
+b)　Abnormal case testing
+
+1)　In Step 2, use an incorrect administrator PIN; it shall fail;
+
+2)　Send the VerifyPIN command specified in GM/T 0017—2012 to verify the administrator PIN using an incorrect administrator PIN, and repeat the operation until the "PIN locked" status code is returned; then unblock the user PIN; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.2.7 Clear application security status
+
+Test purpose:
+
+Verify whether the security status of a specified application can be correctly cleared.
+
+Test conditions:
+
+The test sample is in the factory state, and the security status has been satisfied.
+
+Test procedure:
+
+This test item is tested as part of 7.1.2.5.
+
+==== Application management
+
+===== 7.1.3.1 Create application
+
+Test purpose:
+
+Verify whether an application can be correctly created on the device.
+
+Test conditions:
+
+The test sample is in the factory state, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the EnumApplication command specified in GM/T 0017—2012 to find existing applications in the sample;
+
+2)　Step 2: Send the CreateApplication command specified in GM/T 0017—2012, using an application name different from existing applications and correct application parameters;
+
+3)　Step 3: Send the EnumApplication command specified in GM/T 0017—2012; the application created in Step 2 shall exist in the sample.
+
+b)　Abnormal case testing
+
+1)　The security status is not satisfied; it shall fail;
+
+2)　The space of the application to be created is greater than the remaining space of the device; it shall fail;
+
+3)　Incorrectly configured application parameters; it shall fail;
+
+4)　Creating an application with the same name; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.3.2 Enumerate applications
+
+Test purpose:
+
+Verify whether all applications existing on the device can be correctly enumerated.
+
+Test conditions:
+
+The application required for testing already exists.
+
+Test procedure:
+
+This test item is tested as part of 7.1.3.1.
+
+===== 7.1.3.3 Delete application
+
+Test purpose:
+
+Verify whether an application on the device can be correctly deleted.
+
+Test conditions:
+
+The application required for testing already exists, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the DeleteApplication command specified in GM/T 0017—2012 to delete the test application;
+
+2)　Step 2: Send the EnumApplication command specified in GM/T 0017—2012, which returns the names of all existing applications; the sample shall not contain the application deleted in Step 1.
+
+b)　Abnormal case testing
+
+1)　The security status is not satisfied; it shall fail;
+
+2)　Deleting an application not contained in the sample; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.3.4 Open application
+
+Test purpose:
+
+Verify whether an application on the device can be correctly opened.
+
+Test conditions:
+
+The application required for testing already exists and is not open.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the OpenApplication command specified in GM/T 0017—2012 to open the test application;
+
+2)　Step 2: Send the VerifyPin command specified in GM/T 0017—2012, using the correct user password;
+
+3)　Step 3: Send the CreateFile command specified in GM/T 0017—2012, using the correct file attribute information; it shall execute successfully.
+
+b)　Abnormal case testing
+
+1)　Opening an application not contained in the sample; it shall fail;
+
+2)　The application is already open; opening the application again shall fail;
+
+3)　There is already an open application; opening a new application shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.3.5 Close application
+
+Test purpose:
+
+Verify whether an opened application on the device can be correctly closed.
+
+Test conditions:
+
+The application required for testing is open.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the CloseApplication command specified in GM/T 0017—2012; the command message includes the ID of the opened application;
+
+2)　Step 2: Send the VerifyPin command specified in GM/T 0017—2012, using the correct user password; it shall not execute successfully.
+
+b)　Abnormal case testing
+
+Closing an application not contained in the test sample; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+==== File management
+
+===== 7.1.4.1 Create file
+
+Test purpose:
+
+Verify whether a file can be correctly created under a specified application.
+
+Test conditions:
+
+The application required for testing is open, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the EnumFiles command specified in GM/T 0017—2012 to find existing files in the application;
+
+2)　Step 2: Send the CreateFile command specified in GM/T 0017—2012, using a file name different from existing files; it shall return success;
+
+3)　Step 3: Send the EnumFiles command specified in GM/T 0017—2012; the file created in Step 2 shall exist in the application.
+
+b)　Abnormal case testing
+
+1)　When the security status is not satisfied, file creation shall fail;
+
+2)　The application does not exist; file creation shall fail;
+
+3)　Creating a file with the same name as an existing file; file creation shall fail;
+
+4)　The file size exceeds the remaining space of the device; file creation shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.4.2 Delete file
+
+Test purpose:
+
+Verify whether a file under a specified application can be correctly deleted.
+
+Test conditions:
+
+The application required for testing is open, the file exists, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the EnumFiles command specified in GM/T 0017—2012 to find existing files in the application;
+
+2)　Step 2: Send the DeleteFile command specified in GM/T 0017—2012, using the file name found in Step 1 and the application ID; it shall return success;
+
+3)　Step 3: Send the EnumFiles command specified in GM/T 0017—2012; the file deleted in Step 2 shall not exist in the application.
+
+b)　Abnormal case testing
+
+1)　The security status is not satisfied; it shall fail;
+
+2)　The application ID does not exist; it shall fail;
+
+3)　The file name does not exist; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.4.3 Enumerate files
+
+Test purpose:
+
+Verify whether all files existing under a specified application can be correctly enumerated.
+
+Test conditions:
+
+The application required for testing is open, and files exist.
+
+Test procedure:
+
+This test item is tested as part of 7.1.4.1.
+
+===== 7.1.4.4 Get file information
+
+Test purpose:
+
+Verify whether the attribute information of a specified file under a specified application can be correctly obtained.
+
+Test conditions:
+
+The application required for testing is open, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the CreateFiles command specified in GM/T 0017—2012 to create a file;
+
+2)　Step 2: Send the GetFileInfo command specified in GM/T 0017—2012, using the correct application ID and file name; it shall return success and obtain the attribute information of the file;
+
+3)　Step 3: Compare the file size, read permission and write permission information in the attribute information; they shall be consistent with those when the file was created.
+
+b)　Abnormal case testing
+
+1)　The application ID does not exist; it shall fail;
+
+2)　The file name does not exist; it shall fail;
+
+3)　The security status is not satisfied; it shall fail;
+
+4)　The expected length is inconsistent with the length of the file attribute information structure; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.4.5 Read file
+
+Test purpose:
+
+Verify whether data of a specified length can be correctly read from a specified position of a specified file.
+
+Test conditions:
+
+The application required for testing is open, and the security status has been satisfied.
+
+Test procedure:
+
+This test item is tested together with 7.1.4.6.
+
+===== 7.1.4.6 Write file
+
+Test purpose:
+
+Verify whether data of a specified length can be correctly written to a specified position of a specified file.
+
+Test conditions:
+
+The application required for testing is open, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the WriteFile command specified in GM/T 0017—2012 to write specific content into the file;
+
+2)　Step 2: Send the ReadFile command specified in GM/T 0017—2012, using the offset and length of Step 1 to read the specific content from the file;
+
+3)　Step 3: Compare the content written in Step 1 with the content read in Step 2; the content information shall be consistent.
+
+b)　Abnormal case testing
+
+1)　The application ID does not exist; it shall fail;
+
+2)　The file name does not exist; it shall fail;
+
+3)　The security status is not satisfied; it shall fail;
+
+4)　The offset value exceeds the file length; it shall fail;
+
+5)　The length to be returned exceeds the maximum length of the communication buffer; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+==== Container management
+
+===== 7.1.5.1 Create container
+
+Test purpose:
+
+Verify whether a container can be correctly created under a specified application.
+
+Test conditions:
+
+The application required for testing is open, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the CreateContainer command specified in GM/T 0017—2012 to create a container;
+
+2)　Step 2: Send the EnumContainer command specified in GM/T 0017—2012, which returns the names of the created containers; the container created in Step 1 shall exist in the application.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The security status is not satisfied; it shall fail;
+
+3)　The space of the container to be created is greater than the remaining space of the application; it shall fail;
+
+4)　Creating a container with the same name; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.5.2 Open container
+
+Test purpose:
+
+Verify whether a container under a specified application can be correctly opened.
+
+Test conditions:
+
+The application required for testing is open, the container exists, and the container is a newly created container.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the OpenContainer command specified in GM/T 0017—2012 to open the test container;
+
+2)　Step 2: Send the VerifyPin command specified in GM/T 0017—2012, using the correct user password;
+
+3)　Step 3: Send the GenRSAKeyPair or GenECCKeyPair command specified in GM/T 0017—2012; it shall execute successfully.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　Opening a container not contained in the test application; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.5.3 Close container
+
+Test purpose:
+
+Verify whether an opened container under a specified application can be correctly closed.
+
+Test conditions:
+
+The application and container required for testing are open, and the container is a newly created container.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the CloseContainer command specified in GM/T 0017—2012; the command message includes the ID of the opened application and the container ID;
+
+2)　Step 2: Send the VerifyPin command specified in GM/T 0017—2012, using the correct user password;
+
+3)　Step 3: Send the GenRSAKeyPair or GenECCKeyPair command specified in GM/T 0017—2012; it shall not execute successfully.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　Closing a container not contained in the test application; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.5.4 Enumerate containers
+
+Test purpose:
+
+Verify whether all containers existing under a specified application can be correctly enumerated.
+
+Test conditions:
+
+The application required for testing is open, and containers exist.
+
+Test procedure:
+
+This test item is tested as part of 7.1.5.1.
+
+===== 7.1.5.5 Delete container
+
+Test purpose:
+
+Verify whether a specified container under a specified application can be correctly deleted.
+
+Test conditions:
+
+The application required for testing is open, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the DeleteContainer command specified in GM/T 0017—2012 to delete the test container;
+
+2)　Step 2: Send the EnumContainer command specified in GM/T 0017—2012, which returns the names of all existing containers; the container deleted in Step 1 shall not exist in the application.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The security status is not satisfied; it shall fail;
+
+3)　Deleting a container not contained in the test sample; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.5.6 Get container information
+
+Test purpose:
+
+Verify whether the relevant information of a specified container under a specified application can be correctly obtained.
+
+Test conditions:
+
+The application and container required for testing are open.
+
+Test procedure:
+
+This test item is tested as part of 7.1.5.8.
+
+===== 7.1.5.7 Import digital certificate
+
+Test purpose:
+
+Verify whether a digital certificate of a specified type can be correctly imported into the current container.
+
+Test conditions:
+
+The application and container required for testing are open, the test signing key pair and encryption key pair already exist in the container, and the security status has been satisfied.
+
+Test procedure:
+
+This test item is tested together with 7.1.5.8.
+
+===== 7.1.5.8 Export digital certificate
+
+Test purpose:
+
+Verify whether a digital certificate of a specified type can be correctly exported from the current container.
+
+Test conditions:
+
+The application and container required for testing are open, the test signing key pair and encryption key pair already exist in the container, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Export the signing digital certificate:
+
+——Step 1: Send the ExportPublicKey command specified in GM/T 0017—2012 to export the signing public key;
+
+——Step 2: Generate a signing digital certificate using the signing public key exported in Step 1, and send the ImportCertificate command specified in GM/T 0017—2012 to import the signing digital certificate into the test container;
+
+——Step 3: Send the GetContainerInfo command specified in GM/T 0017—2012 to check whether the signing digital certificate imported in Step 2 exists;
+
+——Step 4: Send the ExportCertificate command specified in GM/T 0017—2012 to export the signing digital certificate;
+
+——Step 5: The content of the signing digital certificate imported in Step 2 and the signing digital certificate exported in Step 4 shall be consistent.
+
+2)　Export the encryption digital certificate:
+
+——Step 1: Send the ExportPublicKey command specified in GM/T 0017—2012 to export the encryption public key;
+
+——Step 2: Generate an encryption digital certificate using the encryption public key exported in Step 1, and send the ImportCertificate command specified in GM/T 0017—2012 to import the encryption digital certificate into the test container;
+
+——Step 3: Send the GetContainerInfo command specified in GM/T 0017—2012 to check whether the encryption digital certificate imported in Step 2 exists;
+
+——Step 4: Send the ExportCertificate command specified in GM/T 0017—2012 to export the encryption digital certificate;
+
+——Step 5: The content of the encryption digital certificate imported in Step 2 and the encryption digital certificate exported in Step 4 shall be consistent.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　Exporting a digital certificate from a container not present in the test application; it shall fail;
+
+4)　The digital certificate of the corresponding type does not exist in the container; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+==== Cryptographic services
+
+===== 7.1.6.1 Generate random number
+
+Test purpose:
+
+Verify whether a random number of a specified length can be correctly generated.
+
+Test conditions:
+
+The test sample is in the factory state.
+
+Test procedure:
+
+a)　Normal case testing
+
+Send the GenRandom command specified in GM/T 0017—2012; it shall return a random number of the corresponding length.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.2 Generate RSA signing key pair
+
+Test purpose:
+
+Verify whether an RSA signing key pair can be correctly generated in a specified application and container, and the signing public key output.
+
+Test conditions:
+
+The application and container required for testing are open, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the GenRSAKeyPair command specified in GM/T 0017—2012 to generate a signing key pair with a modulus length of 2 048 bits, and return the signing public key;
+
+2)　Step 2: Send the RSASignData command specified in GM/T 0017—2012 to sign preset data with the key pair generated in Step 1, and return the signature result;
+
+3)　Step 3: Verify the signature result returned in Step 2 using the signing public key returned in Step 1; it shall succeed.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　The security status is not satisfied; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+NOTE: If RSA supports a modulus length greater than 2 048 bits, it shall also be tested.
+
+===== 7.1.6.3 Import RSA encryption key pair
+
+Test purpose:
+
+Verify whether an RSA encryption public/private key pair can be correctly imported into a container of a specified application.
+
+Test conditions:
+
+The application and container required for testing are open, the security status has been satisfied, the corresponding RSA signing key pair already exists in the container, and the signing public key has been exported.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the ImportRSAKeyPair command specified in GM/T 0017—2012 to import an RSA encryption key pair with a modulus length of 2 048 bits;
+
+2)　Step 2: Send the ImportSessionKey command specified in GM/T 0017—2012; the session key is encrypted using the same RSA encryption public key as in Step 1;
+
+3)　Step 3: Send the Encrypt command specified in GM/T 0017—2012 to encrypt preset data using the session key imported in Step 2, and return the data ciphertext;
+
+4)　Step 4: Decrypt the data ciphertext using the preset session key to obtain the data plaintext;
+
+5)　Step 5: Compare the preset data with the data plaintext obtained in Step 4; they shall be consistent.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　The security status is not satisfied; it shall fail;
+
+4)　Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+NOTE: If RSA supports a modulus length greater than 2 048 bits, it shall also be tested.
+
+===== 7.1.6.4 RSA signature
+
+Test purpose:
+
+Verify whether a specified signing private key can be correctly used to digitally sign specified data and output the signature result.
+
+Test conditions:
+
+The application and container required for testing are open, the RSA signing key pair with a modulus length of 2 048 bits used for testing already exists in the container, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the ExportPublicKey command specified in GM/T 0017—2012 to export the RSA signing public key with a modulus length of 2 048 bits;
+
+2)　Step 2: Send the RSASignData command specified in GM/T 0017—2012 to sign preset data and return the signature result;
+
+3)　Step 3: Verify the signature result returned in Step 2 using the signing public key exported in Step 1; it shall succeed.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　The security status is not satisfied; it shall fail;
+
+4)　Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+NOTE: If RSA supports a modulus length greater than 2 048 bits, it shall also be tested.
+
+===== 7.1.6.5 RSA signature verification
+
+Test purpose:
+
+Verify whether an RSA public key (input from outside) can be correctly used to verify a signature on data.
+
+Test conditions:
+
+The application required for testing exists.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Using the RSA signing key pair with a modulus length of 2 048 bits for testing, sign a preset data to obtain a signature result;
+
+2)　Step 2: Send the RSAVerify command specified in GM/T 0017—2012, using the same test RSA signing public key as in Step 1 to verify the signature result obtained in Step 1; it shall succeed.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　Data field parameters are incorrect or inconsistent; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+NOTE: If RSA supports a modulus length greater than 2 048 bits, it shall also be tested.
+
+===== 7.1.6.6 RSA generate and export session key
+
+Test purpose:
+
+Verify whether a session key can be correctly generated and exported encrypted with an external public key.
+
+Test conditions:
+
+The application and container required for testing are open, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the RSAExportSessionKey command specified in GM/T 0017—2012, which returns the session key ciphertext;
+
+2)　Step 2: Decrypt the session key ciphertext returned in Step 1 using the external private key to obtain the session key plaintext;
+
+3)　Step 3: Send the Encrypt command specified in GM/T 0017—2012 to encrypt preset data using the session key generated in Step 1, and return the data ciphertext;
+
+4)　Step 4: Decrypt the data ciphertext returned in Step 3 using the session key to obtain the data plaintext;
+
+5)　Step 5: Compare the preset data with the data plaintext obtained in Step 4; they shall be consistent.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.7 RSA export session key
+
+Test purpose:
+
+Verify whether an external public key can be correctly used to export a session key in the device in encrypted form.
+
+Test conditions:
+
+The application and container required for testing are open, and the security status has been satisfied.
+
+Test procedure:
+
+This test item is tested together with 7.1.6.20.
+
+===== 7.1.6.8 RSA external public key operation
+
+Test purpose:
+
+Verify whether an externally provided RSA public key can be correctly used to perform a public key operation on input data and output the encryption result.
+
+Test conditions:
+
+The test sample is in the factory state.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the ExtRSAPubKeyOperation command specified in GM/T 0017—2012 to encrypt preset data and return the data ciphertext;
+
+2)　Step 2: Decrypt the data ciphertext returned in Step 1 to obtain the data plaintext;
+
+3)　Step 3: Compare the preset data with the data plaintext obtained in Step 2; they shall be consistent.
+
+b)　Abnormal case testing
+
+Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.9 Generate SM2 signing key pair
+
+Test purpose:
+
+Verify whether an SM2 signing key pair can be correctly generated in the current container of a specified application, and the signing public key output.
+
+Test conditions:
+
+The application and container required for testing are open, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the GenECCKeyPair command specified in GM/T 0017—2012 to generate an SM2 signing key pair, and return the signing public key;
+
+2)　Step 2: Send the ECCSignData command specified in GM/T 0017—2012 to sign preset data with the key pair generated in Step 1, and return the signature result;
+
+3)　Step 3: Verify the signature result returned in Step 2 using the signing public key returned in Step 1; it shall succeed.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　The security status is not satisfied; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.10 Import SM2 encryption key pair
+
+Test purpose:
+
+Verify whether an SM2 encryption key pair can be correctly imported into a specified container of a specified application.
+
+Test conditions:
+
+The application and container required for testing are open, the security status has been satisfied, the corresponding SM2 signing key pair already exists in the container, and the signing public key has been exported.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the ImportECCKeyPair command specified in GM/T 0017—2012 to import an SM2 encryption key pair;
+
+2)　Step 2: Send the ImportSessionKey command specified in GM/T 0017—2012; the session key is encrypted using the same SM2 encryption public key as in Step 1;
+
+3)　Step 3: Send the Encrypt command specified in GM/T 0017—2012 to encrypt preset data using the session key imported in Step 2, and return the data ciphertext;
+
+4)　Step 4: Decrypt the data ciphertext using the same session key as in Step 2 to obtain the data plaintext;
+
+5)　Step 5: Compare the preset data with the data plaintext obtained in Step 4; they shall be consistent.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　The security status is not satisfied; it shall fail;
+
+4)　Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.11 SM2 signature
+
+Test purpose:
+
+Verify whether the SM2 signing private key in a specified container can be correctly used to sign input data and output the signature result.
+
+Test conditions:
+
+The application and container required for testing are open, the SM2 signing key pair used for testing already exists in the container, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　The input is the original text of the data to be signed:
+
+——Step 1: Send the ExportPublicKey command specified in GM/T 0017—2012 to export the SM2 signing public key;
+
+——Step 2: Send the ECCSignData command specified in GM/T 0017—2012, with the input being the original text of the data to be signed, and return the signature result;
+
+——Step 3: Verify the signature result returned in Step 2 using the signing public key exported in Step 1; it shall succeed.
+
+2)　The input data to be signed is the hash value of the original data:
+
+——Step 1: Send the ExportPublicKey command specified in GM/T 0017—2012 to export the SM2 signing public key;
+
+——Step 2: Send the ECCSignData command specified in GM/T 0017—2012, with the input data to be signed being the hash value of the original data, and return the signature result;
+
+——Step 3: Verify the signature result returned in Step 2 using the signing public key exported in Step 1; it shall succeed.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　The security status is not satisfied; it shall fail;
+
+4)　The corresponding signing key pair does not exist in the test container; it shall fail;
+
+5)　Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.12 SM2 signature verification
+
+Test purpose:
+
+Verify whether an SM2 public key (input from outside) can be correctly used to verify a signature on data.
+
+Test conditions:
+
+The application required for testing exists.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Using the SM2 signing key pair for testing, sign a preset data to obtain a signature result;
+
+2)　Step 2: Send the ECCVerify command specified in GM/T 0017—2012, using the same test SM2 signing public key as in Step 1 to verify the signature result obtained in Step 1; it shall succeed.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　Data field parameters are incorrect or inconsistent; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.13 SM2 generate and export session key
+
+Test purpose:
+
+Verify whether a session key can be correctly generated in a specified container and exported encrypted with an external public key.
+
+Test conditions:
+
+The application and container required for testing are open, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the ECCExportSessionKey command specified in GM/T 0017—2012, which returns the session key ciphertext;
+
+2)　Step 2: Decrypt the session key ciphertext returned in Step 1 using the external private key to obtain the session key plaintext;
+
+3)　Step 3: Send the Encrypt command specified in GM/T 0017—2012 to encrypt preset data using the session key generated in Step 1, and return the data ciphertext;
+
+4)　Step 4: Decrypt the data ciphertext returned in Step 3 using the session key to obtain the data plaintext;
+
+5)　Step 5: Compare the preset data with the data plaintext obtained in Step 4; they shall be consistent.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　The security status is not satisfied; it shall fail;
+
+4)　The session key algorithm identifier is incorrect; it shall fail;
+
+5)　Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.14 SM2 export session key
+
+Test purpose:
+
+Verify whether an external public key can be correctly used to export a session key in a specified container in encrypted form.
+
+Test conditions:
+
+The application and container required for testing are open, and the security status has been satisfied.
+
+Test procedure:
+
+This test item is tested together with 7.1.6.20.
+
+===== 7.1.6.15 SM2 external public key encryption
+
+Test purpose:
+
+Verify whether an externally provided SM2 public key can be correctly used to perform an encryption operation on input data and output the encryption result.
+
+Test conditions:
+
+The test sample is in the factory state.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the ExtECCEncrypt command specified in GM/T 0017—2012 to encrypt preset data and return the data ciphertext;
+
+2)　Step 2: Decrypt the data ciphertext returned in Step 1 to obtain the data plaintext;
+
+3)　Step 3: Compare the preset data with the data plaintext obtained in Step 2; they shall be consistent.
+
+b)　Abnormal case testing
+
+Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.16 SM2 generate key agreement parameters and output
+
+Test purpose:
+
+Verify whether the SM2 key agreement algorithm can be correctly used to generate agreement parameters for computing a session key, and to output the public key of the temporary SM2 key pair and the key agreement handle.
+
+Test conditions:
+
+The application and container required for testing are open, and the SM2 encryption key pair used for testing already exists in the container.
+
+Test procedure:
+
+This test item is tested together with 7.1.6.18.
+
+===== 7.1.6.17 SM2 generate agreement data and compute session key
+
+Test purpose:
+
+Verify whether the SM2 key agreement algorithm can be correctly used to generate agreement parameters and compute a session key, and to output the public key of the temporary SM2 key pair and the generated session key ID.
+
+Test conditions:
+
+The application and container required for testing are open, the SM2 encryption key pair used for testing already exists in the container, and its public key has been exported.
+
+The test sample acts as the responder.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: The initiator generates a temporary SM2 public key;
+
+2)　Step 2: Send the GenerateAgreementDataAndKeyWithECC command specified in GM/T 0017—2012, which returns the responder's temporary SM2 public key and session key ID;
+
+3)　Step 3: The initiator computes the session key;
+
+4)　Step 4: Send the Encrypt command specified in GM/T 0017—2012 to encrypt preset data using the session key corresponding to the responder's session key ID returned in Step 2, and return the data ciphertext;
+
+5)　Step 5: The initiator decrypts the data ciphertext returned in Step 4 using the initiator's session key to obtain the data plaintext;
+
+6)　Step 6: Compare the preset data with the data plaintext obtained in Step 5; they shall be consistent.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.18 SM2 compute session key
+
+Test purpose:
+
+Verify whether the SM2 key agreement algorithm can be correctly used to compute a session key using its own key agreement handle and the responder's agreement parameters, and to output the session key ID.
+
+Test conditions:
+
+The application and container required for testing are open, the SM2 encryption key pair used for testing already exists in the container, and its public key has been exported.
+
+The test sample acts as the initiator.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the GenerateAgreementDataWithECC command specified in GM/T 0017—2012, which returns the initiator's temporary SM2 public key and key agreement handle;
+
+2)　Step 2: The responder generates a temporary SM2 public key and computes the session key;
+
+3)　Step 3: Send the GenerateKeyWithECC command specified in GM/T 0017—2012, which returns the initiator's session key ID;
+
+4)　Step 4: Send the Encrypt command specified in GM/T 0017—2012 to encrypt preset data using the session key corresponding to the initiator's session key ID returned in Step 3, and return the data ciphertext;
+
+5)　Step 5: The responder decrypts the data ciphertext returned in Step 4 using the responder's session key to obtain the data plaintext;
+
+6)　Step 6: Compare the preset data with the data plaintext obtained in Step 5; they shall be consistent.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　Data field parameters are incorrect; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.19 Export public key
+
+Test purpose:
+
+Verify whether a public key can be correctly exported from a specified container.
+
+Test conditions:
+
+The application and container required for testing are open, and the RSA encryption key pair and SM2 encryption key pair used for testing already exist in the container.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.11.
+
+===== 7.1.6.20 Import encrypted session key
+
+Test purpose:
+
+Verify whether an encrypted session key can be correctly imported, where the public key used for the encryption operation on the session key is the encryption public key in a specified container of a specified application.
+
+Test conditions:
+
+The application and container required for testing are open, the RSA encryption key pair and SM2 encryption key pair used for testing already exist in the container and their public keys have been exported, and the security status has been satisfied.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　The container is of RSA type:
+
+——Step 1: Send the ImportSessionKey command specified in GM/T 0017—2012, encrypt the preset session key using the RSA encryption public key exported from the test container, and return the session key ID;
+
+——Step 2: Send the RSAExportSessionKeyEx command specified in GM/T 0017—2012 to export the session key imported in Step 1 using an RSA external public key, and return the session key ciphertext;
+
+——Step 3: Decrypt the session key ciphertext returned in Step 2 using the RSA external private key to obtain the session key plaintext;
+
+——Step 4: Compare the preset session key with the session key obtained in Step 3; they shall be consistent;
+
+——Step 5: Send the DestroySessionKey command specified in GM/T 0017—2012 to destroy the session key imported in Step 1.
+
+2)　The container is of SM2 type:
+
+——Step 1: Send the ImportSessionKey command specified in GM/T 0017—2012, encrypt the preset session key using the SM2 encryption public key exported from the test container, and return the session key ID;
+
+——Step 2: Send the ECCExportSessionKeyEx command specified in GM/T 0017—2012 to export the session key imported in Step 1 using an SM2 external public key, and return the session key ciphertext;
+
+——Step 3: Decrypt the session key ciphertext returned in Step 2 using the SM2 external private key to obtain the session key plaintext;
+
+——Step 4: Compare the preset session key with the session key obtained in Step 3; they shall be consistent;
+
+——Step 5: Send the DestroySessionKey command specified in GM/T 0017—2012 to destroy the session key imported in Step 1.
+
+b)　Abnormal case testing
+
+1)　The test application is not open; it shall fail;
+
+2)　The test container is not open; it shall fail;
+
+3)　The security status is not satisfied; it shall fail;
+
+4)　The corresponding key pair does not exist; it shall fail;
+
+5)　The container space is insufficient; it shall fail;
+
+6)　The session key algorithm identifier is not supported; it shall fail.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.21 Encryption initialization
+
+Test purpose:
+
+Verify whether parameter settings before an encryption operation can be correctly performed.
+
+Test conditions:
+
+The session key used for symmetric encryption has been imported, and the reference data (including source data and target data) is ready.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.18.
+
+===== 7.1.6.22 Single-block data encryption
+
+Test purpose:
+
+Verify whether block cipher encryption can be correctly performed, including ECB and CBC modes.
+
+Test conditions:
+
+The session key used for symmetric encryption has been imported, and the reference data (including source data and target data) is ready.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Select at least 10 sets of reference data, and perform Step 2 to Step 3 for each data in sequence;
+
+2)　Step 2: Send the EncryptInit command specified in GM/T 0017—2012; the algorithm identifier shall support at least SGD_SM4_ECB and SGD_SM4_CBC specified in GM/T 0006;
+
+3)　Step 3: Send the Encrypt command specified in GM/T 0017—2012 to encrypt the source data and output the encryption result;
+
+4)　Step 4: Compare the encryption result returned in Step 3 with the target data; they shall be completely consistent.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.23 Multi-block data encryption
+
+Test purpose:
+
+Verify whether multi-block cipher encryption can be correctly performed, including ECB and CBC modes.
+
+Test conditions:
+
+The session key used for symmetric encryption has been imported, and the reference data (including source data and target data) is ready.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the EncryptInit command specified in GM/T 0017—2012; the algorithm identifier shall support at least SGD_SM4_ECB and SGD_SM4_CBC specified in GM/T 0006;
+
+2)　Step 2: Send the EncryptUpdate command specified in GM/T 0017—2012 in sequence to send the reference source data in segments, and output the encryption result;
+
+3)　Step 3: Send the EncryptFinal command specified in GM/T 0017—2012 to finish encrypting the source data, and output the encryption result;
+
+4)　Step 4: Compare the encryption results returned in Step 2 and Step 3 with the target data; they shall be completely consistent.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.24 Finish encryption
+
+Test purpose:
+
+Verify whether an encryption operation can be correctly finished and the remaining encryption result output.
+
+Test conditions:
+
+The session key used for symmetric encryption has been imported, and the reference data (including source data and target data) is ready.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.23.
+
+===== 7.1.6.25 Decryption initialization
+
+Test purpose:
+
+Verify whether parameter settings before a decryption operation can be correctly performed.
+
+Test conditions:
+
+The session key used for symmetric decryption has been imported, and the reference data (including source data and target data) is ready.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.18.
+
+===== 7.1.6.26 Single-block data decryption
+
+Test purpose:
+
+Verify whether single-block cipher decryption can be correctly performed, including ECB and CBC modes.
+
+Test conditions:
+
+The session key used for symmetric decryption has been imported, and the reference data (including source data and target data) is ready.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Select at least 10 sets of reference data, and perform Step 2 to Step 3 for each data in sequence;
+
+2)　Step 2: Send the DecryptInit command specified in GM/T 0017—2012; the algorithm identifier shall support at least SGD_SM4_ECB and SGD_SM4_CBC specified in GM/T 0006;
+
+3)　Step 3: Send the Decrypt command specified in GM/T 0017—2012 to decrypt the source data and output the decryption result;
+
+4)　Step 4: Compare the decryption result returned in Step 3 with the target data; they shall be completely consistent.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.27 Multi-block data decryption
+
+Test purpose:
+
+Verify whether multi-block cipher decryption can be correctly performed, including ECB and CBC modes.
+
+Test conditions:
+
+The session key used for symmetric decryption has been imported, and the reference data (including source data and target data) is ready.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Send the DecryptInit command specified in GM/T 0017—2012; the algorithm identifier shall support at least SGD_SM4_ECB and SGD_SM4_CBC specified in GM/T 0006;
+
+2)　Step 2: Send the DecryptUpdate command specified in GM/T 0017—2012 to decrypt each block of data in the source data in sequence, and output the decryption result;
+
+3)　Step 3: Send the DecryptFinal command specified in GM/T 0017—2012 in sequence to send the reference source data in segments, and output the decryption result;
+
+4)　Step 4: Compare the decryption results returned in Step 2 and Step 3 with the target data; they shall be completely consistent.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Both normal case testing and abnormal case testing obtain the expected results.
+
+===== 7.1.6.28 Finish decryption
+
+Test purpose:
+
+Verify whether a decryption operation can be correctly finished and the remaining decryption result output.
+
+Test conditions:
+
+The session key used for symmetric decryption has been imported, and the reference data (including source data and target data) is ready.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.27.
+
+===== 7.1.6.29 Hash initialization
+
+Test purpose:
+
+Verify whether the operation of initializing a cryptographic hash computation can be correctly performed, specifying the algorithm for computing the cryptographic hash.
+
+Test conditions:
+
+Reference data, including source data and target data corresponding to the algorithm specified in GM/T 0017—2012.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.18.
+
+===== 7.1.6.30 Single-block data hash
+
+Test purpose:
+
+Verify whether a cryptographic hash operation can be correctly performed on a single block of data.
+
+Test conditions:
+
+Reference data, including source data and target data corresponding to the algorithm specified in GM/T 0017—2012.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Select at least 10 sets of reference data, and perform Step 2 to Step 3 for each data in sequence;
+
+2)　Step 2: Send the DigestInit command specified in GM/T 0017—2012 to set the digest algorithm; the algorithms used include SM3 and the algorithms supported by the sample;
+
+3)　Step 3: Send the Digest command specified in GM/T 0017—2012 to compute the hash value using the preset reference source data; the hash value contained in its response shall match the corresponding reference result data.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Normal case testing obtains the expected result.
+
+===== 7.1.6.31 Multi-block data hash
+
+Test purpose:
+
+Verify whether a cryptographic hash operation can be correctly performed on multiple blocks of data.
+
+Test conditions:
+
+Reference data, source data and result data corresponding to the algorithm specified in GM/T 0017—2012.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Select at least 10 sets of reference data, and perform Step 2 to Step 4 for each data in sequence;
+
+2)　Step 2: Send the DigestInit command specified in GM/T 0017—2012 to set the digest algorithm; the algorithms used include SM3 and the algorithms supported by the sample;
+
+3)　Step 3: Send multiple DigestUpdate commands specified in GM/T 0017—2012 in sequence to send the preset reference source data in segments until all is sent; the number of messages shall be no less than 3;
+
+4)　Step 4: Send the DigestFinal command specified in GM/T 0017—2012; the hash value contained in its response shall match the corresponding reference result data.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Normal case testing obtains the expected result.
+
+===== 7.1.6.32 Finish hash
+
+Test purpose:
+
+Verify whether the operation of cryptographic hash computation on multiple blocks of data can be correctly finished and the cryptographic hash result output.
+
+Test conditions:
+
+Reference data, including source data and result data corresponding to the algorithm specified in GM/T 0017—2012.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.18.
+
+===== 7.1.6.33 MAC operation initialization
+
+Test purpose:
+
+Verify whether the operation of initializing a message authentication code computation can be correctly performed, setting the parameters required for computing the message authentication code.
+
+Test conditions:
+
+Reference data including source data, key, parameters and result data corresponding to the algorithm specified in GM/T 0017—2012; at least one application and container into which a key can be imported exists.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.18.
+
+===== 7.1.6.34 Single-block data MAC operation
+
+Test purpose:
+
+Verify whether a message authentication code operation can be correctly performed on a single block of data.
+
+Test conditions:
+
+Reference data including source data, key, parameters and result data corresponding to the algorithm specified in GM/T 0017—2012; at least one application and container into which a key can be imported exists.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Select at least 10 sets of reference data, and perform Step 2 to Step 3 for each data in sequence;
+
+2)　Step 2: Import the key in the reference data;
+
+3)　Step 3: Send the MacInit command specified in GM/T 0017—2012 to set parameters such as the algorithm according to the reference data; the algorithms used include SM4 and the algorithms supported by the sample;
+
+4)　Step 4: Send the Mac command specified in GM/T 0017—2012 to compute the message authentication code using the preset reference source data; the message authentication code contained in its response shall match the corresponding reference result data.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Normal case testing obtains the expected result.
+
+===== 7.1.6.35 Multi-block data MAC operation
+
+Test purpose:
+
+Verify whether a message authentication code operation can be correctly performed on multiple blocks of data.
+
+Test conditions:
+
+Reference data including source data, key, parameters and result data corresponding to the algorithm specified in GM/T 0017—2012; at least one application and container into which a key can be imported exists.
+
+Test procedure:
+
+a)　Normal case testing
+
+1)　Step 1: Select at least 10 sets of reference data, and perform Step 2 to Step 4 for each data in sequence;
+
+2)　Step 2: Send the MacInit command specified in GM/T 0017—2012 to set parameters such as the algorithm according to the reference data; the algorithms used include SM4 and the algorithms supported by the sample;
+
+3)　Step 3: Send multiple MacUpdate commands specified in GM/T 0017—2012 in sequence to send the preset reference source data in segments until all is sent; the number of messages shall be no less than 3;
+
+4)　Step 4: Send the MacFinal command specified in GM/T 0017—2012; the message authentication code contained in its response shall match the corresponding reference result data.
+
+b)　Abnormal case testing
+
+None.
+
+Pass criteria:
+
+Normal case testing obtains the expected result.
+
+===== 7.1.6.36 Finish MAC operation
+
+Test purpose:
+
+Verify whether the message authentication code operation on multiple blocks of data can be correctly finished and the message authentication code result output.
+
+Test conditions:
+
+Reference data including source data, key, parameters and result data corresponding to the algorithm specified in GM/T 0017—2012; at least one application and container into which a key can be imported exists.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.35.
+
+===== 7.1.6.37 Destroy session key
+
+Test purpose:
+
+Verify whether a specified session key in the current container can be correctly destroyed.
+
+Test conditions:
+
+The application and container required for testing are open, the encrypted session key exists, and the security status has been satisfied.
+
+Test procedure:
+
+This test item is tested as part of 7.1.6.20.
+
+===== 7.1.6.38 Random number quality testing
+
+Test purpose:
+
+Verify whether the quality of the generated random numbers meets the requirements.
+
+Test conditions:
+
+The random number generator of the sample works normally.
+
+Test procedure:
+
+a)　Step 1: Send the random number generation command specified in GM/T 0017—2012 to collect 10^3 random number samples, each with a length of 10^6 bits;
+
+b)　Step 2: Test each sample according to the testing methods defined in GB/T 32915, obtain the P-value of each randomness test item respectively, and record these results.
+
+Pass criteria:
+
+For each randomness test item, count the number of samples whose P-value is not less than the significance level α=0.01 (indicating that the sample passes that test item). If the number of passing samples is not less than 981, the random number generator passes this test; otherwise, it fails this test.
+
+===== 7.1.6.39 Primality testing
+
+Test purpose:
+
+Verify whether the quality of the generated key pair parameters meets the requirements.
+
+Test conditions:
+
+The sample provides an extended test interface used only for primality testing.
+
+Test procedure:
+
+a)　Step 1: Send the GenRSAKeyPair command specified in GM/T 0017—2012 to generate and output 1 000 pairs of RSA key pair parameters with a modulus length of 2 048 bits;
+
+b)　Step 2: For these 1 000 pairs of RSA key parameters, perform testing using the probabilistic primality testing Miller-Rabin algorithm. Assuming the bit length of the sample RSA parameters is k bits, there exists a security parameter t such that the probability of an error in the RSA parameters is less than or equal to 1/2^50.
+
+Pass criteria:
+
+All k-bit RSA parameter samples pass the Miller-Rabin test with the minimum t value.
+
+=== Performance testing
+
+==== File read/write performance
+
+===== 7.2.1.1 File read performance testing
+
+Test purpose:
+
+Verify whether the read performance of files meets the requirements.
+
+Test conditions:
+
+The file to be read exists, and the user permissions meet the read requirements.
+
+Test procedure:
+
+Send the ReadFile command specified in GM/T 0017—2012 to read binary data of different lengths from the test sample, repeat the operation N times, and measure the completion time T. L×N≥20 480 bytes; L is 64 bytes, 128 bytes and the length recommended by the submitting organization respectively. The test result is the average value.
+
+Pass criteria:
+
+Record the test results.
+
+===== 7.2.1.2 File write performance testing
+
+Test purpose:
+
+Verify whether the write performance of files meets the requirements.
+
+Test conditions:
+
+The file to be read/written exists, and the user permissions meet the read requirements.
+
+Test procedure:
+
+Send the WriteFile command specified in GM/T 0017—2012 to send data of different lengths to the test sample for binary write operations, repeat the operation N times, and measure the completion time T. L×N≥20 480 bytes; L is 64 bytes, 128 bytes and the length recommended by the submitting organization respectively. The test result is the average value.
+
+Pass criteria:
+
+Record the test results.
+
+==== Symmetric algorithm performance
+
+Test purpose:
+
+Verify whether the encryption and decryption performance of symmetric algorithms meets the requirements.
+
+Test conditions:
+
+The encryption/decryption key exists, and encryption/decryption initialization has been completed.
+
+Test procedure:
+
+Send data of different lengths to the test sample for encryption or decryption operations, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. L×N≥20 480 bytes; L is the algorithm block length and the length recommended by the submitting organization respectively. Test results for the same data length are averaged.
+
+Pass criteria:
+
+The performance meets the requirements of GM/T 0027.
+
+==== Asymmetric algorithm performance
+
+Test purpose:
+
+Verify whether the performance of asymmetric algorithm key pair generation, digital signature, signature verification, encryption and decryption operations meets the requirements.
+
+Test conditions:
+
+The signing key pair and encryption key pair exist.
+
+Test procedure:
+
+a)　Key pair generation performance testing
+
+The test sample generates N key pairs (N≥500); measure the completion time. The test result is the average value.
+
+b)　Digital signature and signature verification performance testing
+
+Send fixed-length data to the test sample, perform digital signature or signature verification with a specific key, repeat the operation N times (N≥1 000), and measure the completion time T. The data and key used for testing are selected by the testing organization. The test result is the average value.
+
+c)　Encryption and decryption performance testing
+
+Send fixed-length data to the test sample, perform encryption or decryption with a specific key, repeat the operation N times (N≥1 000), and measure the completion time T. The data and key used for testing are selected by the testing organization. The test result is the average value.
+
+Pass criteria:
+
+The performance meets the requirements of GM/T 0027.
+
+==== Hash algorithm performance
+
+Test purpose:
+
+Verify whether the cryptographic hash performance meets the requirements.
+
+Test conditions:
+
+Hash initialization has been completed.
+
+Test procedure:
+
+Send data of different lengths to the test sample for hash computation, repeat the operation N times, and measure the completion time T. The data used for testing is selected by the testing organization. L×N≥20 480 bytes; L is 16 bytes, 32 bytes, 64 bytes, 128 bytes and the length recommended by the submitting organization respectively. The test result is the average value.
+
+Pass criteria:
+
+The performance meets the requirements of GM/T 0027.
+
+=== Security testing
+
+The security testing and evaluation of cryptographic smart tokens shall be carried out in accordance with GM/T 0039.
+
+== Bibliography
+
+[1]　GB/T 32907　Information security technology — SM4 block cipher algorithm
+
+[2]　GB/T 32918　Information security technology — SM2 elliptic curve public key cryptographic algorithm (all parts)
+
+[3]　GB/T 32905　Information security technology — SM3 cryptographic hash algorithm
+
+[4]　GM/T 0009　SM2 cryptographic algorithm usage specification
+
+[5]　GM/T 0016　Cryptographic smart token cryptographic application interface specification

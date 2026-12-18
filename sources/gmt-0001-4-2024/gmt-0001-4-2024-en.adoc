@@ -1,0 +1,691 @@
+= GM/T 0001.4—2024 ZUC stream cipher algorithm — Part 4: Authenticated encryption mechanisms
+:docnumber: 0001.4
+:edition: 1
+:copyright-year: 2024
+:language: en
+:script: Latn
+:title-main-zh: 祖冲之序列密码算法 第4部分：鉴别式加密机制
+:title-main-en: ZUC stream cipher algorithm — Part 4: Authenticated encryption mechanisms
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+Foreword …… III
+Introduction …… IV
+1 Scope …… 1
+2 Normative references …… 1
+3 Terms and definitions …… 1
+4 Symbols …… 2
+5 Basic operations and auxiliary functions …… 2
+5.1 Overview …… 2
+5.2 Finite field operations …… 3
+5.3 Encoding function Encode …… 3
+5.4 Universal hash function GHASH …… 3
+5.5 Conversion function Conv …… 3
+6 ZUC-GXM …… 3
+6.1 General requirements …… 3
+6.2 Authenticated encryption algorithm …… 4
+6.3 Authenticated encryption algorithm procedure …… 4
+6.4 Authenticated decryption algorithm …… 4
+6.5 Authenticated decryption algorithm procedure …… 4
+7 ZUC-MUR …… 5
+7.1 General requirements …… 5
+7.2 Authenticated encryption algorithm …… 5
+7.3 Authenticated encryption algorithm procedure …… 5
+7.4 Authenticated decryption algorithm …… 6
+7.5 Authenticated decryption algorithm procedure …… 6
+Annex A (informative) Key derivation algorithm …… 7
+A.1 Overview …… 7
+A.2 Key derivation algorithm 1 …… 7
+A.3 Key derivation algorithm 2 …… 7
+Annex B (informative) Properties and guidance for use …… 8
+B.1 Overview …… 8
+B.2 ZUC-GXM …… 8
+B.3 ZUC-MUR …… 8
+Annex C (informative) Data examples …… 9
+C.1 Overview …… 9
+C.2 ZUC-GXM …… 9
+C.3 ZUC-MUR …… 11
+
+== Foreword
+
+This document has been drafted in accordance with the provisions of GB/T 1.1—2020, Directives for standardization — Part 1: Rules for the structure and drafting of standardizing documents.
+
+This document is Part 4 of GM/T 0001, ZUC stream cipher algorithm. The following parts of GM/T 0001 have been published:
+
+——Part 1: Algorithm description;
+
+——Part 2: Confidentiality algorithm based on the ZUC algorithm;
+
+——Part 3: Integrity algorithm based on the ZUC algorithm;
+
+——Part 4: Authenticated encryption mechanism.
+
+Attention is drawn to the possibility that some of the contents of this document may be the subject of patent rights. The issuing body of this document shall not be held responsible for identifying any or all such patent rights.
+
+This document was proposed by and is under the jurisdiction of the Cryptography Industry Standardization Technical Committee.
+
+The drafting organizations of this document: Xingtang Communication Technology Co., Ltd., Institute of Software, Chinese Academy of Sciences, Datang Mobile Communications Equipment Co., Ltd., China Academy of Information and Communications Technology, Beijing Haitai Fangyuan Technology Co., Ltd.
+
+The main drafters of this document: Li Hongli, Wang Yonghui, Jia Wenyi, Ma Yongbiao, Zhang Bin, Feng Cheng, Xue Tiaotiao, Bai Liang, Xu Hui, Wang Haimei, Luo Ying.
+
+== Introduction
+
+GM/T 0001, ZUC stream cipher algorithm, is intended to establish the usage specifications for the ZUC algorithm and is planned to consist of four parts.
+
+——Part 1: Algorithm description. The purpose is to guide the development, testing and use of products related to the ZUC algorithm.
+
+——Part 2: Confidentiality algorithm based on the ZUC algorithm. The purpose is to guide the development, testing and use of products related to the confidentiality algorithm based on the ZUC algorithm.
+
+——Part 3: Integrity algorithm based on the ZUC algorithm. The purpose is to guide the development, testing and use of products related to the integrity algorithm based on the ZUC algorithm.
+
+——Part 4: Authenticated encryption mechanism. The purpose is to guide the use of the ZUC algorithm for confidentiality and integrity protection of data and data source authentication.
+
+This part specifies the authenticated encryption mechanism of the ZUC stream cipher algorithm, including two mechanisms: ZUC-GXM and ZUC-MUR.
+
+ZUC-GXM is an authenticated encryption mechanism that relies on the non-reuse of the initial vector, and it shall be ensured that the initial vector is not reused. ZUC-MUR is an authenticated encryption mechanism that supports reuse of the initial vector; the initial vector may be reused. It may be used for confidentiality and integrity protection of information in application scenarios where non-reuse of the initial vector cannot be guaranteed, such as group communication, concurrent encryption, deterministic encryption, etc.
+
+== Scope
+
+This document specifies two authenticated encryption mechanisms of the ZUC stream cipher algorithm: ZUC-GXM and ZUC-MUR.
+
+This document is applicable to guiding the use of the ZUC stream cipher algorithm for confidentiality and integrity protection of data and data source authentication.
+
+== Normative references
+
+The contents of the following documents constitute, through normative reference in the text, provisions that are indispensable for the application of this document. For dated references, only the edition cited applies. For undated references, the latest edition (including all amendments) applies.
+
+GB/T 25069, Information security techniques — Terminology
+
+GB/T 33133.1, Information security techniques — ZUC stream cipher algorithm — Part 1: Algorithm description
+
+== Terms and definitions
+
+The terms and definitions given in GB/T 25069 and the following terms and definitions apply to this document.
+
+=== authenticity
+
+The property of an entity being the entity it claims to be.
+
+NOTE: Also known as genuineness.
+
+[GB/T 25069—2022,3.769, modified]
+
+=== confidentiality
+
+The property of ensuring that information is not disclosed by using cryptographic techniques.
+
+NOTE: Also known as secrecy.
+
+[GB/T 25069—2022,3.259, modified]
+
+=== authenticated encryption
+
+A reversible data transformation that uses an encryption algorithm to produce the corresponding ciphertext of data; an unauthorized entity cannot modify it without being detected, that is, it provides data confidentiality, data integrity and data source authentication.
+
+[GB/T 25069—2022,3.298]
+
+=== universal hash function
+
+A mapping established by a key that maps a bit string of arbitrary length within a certain range to a fixed-length bit string, satisfying: for all different inputs, the probability that their outputs collide is extremely small provided that the key is uniformly random.
+
+=== key derivation function;KDF
+
+An algorithm that produces one or more keys by acting on a secret value and other parameters.
+
+== Symbols
+
+The following symbols and abbreviations apply to this document.
+
+A: Associated data, data subject to integrity protection only and not to confidentiality protection
+
+C: Ciphertext
+
+Conv: Conversion function
+
+Encode: Encoding function
+
+GHASH: Universal hash function based on polynomial operations over a finite field
+
+H: Key of the universal hash function, 128 bits in length
+
+IV: Initial vector, with the same length as the initial vector of the ZUC algorithm used
+
+K: Working key of ZUC-GXM, with the same length as the working key of the ZUC algorithm used
+
+K₁: First working key of ZUC-MUR, with the same length as the working key of the ZUC algorithm used
+
+K₂: Second working key of ZUC-MUR, with the same length as the working key of the ZUC algorithm used
+
+Klen: Bit length of the working key
+
+L_X: Binary representation of |X|, 64 bits in length; for example, when |X|=22, L_X=0⁵⁹||10110
+
+LSBₙ(X): The rightmost n bits of the bit string X
+
+MSBₙ(X): The leftmost n bits of the bit string X
+
+P: Plaintext
+
+Partition(X): 128-bit block representation of X. If the last block is shorter than 128 bits, pad its right side with 0 bits to 128 bits; if the length of X is an integral multiple of 128 bits (X may be the empty string), no padding is required. That is,
+
+[stem]
+++++
+"Partition"(X) = X || 0^s, s = 128 times lceiling (|X|)/128 rceiling - |X|
+++++
+
+Tag: Message authentication code
+
+v: Bit length of the initial vector
+
+|X|: Bit length of the bit string X
+
+⌈X⌉: Smallest integer not less than X
+
+ZUC: ZUC stream cipher algorithm or ZUC algorithm
+
+ZUC-GXM: An authenticated encryption mechanism of the ZUC algorithm, requiring that IV not be reused
+
+ZUC_L(IV,K): With IV as the initial vector and K as the working key of the ZUC algorithm, and with L as the bit length of the output key stream, run the ZUC algorithm according to the method given in GB/T 33133.1 to generate a key stream of ⌈L/32⌉ 32-bit words, and take the leftmost L bits of it as the key stream output
+
+ZUC-MUR: An authenticated encryption mechanism of the ZUC algorithm, in which IV may be reused
+
+τ: Bit length of the message authentication code
+
+≪n: Left shift by n bits
+
+⊕: XOR operation
+
+⊗: Multiplication over a finite field
+
+⊥: Return value indicating decryption failure
+
+||: String concatenation operator
+
+0ⁿ: Bit string consisting of n “0”s
+
+{0,1}ⁿ: Set of all n-bit strings
+
+== Basic operations and auxiliary functions
+
+=== Overview
+
+In the authenticated encryption mechanisms ZUC-GXM and ZUC-MUR defined in this document, the auxiliary functions involved include the encoding function Encode, the universal hash function GHASH and the conversion function Conv_v, where GHASH involves operations in the finite field GF(2¹²⁸).
+
+=== Finite field operations
+
+The operations used by the universal hash function GHASH are those in the finite field GF(2¹²⁸)=GF(2)[x]/f(x), where f(x)=x¹²⁸+x⁷+x²+x+1. Representing elements of GF(2¹²⁸) as polynomials over GF(2) of degree less than 128, the bit string a=a₀a₁…a₁₂₆a₁₂₇ in {0,1}¹²⁸ corresponds to the polynomial a(x)=a₁₂₇x¹²⁷+a₁₂₆x¹²⁶+…+a₁x+a₀ in GF(2¹²⁸).
+
+The operation “⊗” of two polynomials in GF(2¹²⁸) is multiplication of polynomials over GF(2) followed by reduction modulo f(x). Specifically, let X and Y be two 128-bit bit strings; then the 128-bit bit string Z=X⊗Y can be computed as follows:
+
+a) Let X be the bit string x₀x₁…x₁₂₇;
+
+b) Let Z=0¹²⁸ and U=Y;
+
+c) For i=0,1,…,127, perform the following two steps:
+
+1) If xᵢ=1, let Z=Z⊕U;
+
+2) If LSB₁(U)=0, let U=U≫1; otherwise, let U=(U≫1)⊕(11100001||0¹²⁰).
+
+=== Encoding function Encode
+
+The inputs of Encode are the associated data A of length less than 2⁶⁴ bits and the data X of length less than 2⁶⁴ bits. The computation steps of Encode(A,X) are as follows:
+
+a) Compute A′=Partition(A) and X′=Partition(X);
+
+b) Compute Encode(A,X)=A′||X′||L_A||L_X.
+
+=== Universal hash function GHASH
+
+The input of GHASH is the 128-bit key H and the data X whose bit length is an integral multiple of 128; the output is the data Y. The computation steps for Y=GHASH_H(X) are as follows:
+
+a) Divide X into 128-bit blocks X=X₁||X₂||…||X_t;
+
+b) Let Y=0¹²⁸;
+
+c) For j=1,2,…,t, compute Y=H⊗(Y⊕X_j).
+
+=== Conversion function Conv
+
+The function Y=Conv_v(X) converts the data X into the data Y of v bits in length, that is:
+
+[stem]
+++++
+Y = {(X || 0^{v-|X|}, "若" |X| <= v),(MSB_v(X), "若" |X| > v):}
+++++
+
+== ZUC-GXM
+
+=== General requirements
+
+ZUC-GXM consists of the authenticated encryption algorithm ZUC-GXM_E and the authenticated decryption algorithm ZUC-GXM_D. The initial vector shall not be reused.
+
+The inputs of ZUC-GXM_E are IV, H, K, A, P and τ; the outputs are the ciphertext C and the τ-bit authentication code Tag.
+
+The inputs of ZUC-GXM_D are IV, H, K, A, C, Tag and τ; the output is the plaintext P or ⊥.
+
+NOTE 1: If it is necessary to reduce the amount of key storage, H and K can be computed by means of a key derivation algorithm; see A.2 of Annex A for a relevant example of the key derivation algorithm.
+
+NOTE 2: For the properties and guidance for use of ZUC-GXM, see B.2 of Annex B; for examples of ZUC-GXM, see C.2 of Annex C.
+
+=== Authenticated encryption algorithm
+
+The computation steps of ZUC-GXM_E(IV,H,K,A,P,τ) are as follows:
+
+a) Generate the key stream Z: run ZUC_L(IV,K) to generate the key stream Z, where Z=Z₀||Z₁, L=|P|+τ′, τ′=32×⌈τ/32⌉, Z₀ is τ′ bits and Z₁ is |P| bits;
+
+b) Compute the ciphertext C: C=P⊕Z₁;
+
+c) Compute X=Encode(A,C);
+
+d) Compute Y=GHASH_H(X);
+
+e) Compute the authentication code Tag: Tag=MSB_τ(Z₀)⊕MSB_τ(Y);
+
+f) Output (C,Tag).
+
+=== Authenticated encryption algorithm procedure
+
+The procedure of the authenticated encryption algorithm is shown in Figure 1.
+
+[FIGURE] Figure 1 Procedure of the ZUC-GXM authenticated encryption algorithm
+
+=== Authenticated decryption algorithm
+
+The computation steps of ZUC-GXM_D(IV,H,K,A,C,Tag,τ) are as follows:
+
+a) Generate the key stream Z: run ZUC_L(IV,K) to generate the key stream Z, where Z=Z₀||Z₁, τ′=32×⌈τ/32⌉, L=|P|+τ′, Z₀ is τ′ bits and Z₁ is |C| bits;
+
+b) Compute X=Encode(A,C);
+
+c) Compute Y=GHASH_H(X);
+
+d) Compute the authentication code Tag′: Tag′=MSB_τ(Z₀)⊕MSB_τ(Y);
+
+e) If Tag′≠Tag, report an error and exit, returning ⊥; otherwise output the plaintext P: P=C⊕Z₁.
+
+=== Authenticated decryption algorithm procedure
+
+The procedure of the authenticated decryption algorithm is shown in Figure 2.
+
+[FIGURE] Figure 2 Procedure of the ZUC-GXM authenticated decryption algorithm
+
+== ZUC-MUR
+
+=== General requirements
+
+ZUC-MUR consists of the authenticated encryption algorithm ZUC-MUR_E and the authenticated decryption algorithm ZUC-MUR_D.
+
+The inputs of ZUC-MUR_E are IV, H, K₁, K₂, A, P and τ; the outputs are the ciphertext C and the τ-bit authentication code Tag.
+
+The inputs of ZUC-MUR_D are IV, H, K₁, K₂, A, C, Tag and τ; the output is the plaintext P or ⊥.
+
+NOTE 1: If it is necessary to reduce the amount of key storage, the keys H, K₁ and K₂ can be computed by means of a key derivation algorithm; see A.3 of Annex A for a relevant example of the key derivation algorithm.
+
+NOTE 2: For the properties and guidance for use of ZUC-MUR, see B.3 of Annex B; for examples of ZUC-MUR, see C.3 of Annex C.
+
+=== Authenticated encryption algorithm
+
+The computation steps of ZUC-MUR_E(IV, H, K₁, K₂, A, P, τ) are as follows:
+
+a) Compute X=Encode(A, P);
+
+b) Compute Y=GHASH_H(X);
+
+c) Compute the authentication code Tag: Tag=ZUC_τ(Conv_v(Y)⊕IV, K₂);
+
+d) Generate the key stream Z: Z=ZUC_{|P|}(Conv_v(Tag)⊕IV, K₁);
+
+e) Compute the ciphertext C: C=P⊕Z;
+
+f) Output (C, Tag).
+
+=== Authenticated encryption algorithm procedure
+
+The procedure of the authenticated encryption algorithm is shown in Figure 3.
+
+[FIGURE] Figure 3 Procedure of the ZUC-MUR authenticated encryption algorithm
+
+=== Authenticated decryption algorithm
+
+The computation steps of ZUC-MUR_D(IV, H, K₁, K₂, A, C, Tag, τ) are as follows:
+
+a) Generate the key stream Z: Z=ZUC_{|C|}(Conv_v(Tag)⊕IV, K₁);
+
+b) Compute the plaintext P: P=C⊕Z;
+
+c) Compute X=Encode(A, P);
+
+d) Compute Y=GHASH_H(X);
+
+e) Compute the authentication code Tag′: Tag′=ZUC_τ(Conv_v(Y)⊕IV, K₂);
+
+f) If Tag′≠Tag, report an error and exit, returning ⊥; otherwise output the plaintext P.
+
+=== Authenticated decryption algorithm procedure
+
+The procedure of the authenticated decryption algorithm is shown in Figure 4.
+
+[FIGURE] Figure 4 Procedure of the ZUC-MUR authenticated decryption algorithm
+
+== Annex A (informative) Key derivation algorithm
+
+=== A.1 Overview
+
+ZUC-GXM requires two mutually independent random keys, and ZUC-MUR requires three mutually independent random keys. To reduce the amount of key storage, this annex gives, for reference, examples of the key derivation algorithm KDF1 for ZUC-GXM and the key derivation algorithm KDF2 for ZUC-MUR.
+
+=== A.2 Key derivation algorithm 1
+
+The key derivation algorithm KDF1(IV₀, K₀) takes as input the v-bit initial vector IV₀ (IV₀ may be any v-bit data; unless otherwise agreed, IV₀=0^v) and the klen-bit initial key K₀, and runs the ZUC algorithm to generate the 128-bit key H and the klen-bit key K, that is, H||K=KDF1(IV₀, K₀)=ZUC_{128+klen}(IV₀, K₀). The procedure of key derivation algorithm 1 is shown in Figure A.1.
+
+[FIGURE] Figure A.1 Procedure of key derivation algorithm 1
+
+=== A.3 Key derivation algorithm 2
+
+The key derivation algorithm KDF2(IV₀, K₀) takes as input the v-bit initial vector IV₀ (IV₀ may be any v-bit data; unless otherwise agreed, IV₀=0^v) and the klen-bit initial key K₀, and runs the ZUC algorithm to generate the 128-bit key H and two klen-bit keys K₁ and K₂, that is, H||K₁||K₂=KDF2(IV₀, K₀)=ZUC_{128+2klen}(IV₀, K₀). The procedure of key derivation algorithm 2 is shown in Figure A.2.
+
+[FIGURE] Figure A.2 Procedure of key derivation algorithm 2
+
+== Annex B (informative) Properties and guidance for use
+
+=== B.1 Overview
+
+This annex gives the properties of and guidance for use of the two authenticated encryption mechanisms ZUC-GXM and ZUC-MUR.
+
+=== B.2 ZUC-GXM
+
+==== B.2.1 Properties:
+
+a) Under the ideal security assumption of the ZUC algorithm, ZUC-GXM ciphertexts using different initial vectors IV have independent randomness and satisfy existential unforgeability.
+
+b) It supports plaintext and associated data of arbitrary length and requires no padding.
+
+c) The computation invokes the ZUC algorithm only once, that is, it performs one algorithm initialization.
+
+d) During decryption, the correctness of the authentication code is verified first; if verification fails, no decryption operation is needed.
+
+==== B.2.2 Guidance for use:
+
+a) For the same key, the encrypting party is required to generate a new initial vector IV for each message.
+
+b) The ZUC-GXM mechanism may be used for transmission protection of data, and can provide both confidentiality and integrity protection for data.
+
+c) During decryption, if verification of the authentication code fails, the plaintext shall not be output.
+
+d) It is recommended that the output length of the authentication code be not less than 64 bits.
+
+=== B.3 ZUC-MUR
+
+==== B.3.1 Properties:
+
+a) Under the ideal security assumption of the ZUC algorithm, the ZUC-MUR ciphertexts corresponding to different triples (IV, A, P) have independent randomness and satisfy existential unforgeability; the same triple (IV, A, P) corresponds to the same ZUC-MUR ciphertext and authentication code.
+
+b) It supports plaintext and associated data of arbitrary length and requires no padding.
+
+c) The computation needs to invoke the ZUC algorithm twice, that is, it performs two algorithm initializations.
+
+d) During decryption, the plaintext must be decrypted first before the correctness of the authentication code can be verified.
+
+==== B.3.2 Guidance for use:
+
+a) The ZUC-MUR mechanism may be used for transmission protection of data, and can provide both confidentiality and integrity protection for data.
+
+b) ZUC-MUR supports reuse of the initial vector and may be used in application scenarios where frequent replacement of the initial vector is inconvenient.
+
+c) During decryption, if verification of the authentication code fails, the plaintext shall not be output.
+
+d) It is recommended that the output length of the authentication code be not less than 64 bits.
+
+== Annex C (informative) Data examples
+
+=== C.1 Overview
+
+This annex uses the ZUC algorithm specified in GB/T 33133.1, with the Tag length taken as 64 bits or 128 bits, and gives specific computation data examples for ZUC-GXM and ZUC-MUR. The data examples are expressed in hexadecimal.
+
+=== C.2 ZUC-GXM
+
+==== C.2.1 Example 1
+
+....
+--------------------------------------------
+|Tag|=128
+|A|=152
+|P|=0
+--------------------------------------------
+IV:  b3a6db3c  870c3e99  245e0d1c  06b747de
+H:   6db45e4f  9572f4e6  fe0d91ac  da6801d5
+K:   edbe06af  ed807557  6aad04af  dec91d32
+A:   9de18b1f  dab0ca99  02b9729d  492c807e
+     c599d5
+P:   empty
+
+Z:   4d2715d4  22f5bd20  fe836e0e  ef837d57
+X:   9de18b1f  dab0ca99  02b9729d  492c807e
+     c599d500  00000000  00000000  00000000
+     00000000  00000098  00000000  00000000
+Y:   6733ba7a  941051e7  7a79bc43  31372a85
+
+C:   empty
+Tag: 2a14afae  b6e5ecc7  84fad24d  deb457d2
+....
+
+==== C.2.2 Example 2
+
+....
+--------------------------------------------
+|Tag|=128
+|A|=0
+|P|=0
+--------------------------------------------
+IV:  2923be84  e16cd6ae  529049f1  f1bbe9eb
+H:   27bede74  018082da  87d4e5b6  9f18bf66
+....
+
+....
+K:   32070e0f  39b7b692  b4673edc  3184a48e
+A:   empty
+P:   empty
+
+C:   empty
+Tag: 5d8a045a  c89a681a  4bc91038  0bbadccf
+....
+
+==== C.2.3 Example 3
+
+....
+--------------------------------------------
+|Tag|=128
+|A|=0
+|P|=120
+--------------------------------------------
+IV:  2d208683  2cc2fe3f  d18cb51d  6c5e99a5
+H:   9d6cb516  23fd847f  2e45d7f5  2f900db8
+K:   56131c03  e457f622  6b547763  3b873984
+A:   empty
+P:   ffffffff  ffffffff  ffffffff  fffff
+
+C:   b78e2f30  cf70252d  58767997  f1b086
+Tag: efb30feb  bfe0c88a  1e77b1dd  e9d45525
+....
+
+==== C.2.4 Example 4
+
+....
+--------------------------------------------
+|Tag|=128
+|A|=256
+|P|=376
+--------------------------------------------
+IV:  bb8b76cf  e5f0d933  5029008b  2a3b2b21
+H:   ee767d50  3bb3d5d1  b585f57a  0418c673
+K:   e4b5c1f8  578034ce  6424f58c  675597ac
+A:   fcdd4cb9  7995da30  efd95719  4eac4d2a
+     8610470f  99c88657  f462f68d  ff7561a5
+P:   5fee5517  627f17b2  2a96caf9  7b77ec7f
+     667cc47d  13c34923  be244130  0066a6c1
+     50b24d66  c947ca7b  2e708eb6  2bb352
+
+C:   b56da5c9  9238b04a  45e3d9d9  6f12f3dc
+     052e428f  a5a58172  92ee23db  dad9782c
+     f66f55c8  46e55dc6  8f47eaf8  378e70
+Tag: 51c7aedd  9e1c7d74  c38059f5  e7e3a742
+....
+
+==== C.2.5 Example 5
+
+....
+--------------------------------------------
+|Tag|=64
+|A|=384
+|P|=256
+--------------------------------------------
+IV:  3615df81  0cc677f1  5080faa1  dd44aad3
+H:   fdfaddc4  76785c25  906fe42b  a63a93b7
+K:   f405d652  b6362e70  f8362bd3  83b7298b
+A:   5fee5517  627f17b2  2a96caf9  7b77ec7f
+     667cc47d  13c34923  be244130  0066a6c1
+     50b24d66  c947ca7b  2e708eb6  2bb352fc
+P:   dd4cb979  95da30ef  d957194e  ac4d2a86
+     10470f99  c88657f4  62f68dff  7561a5f3
+
+C:   1134ffc1  19ad163e  91498947  4be6c072
+     fd5867f3  989d8b15  899ebd10  a4a248c9
+Tag: 8829aaa4  f9891822
+....
+
+=== C.3 ZUC-MUR
+
+==== C.3.1 Example 1
+
+....
+--------------------------------------------
+|Tag|=128
+|A|=256
+|P|=376
+--------------------------------------------
+IV:  bb8b76cf  e5f0d933  5029008b  2a3b2b21
+H:   ee767d50  3bb3d5d1  b585f57a  0418c673
+K1:  e4b5c1f8  578034ce  6424f58c  675597ac
+K2:  608053f6  af9efda5  62d95dc0  13bea6b5
+A:   fcdd4cb9  7995da30  efd95719  4eac4d2a
+     8610470f  99c88657  f462f68d  ff7561a5
+P:   5fee5517  627f17b2  2a96caf9  7b77ec7f
+     667cc47d  13c34923  be244130  0066a6c1
+     50b24d66  c947ca7b  2e708eb6  2bb352
+
+X:   fcdd4cb9  7995da30  efd95719  4eac4d2a
+     8610470f  99c88657  f462f68d  ff7561a5
+     5fee5517  627f17b2  2a96caf9  7b77ec7f
+     667cc47d  13c34923  be244130  0066a6c1
+     50b24d66  c947ca7b  2e708eb6  2bb35200
+....
+
+....
+00000000  00000100  00000000  00000178
+Y:  e42ce8e1  542db606  2d097d4f  134d6131
+Z:  90bbc1aa  52bfcdbd  9e896cfc  3524a17b
+    f2b512b9  e2f1b5a6  c93e0604  58d63342
+    e8978b04  769fe803  39fa0ae8  03ad0669
+C:  cf5594bd  30c0da0f  b41fa605  4e534d04
+    94c9d6c4  f132fc85  771a4734  58b09583
+    b825c662  bfd82278  178a845e  281e54
+Tag: 15c5d1a7  8a42c4dc  d67db05f  a1a640a0
+....
+
+==== C.3.2 Example 2
+
+....
+--------------------------------------------
+|Tag|=128
+|A|=0
+|P|=0
+--------------------------------------------
+IV:  2923be84  e16cd6ae  529049f1  f1bbe9eb
+H:   27bede74  018082da  87d4e5b6  9f18bf66
+K1:  32070e0f  39b7b692  b4673edc  3184a48e
+K2:  27636f44  14510d62  cc15cfe1  94ec4f6d
+A:   empty
+P:   empty
+
+C:   empty
+Tag: c0016e07  72c9983d  0fd9fd8c  1b012845
+....
+
+==== C.3.3 Example 3
+
+....
+--------------------------------------------
+|Tag|=128
+|A|=0
+|P|=120
+--------------------------------------------
+IV:  2d208683  2cc2fe3f  d18cb51d  6c5e99a5
+H:   9d6cb516  23fd847f  2e45d7f5  2f900db8
+K1:  56131c03  e457f622  6b547763  3b873984
+K2:  a8898153  4db331a3  86de3e52  fb46029b
+A:   empty
+P:   ffffffff  ffffffff  ffffffff  fffff
+
+C:   234c2d51  eaa582da  9be3cc38  28aa67
+Tag: 0a7afb7d  817efa07  77826f1e  33a53cf3
+....
+
+==== C.3.4 Example 4
+
+....
+--------------------------------------------
+|Tag|=128
+|A|=152
+|P|=0
+--------------------------------------------
+IV:  b3a6db3c  870c3e99  245e0d1c  06b747de
+H:   6db45e4f  9572f4e6  fe0d91ac  da6801d5
+K1:  edbe06af  ed807557  6aad04af  dec91d32
+K2:  61d4fca6  b2c2bb48  b4b11725  31333620
+A:   9de18b1f  dab0ca99  02b9729d  492c807e
+     c599d5
+P:   empty
+
+C:   empty
+Tag: 8213c296  06d02bba  10f13ffa  d1d26a42
+....
+
+==== C.3.5 Example 5
+
+....
+--------------------------------------------
+|Tag|=64
+|A|=384
+|P|=256
+--------------------------------------------
+IV:  b3a6db3c  870c3e99  245e0d1c  06b747de
+H:   6db45e4f  9572f4e6  fe0d91ac  da6801d5
+K1:  edbe06af  ed807557  6aad04af  dec91d32
+K2:  61d4fca6  b2c2bb48  b4b11725  31333620
+A:   9de18b1f  dab0ca99  02b9729d  492c807e
+     c599d5e9  80b2eac9  cc53bf67  d6bf14d6
+     7e2ddc8e  6683ef57  4961ff69  8f61cdd1
+P:   b3124dc8  43bb8ba6  1f035a7d  0938251f
+     5dd4cbfc  96f5453b  130d890a  1cdbae32
+
+C:   dabbbe23  d8f0ea42  e31a9bdd  9706a427
+     5d8aacd2  cf27c4a4  c0d0ba6f  b8f31da7
+Tag: a276827b  74509357
+....

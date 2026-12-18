@@ -1,0 +1,1150 @@
+= GM/T 0051—2016 Cryptography device management — Technical specification of symmetric key management
+:docnumber: 0051
+:edition: 1
+:copyright-year: 2016
+:language: en
+:script: Latn
+:title-main-zh: 密码设备管理 对称密钥管理技术规范
+:title-main-en: Cryptography device management — Technical specification of symmetric key management
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+|===
+|Item |Page
+|Foreword |III
+|Introduction |IV
+|1 Scope |1
+|2 Normative references |1
+|3 Terms and definitions |1
+|4 Abbreviated terms |2
+|5 Security requirements for symmetric key management |2
+|5.1 System security requirements |2
+|5.2 Functional security requirements |3
+|6 Symmetric key management system |4
+|6.1 Position in the cryptography infrastructure technical framework |4
+|6.2 Management scope |5
+|6.3 System technical framework |5
+|6.4 System functional structure |7
+|6.5 Function description |7
+|6.6 System design requirements |8
+|7 Symmetric key management application instructions and management interfaces |12
+|7.1 Basic requirements |12
+|7.2 Application instructions |12
+|7.3 Management interfaces |17
+|Annex A (normative) Error code definitions |20
+|Annex B (normative) Key format configuration file |21
+|===
+
+== Foreword
+
+This Standard is drafted in accordance with the rules given in GB/T 1.1—2009.
+
+GM/T 0051 "Cryptography device management — Technical specification of symmetric key management" is one of the cryptography device management standards. This class of standards consists of one basic specification and a series of management application specifications, currently including:
+
+——Basic specification: GM/T 0050 Cryptography device management — Specification of device management technology;
+
+——Management application specification: GM/T 0051 Cryptography device management — Technical specification of symmetric key management;
+
+——Management application specification: GM/T 0052 Cryptography device management — Monitoring management specification of VPN equipment;
+
+——Management application specification: GM/T 0053 Cryptography device management — Interface data specification for remote monitoring and compliance inspection.
+
+Where this Standard involves content related to cryptographic algorithms, it is implemented in accordance with relevant national regulations.
+
+This Standard is proposed by and under the jurisdiction of the Cryptography Industry Standardization Technical Committee.
+
+Drafting organizations of this Standard: XingTang Communications Technology Co., Ltd., Wuxi Jiangnan Information Security Engineering Technology Center, Chengdu Westone Information Industry Co., Ltd., Shandong De'an Computer Technology Co., Ltd., Shanghai Koal Software Co., Ltd., Beijing Haitai Fangyuan Technology Co., Ltd.
+
+Main drafters of this Standard: Wang Nina, Li Yufeng, Xu Qiang, Li Yuanzheng, Kong Yufan, Tan Wuzheng, Liu Zengshou.
+
+== Introduction
+
+This Standard is based on the cryptography device management platform architecture in GM/T 0050 Cryptography device management — Specification of device management technology, and puts forward a technical standard for upper-layer symmetric key management applications, providing technical requirements for a key management system that uniformly distributes symmetric keys to commercial cryptographic devices conforming to GM/T 0050. The secure key management channel adopted in this Standard is established according to the management application interface in GM/T 0050; for relevant content please refer to GM/T 0050.
+
+== Scope
+
+This Standard specifies the key and system-related security technical requirements for symmetric key management applications, including security requirements for symmetric key management, system architecture and functional requirements, design requirements for key management security protocols and interfaces, and requirements for management center construction, operation and management, etc.
+
+This Standard applies to the development, construction, operation and management of symmetric key management systems.
+
+This Standard adopts the secure channel technology in "Cryptography device management — Specification of device management technology" and shall use the interfaces in Clause 6 and Clause 9 of "Cryptography device management — Specification of device management technology".
+
+== Normative references
+
+The following documents are indispensable for the application of this document. For dated references, only the edition cited applies. For undated references, the latest edition (including all amendments) applies to this document.
+
+GB/T 32915 Information security requirements — Binary sequence randomness detection methods
+
+GM/T 0006 Cryptographic application identifier specification
+
+GM/T 0015 Digital certificate format specification based on SM2 cryptographic algorithm
+
+GM/T 0050—2016 Cryptography device management — Specification of device management technology
+
+== Terms and definitions
+
+The following terms and definitions apply to this document.
+
+=== **symmetric key manage system**
+
+A management system that generates and distributes symmetric keys for cryptographic application systems.
+
+=== **cryptography device**
+
+A device that provides secure storage for secret information such as keys, and provides cryptographic security services based on such secret information.
+
+=== **be-managed equipment**
+
+A cryptographic device that receives, parses and processes instructions of the key management system.
+
+=== **application key**
+
+A key related to a specific application in a cryptographic application system.
+
+=== **be-managed system**
+
+A cryptographic application system managed by the key management system that, according to the key management policy, receives the application keys related to this system.
+
+=== **security tunnel**
+
+A logical channel established between the key management center and the be-managed device through a data interaction security protocol, providing confidentiality and integrity protection for management messages of the key management application.
+
+=== **cryptography device management platform**
+
+A management system that provides the key management application with a remote secure channel to the managed object. It conforms to GM/T 0050 and provides platform support for the key management system.
+
+=== **cryptography device management API**
+
+Defined by GM/T 0050, it provides secure channel and cryptography device management interface services for upper-layer applications.
+
+=== **distribution protecting key**
+
+A temporary key in the secure channel that protects data of a single key distribution.
+
+=== **distribution protecting key agreement**
+
+The process in which the key management center and the be-managed device negotiate the distribution protecting key through the secure channel.
+
+=== **atom key**
+
+A key encapsulated in a proprietary format defined by the be-managed cryptographic device.
+
+=== **customized key generator**
+
+A hardware device that generates atom keys encapsulated in a proprietary format for a specific cryptographic application system and a specific model of be-managed device.
+
+=== **general key generator**
+
+A hardware device that generates atom keys encapsulated in a standard format for different be-managed devices.
+
+=== **general key config profile**
+
+A configuration file used by the customized key generator and the general key generator to generate atom keys.
+
+== Abbreviated terms
+
+The following abbreviations apply to this document.
+
+API: Application Programming Interface
+
+CA: Certification Authority
+
+== Security requirements for symmetric key management
+
+=== System security requirements
+
+——Cryptographic devices shall be certified by the national cryptography administration authority;
+
+——Operators shall be authenticated and access the key management system according to the authorized permissions;
+
+——Key management operations shall be performed in accordance with the key management policy;
+
+——The key distribution protocol shall ensure the confidentiality and integrity of the distributed keys;
+
+——The encapsulation and import of keys shall be independent of the distribution method;
+
+——Key management operations shall be subject to security auditing;
+
+——The key management system shall ensure the security of key storage and backup.
+
+=== Functional security requirements
+
+==== Key generation
+
+Keys and key components shall be generated using physical noise sources tested by the national cryptography administration authority, and shall comply with the requirements of GM/T 0050.
+
+==== Key storage and backup
+
+Key storage shall ensure confidentiality and integrity, and prevent the leakage and replacement of unauthorized keys.
+
+For different key forms, the specific storage requirements are as follows:
+
+——Plaintext keys
+
+Plaintext keys that need long-term storage shall be stored in the physical security module of a secure cryptographic device; when the physical security module fails, the plaintext keys stored therein shall immediately become invalid.
+
+——Key components
+
+Key components shall be stored in isolation on different media during their life cycle, and shall be held by different management personnel respectively.
+
+——Ciphertext keys
+
+Ciphertext keys may be stored inside a cryptographic device or outside a cryptographic device. If stored outside a cryptographic device, access shall be authorized.
+
+Key backup shall also ensure confidentiality and integrity, and the specific requirements are consistent with key storage.
+
+==== Key distribution and loading
+
+Key distribution and loading may be performed by manual loading, direct loading from removable storage media, loading by a dedicated key transfer device, or network distribution.
+
+The specific distribution requirements are as follows:
+
+——Plaintext keys
+
+When plaintext keys are transferred between two secure cryptographic devices, component-based transfer, password protection or other methods shall be used to prevent key leakage, tampering and replacement.
+
+——Key components
+
+The key component distribution process shall not disclose any part of the key component to unauthorized persons.
+
+——Ciphertext keys
+
+Ciphertext keys may be distributed and loaded over a network. The distribution of ciphertext keys shall prevent key tampering and key replacement.
+
+==== Key use
+
+——Attributes or control vectors shall be assigned to keys to prevent unauthorized use of keys;
+
+——Keys may only be used for designated applications;
+
+——Keys may only be used for designated purposes or functions;
+
+——When a key is known to be compromised, its use shall be stopped;
+
+——When a key is suspected of being compromised, its use may be actively stopped.
+
+==== Key update
+
+The key management system shall set key update policies for be-managed systems and be-managed devices.
+
+When a key exceeds its usage period, has been compromised, or is suspected of being insecure, it shall be replaced according to the corresponding update policy. If the compromised or suspected key is a key encryption key or a root key, all keys or subkeys encrypted by that key shall be replaced.
+
+The process of decrypting and re-encrypting application data caused by key replacement is not the responsibility of the key management center.
+
+The specific requirements are as follows:
+
+——Update strictly according to the key update policy;
+
+——A new key cannot be reversely derived from an old key;
+
+——The risk of leakage of other keys shall not be increased.
+
+==== Key archiving
+
+When a key exceeds its usage period or is no longer used, it may be archived according to the key management policy.
+
+Keys may be archived in the following forms:
+
+——Stored separately in cryptographic devices as at least two separate key components;
+
+——Archived keys encrypted using a key encryption key;
+
+——Archived keys may only be used to prove the legitimacy of transactions performed before archiving;
+
+——Archived keys shall not be returned to operational use;
+
+——Archived keys shall not affect the security of keys in use.
+
+==== Key destruction
+
+According to the key management policy, keys may be destroyed; the keys to be destroyed shall be destroyed from all media that have been used. The destruction result shall be irreversible, and the original key cannot be recovered from the destruction result.
+
+==== Key recovery
+
+Recovered keys shall not be output from the cryptographic device in plaintext. User key recovery and judicial key recovery may be supported.
+
+== Symmetric key management system
+
+=== Position in the cryptography infrastructure technical framework
+
+The position of the key management application in the cryptography infrastructure architecture is shown in Figure 1.
+
+[FIGURE] Figure 1 Relationship between the key management application and the cryptography infrastructure
+
+The key management protocol between the key management application and the be-managed device is carried by the secure channel defined in GM/T 0050. The key management system calls the API for initializing the device management environment in 9.2.1 of GM/T 0050—2016 to obtain the secure channel handle for the be-managed device, and calls the secure channel data sending interface in 9.4 of GM/T 0050—2016 to encapsulate the key management instruction in a secure channel message PDU and send it to the be-managed cryptographic device.
+
+The relationship between the technical scope specified by this Standard and the technical scope of GM/T 0050—2016 is shown in Figure 2; among them, the application layer in the key management system and the key management agent in the device layer fall within the scope of this Standard.
+
+[FIGURE] Figure 2 Relationship between the key management application and the cryptography device management platform
+
+=== Management scope
+
+This Standard proposes unified technical requirements for a commercial key management platform, achieving unified generation and unified distribution of keys for commercial cryptographic application systems that support this Standard and commercial cryptographic devices of various models.
+
+This Standard only manages the application keys of be-managed systems. Symmetric keys temporarily generated by be-managed systems (such as session keys of applications) are not within the management scope of this Standard.
+
+=== System technical framework
+
+==== Overall technical framework
+
+The overall technical framework for key management of this Standard is shown in Figure 3.
+
+[FIGURE] Figure 3 Overall technical framework for key management
+
+Key management technology is divided into key generation, key distribution and other management functions. Through the application API provided by the device management platform, a secure channel is established between the device management platform and the be-managed device agent to implement key distribution.
+
+In key generation management, keys are generated by a customized key generator or a general key generator, encrypted with a session key negotiated between the key management center and the key generation device, and securely transmitted to the key management center.
+
+In key distribution management, the key management application calls the cryptography device platform API to establish a secure channel with the be-managed device, and according to the distribution policy, distributes standard-encapsulated keys using dedicated key management instructions. The device management agent of the be-managed cryptographic device separates the key management instruction from the secure channel, and the key management function module decapsulates, parses and receives the key.
+
+The cryptography device management platform provides device information, secure channel, secure distribution and other functions to upper-layer applications such as key management in the form of a cryptography device management API. For technical standards related to the device management platform, see GM/T 0050—2016.
+
+==== System technical framework
+
+The composition framework of the key management system is shown in Figure 4.
+
+[FIGURE] Figure 4 Composition framework of the key management system
+
+The key management system consists of a key management center and be-managed cryptographic devices. The key management center uniformly generates and distributes application keys for be-managed devices of each system and each model, and implements generation, distribution, backup, query, update, archiving and destruction of application keys. Be-managed devices receive and execute standard key management commands. The key management system adopts a multi-level management center approach according to specific circumstances.
+
+=== System functional structure
+
+The key management system mainly consists of modules such as master control management, key generation/storage management, key distribution management, backup/recovery/archiving management, identity authentication, audit management, key management agent, and cryptographic processing.
+
+The functional structure of the key management system is shown in Figure 5.
+
+[FIGURE] Figure 5 Functional structure of the key management system
+
+=== Function description
+
+==== Main functions
+
+The main function of the key management system is to manage application keys; it shall also have identity authentication and audit management functions to ensure the security of the management system.
+
+==== Master control management
+
+The key module that manages and schedules other modules and performs main key management functions such as policy configuration, key distribution and key query.
+
+The configuration of the key generation policy includes whether to use a customized key generator, the required number and length of generated keys, etc., and is formulated by the key management system according to the requirements of the key management application.
+
+The configuration of the key distribution policy includes a series of combined conditions; see 6.5.4.
+
+The configuration of other policies includes operations such as the key query method and the import of the encapsulation format of the general key generator.
+
+When policy conditions are satisfied, the corresponding key management operations are triggered.
+
+==== Key generation/storage
+
+This Standard uses the general key generator and the customized key generator to generate general-format keys and dedicated-format keys respectively.
+
+The general key generator generates random keys, and the master control management module encapsulates the generated random keys into atom keys according to the requirements of the key format configuration file of the be-managed device.
+
+The customized key generator generates dedicated atom keys that have transformation requirements or complex formats. Keys based on complex transformation of random numbers can only be generated by the customized key generator.
+
+Key generation is triggered by the key generation policy. The generated atom keys are encrypted and protected by the local master key, formatted and encapsulated, and then stored in the system key store. The atom keys generated by the key management system are all application keys of the be-managed system; one-time keys required by the be-managed system are not generated by the key management system.
+
+==== Key distribution
+
+Online distribution or offline distribution shall be performed according to the key distribution policy. The online key distribution process shall follow the key distribution protocol formulated in this Standard. Offline distribution supports multiple distribution media, including a dedicated key loading device, a general mobile key loading device, etc.; the secure distribution protocol of the medium shall be followed.
+
+Key encapsulation and import processing are independent of the distribution method.
+
+==== Key management agent and cryptographic processing
+
+The key management agent is a module embedded in the be-managed device for receiving, parsing and importing distributed keys.
+
+The key management agent of the be-managed device is customized by the device manufacturer; it shall support the key distribution protocol specified in this Standard and support online reception or offline media reception.
+
+The cryptographic processing unit of the be-managed device performs the specific operations related to key management.
+
+==== Key backup/recovery/archiving
+
+To enhance the disaster tolerance of the system, the key management system shall back up key data in various forms; off-machine backup, off-site backup, etc. may be used.
+
+The key management system shall provide user key recovery and judicial key recovery for judicial forensics services. User key recovery is applied for by the organization to which the be-managed device belongs, and judicial key recovery is applied for by the judicial forensics department; both are executed after approval in accordance with the management requirements of the key management system.
+
+For expired key encryption keys, the key management system shall archive and preserve them according to the usage policy, and shall ensure the confidentiality and integrity of archived keys.
+
+==== Identity authentication
+
+Management personnel, operation personnel and maintenance personnel of the key management system shall pass identity authentication before performing the corresponding authorized operations.
+
+Identity authentication may use technical measures such as passwords, biometric features (e.g., fingerprints), digital certificates, or their combination, according to the security strength requirements of the system.
+
+==== System audit
+
+The key management system shall audit each key management operation and its content, shall ensure that audit information cannot be modified or deleted, and shall back it up within the required period.
+
+=== System design requirements
+
+==== General principles
+
+——The key management system follows the design principles of standardization, modularization and loose coupling;
+
+——The security of connections between system modules shall be ensured, including integrity, confidentiality, anti-replay and non-repudiation;
+
+——While implementing key management functions, the system shall fully consider the security of the system itself, and shall have the functions of secure login, access control and encrypted transmission;
+
+——Communication between subsystems adopts a secure communication protocol based on an identity authentication mechanism;
+
+——Plaintext keys shall not be exported from hardware key devices; encryption conversion shall be completed in hardware cryptographic devices;
+
+——Cryptographic operations shall be completed in hardware cryptographic devices;
+
+——Audit files are transmitted and stored in a unified format;
+
+——The system may provide application key services for multiple be-managed systems.
+
+==== Design requirements for the key management side
+
+===== 6.6.2.1 Master control management module
+
+The following functional requirements shall be met:
+
+——Formulate the key generation policy and the key distribution policy;
+
+——Coordinate and schedule the main key management modules;
+
+——Import the key structure file applicable to the general key generator;
+
+——Query key status;
+
+——Receive key applications from service systems and be-managed devices;
+
+——Encapsulate atom keys in the standard format and store them in the key store.
+
+===== 6.6.2.2 Key generation module
+
+The key generation module shall meet the following requirements:
+
+——Be able to provide application keys for multiple be-managed systems;
+
+——Be able to generate high-quality random numbers and symmetric keys;
+
+——The key generation device is a hardware device;
+
+——Support importing external keys into the key management system by means of a key carrier;
+
+——Keys of the key generation device shall be exported in encrypted form; plaintext keys shall not leave the hardware device;
+
+——Keys stored in the key store shall be encrypted.
+
+Keys of different cryptographic mechanisms are generated by the corresponding general key generator or customized key generator, and the generated keys are atom keys of the key management system.
+
+For the key generation device interface, see 7.3.
+
+For the general key generator, the master control management module on the key management side shall, according to the atom key template in the key format configuration file (see Annex B), call the general key generator to generate a random number of the required length and fill it into the key data item of the atom key template.
+
+The atom key is encrypted with a temporary session key negotiated between the key management cryptographic device and the key generation device, and then imported into the key management cryptographic machine. The negotiation of the temporary session key adopts the identity authentication and key agreement protocol specified in Annex B of GM/T 0050—2016.
+
+In the key management system, the atom key encrypted with the temporary key is converted into one encrypted with the local storage key, the atom key ciphertext is encapsulated in the standard format of 7.2.2, and finally stored in the key store of the key management center.
+
+During key distribution, the key management center and the be-managed device negotiate the distribution protecting key in the secure channel using the dedicated protocol defined in this Standard (see Clause 7), and convert the encapsulation of the key to be distributed, which is encrypted by the local storage key in the key store, into a key encapsulation encrypted by the distribution protecting key.
+
+Key encryption conversion can only be performed inside a cryptographic device; plaintext keys shall not be exported from the cryptographic device.
+
+For the key generation interface of the key generation device and the distribution protecting key agreement interface, see 7.2 and 7.3.
+
+===== 6.6.2.3 Key encapsulation module
+
+The following requirements shall be met:
+
+——Be able to encapsulate the personalized keys generated by the key generation device into the standard format of the key management system;
+
+——The key encapsulation process shall not expose plaintext keys.
+
+For the standard data structure of key encapsulation, see 7.2.2.
+
+===== 6.6.2.4 Key distribution module
+
+The following functional requirements shall be met:
+
+——Key distribution policy management
+
+Manage the policy cluster of combinable key distribution conditions, including:
+
+* Distribution time;
+* Cryptographic generation device number;
+* Key type;
+* Key quantity;
+* Model or name of the be-managed device;
+* Unique number of the be-managed device;
+* IP address of the be-managed device;
+* Management system to which the key management device belongs;
+* User organization of the key management device;
+* Handling policy when distribution fails and other policies.
+
+——Meet the security requirements of key distribution, including:
+
+* Integrity of key management instructions;
+* Confidentiality and integrity of sensitive data (keys, etc.).
+
+——Support the standard key distribution protocol defined in this Standard;
+
+——Support multiple distribution methods, including online distribution and offline distribution by exporting application keys to carriers such as smart cards and smart cryptographic keys;
+
+——The key distribution format shall be consistent for offline and online distribution methods;
+
+——Support key update policies to meet key update requirements, including:
+
+* Lifecycle update policies divided according to key attributes. Key attributes include key type, system to which the key belongs, device to which the key belongs, etc.; see 7.2.2;
+* Emergency update policies formulated for special situations such as key compromise or increased threat level.
+
+This Standard uses the secure channel technology of the device management platform to achieve secure key distribution.
+
+The device management platform and the be-managed device establish a secure channel using the device management protocol, and the key management application and the be-managed device negotiate the session key for this distribution through the secure channel.
+
+The key management application retrieves from the database the key to be distributed encrypted by the master key, calls the key management cryptographic device to convert the master-key-encrypted atom key into one encrypted by the current session key, and then distributes the standard-encapsulated key to the be-managed device through the secure channel with secondary protection.
+
+For the distribution protecting key agreement process, see 7.2.4.
+
+===== 6.6.2.5 Key store storage management module
+
+The key store management module is responsible for key storage management. According to the status of the stored keys, the key store is divided into the active store and the historical store. The active store holds keys currently in use, and the historical store stores expired and revoked keys.
+
+The key store storage management module shall meet the following requirements:
+
+——Keys in the key store shall be stored encrypted;
+
+——Key encapsulation is standard encapsulation; active store records shall include flags such as generation time and validity period, and historical store records shall include flags such as revocation time;
+
+——Support the key query function;
+
+——Be able to periodically check the keys in the active key store and transfer expired or revoked keys to the historical key store;
+
+——Process the keys in the historical key store and transfer keys exceeding the specified retention period to the specified carrier.
+
+===== 6.6.2.6 Cryptographic service module
+
+The following functional requirements shall be met:
+
+——Cryptographic algorithms shall run in hardware cryptographic devices;
+
+——Configure symmetric algorithms, asymmetric algorithms and data digest algorithms approved by the national cryptography administration authority;
+
+——Provide cryptographic services such as random number generation, data encryption and decryption with symmetric cryptographic algorithms, data encryption and decryption with asymmetric cryptographic algorithms, digital signature and signature verification, key agreement, data digest, and secure key import and export.
+
+===== 6.6.2.7 Key recovery module
+
+The following functional requirements shall be met:
+
+——Receive and review user key recovery applications, and process them according to the security policy;
+
+——Receive and review key recovery applications from judicial forensics departments, and process them according to the security policy.
+
+Optional security policies:
+
+* User key recovery
+
+The organization to which the be-managed system belongs submits an application key recovery request to the key management system. After review by the key management system, the required key is taken from the active key store, and the application key is recovered to the be-managed device by online or offline key distribution following the standard key distribution process.
+
+* Judicial key recovery
+
+A forensics department permitted to perform judicial recovery shall designate full-time judicial recovery personnel to perform judicial operations. The full-time personnel shall present the written application, letter of introduction and other materials of the forensics department; after written review by the key management system, they shall register at the key management center, and certificates, fingerprints or passwords, etc. shall be registered for them according to the technical requirements for identity authentication of the key management system, and they are managed as a working role of the key management center.
+
+During judicial key recovery, the registered full-time judicial recovery personnel and the operators with corresponding permissions of the key management center shall operate together. The full-time judicial recovery personnel shall provide their certificate-based key carrier (such as USBKEY); the key management system takes out the specified application key from the key store as required, decrypts it in the cryptographic device of the key management center, uses the public key of the full-time judicial recovery personnel to make a digital envelope for the specified application key, and loads the digital envelope into the key carrier of the full-time judicial recovery personnel. Throughout the key recovery process, the plaintext key does not leave the cryptographic machine; finally it is exported to the key carrier encrypted in a digital envelope, and the full-time judicial recovery personnel take it back to the corresponding organization.
+
+===== 6.6.2.8 Audit module
+
+The following functional requirements shall be met:
+
+——Perform event audit, statistics and analysis on modules such as key generation, key storage, key distribution, master control management, identity authentication and cryptographic service;
+
+——Record user-initiated running events, including user name, content, time, result, etc.;
+
+——Record intermediate running events of modules, including trigger event name, content, time, result, etc.;
+
+——Record server status;
+
+——Record system policy settings;
+
+——Audit records shall not be modified;
+
+——Audit records support export and backup;
+
+——The integrity of audit records shall be ensured.
+
+==== Transmission channel design requirements
+
+Comply with the requirements of GM/T 0050—2016.
+
+==== Design requirements for the be-managed device side
+
+The embedded key management agent software module shall meet the following functional requirements:
+
+——Reside in the be-managed cryptographic device in the form of agent software;
+
+——Combine with device management to support active reporting of key applications according to key status;
+
+——Support the reception, parsing and processing of the standard key management protocol, parse standard-encapsulated keys into atom keys dedicated to the cryptographic device, and execute the corresponding key management operations;
+
+——For existing cryptographic devices, support the conversion and adaptation of the dedicated key management protocol, and convert standard key management instructions into operation instructions recognizable by the original key management agent and execute them;
+
+——Be able to recognize both online management and offline management modes, and support physical import interfaces required by cryptographic devices, such as Ethernet and general key loading devices.
+
+The device management agent shall embed the key management agent function. The secure channel established by the device management system is used to transmit key management instructions, while ensuring the security of key management instructions and the security of key data. For key management instructions, see 7.2.
+
+After receiving a key management instruction, the device management agent hands the key management instruction to the key management agent module for processing, parsing and executing the specific key operations.
+
+==== System initialization
+
+The key management system of this Standard is built on the device management platform of GM/T 0050—2016. The key management center and be-managed devices follow the certificate distribution process of the cryptography device management platform; for the specific process, refer to 5.8 "Registration process" of GM/T 0050—2016.
+
+== Symmetric key management application instructions and management interfaces
+
+=== Basic requirements
+
+The encryption algorithm in instructions adopts the algorithms specified by the national cryptography administration authority, such as SM4 symmetric key algorithm, CBC mode, with an initial IV of all zeros. Data to be encrypted shall be padded; the padding method is:
+
+The first byte is 0x80, followed by several 0x00 bytes, padded to an integer multiple of the block length.
+
+Instructions are transmitted in network byte order.
+
+=== Application instructions
+
+==== Instruction generation and processing
+
+The key management instruction is the payload data of the device management instruction, and key management instructions shall comply with the requirements of device management instructions.
+
+The key management instruction is generated by the key management application, serves as the message PDU of the device management platform instruction, is filled into the device management platform instruction and sent, as shown in Figure 6 (see GM/T 0050—2016).
+
+[FIGURE] Figure 6 Location and format of key management instructions in device management secure channel messages
+
+[cols="1,1,1,1,1,1,1,1,1,1,1"]
+|===
+|1 byte |1 byte |2 bytes |8 bytes |4 bytes |32 bytes |32 bytes |1 byte |1 byte |(Key management message) |(HMAC)
+|Version number |Security mode |Reserved |Message ID |PDU length |Destination ID |Sender ID |Operation type |Key management flag |Key management message |HMAC
+|===
+
+The message header consists of the fields from "Version number" to "Key management flag"; the key management message PDU is the "Key management message" field; the message trailer is the "HMAC" field.
+
+This Standard defines the identifier of the key management application as: 0xC0.
+
+The key management instruction processing flow is shown in Figure 7.
+
+[FIGURE] Figure 7 Key management instruction flow
+
+——The key management application forms a specific key management instruction as required, in which the key uses the standard encapsulation structure;
+
+——The key management application calls the SMF_SecTunnelSendData function in 9.4.1 of GM/T 0050—2016, assigns the key management instruction to the sendData field, which is automatically filled into the message PDU of the device management platform instruction and sent through the secure channel;
+
+——When the device management agent parses an operation packet with a type of 0xC0, it forwards the data packet to the key management agent for parsing and processing.
+
+==== Standard key encapsulation
+
+The atom key of a be-managed device is stored and distributed using the standard encapsulation structure. The key encapsulation format is shown in Table 1.
+
+Table 1 Standard key encapsulation format
+
+[cols="1,2,2,2,2,4"]
+|===
+|No. |Parameter content |Name |Type |Length (bytes) |Description
+
+|1
+|Unique key identifier
+|KeyID
+|SGD_UINT32
+|8
+|Unique identifier of the key in the key management system, see Figure 8
+
+|2
+|Key type
+|KeyType
+|SGD_UINT32
+|4
+|Type of the generated key; the key identifier OID follows GM/T 0006
+
+|3
+|Key length
+|AtomKeyLen
+|SGD_UINT32
+|4
+|Length of the encrypted atom key
+
+|4
+|Atom key
+|AtomKeySet
+|SGD_UCHAR
+|AtomKeyLen
+|Key generated by the key generation device. Encrypted by the master key of the key management cryptographic machine when stored, and encrypted by the distribution protecting key when distributed
+
+|5
+|Check algorithm identifier
+|ChkVAlg
+|SGD_UINT32
+|4
+|Algorithm for correctness check of the atom key, using SM3. The algorithm OID follows GM/T 0006
+
+|6
+|Check value length
+|AtomKeyChkVLen
+|SGD_UINT8
+|32
+|Length of the check value of the atom key
+
+|7
+|Check value
+|AtomKeyChkV
+|SGD_UCHAR
+|AtomKeyChkVLen
+|Check code when decrypting the atom key
+
+|8
+|Adapted system identifier
+|KeySysID
+|SGD_UINT32
+|4
+|Identifier of the application system to which the key belongs
+
+|9
+|Adapted device identifier
+|KeyDeviceID
+|SGD_UINT32
+|4
+|Identifier of the cryptographic device in the application system to which the key belongs
+|===
+
+[FIGURE] Figure 8 Unique key identifier structure
+
+[cols="1,1,1"]
+|===
+|2 bytes |2 bytes |4 bytes
+|Be-managed system identifier |Management node identifier |Key number
+|===
+
+==== Instruction structure
+
+===== 7.2.3.1 PDU format
+
+The key management instruction PDU format is shown in Figure 9.
+
+[FIGURE] Figure 9 Key management instruction PDU
+
+[cols="1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |Parameter length
+|Key management application flag 0xC0 |Version number |Instruction code |Parameter byte length |Parameters
+|===
+
+——Application flag
+
+Flag of the key management instruction: 0xC0. Indicates that the device management instruction payload is a key management instruction.
+
+——Version number
+
+Version number of the key management protocol.
+
+——Instruction code
+
+Key management instructions are divided into upper-level issued instructions and lower-level reported instructions. Different instructions are distinguished by command codes. See 7.2.3.2.
+
+——Total parameter length
+
+Total byte length of the command parameters.
+
+——Instruction parameters
+
+Specific parameters encapsulated for different key management command codes.
+
+===== 7.2.3.2 Instruction codes
+
+Table 2 Key management instruction codes
+
+[cols="2,1,3"]
+|===
+|Command type |Command code |Code meaning
+
+|.8+|Upper-level issued instructions and their responses
+|0xB0
+|Distribution protecting key agreement request
+
+|0xB1
+|Distribution protecting key agreement response
+
+|0xB2
+|Key distribution request
+
+|0xB3
+|Key distribution response
+
+|0xB4
+|Key destruction request
+
+|0xB5
+|Key destruction response
+
+|0xB6
+|Key enable request
+
+|0xB7
+|Key enable response
+
+|.2+|Lower-level reported instructions and their responses
+|0xB8
+|Key application request
+
+|0xB9
+|Key application response
+
+|2+|Other
+|Extensible commands, such as key query
+|===
+
+==== Distribution protecting key agreement instruction
+
+Before distribution, the key is encrypted and protected by the distribution protecting key negotiated between the key management center and the be-managed device (see Figure 10), and then distributed through the secure channel.
+
+——Protecting key agreement request instruction PDU
+
+[FIGURE] Figure 10 Distribution protecting key agreement request
+
+[cols="1,1,1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |1 byte |4 bytes |Parameter length
+|Key management application flag 0xC0 |Version number |0xB0 |Total parameter length |Algorithm identifier |Key length |E(PubKey, RandKey)
+|===
+
+Where:
+
+Algorithm identifier: the algorithm used by the distribution protecting key to encrypt the key to be distributed. It conforms to the algorithm identifier requirements in GM/T 0006.
+
+E(PubKey, RandKey): the distribution protecting key encrypted with the encryption public key of the be-managed device.
+
+——Protecting key agreement response PDU (see Figure 11)
+
+[FIGURE] Figure 11 Distribution protecting key agreement response
+
+[cols="1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |4 bytes
+|Key management application flag 0xC0 |Version number |0xB1 |1 |Result
+|===
+
+Result: if 0, the distribution succeeds; otherwise it is an error code.
+
+==== Key distribution
+
+Used by the key management center to distribute keys to be-managed devices.
+
+——Key distribution request PDU (see Figure 12)
+
+The key management center may distribute multiple keys to one be-managed device each time. Each key distribution structure uses standard key encapsulation; see 7.2.2. The AtomKeySet therein is encrypted and protected by the distribution protecting key shared between the key management center and the be-managed device.
+
+[FIGURE] Figure 12 Key distribution request
+
+[cols="1,1,1,1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |4 bytes |Standard encapsulation of key 1 |…… |Standard encapsulation of key N
+|Key management application flag 0xC0 |Version number |0xB2 |Total parameter length |Number of keys N (N≤16) |Key to be distributed |…… |Key to be distributed
+|===
+
+——Key distribution response PDU (see Figure 13)
+
+[FIGURE] Figure 13 Key distribution response
+
+[cols="1,1,1,1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |4 bytes |Successfully distributed key ID1 |…… |Successfully distributed key IDn
+|Key management application flag 0xC0 |Version number |0xB3 |Total parameter length |Distribution result |Distributed key |…… |Distributed key
+|===
+
+Where:
+
+Distribution result: if the result is 0, all keys are distributed successfully. If the result is greater than zero and less than KMR_BASE (see Annex A), it is the number of successfully distributed keys; if the result is greater than KMR_BASE, it is the error code for total distribution failure.
+
+Successfully distributed key ID: used only when the result is greater than zero. It indicates the unique number of a successfully distributed key. Numbers not listed are keys that were not successfully distributed.
+
+==== Key destruction
+
+Used to destroy all keys in the be-managed cryptographic device.
+
+——Key destruction request PDU (see Figure 14)
+
+[FIGURE] Figure 14 Key destruction request
+
+[cols="1,1,1"]
+|===
+|1 byte |1 byte |1 byte
+|Key management application flag 0xC0 |Version number |0xB4
+|===
+
+——Key destruction response PDU (see Figure 15)
+
+[FIGURE] Figure 15 Key destruction response
+
+[cols="1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |4 bytes
+|Key management application flag 0xC0 |Version number |0xB5 |1 |Result
+|===
+
+Where:
+
+Result: if the result is 0, the destruction succeeds. If the result is less than zero, it is the error code for destruction failure.
+
+==== Key enable
+
+Used to enable all keys or certain keys in a be-managed device.
+
+——Key enable instruction request PDU (see Figure 16)
+
+[FIGURE] Figure 16 Key enable request
+
+[cols="1,1,1,1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |1 byte |4 bytes |…… |4 bytes
+|Key management application flag 0xC0 |Version number |0xB6 |Total parameter length |Enable flag |Unique number of key 1 |…… |Unique number of key N
+|===
+
+Where:
+
+Enable flag: 0 indicates enabling all, and the instruction parameters are empty when enabling all. 1 indicates enabling some, and the instruction parameters include the unique numbers of the keys when enabling some.
+
+Key number: the unique identifier of a key to be enabled. The number of keys is (total parameter length - 1)/4.
+
+——Key enable instruction response PDU (see Figure 17)
+
+[FIGURE] Figure 17 Key enable response
+
+[cols="1,1,1,1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |4 bytes |4 bytes |…… |4 bytes
+|Key management application flag 0xC0 |Version number |0xB7 |Total parameter length |Result |Unique number of key 1 |…… |Unique number of key N
+|===
+
+Where:
+
+Result: if 0, all keys are successfully enabled. If greater than zero, it indicates the number of successfully enabled keys.
+
+Key number: used only when the result is greater than zero; it indicates the unique number of a successfully enabled key.
+
+==== Key application
+
+Used by a be-managed device to apply to the key management center for updated keys.
+
+——Key application instruction request PDU (see Figure 18)
+
+[FIGURE] Figure 18 Key application request
+
+[cols="1,1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |4 bytes |4 bytes
+|Key management application flag 0xC0 |Version number |0xB8 |Total parameter length |Key type |Number of keys (N)
+|===
+
+Where:
+
+Key type: the type of key requested to be generated and distributed, following the key identifier OID requirements of GM/T 0006. The minimum length of a symmetric key is not less than 128 BITS.
+
+Number of keys: the number of keys required, N≤16.
+
+——Key application instruction response PDU (see Figure 19)
+
+[FIGURE] Figure 19 Key application response
+
+[cols="1,1,1,1,1,1,1,1"]
+|===
+|1 byte |1 byte |1 byte |4 bytes |4 bytes |Standard encapsulation of key 1 |…… |Standard encapsulation of key N
+|Key management application flag 0xC0 |Version number |0xB9 |Total parameter length |Result |Number of keys |…… |Distributed key
+|===
+
+Where:
+
+Result: if 0, the key application succeeds; non-zero indicates an error code.
+
+Standard encapsulation of key N: each key distribution structure uses standard key encapsulation; see 7.2.2. The AtomKeySet therein is encrypted and protected by the distribution protecting key shared between the key management center and the be-managed device.
+
+=== Management interfaces
+
+This Standard defines standard interfaces for the key generation device, the key management agent of the be-managed device, and the key management application. The interface between the managed object and the management agent is specified by other standards.
+
+==== Key generation device interface
+
+Prototype:
+
+[source,c]
+----
+int SMF_GenAtomKey(
+    SGD_CHAR SourceID[32],
+    SGD_CHAR DestID[32],
+    SGD_UINT32 ParaDataLen,
+    SGD_CHAR * ParaData,
+    SGD_UINT32 SessionKeyLen,
+    SGD_UINT32 SessionAlg,
+    SGD_UINT32 SignAlg,
+    SGD_UINT32 DataSignLen,
+    SGD_CHAR * DataSign,
+    SGD_UINT32 * AtomKeyLen,
+    SGD_CHAR * AtomKey,
+    SGD_UINT32 * CipheredSKeyLen,
+    SGD_CHAR * CipheredSkey,
+    SGD_CHAR * AtomKeySign
+);
+----
+
+Description: use the key generation device to generate the atom key required by the be-managed device, negotiate a session key with the key management center, and encrypt the atom key with the session key.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|SourceID[32][in] |Unique device identifier of the sender (key management cryptographic machine)
+|DestID[32][in] |Unique device identifier of the receiver (key generation device)
+|ParaDataLen[in] |Length of the key generation parameters
+|ParaData[in] |Key generation parameters
+|SessionKeyLen[in] |Length of the session key for key generation
+|SessionAlg[in] |Identifier of the encryption algorithm of the session key for key generation, see GM/T 0006
+|SignAlg[in] |Signature algorithm identifier, see GM/T 0006
+|DataSignLen[in] |Signature length
+|DataSign[in] |Signature over SourceID//DestID//ParaData
+|AtomKeyLen[out] |Length of the atom key
+|AtomKey[out] |Atom key encrypted with the key generation session key
+|CipheredSKeyLen[out] |Length of the encrypted key generation session key
+|CipheredSkey[out] |Key generation session key encrypted with the public key of the sender (key management cryptographic machine)
+|AtomKeySign[out] |Signature over SourceID//DestID//AtomKey//CipheredSkey
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Procedure:
+
+1) The key management center forms the key generation parameters according to the requirements of the be-managed cryptographic device, and signs the following request data using the private key of the local cryptographic machine: SourceID//DestID//ParaData. The signature algorithm specified by the SignAlg parameter shall be the same as the certificate algorithm;
+2) The key management center calls this interface to request a key from the specified key generation device;
+3) The key generation device verifies the signature of the request data using the public key certificate of the key management cryptographic machine, and compares whether the requested DestID is the local unique identifier. The certificate format conforms to the requirements of GM/T 0015;
+4) After the request verification and comparison pass, the key generation device generates the required atom key according to the dedicated parameters;
+5) The key generation device generates a session key of the required length and encrypts the generated atom key with the required algorithm;
+6) The key generation device signs the following response data using the private key of the local cryptographic machine: SourceID//DestID//AtomKey//CipheredSkey. The signature algorithm is consistent with the certificate algorithm;
+7) The key management center verifies the signature of the corresponding data and compares whether the SourceID is the local unique identifier;
+8) The key management center decrypts the session key using the private key of the local cryptographic machine, and decrypts the atom key using the session key;
+9) The key management center encrypts the atom key with the master key of the local cryptographic machine and stores it in the key database.
+
+==== Key management instruction sending interface
+
+Refers to the device management application API interface used to send key management instructions.
+
+The SMF_SecTunnelSendData function in 9.4.1 of GM/T 0050—2016 shall be called, with the key management instruction assigned to the sendData field.
+
+==== Be-managed device key management interface
+
+Refers to the interface between the cryptography device management agent and the key management agent, used for key import. The implementation of the key management agent is directly related to the cryptographic device and is customized by the cryptographic device manufacturer; it includes at least the following four interfaces:
+
+——Distribution protecting key agreement interface;
+
+——Key distribution interface;
+
+——Key destruction interface;
+
+——Key enable interface.
+
+== Annex A (normative) Error code definitions
+
+Table A.1 Error code definition table
+
+[cols="3,3,3"]
+|===
+|Macro description |Predefined value |Description
+|#define KMR_OK |0x0 |Operation succeeded
+|#define KMR_BASE |0x0E000000 |Base value of error codes
+|#define KMR_UNKNOW_ERR |KMR_BASE + 0x00000001 |Unknown error
+|#define KMR_ID_ERR |KMR_BASE + 0x00000002 |ID mismatch
+|#define KMR_VERIFY_ERR |KMR_BASE + 0x00000003 |Signature verification error
+|#define KMR_SIGN_ERR |KMR_BASE + 0x00000004 |Signature error
+|#define KMR_DECRYPT_ERR |KMR_BASE + 0x00000005 |Decryption error
+|#define KMR_ENCRYPT_ERR |KMR_BASE + 0x00000006 |Encryption error
+|#define KMR_KEYNOTEXIST_ERR |KMR_BASE + 0x00000007 |Key does not exist
+|#define KMR_KEYACCEPT_ERR |KMR_BASE + 0x00000008 |Key reception error
+|#define KMR_KEYGEN_ERR |KMR_BASE + 0x00000009 |Key generation error
+|#define KMR_KEYDEL_ERR |KMR_BASE + 0x0000000A |Key destruction error
+|#define KMR_KEYACTIVE_ERR |KMR_BASE + 0x0000000B |Key activation error
+|#define KMR_KEYREQUEST_ERR |KMR_BASE + 0x0000000C |Key request error
+
+|===
+
+== Annex B (normative) Key format configuration file
+
+The key management center calls the key generation device according to the requirements of the key format configuration file to generate atom keys for be-managed cryptographic devices.
+
+The key format configuration file uses the txt text format. The key configuration file contains 5 basic attribute items, see Table B.1. Each attribute item is identified by the [] symbol; key generation parameters and atom keys use network byte order.
+
+Table B.1 Key format configuration items
+
+[cols="3,5"]
+|===
+|Configuration item name |Remarks
+|[Key adaptation system name] |Variable-length string shorter than 128 bytes
+|[Key adaptation device model] |Variable-length string shorter than 128 bytes
+|[Configuration type] |0: atom key structure; 1: key generation parameters
+|[Key generation parameter table] |Parameter table (multiple items) adapted to the customized key generator
+|[Key template table] |Atom key code stream table (multiple items) for the general key generator to fill random numbers into
+|===
+
+For the customized key generator, the "key generation parameter table" contains the key generation parameters of the atom key to be generated; the format is defined by the be-managed device manufacturer, which also provides the code stream table. An example of its key format configuration file is:
+
+----
+[Key application system name]
+Security message transmission system of a certain bureau
+[Model of device using the key]
+Network cryptographic machine of a certain model
+[Configuration type]
+1                //Key generation parameters of the customized key generator
+[Key generation parameter table]
+ParaData1
+
+ParaDataN
+----
+
+According to this configuration file, the key management center calls the customized cryptographic generation device N times, directly calling the interface with N ParaData parameter code streams, filling them into the ParaData structure, and generates N atom keys for the cryptographic machine.
+
+The customized key generator parses the parameters according to the format defined by the be-managed device manufacturer and generates the atom keys.
+
+For the general key generator, the "key template table" structure is filled with the atom key template code stream to be generated, indicating which bytes thereof need to be filled with random keys. An example of its key format configuration file is:
+
+----
+[Key application system name]
+Security message transmission system of a certain bureau
+[Model of device using the key]
+Network cryptographic machine of a certain model
+[Configuration type]
+0                //Atom key structure of the general key generator
+[Key template table]
+KeyStart1:KeyLen1:AtomKeyClass1
+
+KeyStartN:KeyLenN:AtomKeyClassN
+----
+
+AtomKeyClass is the atom key template code stream. The atom key template shall be provided by the be-managed device manufacturer. According to the above configuration file, the key management center calls the general cryptographic generation device N times, using N KeyClass parameter code streams, starting from the KeyStart-th byte counted from the left, and fills a random number of length KeyLen. The filled KeyClass is the atom key of the device.
+
+The format of the ParaData code stream sent by the key management center to the general key generator through the interface call is shown in Figure B.1.
+
+[FIGURE] Figure B.1 ParaData format of the general key generator
+
+[cols="1,1,1"]
+|===
+|4 bytes |4 bytes |Atom key
+|Key byte position (KeyStart) |Random key length (KeyLen) |Atom key
+|===
+
+The first half is the description of the random number filling, and the second half is the atom key structure of the key to be filled. The general key generator only fills the random number key; other items in the atom key template shall have been filled in at input.

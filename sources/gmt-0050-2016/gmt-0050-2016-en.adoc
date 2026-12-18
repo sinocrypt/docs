@@ -1,0 +1,1414 @@
+= GM/T 0050—2016 Cryptography device management — Specification of device management technology
+:docnumber: 0050
+:edition: 1
+:copyright-year: 2016
+:language: en
+:script: Latn
+:title-main-zh: 密码设备管理 设备管理技术规范
+:title-main-en: Cryptography device management — Specification of device management technology
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+[options="noheader"]
+|===
+| Foreword | III
+| Introduction | IV
+| 1 Scope | 1
+| 2 Normative references | 1
+| 3 Terms and definitions | 1
+| 4 Abbreviated terms | 2
+| 5 Cryptography device management system | 2
+| 5.1 Position of cryptography device management in the cryptography infrastructure application technology system framework | 2
+| 5.2 Structure of the cryptography device management platform | 3
+| 5.3 Cryptography device management application architecture | 3
+| 5.4 Management application layer | 4
+| 5.5 Device management platform layer | 4
+| 5.5.1 Structure and functions of the device management platform layer | 4
+| 5.5.2 Device management central center | 4
+| 5.5.3 Device management information repository | 4
+| 5.5.4 Device management branch center | 5
+| 5.6 Cryptography device layer | 5
+| 5.7 Device certificate management | 6
+| 5.8 Registration procedures | 6
+| 5.8.1 Registration requirements | 6
+| 5.8.2 Registration of device management branch centers | 6
+| 5.8.3 Registration of managed objects | 6
+| 6 Security tunnel messages | 7
+| 6.1 Security tunnel protocol | 7
+| 6.2 Security tunnel messages | 7
+| 6.2.1 Definition of security tunnel message format | 7
+| 6.2.2 Format of the security tunnel establishment request message | 8
+| 6.2.3 Format of the security tunnel establishment response message | 8
+| 6.2.4 Format of the security tunnel data transmission message | 9
+| 6.2.5 Format of the security tunnel restart notification message | 10
+| 6.3 Timing of security tunnel establishment | 10
+| 6.4 Use of security tunnels | 10
+| 7 Device management information | 10
+| 7.1 Definition of device management information | 10
+| 7.2 Data type definitions | 11
+| 7.3 Hierarchical structure of management information | 12
+| 7.4 Attribute definitions | 14
+| 7.4.1 Basic information group | 14
+| 7.4.2 Interface group | 15
+| 7.4.3 Management entity group | 16
+| 8 Device management messages | 17
+| 8.1 Definition of device management message format | 17
+| 8.2 get operation message | 17
+| 8.3 get-next operation message | 18
+| 8.4 response operation message | 18
+| 8.5 set operation message | 18
+| 8.6 get-bulk operation message | 19
+| 8.7 inform operation message | 19
+| 8.8 trap operation message | 19
+| 9 Interfaces provided by the device management platform to management applications | 19
+| 9.1 Overview | 19
+| 9.2 System initialization interfaces | 20
+| 9.2.1 Initialize the device management environment | 20
+| 9.2.2 Finalize the device management environment | 20
+| 9.3 Device attribute management interfaces | 20
+| 9.3.1 Get the total number of devices | 20
+| 9.3.2 Get device information by number | 20
+| 9.3.3 Get device attribute values in bulk | 21
+| 9.3.4 Set device attribute values | 21
+| 9.3.5 Export device certificate | 22
+| 9.4 Data transmission interfaces | 22
+| 9.4.1 Send data using a security tunnel | 22
+| 9.5 Alarm information management interfaces | 23
+| 9.5.1 Get the number of alarm messages and alarm numbers | 23
+| 9.5.2 Get one alarm message | 23
+| 9.5.3 Set an alarm message as handled | 24
+| Annex A (normative) Definition of error codes | 25
+| Annex B (normative) Security tunnel protocol framework | 26
+| Bibliography | 27
+|===
+
+== Foreword
+
+This standard is drafted in accordance with the rules given in GB/T 1.1—2009.
+
+"Cryptography Device Management" consists of a series of standards, among which GM/T 0050 "Cryptography device management — Specification of device management technology" is the core foundation of such standards; the remaining standards consist of different management application standards, currently including:
+
+— Basic specification: GM/T 0050 Cryptography device management — Specification of device management technology;
+
+— Management application specification: GM/T 0051 Cryptography device management — Specification of symmetric key management technology;
+
+— Management application specification: GM/T 0052 Cryptography device management — Specification of VPN device monitoring management;
+
+— Management application specification: GM/T 0053 Cryptography device management — Data specification for remote monitoring and compliance check interfaces.
+
+Please note that certain contents of this document may involve patents. The issuing organization of this document assumes no responsibility for identifying these patents.
+
+This standard was proposed by and is under the jurisdiction of the Cryptography Industry Standardization Technical Committee.
+
+Annexes A and B of this standard are normative annexes.
+
+Drafting organizations of this standard: Xingtang Communication Technology Co., Ltd., Wuxi Jiangnan Information Security Engineering Technology Center, Chengdu Weishitong Information Industry Co., Ltd., Shandong De'an Information Technology Co., Ltd., Shanghai Ge'er Software Co., Ltd., Beijing Haitai Fangyuan Technology Co., Ltd., Changchun Jida Zhengyuan Information Technology Co., Ltd., Beijing Digital Certificate Authentication Center Co., Ltd., Shanghai Digital Certificate Authentication Center Co., Ltd., Wanda Information Co., Ltd.
+
+Principal drafters of this standard: Wang Nina, Li Yufeng, Lin Yuesong, Wang Haixia, Xu Qiang, Li Yuanzheng, Gao Zhiquan, Tan Wuzheng, Liu Zengshou, Li Weiping, Li Shusheng, Han Wei, Zhou Dong.
+
+Where this standard involves content related to cryptography algorithms, implementation shall follow relevant national regulations.
+
+== Introduction
+
+Cryptography device management provides device management application interfaces to upper-layer management applications, provides device management functions for implementing upper-layer management applications such as remote key management, device maintenance, device monitoring, and device compliance checking, converts management requests of upper-layer management applications into standard message invocations, establishes application-layer security tunnels through security protocols, and realizes message transfer between management applications and cryptography devices.
+
+This standard specifies the application interfaces, management procedures, management protocols, and management information structure of cryptography device management, defines the specific requirements for cryptography devices to implement a management agent, realizes the independence of device management applications from specific cryptography devices, and achieves the purpose that cryptography devices designed and developed according to this standard can be uniformly managed and uniformly configured by management systems developed according to this standard. For construction requirements and operation management requirements of cryptography device management systems, please refer to relevant standards for CA management systems; this standard does not define them separately. This standard provides guidance and basis for the research, development and design of cryptography devices and upper-layer management applications.
+
+This standard establishes a set of cryptography device management application interfaces, determines the specific requirements for cryptography devices to implement a management agent, realizes the independence of device management applications from specific cryptography devices, and achieves the purpose that cryptography devices designed and developed according to this standard can be uniformly managed and uniformly configured.
+
+Chapters 5, 6, 7, 8 and 9 of this standard are intended for developers of cryptography device management systems.
+
+Chapters 5, 6, 7 and 8 of this standard are intended for cryptography device manufacturers.
+
+Chapters 5 and 9 of this standard are intended for management application manufacturers.
+
+During the preparation of this standard, guidance was obtained from the Overall Working Group of the National Commercial Cryptography Application System.
+
+== Scope
+
+This standard specifies the architecture, management procedures, security tunnel protocol, management information structure, application interfaces and standard management message formats of cryptography device management.
+
+It provides guidance and basis for the research, development and design of cryptography devices and upper-layer management applications within the application technology system framework.
+
+This standard applies to the research, development and design of cryptography device management systems, cryptography device management applications, cipher machines and other cryptography devices, and may also be used to guide the testing of cryptography device management systems and cryptography devices.
+
+== Normative references
+
+The following documents are indispensable for the application of this document. For dated references, only the dated version applies. For undated references, the latest version (including all amendments) applies to this document.
+
+GM/T 0006 Specification for cryptography application identifiers
+
+GM/T 0009 Specification for the use of the SM2 cryptography algorithm
+
+GM/T 0015 Digital certificate format specification based on the SM2 cryptography algorithm
+
+GM/T 0018 Cryptography device application interface specification
+
+== Terms and definitions
+
+The following terms and definitions apply to this document.
+
+=== cryptography device
+
+A device that provides secure storage for secret information such as keys, and provides cryptography security services based on such secret information. In this standard, it refers specifically to cryptography devices that can accept device management operations, mainly including network cipher machines and application cipher machines/cards; it does not include component-level devices such as intelligent cryptography terminals and cryptography chips.
+
+=== device certificate
+
+Digital information that can identify the identity of a cryptography device, including the basic information of the cryptography device, device public key information, and other supplementary information. The device certificate may be issued by a dedicated CA system or by the device management platform.
+
+=== security tunnels
+
+An application-layer secure connection established through the data interaction security protocol between the device management center and the cryptography device management agent, for the purpose of providing confidentiality and integrity protection for application-layer information exchange between device management applications and cryptography devices.
+
+=== device key pair
+
+An asymmetric key pair stored inside a device and used for device management, including a signature key pair and an encryption key pair.
+
+=== be-managed object
+
+A cryptography device that accepts management; it becomes a managed object through the device management agent.
+
+=== device-managed agent
+
+The device management agent is the logical entity that establishes security tunnels and parses device management messages; it processes message commands issued by the device management center and returns processing results to the device management center. Each device management agent corresponds to one cryptography device. The device management agent may be implemented inside the cryptography device, or by a host external to the cryptography device. If implemented externally, a secure connection between the external device agent and the cryptography device it represents must be guaranteed.
+
+=== security tunnels message
+
+The initialization protocol message by which the cryptography device management platform establishes and maintains a security session connection between a managed device and the management center.
+
+=== management application
+
+Applications that manage the status or data of cryptography devices, such as cryptography device management, key management, device maintenance, and device monitoring.
+
+=== cryptography device management platform
+
+A management system that provides management applications with a remote security tunnel to managed objects.
+
+=== cryptography device management message
+
+Protocol messages sent on the cryptography device management platform for remote management and control of cryptography devices.
+
+=== cryptography device management data
+
+Standard data queried or configured when the cryptography device management system remotely manages cryptography devices.
+
+== Abbreviated terms
+
+The following abbreviations apply to this document.
+
+[options="noheader"]
+|===
+| AID | AttributeID | Attribute identifier of the managed object
+| API | Application Program Interface | Application program interface
+| CA | Certification Authority | Certificate authority
+| PDU | Package Data Unit | Packet data unit
+|===
+
+== Cryptography device management system
+
+=== Position of cryptography device management in the cryptography infrastructure application technology system framework
+
+Cryptography device management services are located at the general cryptography service layer of the public key cryptography infrastructure application technology system framework, adopt a two-level tree-structured system of device management centers and device management branch centers, and provide services to upper-layer management applications through cryptography device management interfaces.
+
+The cryptography device management platform provides device management application interfaces to upper-layer management applications, provides device management functions for upper-layer management applications such as remote key management, device maintenance, and device monitoring, and transfers application-related management messages through security tunnels.
+
+When providing device management services, the cryptography device management platform invokes the cryptography device application interfaces of the cryptography devices dedicated to the management center and services provided by external certificate authentication systems; the cryptography operations required for cryptography services are implemented inside the cryptography devices.
+
+The position of cryptography device management services in the cryptography infrastructure architecture is shown in Figure 1:
+
+[FIGURE] Figure 1 Position of cryptography device management services in the cryptography infrastructure architecture
+
+=== Structure of the cryptography device management platform
+
+The cryptography device management system adopts a two-level tree structure and a device-certificate-based management mechanism. To establish the cryptography device management system, the first step is to install the corresponding device certificates in the device management centers at all levels of the cryptography device management layer and in the managed objects of the cryptography device layer. Device certificates may be issued by the device management central center in the cryptography device management system, or by an external CA. In this tree structure, between device management centers at all levels, and between a device management center and a managed object, key agreement is performed through device certificates, and security tunnels are established through security protocols, to realize secure transfer of management information.
+
+=== Cryptography device management application architecture
+
+The cryptography device management application architecture is shown in Figure 2:
+
+[FIGURE] Figure 2 Cryptography device management application architecture
+
+Cryptography device management is based on a digital certificate system and can be divided by function into three layers: the management application layer, the management platform layer, and the cryptography device layer. The management application layer mainly consists of various specific management applications for cryptography devices, including: remote key management, remote device monitoring, remote device maintenance, remote device validity checking, etc. The management platform layer mainly establishes a security tunnel between the device management center and cryptography devices, so that the upper-layer management center can accurately locate the underlying cryptography devices and securely exchange data with them. The cryptography device layer mainly includes various cryptography devices, such as: server cryptography devices, cryptography cards, etc., but does not include intelligent cryptography terminal devices, such as: intelligent cryptography tokens, intelligent IC cards, etc.
+
+Between the cryptography device management platform and cryptography devices, mutual identity authentication is implemented through a security protocol, an application-layer security tunnel is established, and the negotiated session key is used to implement confidentiality and integrity protection for transmitted instructions and data. Various management applications perform specific management of cryptography devices through the security tunnel established between the cryptography device management platform and the cryptography devices.
+
+=== Management application layer
+
+Management applications are applications such as cryptography device management, key management, device maintenance, and device monitoring that manage the status or data of cryptography devices. Through the cryptography device management interfaces provided by the device management central center, management applications obtain the basic information of managed devices in the database, and send specific management instructions of each application to the managed devices.
+
+=== Device management platform layer
+
+==== Structure and functions of the device management platform layer
+
+The device management platform layer is the cryptography device management service layer; it may adopt a hierarchical structure according to actual application requirements, for example, divided into a device management central center and device management branch centers.
+
+When a hierarchical structure is adopted, the cryptography device management central center has multiple cryptography device management branch centers below it. The management central center provides device management functions for upper-layer management applications, and uniformly manages all managed objects through the branch centers; the branch centers do not provide services to management applications. Security tunnels are established respectively between the central center and branch centers, and between branch centers and cryptography device management agents.
+
+The main function of the cryptography device management platform is to provide security tunnel services for the management application layer through standard cryptography device management interfaces.
+
+==== Device management central center
+
+The main functions of the device management central center are:
+
+a)　Issue device certificates for device management branch centers and managed objects (optional);
+
+b)　Process registration and deregistration requests of device management branch centers and managed objects;
+
+c)　Implement cryptography device management interfaces and provide access points for interaction with the management application layer;
+
+d)　Provide device monitoring and management functions:
+
+1）　Interact with the device management information repository to perform basic maintenance and management of managed objects, including setting of device polling time, addition and modification of polling attributes, processing of device alarm information, etc.;
+
+2）　Management of lower-level management centers and managed objects: including device status query, reception and processing of device information reported by lower-level centers, etc.
+
+==== Device management information repository
+
+Device management information repositories are set up at all levels of centers in the management platform layer; the basic device information contained in the repository is shown in Table 1.
+
+The device management information repository of the device management central center stores the basic information of all managed objects including device management branch centers. The device information management repository of a branch center stores only the information of managed objects under its jurisdiction.
+
+Table 1 Basic device information
+
+[cols="2,5"]
+|===
+| Information item | Description
+| Device unique identifier | Composed by the device management central center by concatenating three items: device user organization number, device model, and device number; it is the unique identifier of the cryptography device in the device management system
+| Device name | A name describing the functional characteristics and type of the device, e.g. server cipher machine, IPSecVPN, etc.
+| Device manufacturer | Name of the device manufacturer
+| Device model | Device model uniformly approved by the competent authority
+| Device serial number | Manufacturer-assigned serial number of the device, including: production date (8 characters), production batch number (3 characters), serial number (5 characters)
+| Device software version | Version number of the internal software of the cryptography device
+| Device supported interface specification version | Version number of the interface specification supported by the cryptography device
+| Device certificate | Device certificate of the cryptography device; the certificate format conforms to GM/T 0015
+| Device asymmetric algorithm capability description | Describes the various asymmetric algorithms supported by the cryptography device; for the specific description method, see the relevant content of the device information definition in GM/T 0018
+| Device symmetric algorithm capability description | Describes the various symmetric cryptography algorithms supported by the cryptography device; for the specific description method, see the relevant content of the device information definition in GM/T 0018
+| Device hash algorithm capability description | Describes the various hash algorithms supported by the cryptography device; for the specific description method, see the relevant content of the device information definition in GM/T 0018
+| Device type | Hierarchical attribute of the device in the system, including: central center, branch center, or managed object; determined by the device management system
+| Current device status | Describes whether the device is currently working normally, e.g.: 0 represents normal; non-0 represents abnormal; specific errors are defined in the manufacturer's user manual
+| Device belonging center identifier string | The device unique identifier string of the parent node to which the device belongs in the tree structure, i.e. the topology structure of the device. It is formed by arranging the unique identifiers from the management center at this level down to the parent node of the device according to the management hierarchy from top to bottom, separated by English periods, in the format: central center ID.branch center ID
+| Device IP address | IP address of the device
+|===
+
+==== Device management branch center
+
+The main functions of the device management branch center are:
+
+a)　Maintain the managed objects within its jurisdiction;
+
+b)　Provide device certificate application and device registration proxy services for managed objects within its jurisdiction;
+
+c)　Process or forward messages between the device management central center and managed objects;
+
+d)　Periodically poll the working status of managed objects within its jurisdiction, and submit the collected and organized information to the device management central center.
+
+Device management branch centers have their own device management information repository, storing the basic information of managed objects within their jurisdiction, with the same content as Table 1.
+
+=== Cryptography device layer
+
+The cryptography device layer refers to various specific managed objects, including devices providing cryptography service functions such as cipher machines and cryptography cards. Managed objects exchange messages with the device management platform through device management agents.
+
+Managed objects are connected to the management center through security tunnels. A management agent needs to be implemented on the device side to provide the capability of accepting system management. The basic requirements for managed objects are as follows:
+
+a)　Algorithm resource requirements
+
+1）　Support the device management algorithms of the management platform; otherwise the center will reject the registration of the managed object. Management algorithms shall use nationally recognized cryptography algorithms, such as symmetric algorithm SM4, asymmetric algorithm SM2, and digest algorithm SM3;
+
+2）　Be able to generate a public/private key pair to generate a certificate application, or obtain a certificate from an external certificate authentication system;
+
+3）　Be able to securely store the managed object's own certificate and private key, as well as the certificates of the directly subordinate branch center and the central center.
+
+b)　Management agent requirements: a management agent shall be implemented to complete security tunnel establishment and respond to standard management message packets.
+
+1）　Internal management agent: the management agent is implemented inside the managed object and implements the security tunnel protocol. The cryptography service functions used by the security tunnel are provided internally by the managed object;
+
+2）　External management agent: for some managed objects that cannot support internal management agent functions, an external device management agent may be used for maintenance. The external device management agent shall store the device certificate of the proxied device and be responsible for handling all management-type operations;
+
+3）　Operating procedure of the external device management agent:
+
+* The device management platform accesses the external device management agent through the security tunnel and issues an operation request;
+
+* The external device management agent parses the received data packet and confirms that the target is one of the managed objects it proxies;
+
+* The external device management agent decrypts the data PDU in the instruction to obtain the operation instruction of the management application, and transfers the operation instruction through an internal path to the managed device to be accessed for execution;
+
+* The operation result is returned to the device management platform through the security tunnel established by the external management agent.
+
+=== Device certificate management
+
+Device certificates may be issued by the device management central center, or by a third-party CA.
+
+Management procedures such as device certificate application and renewal follow the relevant management technical specifications of CA systems.
+
+=== Registration procedures
+
+==== Registration requirements
+
+All managed objects in the system shall be registered with the device management central center before use in order to obtain a device unique identifier.
+
+When the device certificate is issued by the device management central center, the device shall submit a device information table, a certificate application and supported algorithms during registration; the central center is responsible for allocating the device unique identifier and issuing the certificate.
+
+When the device certificate is issued by an external third-party CA, the device shall submit a device information table and supported algorithms during registration; the central center is responsible for allocating the device unique identifier.
+
+Registration is divided into the registration procedure for device management branch centers and the registration procedure for managed devices.
+
+==== Registration of device management branch centers
+
+The registration procedure for device management branch centers is as follows:
+
+a)　The device management branch center generates a certificate application;
+
+b)　The device management branch center submits the device information table, certificate application and supported algorithms together to the device management central center; for the definition of algorithm identifiers, see GM/T 0006;
+
+c)　The device management central center reviews the application. If the review passes, the branch center information is recorded in the device management information repository; if the review fails, the application is rejected (e.g., the algorithms used by the branch center are not supported);
+
+d)　The device management central center issues the dual certificates of the branch center, with the certificate format conforming to relevant specifications (e.g., SM2 certificates shall follow GM/T 0015), exports the central center device certificate and the branch center device certificate, and distributes them to the device branch center;
+
+e)　The device management branch center imports the branch center device certificate and the central center device certificate.
+
+NOTE: Information transfer for branch center registration uses an offline method.
+
+==== Registration of managed objects
+
+The registration procedure for managed objects is as follows:
+
+a)　The managed device generates a certificate application;
+
+b)　The managed device submits the device information table, certificate application and supported algorithms together to the device management branch center; for the definition of algorithm identifiers, see GM/T 0006;
+
+c)　The device management branch center forwards the registration application to the central center through the security tunnel established between it and the central center;
+
+d)　The device management central center reviews the application. If the review passes, the device information is recorded in the device management information repository. If the algorithms used by the device are not supported, the application is rejected;
+
+e)　The device management central center issues the device certificate, exports the device certificate and the central center device certificate, and distributes them to the device branch center through the security tunnel;
+
+f)　The device management branch center distributes the central center certificate, branch center certificate and device certificate to the managed device;
+
+g)　The managed device imports the device certificate, branch center device certificate and central center device certificate.
+
+NOTE: Registration of a managed device with the management branch center uses an offline method; registration information is transferred between the branch center and the central center through the security tunnel.
+
+== Security tunnel messages
+
+=== Security tunnel protocol
+
+The security tunnel protocol is a security protocol used for management information exchange between the device management center and the cryptography device management agent. It establishes an application-layer secure connection between device management applications and cryptography devices, and provides confidentiality and integrity protection for application-layer information exchange. The framework of the security tunnel protocol is given in Annex B.
+
+=== Security tunnel messages
+
+==== Definition of security tunnel message format
+
+Security tunnel messages are the initialization protocol messages by which the cryptography device management platform establishes and maintains a security session connection between a managed device and the management center; they are used to ensure the trusted identity of both ends of the session, as well as the confidentiality and integrity of the carried management messages.
+
+This part defines the format of security tunnel messages and explains the timing of security tunnel establishment and use.
+
+The signature value in the message formats below is the signature over all content of the structure shown in Figure 3 except the signature value itself, and is signed by the message producer. When the SM2 algorithm is used, the signature format follows GM/T 0009; when the RSA algorithm is used, it follows the PKCS#1 specification. The message format is shown in Figure 3:
+
+[cols="1,1,1,1,1,2,2,1,1,2,2,2"]
+|===
+| 1 byte | 1 byte | 2 bytes | 8 bytes | 4 bytes | 32 bytes | 32 bytes | 1 byte | 1 byte | N bytes | 4 bytes | N bytes
+| Version number | Security mode | Reserved | Message ID | PDU length | Destination ID | Sender ID | Operation type | Management application identifier | Management message | Signature value/HMAC value length | Signature value/HMAC
+|===
+
+Message header: Version number to Management application identifier; message PDU: Management message; message trailer: Signature value/HMAC value length, Signature value/HMAC.
+
+Figure 3 Definition of security tunnel message format
+
+Transmitted data is transmitted in network byte order.
+
+a)　Version number: currently 1;
+
+b)　Message security mode: currently only the low 3 bits (D2D1D0) are set, representing respectively whether a reply message is needed (D2), whether it is encrypted (D1), and whether it is signed (D0). D2 set to 0 means no reply is needed, 1 means a reply is needed; D1 set to 0 means unencrypted, 1 means encrypted; D0 set to 0 means unsigned/no HMAC computed, 1 means signed/HMAC computed;
+
+c)　Message ID: used to prevent replay; maintained independently by each managed device and incremented successively. When it is greater than a specified value, the security tunnel shall be re-established, and after re-establishment the message ID is cleared to 0;
+
+d)　PDU length: byte length of the message PDU;
+
+e)　Destination ID: the device unique identifier (deviceID) obtained by the destination from the device management central center during registration;
+
+f)　Sender ID: the unique identifier (deviceID) of the device management central center or branch center. When the destination ID is inconsistent with the receiver's own ID, the receiver attempts to forward this message through the security tunnel between the receiver and the destination; if the security tunnel does not exist, forwarding is aborted;
+
+g)　Operation type: type of the cryptography device management platform management message; for specific values see 6.2.2, 6.2.3, 6.2.4 and 6.2.5 of this standard;
+
+h)　Message PDU: the management message sent by the management application carried by the cryptography device management platform, including security tunnel messages, device management messages, and management application messages. The first byte of a management application message is the management application identifier (key management: 0XC0, remote monitoring: 0XC1, parameter configuration: 0XC2, remote maintenance: 0XC3, validity checking: 0XC4, other application identifiers are extensible), used by the device management agent to forward the management application instruction to the corresponding management application agent. For the packet format of security tunnel messages, see 6.2.2, 6.2.3, 6.2.4 and 6.2.5 below; for the packet format of device management messages, see Chapter 8. Management application messages are defined independently by each application and sent by invoking management application interfaces;
+
+i)　Signature value/HMAC value length: length of the signature value or HMAC value;
+
+j)　Signature value/HMAC: the signature value (when establishing a security tunnel) or HMAC value (when sending data through the security tunnel) over the message header and message PDU.
+
+==== Format of the security tunnel establishment request message
+
+The format of the security tunnel establishment request message is shown in Figure 4; for the version number and security mode, see 6.2.1 of this standard.
+
+[cols="3,1,2"]
+|===
+| Name | Length/byte | Description
+| Version number | 1 | Message header
+| Security mode | 1 |
+| Reserved | 2 |
+| Message ID | 8 |
+| PDU length | 4 |
+| Destination ID (management center) | 32 |
+| Sender ID (agent) | 32 |
+| Operation type (0xA1) | 1 |
+| Length of the result of encrypting random number A with the management center public key | 4 | Message PDU
+| Result of encrypting random number A with the management center public key | N |
+| Length of the signature value of random number A by the management center private key | 4 |
+| Signature value of random number A by the management agent private key | N |
+| Length of the signature value over the message header and message PDU by the management agent private key | 4 | Message trailer
+| Signature value over the message header and message PDU by the management agent private key | N |
+|===
+
+Figure 4 Format of the security tunnel establishment request message packet
+
+==== Format of the security tunnel establishment response message
+
+The format of the security tunnel establishment response message is shown in Figure 5.
+
+[cols="3,1,2"]
+|===
+| Name | Length/byte | Description
+| Version number | 1 | Message header
+| Security mode | 1 |
+| Reserved | 2 |
+| Message ID | 8 |
+| PDU length | 4 |
+| Destination ID (management center) | 32 |
+| Sender ID (agent) | 32 |
+| Operation type (0xA2) | 1 |
+| Length of the result of encrypting random number A and random number B with the management agent public key | 4 | Message PDU
+| Result of encrypting random number A and random number B with the management agent public key | N |
+| Length of the signature value of random number B by the management center private key | 4 |
+| Signature value of random number B by the management center private key | N |
+| Length of the signature value over the message header and message PDU by the management agent private key | 4 | Message trailer
+| Signature value over the message header and message PDU by the management center private key | N |
+|===
+
+Figure 5 Format of the security tunnel establishment response message packet
+
+==== Format of the security tunnel data transmission message
+
+The management message sent through a security tunnel is defined by the carried application, and its first byte is the management application identifier. The format of the data transmission message is shown in Figure 6.
+
+[cols="3,1,2"]
+|===
+| Name | Length/byte | Description
+| Version number | 1 | Message header
+| Security mode | 1 |
+| Reserved | 2 |
+| Message ID | 8 |
+| PDU length | 4 |
+| Destination ID (management center) | 32 |
+| Sender ID (agent) | 32 |
+| Operation type (0xA3) | 1 |
+| Message protected by the security tunnel session key | N | Message PDU
+| Length of the HMAC value over the message header and message PDU by the management agent private key | 4 | Message trailer
+| HMAC value over the message header and message PDU by the management center private key | N |
+|===
+
+Figure 6 Format of the security tunnel data transmission message packet
+
+==== Format of the security tunnel restart notification message
+
+Format of the message initiated by the management center to require a lower-level management node to re-establish the security tunnel. After receiving this message, the lower-level node re-establishes the security tunnel using the message in 6.2.2. The specific message format is shown in Figure 7.
+
+[cols="3,1,2"]
+|===
+| Name | Length/byte | Description
+| Version number | 1 | Message header
+| Security mode | 1 |
+| Reserved | 2 |
+| Message ID | 8 |
+| PDU length | 4 |
+| Destination ID (management center) | 32 |
+| Sender ID (agent) | 32 |
+| Operation type (0xA4) | 1 |
+| Length of the signature value over the message header by the management center private key | 4 | Message trailer
+| Signature value over the message header by the management center private key | N |
+|===
+
+Figure 7 Format of the security tunnel restart notification message packet
+
+=== Timing of security tunnel establishment
+
+Security tunnels are established in a bottom-up hierarchical manner (for the security tunnel establishment procedure, see Annex B). A security tunnel may use a long connection or a short connection. The timing of establishment is as follows:
+
+a)　When a management branch center starts, it establishes a security tunnel with the management central center;
+
+b)　When a managed device starts, it establishes a security tunnel with the management branch center;
+
+c)　If the security tunnel connection times out or fails, the management center notifies the branch center administrator or device administrator through other means to re-establish the security tunnel;
+
+d)　When the anti-replay message ID is greater than a certain value, the upper-level management center shall re-establish the security tunnel with the underlying device. The upper-level management center must send a reset notification to the device; the managed device clears the message ID to zero, and then the managed device initiates establishment of the security tunnel.
+
+When a long connection is used for the security tunnel, the underlying device or branch center establishes and maintains the connection with the upper-level center for a long period; when a short connection is used, the underlying device or branch center establishes a connection with the upper-level center and disconnects from the upper-level center after completing data transmission, and restarts the connection when data needs to be sent.
+
+=== Use of security tunnels
+
+All messages between the management center and managed devices are sent through security tunnels. If a message between the sender and destination needs to pass through a branch center, the sender shall package the information and deliver it to the branch center, and the branch center is responsible for forwarding it to the destination.
+
+== Device management information
+
+=== Definition of device management information
+
+Device management information refers to the standard data format queried or configured when the cryptography device management system remotely manages cryptography devices.
+
+The management center queries and configures management information of cryptography devices according to the device management messages defined in Chapter 8; managed cryptography devices shall support the management attributes defined in this chapter for querying and configuration by the management center.
+
+=== Data type definitions
+
+Table 2 Data type definitions
+
+[cols="3,2,3"]
+|===
+| Data type definition | Type name | Description
+| These data types are basic types; developers may define them according to their hardware platform for ease of porting. Other data types in this standard are all based on these basic types | INT8 | Signed 8-bit integer
+| | INT32 | Signed 32-bit integer
+| | UINT8 | Unsigned 8-bit integer
+| | UINT32 | Unsigned 32-bit integer
+| | INT64 | Signed 64-bit integer
+| | UINT64 | Unsigned 64-bit integer
+| typedef UINT8 | SDM_BYTE | Unsigned character
+| typedef INT32 | SDM_INT32 | 32-bit integer
+| typedef INT64 | SDM_INT64 | 64-bit integer
+| typedef UINT32 | SDM_UINT32 | 32-bit non-negative integer
+| typedef UINT64 | SDM_UINT64 | 64-bit non-negative integer
+| typedef struct { SDM_UINT32 len; SDM_BYTE * ptr; } | SDM_OCTET_STRING | 8-bit array of 0 or more bits
+| typedef 0 | SDM_NULL | Null
+| typedef SDM_UINT32 | SDM_COUNTER32 | 32-bit counter, starting from 0, reset after reaching the maximum value
+| typedef SDM_UINT64 | SDM_COUNTER64 | 64-bit counter, starting from 0, reset after reaching the maximum value
+| typedef SDM_UINT64 | SDM_AID | Managed device attribute identifier
+| typedef SDM_UINT32 | SDM_TimeTicks | Time value, measuring the time after a certain moment, in hundredths of a second
+| typedef SDM_OCTET_STRING | SDM_DisplayString | Displayable OCTET STRING, 0 to 255
+| typedef enum(0,1) | SDM_TruthValue | 0 or 1
+| typedef SDM_OCTET_STRING | SDM_MacAddress | 6-byte OctetString representing a MAC address
+| typedef SDM_UINT32 | SDM_TestAndIncr | Lock representing mutually exclusive operations, automatically incremented
+| typedef enum(active(1), notInService(2), notReady(3), createAndWait(4), createAndGo(5), destroy(6)) | SDM_RowStatus | Status of a row in a table; provides the capability to add and delete rows in the table
+| typedef SDM_OCTET_STRING | SDM_DateAndTime | 8-byte OCTET STRING
+|===
+
+Table 2 (continued)
+
+[cols="3,2,3"]
+|===
+| Data type definition | Type name | Description
+| typedef SDM_UINT32 | SDM_StorageType | 1: other; 2: volatile, stored in memory and lost on restart; 3: nonVolatile, value returns to the initial value after restart; 4: permanent, can be changed but not deleted; 5: readOnly, cannot be modified or deleted
+| typedef { SDM_INT32 ulPubKeyInfoLen; SDM_BYTE * pPubKeyInfo; } | SDM_PubKey_Info | Public key information structure
+| typedef { SDM_INT32 ulSignInfoLen; SDM_BYTE * pSignInfo; } | SDM_Sign_Info | Signature information structure
+| typedef { SDM_INT32 uiCertApplicationLen; SDM_BYTE * pCertApplication; } | SDM_Cert_Application | Certificate application
+| Typedef { SDM_INT32 uiCertLen; SDM_BYTE * pCert; } | SDM_Cert | Certificate
+|===
+
+The definition of SDM_DateAndTime is shown in Table 3:
+
+Table 3 Time definition
+
+[cols="1,1,1"]
+|===
+| Byte | Description | Value range
+| 1–2 | Year | 0001–9999
+| 3 | Month | 1–12
+| 4 | Day | 1–31
+| 5 | Hour | 0–23
+| 6 | Minute | 0–59
+| 7 | Second | 0–60 (leap second)
+|===
+
+=== Hierarchical structure of management information
+
+Cryptography device management is oriented to managed objects, and management of a managed object can be accomplished through operations of reading and setting cryptography device attributes. Management information is organized and arranged in a hierarchical tree structure, as shown in Figure 8.
+
+[FIGURE] Figure 8 Attribute tree structure of a managed object
+
+The attributes of a managed object are divided into the basic information group, interface group, management entity group, and private group.
+
+Basic information group: basic attributes of the managed object; those marked with an asterisk are optional.
+
+Interface group: physical interfaces supported by the managed object; this group is optional.
+
+Management entity group: attributes of management messages; this group is optional.
+
+Private group: attribute information issued by management applications and parsed by the managed object. Each management application defines the content of its private group.
+
+The attribute identifier is defined as AID, using a range-partitioned integer scheme. AID is a 64-bit integer: bits 0–7 represent the group, bits 8–23 represent the management application identifier number (0 for general items), bits 24–31 represent different attribute numbers; for a table object, bits 32–55 represent the row number, and the last 8 bits represent the sub-attribute number of the table object.
+
+=== Attribute definitions
+
+Section 7.4 of this chapter defines the AIDs of some device attributes; device manufacturers and device management center platform vendors shall develop according to these rules. Undefined parts may be extended by the developers themselves according to the AID definition rules.
+
+The management attributes of a cryptography device are the specific data objects of the cryptography device that can be managed.
+
+==== Basic information group
+
+Table 4 Basic information definition
+
+[cols="2,2,2,1,3"]
+|===
+| Name | AID | Type | Access right | Description
+| Manufacturer name | 0x01000001 0x00000000 | SDM_DisplayString | Read-only | Name of the device manufacturer
+| Device model | 0x01000002 0x00000000 | SDM_DisplayString | Read-only | Device model
+| Device serial number | 0x01000003 0x00000000 | SDM_DisplayString | Read-only | Device serial number, including: date (8 characters), batch number (3 characters), serial number (5 characters)
+| System version number | 0x01000004 0x00000000 | SDM_DisplayString | Read-only | Version number of the internal software of the managed object
+| Management protocol version number | 0x01000005 0x00000000 | SDM_DisplayString | Read-only | Version number of the interface specification supported by the managed object
+| Device description | 0x01000006 0x00000000 | SDM_DisplayString | Read-only | Device description, optional
+| Running time | 0x01000007 0x00000000 | SDM_TimeTicks | Read-only | Timing starts when the device starts up
+| Contact information | 0x01000008 0x00000000 | SDM_DisplayString | Read/write | Contact information of the device administrator
+| Device name | 0x01000009 0x00000000 | SDM_DisplayString | Read/write | Device name
+| Device location | 0x0100000a 0x00000000 | SDM_DisplayString | Read/write | Physical location of the device
+| Asymmetric algorithms supported by the system | 0x0100000b 0x00000000 | SDM_INT64 | Read-only | The first 4 bytes represent the supported algorithms, expressed as the bitwise OR of the asymmetric algorithm identifiers; the last 4 bytes represent the maximum modulus length of the algorithms, expressed as the bitwise OR of the supported modulus lengths
+| Symmetric algorithms supported by the system | 0x0100000c 0x00000000 | SDM_INT32 | Read-only | Bitwise OR of symmetric algorithm flags
+| Hash algorithms supported by the system | 0x0100000d 0x00000000 | SDM_INT32 | Read-only | Bitwise OR of hash algorithm flags
+| Management groups supported by the system (table object) | 0x0100000e 0x00000000 | Management group object ID: SDM_INT64 0x0100000e 0x00000001 | Read-only | Supported attribute groups; one row represents one group; there is at least one row, representing the basic information group
+| | | Management group object description: SDM_DisplayString 0x0100000e 0x00000002 | Read-only |
+| | | Time when this row was last assigned: SDM_TimeTicks 0x0100000e 0x00000003 | Read/write |
+| | | ControlStatus: SDM_RowStatus 0x0100000e 0x00000004 | Read/write | Status variable controlling addition and deletion; setting it to 0 means delete this row
+|===
+
+Table 4 (continued)
+
+[cols="2,2,2,1,3"]
+|===
+| Name | AID | Type | Access right | Description
+| Device unique identifier | 0x0100000f 0x00000000 | SDM_DisplayStringSDM_INT32 | Read-only | Used when the central center allocates the device unique identifier downward during registration: device model, device number, belonging system
+| Certificate application | 0x01000011 0x00000000 | SDM_Cert_Application | Read-only | Used when the branch center forwards the certificate application to the central center through the security tunnel during registration
+| Central center certificate | 0x01000012 0x00000000 | SDM_Cert | Read-only | Used when the central center is a CA to issue certificates through the security tunnel
+| Parent node certificate | 0x01000013 0x00000000 | SDM_Cert | Read-only | Used when issuing certificates through the security tunnel
+| Managed device certificate | 0x01000014 0x00000000 | SDM_Cert | Read-only | Used when issuing certificates through the security tunnel
+|===
+
+==== Interface group
+
+Table 5 Interface group definition
+
+[cols="2,2,2,1,3"]
+|===
+| Name | AID | Type | Access right | Description
+| Number of interfaces | 0x02000001 0x00000000 | SDM_INT32 | Read/write | Number of interfaces present on the device, including physical interfaces and virtual interfaces
+| Interface information table | 0x02000002 0x00000000 | IfName: SDM_DisplayString 0x02000002 0x00000001 | Read-only | Interface name
+| | | IfDescr: SDM_DisplayString 0x02000002 0x00000002 | Read-only | Interface description
+| | | IfType: SDM_INT32 0x02000002 0x00000003 | Read-only | Interface type
+| | | IfAddress: SDM_OCTET_STRING 0x02000002 0x00000004 | Read-only | Physical address
+| | | IfMTU: SDM_INT32 0x02000002 0x00000005 | Read-only | Maximum packet length
+| | | IfSpeed: SDM_INT64 0x02000002 0x00000006 | Read-only | Interface rate
+| | | IfInPacket: SDM_INT64 0x02000002 0x00000007 | Read-only | Total number of packets received
+| | | IfOutPacket: SDM_INT64 0x02000002 0x00000008 | Read-only | Total number of packets sent
+|===
+
+Table 5 (continued)
+
+[cols="2,2,2,1,3"]
+|===
+| Name | AID | Type | Access right | Description
+| Interface information table | 0x02000002 0x00000000 | IfErrPakcet: SDM_INT64 0x02000002 0x00000009 | Read-only | Number of erroneous packets
+| | | IfLinkUpDownTrapEnable: SDM_INT32 0x02000002 0x0000000a | Read-only | Whether the interface is allowed to send trap packets
+| | | IfLastChange: SDM_TimeTicks 0x02000002 0x0000000b | Read/write | Time when the interface was modified
+| | | IfControlStatus: SDM_RowStatus 0x02000002 0x0000000c | Read/write | Status variable controlling interface addition and deletion
+|===
+
+==== Management entity group
+
+Table 6 Management entity group definition
+
+[cols="2,2,2,1,3"]
+|===
+| Name | AID | Type | Access right | Description
+| Number of management packets received | 0x03000001 0x00000000 | SDM_INT32 | Read-only |
+| Number of management packets sent | 0x03000002 0x00000000 | SDM_INT32 | Read-only |
+| Number of erroneous management packets | 0x03000003 0x00000000 | SDM_INT32 | Read-only |
+| Number of alarm packets sent | 0x03000004 0x00000000 | SDM_INT32 | Read-only |
+| Alarm threshold setting table | 0x03000005 0x00000000 | TrapOid SDM_AID 0x03000005 0x00000001 | Read-only | Object whose threshold is set
+| | | TrapLValue SDM_INT32 0x03000005 0x00000002 | Read/write | Alarm when below this value
+| | | TrapRValue SDM_INT32 0x03000005 0x00000003 | Read/write | Alarm when above this value
+| | | TrapSetTime SDM_TimeTicks 0x03000005 0x00000004 | Read/write | Time of last setting
+| | | TrapMapControlStatus: SDM_RowStatus 0x03000005 0x00000005 | Read/write | Control variable for adding and deleting alarm rows
+|===
+
+== Device management messages
+
+=== Definition of device management message format
+
+The device management central center and device management branch centers, and the device management branch centers and managed devices, exchange messages through security tunnels; for the message format, see 6.2 of this standard.
+
+In a security tunnel protocol packet, a device management message is encapsulated in the security tunnel message PDU and encrypted and protected by the security tunnel session key. The "operation type" in the message header is 0XA3. The message trailer is a 16-byte HMAC, computed over the message header and the message PDU ciphertext using the security tunnel session key; the application identifier of cryptography device management is 0X00. As shown in Table 7.
+
+Table 7 Standard management application message packet format
+
+[cols="3,1,2"]
+|===
+| Name | Length/byte | Description
+| Version number | 1 | Message header
+| Security mode | 1 |
+| Reserved | 2 |
+| Message ID | 8 |
+| PDU length | 4 |
+| Destination ID (management center) | 32 |
+| Sender ID (agent) | 32 |
+| Operation type (0xA3) | 1 |
+| Cryptography device management application identifier (0x00) | 1 | Device management message PDU protected by the security tunnel session key
+| Cryptography device management message | N |
+| 16-byte MAC value computed over the message header and message PDU by the security tunnel session key | 16 | Message trailer
+|===
+
+The HMAC uses the SM3 algorithm, is computed with the security tunnel session key, and takes the first 16 bytes. Encryption padding method: the first byte is 0x80, followed by a number of 0x00 bytes, padded to an integer multiple of the block length.
+
+The management agent in a managed entity should implement the following 7 standard operations, and accept query and configuration by the management center of the management attributes (defined in Chapter 7) of cryptography devices:
+
+a)　get operation: obtain an attribute value;
+
+b)　get-next operation: for each attribute in the packet, obtain the next value in lexicographic order (for the concept of lexicographic order, refer to the SNMP protocol);
+
+c)　response operation: respond to get, get-next, get-bulk, set, and inform operations;
+
+d)　set operation: modify an attribute;
+
+e)　get-bulk operation: obtain attribute values in bulk;
+
+f)　trap operation: send an alarm message when an alarm value is reached;
+
+g)　inform operation: send an alarm message requiring a response.
+
+The specific message format definitions are as described in the following sections, encapsulated in the security tunnel message PDU. Other operations for specific devices are extended by device manufacturers themselves.
+
+=== get operation message
+
+Obtains an attribute value; the packet format is shown in Table 8:
+
+Table 8 Definition of the get operation message packet format
+
+[options="noheader"]
+|===
+| Application identifier 0x00 | Type 0xB0 | Attribute identifier 1 | …… | Attribute identifier n (see 7.4)
+|===
+
+=== get-next operation message
+
+For each attribute in the packet, obtains the next value in lexicographic order (for the concept of lexicographic order, refer to the SNMP protocol); the packet format is shown in Table 9:
+
+Table 9 Definition of the get-next operation message packet format
+
+[options="noheader"]
+|===
+| Application identifier 0x00 | Type 0xB1 | Attribute identifier 1 | …… | Attribute identifier n
+|===
+
+=== response operation message
+
+Responds to get, get-next, get-bulk, set, and inform operations; the packet format is shown in Table 10:
+
+Table 10 Definition of the response operation message packet format
+
+[options="noheader"]
+|===
+| Application identifier 0x00 | Type 0xB2 | Error response identifier (1 byte) | Variable bindings
+|===
+
+The error response identifier is used to indicate whether the message is a normal response or an error response; a normal response is identified by 0x00, and the packet format is specifically shown in Table 11:
+
+Table 11 Definition of the normal response message packet format
+
+[options="noheader"]
+|===
+| Application identifier 0x00 | Type 0xB2 | 0x00 (1 byte) | Attribute identifier 1, value length, value | Attribute identifier 2, value length, value | … | Attribute identifier n, value length, value
+|===
+
+Here, the value length is the number of bytes of the corresponding attribute value, a 4-byte integer in network byte order; the same applies below.
+
+An error response is identified by 0x01; the packet format is specifically shown in Table 12:
+
+Table 12 Definition of the error response message packet format
+
+[options="noheader"]
+|===
+| Application identifier 0x00 | Type 0xB2 | 0x01 (1 byte) | Attribute identifier 1, error code 1 | Attribute identifier 2, error code 2 | … | Attribute identifier n, error code n
+|===
+
+Here, the error code immediately follows the attribute identifier and describes the error condition of that attribute.
+
+=== set operation message
+
+Modifies an attribute; the packet format is shown in Table 13:
+
+Table 13 Definition of the set operation message packet format
+
+[options="noheader"]
+|===
+| Application identifier 0x00 | Type 0xB3 | Attribute identifier 1, value length, value | Attribute identifier 2, value length, value | … | Attribute identifier n, value length, value
+|===
+
+=== get-bulk operation message
+
+N and M represent respectively performing the get-next operation on the first N variables of the variable bindings, and performing the get-next cyclic operation M times on the remaining variables; the packet format is shown in Table 14:
+
+Table 14 Definition of the get-bulk operation message packet format
+
+[options="noheader"]
+|===
+| Application identifier 0x00 | Type 0xB4 | N,M 2 bytes | Attribute identifier 1 | Attribute identifier 2 | … | Attribute identifier n
+|===
+
+=== inform operation message
+
+Sends a notification message, which requires a response to confirm successful transmission. When it is a registration message, the notification type is 0x00; when it is an alarm message, the notification type is 0x01; when it is a deregistration message, the notification type is 0x02. The packet format is shown in Table 15:
+
+Table 15 Definition of the inform operation message packet format
+
+[options="noheader"]
+|===
+| Application identifier 0x00 | Type 0xB5 | Notification type (1 byte) | Attribute identifier 1, value length, value | Attribute identifier 2, value length, value | … | Attribute identifier n, value length, value
+|===
+
+=== trap operation message
+
+Sends a notification message that does not require a response. The notification type is defined the same as in the inform operation. The packet format is shown in Table 16:
+
+Table 16 Definition of the response operation message packet format
+
+[options="noheader"]
+|===
+| Application identifier 0x00 | Type 0xB6 | Notification type (1 byte) | Attribute identifier 1, value length, value | Attribute identifier 2, value length, value | … | Attribute identifier n, value length, value
+|===
+
+== Interfaces provided by the device management platform to management applications
+
+=== Overview
+
+The device management platform provides 4 categories of interfaces to management applications, including: system initialization interfaces, device attribute management interfaces, data transmission interfaces, and alarm information management interfaces. The specific interfaces are as follows:
+
+a)　System initialization interfaces:
+
+1）　Initialize the device management environment: SMF_Initialize
+
+2）　Finalize the device management environment: SMF_Finalize
+
+b)　Device attribute management interfaces:
+
+1）　Get the total number of managed devices: SMF_GetDeviceCount
+
+2）　Get device identifier and information by device number: SMF_GetDeviceInfo
+
+3）　Get device attribute values in bulk: SMF_GetMultiDeviceInfo
+
+4）　Set device attribute value: SMF_SetDeviceValue
+
+5）　Export device certificate: SMF_GetDeviceCert
+
+c)　Data transmission interfaces:
+
+1）　Send data: SMF_SecTunnelSendData
+
+d)　Alarm information management interfaces:
+
+1）　Get the number of alarm messages: SMF_GetTrapCount
+
+2）　Get one alarm message: SMF_GetTrapInfo
+
+3）　Set an alarm message as handled: SMF_SetTrapInfo
+
+=== System initialization interfaces
+
+==== Initialize the device management environment
+
+Prototype:
+
+[source,c]
+----
+int SMF_Initialize(void ** pMangeHandle);
+----
+
+Description: Initialize device management and obtain the device management security tunnel handle.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|pMangeHandle[out] |Returned device management handle
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code, see Annex A
+|===
+
+Remarks: The interface internally connects to the topology database to obtain the connection identifier, which is used to obtain the management position of the managed device.
+
+==== Finalize the device management environment
+
+Prototype:
+
+[source,c]
+----
+int SMF_Finalize(void * MangeHandle);
+----
+
+Description: Release the device management handle.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|pMangeHandle[in] |Device management handle
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks:
+
+=== Device attribute management interfaces
+
+==== Get the total number of devices
+
+Prototype:
+
+[source,c]
+----
+int SMF_GetDeviceCount(
+    void * MangeHandle,
+    unsigned int * pDeviceCount,
+    unsigned char pDeviceID[]
+);
+----
+
+Description: Get the total number of managed devices.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|MangeHandle[in] |Device management handle
+|pDeviceCount[out] |Returned number of managed devices
+|pDeviceID[out] |Returned list of device unique identifiers
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks:
+
+==== Get device information by number
+
+Prototype:
+
+[source,c]
+----
+int SMF_GetDeviceInfo(
+    void * MangeHandle,
+    unsigned char deviceID[32],
+    DEVICEINFO * pDeviceInfo
+);
+----
+
+Description: Obtain device information according to the device number in the system.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|MangeHandle[in] |Device management handle
+|pDeviceID[in] |Device unique identifier
+|pDeviceInfo[out] |Device information
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks: 1. The device unique identifier is uniformly distributed by the device management central center during registration; subsequent interface parameters also follow this rule;
+
+2\. The following is the definition of the device information structure, in which FatherTopo is the device belonging center identifier string in the device management information repository.
+
+[source,c]
+----
+typedef struct DeviceInfo_st{
+    unsigned char DeviceID[32];
+    unsigned char DeviceName[40];
+    unsigned char IssuerName[40];
+    unsigned char DeviceType[16];
+    unsigned char DeviceSerial[16];
+    unsigned int  DeviceVersion;
+    unsigned int  StandardVersion;
+    unsigned int  AsymAlgAbility[2];
+    unsigned int  SymAlgAbility;
+    unsigned int  HashAlgAbility;
+    unsigned int  BufferSize;    //Maximum supported file storage space (in bytes);
+    unsigned char DeviceRole;   //0: central center, 1: branch center, 2: managed device;
+    unsigned char DeviceStatus; //Device status, 0: normal, 1: abnormal;
+    unsigned char Resv[2];
+    unsigned char FatherTopo[256]; //Parent node to which the device belongs;
+}DEVICEINFO;
+----
+
+==== Get device attribute values in bulk
+
+Prototype:
+
+[source,c]
+----
+int SMF_GetMultiDeviceInfo(
+    void * MangeHandle,
+    unsigned char deviceID[32],
+    unsigned int AIDCount,
+    SDM_AID typeAID[],
+    unsigned char * pData,
+    unsigned int * pDataLen []
+);
+----
+
+Description: Obtain multiple attributes of a device.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|MangeHandle[in] |Device management handle
+|deviceID[in] |Device unique identifier
+|AIDCount[in] |Number of device attributes to obtain
+|typeAID[in] |Array of device attribute codes
+|pData[out] |Device attribute values, arranged sequentially by attribute and partitioned according to attribute length
+|pDataLen[in,out] |Array of device attribute value lengths
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks:
+
+==== Set device attribute values
+
+Prototype:
+
+[source,c]
+----
+int SMF_SetDeviceInfo(
+    void * MangeHandle,
+    unsigned char deviceID[32],
+    SDM_AID  typeAID,
+    unsigned char * pData,
+    unsigned int dataLen
+);
+----
+
+Description: Set an attribute of the specified device.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|MangeHandle[in] |Device management handle
+|deviceID[in] |Device unique identifier
+|typeAID[in] |Code of the device attribute
+|dataLen[in] |Length of the device attribute value
+|pData[in] |Device attribute value
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks:
+
+==== Export device certificate
+
+Prototype:
+
+[source,c]
+----
+int SMF_GetDeviceCert(
+    void * MangeHandle,
+    unsigned char deviceID[32],
+    unsigned char * certData,
+    unsigned int * pCertLen
+);
+----
+
+Description: Export the certificate of the specified device.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|MangeHandle[in] |Device management handle
+|deviceID[in] |Device unique identifier to be exported
+|certData[out] |Certificate data
+|pCertLen[in,out] |Certificate length
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks:
+
+=== Data transmission interfaces
+
+==== Send data using a security tunnel
+
+Prototype:
+
+[source,c]
+----
+int SMF_SecTunnelSendData(
+    void * MangeHandle,
+    unsigned char deviceID[32],
+    unsigned char * sendData,
+    unsigned int sendDataLen,
+    unsigned char * replyData,
+    unsigned int * replyDataLen
+);
+----
+
+Description: Use the security tunnel with the specified device to send data.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|MangeHandle[in] |Device management handle
+|deviceID |Device unique identifier
+|sendDataLen[in] |Length of message data to be sent
+|sendData[in] |Management application message to be sent
+|replyDataLen[out] |Length of returned data
+|replyData[in,out] |Returned data
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks:
+
+=== Alarm information management interfaces
+
+==== Get the number of alarm messages and alarm numbers
+
+Prototype:
+
+[source,c]
+----
+int SMF_GetTrapCount(
+    void * MangeHandle,
+    unsigned char deviceID[32],
+    int trapType,
+    unsigned int * pTrapCount,
+    unsigned int * pTrapNum
+);
+----
+
+Description: Obtain the number of alarm messages of a device.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|MangeHandle[in] |Device management handle
+|deviceID[in] |Device unique identifier
+|trapType[in] |Alarm type: 0 for unhandled, 1 for handled, 2 for all
+|pTrapCount[out] |Returned number of alarms
+|pTrapNum[out] |Returned alarm number
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks: If the managed device does not have a remote alarm function, this interface may not be implemented.
+
+==== Get one alarm message
+
+Prototype:
+
+[source,c]
+----
+int SMF_GetTrapInfo(
+    void * MangeHandle,
+    unsigned char deviceID[32],
+    int trapType,
+    unsigned int trapNum,
+    OBJECT IDENTIFIER * pWarningAID,
+    unsigned char * pAIDValue,
+    unsigned int * pAIDValueLen,
+    unsigned char * info,
+    unsigned int * pInfoLen
+);
+----
+
+Description: Obtain one alarm message of a device.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|MangeHandle[in] |Device management handle
+|deviceID[in] |Device unique identifier; 0 means all devices, other values mean the specified device's unique identifier. All alarms of a device are arranged in device number order
+|trapType[in] |Alarm type: 0 for unhandled, 1 for handled, 2 for all
+|trapNum[in] |Alarm number
+|pWarningAID[out] |Attribute identifier where the alarm occurred
+|pAIDValue[out] |Attribute value where the alarm occurred
+|pAIDValueLen[out] |Length of the attribute value where the alarm occurred
+|Info[out] |Handling information of the alarm
+|pInfoLen[in,out] |Length of the alarm handling information
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks: If the managed device does not have a remote alarm function, this interface may not be implemented.
+
+==== Set an alarm message as handled
+
+Prototype:
+
+[source,c]
+----
+int SMF_SetTrapInfo(
+    void * MangeHandle,
+    unsigned char deviceID[32],
+    int trapType,
+    unsigned int trapNum,
+    unsigned char * info,
+    unsigned int infoLen
+);
+----
+
+Description: Set the specified alarm as handled.
+
+Parameters:
+
+[cols="3,4"]
+|===
+|MangeHandle[in] |Device management handle
+|deviceID[in] |Device unique identifier; 0 means all devices, other values mean the specified device's unique identifier
+|trapType[in] |Alarm type: 0 for unhandled, 1 for handled, 2 for all
+|trapNum[in] |Alarm number
+|info[in] |Description of handling measures
+|InfoLen[in] |Length of the handling measure information
+|===
+
+Return values:
+
+[cols="1,4"]
+|===
+|0 |Success
+|Non-zero |Failure; returns an error code
+|===
+
+Remarks: If the managed device does not have a remote alarm function, this interface may not be implemented.
+
+== Annex A (normative) Definition of error codes
+
+Table A.1 Definition of error codes
+
+[cols="3,2,3"]
+[options="noheader"]
+|===
+3+| Error code identifier
+| Macro description | Predefined value | Description
+| # define SMR_OK | 0x00000000 | Operation succeeded
+| # define SMR_UNKNOWERR | 0x03000001 | Unknown error
+| # define SMR_NOTSUPPORT | 0x03000002 | Unsupported function
+| # define SMR_COMMFAIL | 0x03000003 | Communication timeout
+| # define SMR_VERIFY | 0x03000004 | Device certificate verification failed
+| # define SMR_DEVNUM | 0x03000005 | Illegal device number
+| # define SMR_NOSUCHDEV | 0x03000006 | No such device attribute
+| # define SMR_ERRVAL | 0x03000007 | Attribute not supported
+| # define SMR_TRAPTYPE | 0x03000008 | Wrong alarm type
+| # define SMR_TRAPNUM | 0x03000009 | Illegal alarm number
+| # define SMR_TOOBIG | 0x0300000A | Packet length exceeds supported packet length
+| # define SMR_READONLY | 0x0300000B | Attempt to modify a read-only attribute
+| # define SMR_NOROUTE | 0x0300000C | Destination unreachable
+| …… | 0x0300000D to 0x03FFFFFF | Reserved
+|===
+
+== Annex B (normative) Security tunnel protocol framework
+
+A security tunnel refers to the application security protocol processing procedure in which the two communicating parties verify each other's identity through a certificate mechanism and negotiate a session key to encrypt subsequent information for transmission; this protocol shall be carried out after certificate authentication is completed. The specific protocol flow is shown in Figure B.1.
+
+[FIGURE] Figure B.1 Device security tunnel protocol flow chart
+
+The security tunnel protocol includes security tunnel establishment and security tunnel use.
+
+a)　Security tunnel establishment:
+
+1）　The management agent generates a random number randomA, signs randomA, encrypts it with the certificate public key of the management center, and sends it to the management center through the security tunnel establishment request message;
+
+2）　The management center decrypts to obtain the plaintext of randomA and verifies the signature. After verification passes, the management center saves the plaintext of randomA. At the same time, it generates a random number randomB, signs randomB, encrypts randomA and randomB with the certificate public key of the management agent, and returns them to the management agent through the security tunnel establishment response message;
+
+3）　The management agent decrypts to obtain the plaintext of randomA and randomB, compares whether randomA is consistent with the random number it sent, and verifies the signature of randomB;
+
+4）　Both parties XOR randomA and randomB, and use the result as the session key of the security tunnel.
+
+b)　Security tunnel use:
+
+1）　Security tunnel use refers to the two communicating parties using the established security tunnel for secure transfer of information. The data transferred between the two parties is encrypted and protected by the negotiated security tunnel session key, and the agreed HMAC algorithm (SM3) is used to compute the MAC value of the entire packet, to ensure the confidentiality and integrity of the data during transfer;
+
+2）　During the validity period of the security tunnel, the session key shall be stored in the memory of the cryptography devices at both ends of the security tunnel. The cryptography device memory of the device management center shall maintain its session keys with all directly subordinate cryptography devices, and the correspondence between session keys and security tunnels shall be maintained at the device management center side.
+
+== Bibliography
+
+[1]　GB/T 17901.1—1999　Information technology — Security techniques — Key management — Part 1: Framework
+
+[2]　ISO/IEC 11770-2—2008　Information technology — Security techniques — Key management — Part 2: Mechanisms using symmetric techniques
+
+[3]　ISO/IEC 11770-3—2008　Information technology — Security techniques — Key management — Part 3: Mechanisms using asymmetric techniques
+
+[4]　GB/T 18336—2001　Information technology — Security technology — Information technology security evaluation criteria

@@ -1,0 +1,1607 @@
+= GM/T 0034—2014 Specifications of cryptograph and related security technology for certification system based on SM2 cryptographic algorithm
+:docnumber: 0034
+:edition: 1
+:copyright-year: 2014
+:language: en
+:script: Latn
+:title-main-zh: 基于SM2密码算法的证书认证系统密码及其相关安全技术规范
+:title-main-en: Specifications of cryptograph and related security technology for certification system based on SM2 cryptographic algorithm
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+== Foreword
+
+This standard is drafted in accordance with the rules given in GB/T 1.1—2009.
+
+Attention is drawn to the possibility that some of the contents of this document may involve patents. The issuing body of this document shall not be responsible for identifying any or all such patent rights.
+
+This standard was proposed by and is under the jurisdiction of the Cryptographic Industry Standardization Technical Committee.
+
+Drafting organizations of this standard: Shanghai Electronic Certificate Authority Center Co., Ltd., Shanghai Koal Software Co., Ltd., Beijing Certificate Authority Co., Ltd., Changchun Jida Zhengyuan Information Technology Co., Ltd., Beijing Haitai Fangyuan Technology Co., Ltd., Wuxi Jiangnan Information Security Engineering Technology Center, Chengdu Westone Information Industry Co., Ltd., Xingtang Communications Technology Co., Ltd., Shanghai Yidong Network Information Co., Ltd., Wanda Information Co., Ltd., Feitian Chengxin Science and Technology Co., Ltd., Beijing Huada Zhibao Electronic System Co., Ltd., Beijing Watchdata Intelligent Technology Co., Ltd., Shandong De'an Information Technology Co., Ltd., National Information Security Engineering Technology Research Center, Commercial Cryptography Testing Center of the State Cryptography Administration.
+
+Drafters of this standard: Ping Liu, Jiuqiang Cui, Cheng Liu, Wuzheng Tan, Shusheng Li, Lili Zhao, Zengshou Liu, Qiang Xu, Yuanzheng Li, Nina Wang, Dongshan Xia, Haijie Li, Huazhang Yu, Yue Chen, Junyi Hu, Fanyu Kong, Feng Yuan, Zhiwei Li.
+
+== Scope
+
+This standard specifies the cryptographic and related security technical requirements for digital certificate authentication systems based on the SM2 cryptographic algorithm, including the certificate authority, the key management center, cryptographic algorithms, cryptographic equipment and interfaces.
+
+This standard is applicable to guiding the construction, testing and evaluation of digital certificate authentication systems of third-party certification bodies, and to standardizing the application of cryptographic and related security technologies in digital certificate authentication systems. The construction, operation and management of digital certificate authentication systems of non-third-party certification bodies may refer to this standard.
+
+== Normative references
+
+The following documents are indispensable for the application of this document. For dated references, only the dated version applies to this document. For undated references, the latest edition (including all amendments) applies to this document.
+
+GB/T 2887　General specification for computer field
+
+GB/T 6650　Technical conditions for floors used in computer rooms
+
+GB/T 9361　Safety requirements for computer field
+
+GB 50174　Code for design of electronic information system rooms
+
+GM/T 0014　Cryptographic protocol specification for digital certificate authentication systems
+
+GM/T 0015　Digital certificate format based on SM2 cryptographic algorithm
+
+GM/T 0016　Cryptographic application interface specification for smart cryptographic keys
+
+GM/T 0018　Cryptographic equipment application interface specification
+
+GM/T 0019　General cryptographic service interface specification
+
+GM/T 0020　Comprehensive service interface specification for certificate application
+
+BMB 3—1999　Technical requirements and test methods for electromagnetic shielding rooms handling classified information
+
+RFC 6960　X.509 Internet Public Key Infrastructure Online Certificate Status Protocol (OCSP)
+
+== Terms and definitions
+
+The following terms and definitions apply to this document.
+
+=== authority certificate
+
+A certificate issued to a certificate authority.
+
+=== CA certificate
+
+A certificate issued by one CA to another CA. A CA may also issue a certificate to itself, which is a self-signed certificate.
+
+=== certificate authentication system
+
+A system that manages the entire lifecycle of digital certificates, including issuance, publication, update and revocation.
+
+=== certificate policy
+
+A named set of rules that indicates the applicability of a certificate to a particular community and/or class of application with common security requirements. For example, a particular certificate policy might indicate the applicability of a type of certificate to the authentication of electronic data interchange transactions for the trading of goods within a given price range.
+
+=== certificate revocation list; CRL
+
+A list of revoked certificates issued and published by a certificate authority (CA).
+
+=== certificate validation
+
+The process of confirming the validity and authenticity of a certificate in accordance with a validation policy.
+
+=== certificate authority; CA
+
+An entity that manages the entire lifecycle of digital certificates. Also called an electronic authentication service provider.
+
+=== certificate authority revocation list; ARL
+
+A list identifying the public key certificates of CAs that have been revoked, indicating that these certificates are no longer valid.
+
+=== certification path
+
+An ordered sequence of certificates of objects in the directory information tree. The initial node of the path is the public key of the object to be validated, and the public key of the final node can be obtained through the path.
+
+=== certificate revocation list distribution point; CDP
+
+A directory entry or other distribution source for a certificate revocation list. A certificate revocation list distributed through a certificate revocation list distribution point may contain revocation entries for a subset of all certificates issued by a CA, or may contain revocation entries for all certificates.
+
+=== delta-CRL; dCRL
+
+A partial certificate revocation list that contains only entries for certificates whose revocation status has changed after the base certificate revocation list was issued.
+
+=== certificate serial number
+
+An integer used to uniquely identify a digital certificate among the certificates issued by a certificate authority.
+
+=== digital certificate
+
+Also called a public key certificate, a data structure signed by a certificate authority (CA) that contains the public key owner's information, the public key, issuer information, validity period and extension information. By category, it may be classified as personal certificate, organizational certificate and device certificate; by purpose, it may be classified as signature certificate and encryption certificate.
+
+=== full CRL
+
+A certificate revocation list that contains all certificates that have been revoked within a given scope.
+
+=== private key
+
+A non-public key in an asymmetric cryptographic algorithm that can only be used by its owner.
+
+=== public key
+
+A key in an asymmetric cryptographic algorithm that may be made public.
+
+=== registration authority; RA
+
+An entity that accepts applications for registration, update, recovery and revocation of digital certificates.
+
+=== relying party
+
+A user or agent that makes decisions using the data in a certificate.
+
+=== security policy
+
+A set of rules issued by a certificate authority that governs the use and provision of security services and facilities.
+
+=== SM2 algorithm
+
+An elliptic curve public key cryptographic algorithm with a key length of 256 bits.
+
+=== trust
+
+Saying that one entity trusts another usually means that the latter entity will carry out relevant activities entirely in accordance with the provisions of the former. In this standard, trust is used to describe the relationship between an authentication entity and a certificate authority.
+
+== Abbreviated terms
+
+The following abbreviations apply to this document.
+
+KMC: Key Management Center
+
+LDAP: Lightweight Directory Access Protocol
+
+OCSP: Online Certificate Status Protocol
+
+OID: Object Identifier (Object Identify)
+
+== Certificate authentication system
+
+=== Overview
+
+A certificate authentication system is a security system that manages the entire process of digital certificates within their lifecycle. A certificate authentication system shall adopt a dual-certificate mechanism (a certificate for digital signatures and a certificate for data encryption) and shall establish dual centers (a certificate authority and a key management center). A certificate authentication system can be logically divided into the core layer, the management layer and the service layer. The core layer consists of the key management center, the certificate/CRL generation and issuance system, and the certificate/CRL storage and publication system; the management layer consists of the certificate management system and the security management system; the service layer consists of the certificate registration management system (including the remote user registration management system) and the certificate query system. The recommended logical structure of a certificate authentication system is shown in Figure 1.
+
+[FIGURE] Figure 1 Logical structure of a certificate authentication system
+
+=== Functional requirements
+
+==== Overview
+
+A certificate authentication system provides functions for managing the entire process of digital certificates within their lifecycle, including user registration management, generation and issuance of certificates/certificate revocation lists, storage and publication of certificates/certificate revocation lists, certificate status query, key generation and management, and security management.
+
+==== User registration management system
+
+The user registration management system is responsible for user certificate application, identity review and certificate download, and can be divided into the local registration management system and the remote registration management system.
+
+===== 5.2.2.1 Certificate application
+
+Certificate application may be carried out in two ways, online or offline:
+
+——Online: the user logs in to the user registration management system via the Internet or other means to apply for a certificate;
+
+——Offline: the user applies for a certificate at a designated registration authority.
+
+===== 5.2.2.2 Identity review
+
+Review personnel verify the identity of certificate applicants through the user registration management system.
+
+===== 5.2.2.3 Certificate download
+
+Certificate download may be carried out in two ways, online or offline:
+
+——Online: the user logs in to the user registration management system via the Internet or other means to download the certificate;
+
+——Offline: the user downloads the certificate at a designated registration authority.
+
+==== Certificate/certificate revocation list generation and issuance system
+
+===== 5.2.3.1 Functions
+
+The certificate/certificate revocation list generation and issuance system is responsible for generating and issuing digital certificates and certificate revocation lists.
+
+===== 5.2.3.2 Certificate types
+
+According to the subject, certificates are classified into three types: personal certificates, device certificates and organizational certificates.
+
+According to function, certificates are classified into two types: encryption certificates and signature certificates.
+
+===== 5.2.3.3 Certificate mechanism
+
+A certificate authentication system adopts a dual-certificate mechanism. Each user holds two digital certificates, one for digital signature and the other for data encryption. The key pair used for digital signature may be generated by the user using a certificate carrier with cryptographic computing capability; the key pair used for data encryption is generated by the key management center, which is responsible for its security management. The signature certificate and the encryption certificate are stored together in the user's certificate carrier.
+
+===== 5.2.3.4 Certificate generation/issuance
+
+A user's digital certificate is issued by the CA of the system; the digital certificate of the root CA is issued by the root CA itself, and the digital certificate of a subordinate CA is issued by its superior CA.
+
+===== 5.2.3.5 Certificate revocation list
+
+A certificate revocation list is information issued by a CA indicating that a certificate is terminated during its validity period. It is classified into two types: the user certificate revocation list (CRL) and the CA certificate revocation list (ARL). During the use of a certificate, the application system obtains the certificate status by checking the CRL/ARL.
+
+==== Certificate/certificate revocation list storage and publication system
+
+The certificate/certificate revocation list storage and publication system is responsible for the storage and publication of digital certificates and certificate revocation lists.
+
+Depending on the application environment, the certificate/certificate revocation list storage and publication system shall adopt a database or a directory service to implement storage, backup and recovery of digital certificates/certificate revocation lists, and provide query services.
+
+When a directory service is used, a primary/secondary directory server structure shall be adopted to ensure the security of the primary directory server; the secondary directory servers may be deployed in a distributed manner to improve the efficiency of the system. Users can only access the secondary directory servers.
+
+==== Certificate status query system
+
+The certificate status query system shall provide certificate status query services for users and application systems, including:
+
+——CRL query: the user or application system uses the CRL address identified in the digital certificate to download the CRL and verify the validity of the certificate.
+
+——Online certificate status query: the user or application system queries the certificate status online in real time according to the OCSP protocol defined in RFC 6960.
+
+In actual applications, either or both of the above two query methods may be adopted depending on the circumstances.
+
+==== Certificate management system
+
+The certificate management system is a management and control system in the certificate authentication system that implements application, review, generation, issuance, storage, publication, revocation, archiving and other functions for certificates/certificate revocation lists.
+
+==== Security management system
+
+The security management system mainly includes the security audit system and the security protection system.
+
+The security audit system provides event audit functions, tracking, counting and analyzing records of system-related behaviors, personnel and time.
+
+The security protection system provides network security functions such as access control, intrusion detection (intrusion prevention), vulnerability scanning and virus prevention.
+
+=== System design
+
+==== Overview
+
+The design of a certificate authentication system includes the overall system design and the design of each subsystem. This standard provides the design principles of a certificate authentication system and the implementation methods of each subsystem. In actual implementation, detailed design shall be carried out according to the selected development platform and development environment.
+
+==== General design principles
+
+The general design principles of a certificate authentication system are as follows:
+
+a) The certificate authentication system follows the principles of standardized and modular design;
+
+b) The certificate authentication system sets up relatively independent functional modules, and implements all functions through secure connections between modules;
+
+c) Communication between modules adopts a secure communication protocol based on an identity authentication mechanism;
+
+d) Cryptographic operations used by each module shall all be completed in cryptographic equipment;
+
+e) Audit log files generated by each module are transmitted and stored in a unified format;
+
+f) The user registration management system, the certificate/certificate revocation list generation and issuance system, and the key management center may be provided with independent databases;
+
+g) Effective system management functions shall be provided for each module of the certificate authentication system;
+
+h) The system shall have access control functions;
+
+i) While implementing certificate management functions, the system shall fully take into account the security of the system itself.
+
+==== Design of the user registration management system
+
+===== 5.3.3.1 Functions of the user registration management system
+
+The user registration management system is responsible for the application and review of user certificates/certificate revocation lists and for certificate production. Its main functions are as follows:
+
+——User information entry: enter the user's application information. The user application information includes the information required for issuing a certificate and also the information used to verify the user's identity; this information is stored in the database of the user registration management system. The user registration management system shall be able to accept, in batches, user information generated by external systems and stored in electronic document form.
+
+——User information review: extract the user's application information and verify the user's true identity; after the review is passed, submit the information required for certificate issuance to the issuance system.
+
+——User certificate download: the user registration management system provides a certificate download function. After the issuance system issues a certificate for the user, the user registration management system shall be able to download the user certificate, write the user certificate into the designated user certificate carrier, and then distribute it to the user.
+
+——Security audit: responsible for query, statistics, report printing and the like of the operation logs of the management personnel and operators of the user registration management system.
+
+——Security management: perform secure access control on logins to the user registration management system, and manage and back up the user information database.
+
+——Multi-level review: the user registration management system may adopt a hierarchical deployment mode as required, so that certificates of different types and levels may be reviewed by user registration management systems at different levels. The user registration management system shall be able to support the establishment of multi-level registration management systems and multi-level review modes as required.
+
+The user registration management system shall have parallel processing capability.
+
+===== 5.3.3.2 Structure of the user registration management system
+
+The user registration management system has two modes, local registration management and remote registration management, each of which consists of registration management, database, information entry, identity review, certificate production, security management and security audit. Its structure is shown in Figure 2.
+
+[FIGURE] Figure 2 Logical structure of the user registration management system
+
+==== Design of the certificate/certificate revocation list generation and issuance system
+
+===== 5.3.4.1 Functions of the certificate/certificate revocation list generation and issuance system
+
+The certificate/certificate revocation list generation and issuance system is the core of the certificate authentication system. It not only provides certificate/certificate revocation list issuance services for the entire certificate authentication system, but also undertakes the main security management work in the certificate authentication system.
+
+Its main functions are as follows:
+
+——Certificate generation and issuance: read and check user information from the database, apply to the key management center for an encryption key pair according to the type of certificate to be issued, generate the user's signature certificate and encryption certificate, and publish the issued certificates to the directory server and the database. According to the system configuration and management policy, different signature keys may be used for certificates of different types or purposes.
+
+——Certificate update: the system shall provide update functions for CA certificates and user certificates.
+
+——Certificate revocation list generation and issuance: receive revocation information, verify the signature in the revocation information, then issue a certificate revocation list, and publish the issued certificate revocation list to the database or the directory server. The signature key for issuing the certificate revocation list may be the same as or different from the signature key for issuing certificates.
+
+——Security audit: responsible for query, statistics, report printing and the like of the operation logs of the management personnel and operators of the certificate/certificate revocation list generation and issuance system.
+
+——Security management: perform secure access control on logins to the certificate/certificate revocation list generation and issuance system, and manage and back up the certificate/certificate revocation list database; set up administrators and operators and apply for and download digital certificates for these personnel; configure different cryptographic equipment; configure different certificate templates.
+
+The certificate/certificate revocation list generation and issuance system shall have parallel processing capability.
+
+===== 5.3.4.2 Structure of the certificate/certificate revocation list generation and issuance system
+
+The certificate/certificate revocation list generation and issuance system consists of the certificate/certificate revocation list generation and issuance module, the security management module, the security audit module, the database, the directory server and cryptographic equipment.
+
+a) Certificate/certificate revocation list generation and issuance
+
+The main functions include generation and issuance of certificates and generation and issuance of CRLs/ARLs.
+
+1) Certificate generation/issuance:
+
+According to the received request information, extract user information from the database, apply to the key management center for an encryption key pair, and then generate and issue the signature certificate and encryption certificate. The issued certificate and the private key of the encryption certificate are delivered downward to the applicant through the certificate management system, and the certificates are published to the database and the directory server at the same time. During this process, the security of private key transmission shall be ensured.
+
+2) Certificate revocation list generation/issuance:
+
+First verify the digital signature and related data in the application information, then issue the certificate revocation list, and publish the certificate revocation list to the designated location in the directory server or database.
+
+b) Cryptographic equipment
+
+The cryptographic equipment performs signing and verification, and is responsible for cryptographic operations during communication with other systems. The CA's signature key is stored in the cryptographic equipment. In the above work, it shall be ensured that the keys used cannot be read out from the cryptographic equipment in plaintext.
+
+c) Security management
+
+Mainly includes:
+
+1) Certificate template configuration: different certificate types are determined by different certificate templates; a certificate template includes the basic fields and extension fields of the corresponding type of certificate;
+
+2) CRL publication policy configuration: configure the CRL publication policy, including the selection of automatic/manual publication mode and the publication interval;
+
+3) Update of CA keys;
+
+4) Backup and archiving of certificates;
+
+5) Server security configuration, including the host access list acceptable to the server;
+
+6) Defining administrators for other subsystems and issuing digital certificates for these administrators;
+
+7) Database system configuration: selection of the database, and setting of the username and password for database connection.
+
+d) Security audit
+
+Query the security audit logs in the certificate/certificate revocation list generation and issuance system, and perform statistics and printing.
+
+==== Design of the certificate/certificate revocation list storage and publication system
+
+===== 5.3.5.1 Functions of the certificate/certificate revocation list storage and publication system
+
+The certificate/certificate revocation list storage and publication system is responsible for the storage and publication of certificates and certificate revocation lists, and is a basic component of the certificate authentication system. The storage and publication of certificates shall use a database, a directory server, or both.
+
+The main functions of the system are as follows:
+
+——Certificate storage;
+
+——Certificate revocation list storage;
+
+——Certificate and CRL publication;
+
+——Security audit: responsible for query, statistics, report printing and the like of the operation logs of the management personnel and operators of the certificate/certificate revocation list storage and publication system;
+
+——Security management: perform access control on logins to the certificate/certificate revocation list storage and publication system, and periodically manage and back up the database and the directory servers;
+
+——Data consistency check: perform consistency checks on the data in the database and the directory servers.
+
+===== 5.3.5.2 Structure of the certificate/certificate revocation list storage and publication system
+
+The certificate/certificate revocation list storage and publication system consists of a database or primary/secondary directory servers, the security management module and the security audit module.
+
+a) Database
+
+Stores certificates and certificate revocation lists as well as other user information.
+
+b) Directory servers
+
+The certificate/certificate revocation list storage and publication system adopts a primary directory server structure. Issued data is written directly to the primary directory server, and then automatically mapped to the secondary directory servers through the primary-secondary mapping function of the directory servers. The primary and secondary directory servers are usually deployed in security zones of different levels. Users can only access the secondary directory servers.
+
+c) Security management
+
+Mainly includes:
+
+1) Periodically back up and archive the data of the database and the directory servers;
+
+2) Perform consistency checks on the data in the database and the directory servers; when inconsistency is found, data recovery shall be carried out.
+
+d) Security audit
+
+Query the security audit logs in the certificate/certificate revocation list storage and publication system, and perform statistics and printing.
+
+==== Design of the certificate status query system
+
+===== 5.3.6.1 Functions of the certificate status query system
+
+The certificate status query system provides certificate status query services for users and application systems.
+
+The services provided by the certificate status query system may be implemented in the following two ways:
+
+——CRL query. The user or application system uses the CRL address identified in the certificate to query and download the CRL to the local system, and checks the certificate status.
+
+——Online certificate status query. The user or application system uses the OCSP protocol to query the certificate status online in real time; the query result is signed and returned to the requester for checking the certificate status.
+
+===== 5.3.6.2 Structure of the certificate status query system
+
+The certificate status query system consists of the certificate status database/OCSP server, the security management module, the security audit module and cryptographic equipment.
+
+a) Certificate status database/OCSP server
+
+Accepts certificate status query requests from users and application systems, queries the certificate status from the certificate status database according to the certificate serial number in the request information, and returns the query result to the requester.
+
+b) Cryptographic equipment
+
+Verifies the signature in the request information and signs the query result.
+
+c) Security management
+
+Mainly includes:
+
+1) OCSP server configuration: define the acceptable access control information and the address of the certificate status database to be queried;
+
+2) Start/stop the query service. Configure the acceptable number of user requests, etc.
+
+d) Security audit
+
+Query the security audit logs in the certificate status query system, and perform statistics and printing.
+
+==== Design of the certificate management system
+
+The certificate management system is an integrated information control and scheduling service system of the certificate authentication system. It receives various request information from users and submits the request information to the corresponding subsystems. The certificate management system is a logically independent system; during system design, it may consist of different processing modules according to the services provided by the certificate authentication system. These modules may adopt a distributed structure to enhance the processing capability of the system and improve the efficiency of the system.
+
+==== Design of the security management system
+
+The security management system mainly includes the security audit system and the security protection system.
+
+a) Security audit system
+
+Provides event statistical audit functions, tracking, counting and analyzing records of system-related behaviors, personnel and time. The security audit system may query the log records in each subsystem by period, or may perform centralized auditing by querying the database in the certificate/certificate revocation list storage and publication system.
+
+The main contents of log records include:
+
+1) Operator name;
+
+2) Operation item;
+
+3) Operation start time;
+
+4) Operation end time;
+
+5) Certificate serial number;
+
+6) Operation result.
+
+The main contents of log management include:
+
+1) Log parameter setting: set the maximum log retention size and the log backup directory;
+
+2) Log query: query operator and operation event information;
+
+3) Log backup: when the logs reach the maximum size set in the log parameters, back up the stored logs;
+
+4) Log processing: classify and organize the normal business traffic and various events recorded in the logs;
+
+5) Evidence management: audit, count and record evidence data.
+
+b) Security protection system
+
+Provides network security functions such as access control, intrusion detection (intrusion prevention), vulnerability scanning and virus prevention.
+
+=== Digital certificate
+
+For the structure and format of digital certificates, see GM/T 0014 and GM/T 0015.
+
+The DN order of the issuer name and the subject name in the certificate structure shall comply with the following rules:
+
+——If a C field is present, it shall be placed last, and C=CN;
+
+——If a CN field is present, it shall be placed first in the DN;
+
+——If both OU and O fields are present, OU precedes O; if both S and L fields are present, L precedes S.
+
+The cryptographic algorithm identified in the signature algorithm field of the certificate structure shall be an algorithm approved by the competent department of state cryptography.
+
+=== Certificate revocation list
+
+For the structure and format of the certificate revocation list in this standard, see GM/T 0014 and GM/T 0015.
+
+The certificate revocation list distribution point in a certificate shall be a valid address.
+
+The cryptographic algorithm identified in the signature algorithm field of the certificate revocation list structure shall be an algorithm approved by the competent department of state cryptography.
+
+== Key management system
+
+=== Structure description
+
+The key management system consists of the modules of key generation, key management, key repository management, authentication management, security audit, key recovery and cryptographic service. The recommended logical structure of the key management system is shown in Figure 3.
+
+[FIGURE] Figure 3 Logical structure of the key management system
+
+=== Function description
+
+==== Overview
+
+The key management system provides functions for managing the entire process of encryption certificate key pairs within their lifecycle, including key generation, key storage, key distribution, key backup, key update, key revocation, key archiving, key recovery and security management.
+
+==== Key generation
+
+Generates an asymmetric key pair for the user according to the request of the CA; the key pair is generated by the hardware cryptographic equipment of the key management system.
+
+==== Key storage
+
+The asymmetric key pair generated by the key management system is encrypted by the hardware cryptographic equipment and stored in the database.
+
+==== Key distribution
+
+The asymmetric key pair generated by the key management system is distributed to the user's certificate carrier through the certificate authentication system.
+
+==== Key backup
+
+The key management system implements key backup by such measures as hot backup, cold backup and off-site backup.
+
+==== Key update
+
+When a certificate expires or the user requires it, the key management system generates a new asymmetric key pair for the user according to the request of the CA.
+
+==== Key revocation
+
+When a certificate expires, the user requires it, or the management authority deems it necessary according to contractual provisions, the key management system revokes the key currently used by the user according to the request of the CA.
+
+==== Key archiving
+
+The key management system provides secure long-term storage for expired or revoked keys.
+
+==== Key recovery
+
+The key management system may provide key recovery services for users and specific key recovery for judicial forensics. Key recovery shall be approved in accordance with relevant laws and regulations and management policies; ordinary users are limited to recovering their own keys.
+
+=== System design
+
+==== Overview
+
+The design of the key management system includes the overall design of the system and the design of each subsystem. This standard provides the design principles of the key management system and the implementation methods of each subsystem. In actual implementation, detailed design shall be carried out according to the selected development platform and development environment.
+
+==== General design principles
+
+The general design shall comply with the following principles:
+
+——The key management system follows the principles of standardized and modular design;
+
+——The key management system sets up relatively independent functional modules, and implements all functions through secure connections between modules;
+
+——Communication between modules adopts a secure communication protocol based on an identity authentication mechanism;
+
+——Cryptographic operations used by each module shall all be completed in cryptographic equipment;
+
+——Audit log files generated by each module are transmitted and stored in a unified format;
+
+——The system shall have access control functions;
+
+——Effective system management functions shall be provided for the system;
+
+——While implementing key management functions, the system shall fully take into account the security of the system itself;
+
+——The system may provide key services for multiple CAs; when providing key services for multiple CAs, the superior CA issues a certificate for the key management system.
+
+==== Key generation module
+
+The key generation module shall provide the following main functions:
+
+——Generation of asymmetric key pairs and storage thereof in the standby repository; when the number of keys in the standby repository is insufficient, automatic replenishment is carried out;
+
+——Generation of symmetric keys;
+
+——Generation of random numbers.
+
+==== Key management module
+
+The key management module shall provide the following main functions:
+
+——Receive and review key applications from the CA;
+
+——Invoke key pairs in the standby key repository;
+
+——Send key pairs to the CA;
+
+——Process the key pairs invoked from the standby key repository and transfer them to the in-use key repository;
+
+——Periodically check the keys in the in-use key repository, and transfer expired or revoked keys to the historical key repository;
+
+——Process the keys in the historical key repository, and transfer keys that have exceeded the specified retention period to the specified carrier;
+
+——Receive and review applications for key recovery, and process them according to the security policy;
+
+——Authenticate the identity and permissions of the relevant operations and operators entering the system.
+
+==== Key repository management module
+
+===== 6.3.5.1 Overview
+
+The key repository management module is responsible for the storage management of keys. According to the status of the keys stored, key repositories are classified into three types: standby repository, in-use repository and historical repository. Key data in the key repositories shall be stored encrypted.
+
+===== 6.3.5.2 Standby repository
+
+The standby repository stores key pairs to be used. The key generation module pre-generates a batch of key pairs and stores them in the standby repository; when the CA needs them, they can be taken out in time, provided to the CA and then transferred to the in-use repository.
+
+The standby key repository shall maintain a certain number of key pairs for use; the number of keys stored depends on the number of users of the system, and when the number is less than the set minimum, it shall be automatically replenished to the specified number.
+
+===== 6.3.5.3 In-use repository
+
+The in-use repository stores the key pairs currently in use. Key records in the in-use repository contain such marks as the serial number of the user certificate, the ID number and the validity period.
+
+===== 6.3.5.4 Historical repository
+
+The historical repository stores expired or revoked key pairs. Key records in the historical repository contain such marks as the serial number of the user certificate, the ID number, the validity period and the invalidation time.
+
+==== Authentication management module
+
+The authentication management module is responsible for authenticating the identity and permissions of the relevant operations and operators entering the system.
+
+==== Security audit module
+
+The security audit module is responsible for checking the operation events of each functional module, analyzing relevant data, and counting key applications. The audit items mainly include:
+
+a) Operation event records;
+
+b) Server status records;
+
+c) Settings of important system policies.
+
+Audit records shall not be modified.
+
+==== Key recovery module
+
+The key recovery module is responsible for recovering the user's encryption private key for the user and for judicial forensics. The recovered private key shall be securely downloaded to a carrier.
+
+a) User key recovery: the user applies through the RA; after review, the CA submits a key recovery request to the key management center, the key recovery module recovers the user's key and returns it through the CA to the RA, and it is downloaded into the user's certificate carrier;
+
+b) Judicial forensics key recovery: judicial forensics personnel shall go to the KMC to perform judicial forensics key recovery; the KMC authenticates the identity of the judicial forensics personnel, and after authentication is passed, the key recovery module recovers the required key and downloads it into a specific carrier.
+
+==== Cryptographic service module
+
+The cryptographic service module is responsible for providing cryptographic support for the various businesses of key management.
+
+The cryptographic service module is configured with asymmetric key cryptographic algorithms, symmetric key cryptographic algorithms and data digest algorithms approved by the state cryptographic administration department.
+
+Cryptographic algorithms shall run in hardware cryptographic equipment. The requirements for cryptographic algorithms, cryptographic equipment and cryptographic interfaces are specified in Clause 6.
+
+==== Audit module
+
+The key management system is provided with a log audit module, including whole-process audit and event audit. The auditor periodically retrieves the audit records and prepares statistical analysis tables. The auditor may process but shall not modify log audit data.
+
+a) The main contents of log records include:
+
+1) Operator name;
+
+2) Operation item;
+
+3) Operation start time;
+
+4) Operation end time;
+
+5) Certificate serial number;
+
+6) Operation result.
+
+b) The main contents of log management include:
+
+1) Log parameter setting: set the maximum log retention size and the log backup directory;
+
+2) Log query: log query is mainly for querying operator and certificate authority operation event information;
+
+3) Log backup: when the logs reach the maximum size set in the log parameters, back up the stored logs;
+
+4) Log processing: classify and organize the normal business traffic and various events recorded in the logs;
+
+5) Evidence management: audit, count and record evidence data.
+
+=== Secure communication protocol between KMC and CA
+
+A secure communication protocol based on an identity authentication mechanism is adopted between the KMC and the CA, and two-way identity authentication is performed.
+
+For details of the secure communication protocol, see GM/T 0014.
+
+== Cryptographic algorithms, cryptographic equipment and interfaces
+
+=== Cryptographic algorithms
+
+The certificate authentication system uses three types of algorithms, namely symmetric cryptographic algorithms, asymmetric cryptographic algorithms and cryptographic hash algorithms, to implement the functions of cryptographic services. Among them: symmetric key cryptographic algorithms implement data encryption/decryption and message authentication; asymmetric key cryptographic algorithms implement signature/verification and key exchange; cryptographic hash algorithms implement digest computation of signed messages.
+
+The requirements for cryptographic algorithms used by the certificate authentication system are as follows:
+
+——Symmetric key cryptographic algorithms: adopt symmetric cryptographic algorithms approved by the competent department of state cryptography.
+
+——Asymmetric key cryptographic algorithms: adopt the SM2 cryptographic algorithm.
+
+——Cryptographic hash algorithms: adopt cryptographic hash algorithms approved by the state cryptographic administration department.
+
+=== Cryptographic equipment
+
+==== Overview
+
+Cryptographic equipment approved by the state cryptographic administration department shall be adopted, including:
+
+——Application-type cryptographic equipment: provides cryptographic operation services such as signature/verification, data encryption/decryption, data digest, digital envelope, key generation and management in the certificate authentication system.
+
+——Communication-type cryptographic equipment: used for encrypting and authenticating data transmitted between the KMC and the CA, and between the CA and the RA.
+
+——Certificate carrier: carriers such as smart cryptographic keys with digital signature/verification and data encryption/decryption functions, used for storing user certificates and related cryptographic operations.
+
+==== Functions of cryptographic equipment
+
+Cryptographic equipment shall have the following basic functions:
+
+——Random number generation;
+
+——Generation of asymmetric keys;
+
+——Generation of symmetric keys;
+
+——Encryption and decryption operations of asymmetric key cryptographic algorithms;
+
+——Encryption and decryption operations of symmetric key cryptographic algorithms;
+
+——Data digest computation;
+
+——Key storage;
+
+——Secure backup and secure import/export of keys;
+
+——Secure synchronization of keys when multiple cryptographic devices work in parallel.
+
+==== Security requirements for cryptographic equipment
+
+Cryptographic equipment shall meet the following requirements:
+
+——Interface security: no commands or operations other than the specified commands shall be executed;
+
+——Protocol security: no combination of commands may yield the plaintext of the key;
+
+——Key security: keys shall not appear outside the cryptographic equipment in plaintext;
+
+——Physical security: cryptographic equipment shall have physical protection measures; disassembly under any circumstances shall immediately destroy the keys stored in the equipment.
+
+=== Cryptographic service interfaces
+
+The interfaces of cryptographic equipment comply with GM/T 0018; the interfaces of smart cryptographic keys comply with GM/T 0016; the interfaces of cryptographic services comply with GM/T 0019 and GM/T 0020.
+
+== Certificate authority
+
+=== System
+
+==== Functional requirements
+
+The main service functions provided by the CA are:
+
+a) Provide management services for various certificates throughout their lifecycle;
+
+b) Provide multiple ways of establishing RAs. An RA may be fully hosted in the CA system, or partially hosted in the CA and partially built at a remote location;
+
+c) Provide two review modes: manual review or automatic review;
+
+d) Support multi-level CA certification;
+
+e) Provide certificate query, certificate status query, certificate revocation list download, directory service and other functions.
+
+==== Performance requirements
+
+The performance of the CA system shall meet the following requirements:
+
+a) The system uses standard HTTP, HTTPS, LDAP and OCSP protocols for user interfaces to ensure that all kinds of users can use the system services;
+
+b) The state information of each module of the system is kept in configuration files and the database, ensuring the convenience of system deployment and configuration; when the system needs to change its configuration, the system service does not need to be interrupted;
+
+c) The functions of each module can be controlled through configuration files, and the system can be set according to different requirements;
+
+d) A functional module of the system may have multiple instances, and multiple instances may run on one or multiple computers;
+
+e) The system shall have a redundant design to ensure uninterrupted operation.
+
+==== Administrator configuration requirements
+
+The following management and operational personnel shall be set up at the CA:
+
+——Super administrator;
+
+——Audit administrator;
+
+——Auditor;
+
+——Business administrator;
+
+——Business operator.
+
+The "super administrator" is responsible for the policy setting of the CA system, sets up the business administrators of each subsystem, and authorizes the scope of business they manage.
+
+The "business administrator" is responsible for the business management of a subsystem of the CA system, sets up the business operators of this subsystem, and authorizes their operation permissions.
+
+The "business operator" performs specific business operations according to their permissions.
+
+The "audit administrator" is responsible for creating and managing auditors.
+
+The "auditor" is responsible for auditing and supervising system-security-related events and the behavior of all kinds of management and operational personnel.
+
+The above personnel log in using certificates; the certificates of the "super administrator" and the "audit administrator" shall be generated simultaneously during initialization of the CA system.
+
+In addition, the CA shall designate a security administrator who is fully responsible for the security work of the system.
+
+==== Network division
+
+The computer network of the CA system shall be reasonably segmented; in principle, the entire network shall be divided into four parts:
+
+a) Public part: the network where CA users reside; all users access the CA through this network;
+
+b) Service part: provides domain name resolution for external users, and is responsible for sending and receiving external mail for the internal system; includes the various Web servers and secondary directory servers of the system, is the interface for external users to access internal functions, and provides an access interface for users;
+
+c) Management part: the network used only by CA staff;
+
+d) Core part: the security network that implements system functions, including various core applications, databases and cryptographic equipment.
+
+When the RA adopts the client/server (C/S) mode, the network shall be divided as described above; when the RA adopts the browser/server (B/S) mode, the service network and the management network may be placed in the same network segment. See Annex A for a schematic diagram of the network structure.
+
+==== Initialization requirements
+
+The initialization process of the CA shall complete the following work:
+
+a) Generate the organization key pair of the CA, and use a (3, 5) threshold secret sharing mechanism to entrust the private key in the key pair to 5 independent keepers for safekeeping. The algorithm of the threshold secret sharing mechanism is not specified in this standard;
+
+b) If the CA is a root CA, self-sign using the signature key of the root CA; if the CA is subordinate to a root CA, submit the generated signature public key to the root CA to issue the certificate of this CA;
+
+c) The CA issues the CA server certificate;
+
+d) The CA issues the RA server certificate (optional);
+
+e) The CA issues the certificates of the super administrator and the audit administrator;
+
+f) The CA issues the certificates of other auditors, administrators and operators.
+
+=== Security
+
+==== Overview
+
+The security of the CA system includes system security, communication security, key security, certificate management security, security audit, physical security, personnel security and other aspects.
+
+==== System security
+
+The main objective of system security is to ensure the security of the operation of the network, host systems, application systems and databases. Security protection measures such as firewalls, virus prevention, vulnerability scanning, intrusion detection or intrusion prevention, data backup and disaster recovery shall be adopted.
+
+==== Communication security
+
+The main objective of communication security is to ensure secure communication between the subsystems of the CA system, between the CA and the KMC, and between the CA and the RA. Security measures such as communication encryption and secure communication protocols shall be adopted.
+
+==== Key security
+
+===== 8.2.4.1 Overview
+
+The main objective of key security is to ensure the security of the keys used in the CA system throughout their lifecycle of generation, storage, use, update, revocation, archiving, destruction, backup and recovery. Various security measures such as hardware cryptographic equipment, key management security protocols, key access control and key management operation audit shall be adopted.
+
+===== 8.2.4.2 Basic requirements
+
+The basic requirements for key security are:
+
+a) Key generation and use shall be completed in hardware cryptographic equipment;
+
+b) Key generation and use shall have a secure and reliable management mechanism;
+
+c) All keys existing outside the hardware cryptographic equipment shall be encrypted;
+
+d) Keys shall have a secure and reliable backup and recovery mechanism;
+
+e) Operations on cryptographic equipment shall be performed by multiple operators.
+
+===== 8.2.4.3 Root CA key
+
+In addition to meeting the basic requirements, the security of the root CA key shall also meet the following requirements:
+
+a) Generation of the root CA key
+
+The root key of the CA system is generated by a hardware cryptographic device and stored in that device; a (3, 5) secret sharing mechanism shall be used to distribute the key shares to 5 keepers for safekeeping.
+
+When generating the root CA key, the keepers shall be selected first. Each selected keeper shall protect their own key share with a password entered by themselves; the key shares shall be stored in smart IC cards or smart cryptographic keys. The smart IC cards or smart cryptographic keys shall also be backed up and stored securely.
+
+The generation process of the root CA key shall be recorded.
+
+b) Recovery of the root CA key
+
+When recovering the root CA key, any 3 of the 5 keepers input their respective shares into the cryptographic device, and the root CA key is recovered in the cryptographic device.
+
+c) Update of the root CA key
+
+The update of the root CA key requires regenerating the root CA key; the process is the same as the generation of the root CA key.
+
+d) Revocation of the root CA key
+
+The revocation of the root CA key shall be synchronized with the update of the root CA key.
+
+e) Destruction of the root CA key
+
+The root CA key shall be destroyed together with the backup root CA key. This is carried out by an organization authorized by the competent department of cryptography.
+
+===== 8.2.4.4 Non-root CA key
+
+The security requirements for a non-root CA key are consistent with the security requirements for the root CA key.
+
+===== 8.2.4.5 Administrator certificate key
+
+Administrators include the super administrator, audit administrator, auditor, business administrator and business operator. The public/private key pair corresponding to an administrator certificate shall be generated using hardware, and the private key shall be stored in read-proof hardware (such as a smart cryptographic key).
+
+The security of administrator certificate keys shall meet the following requirements:
+
+a) The generation and use of administrator certificate keys shall be completed in the certificate carrier;
+
+b) Key generation and use shall have a secure and reliable management mechanism;
+
+c) The password of an administrator shall be 8 bytes or more in length;
+
+d) Administrator accounts shall be strictly classified and managed separately from ordinary user accounts.
+
+==== Certificate management security
+
+The management security of certificates shall meet the following requirements:
+
+a) Verify the identity of certificate applicants;
+
+b) Prevent illegal issuance and unauthorized issuance of certificates; certificate applications that have passed approval shall be submitted to the CA, and the CA issues certificates consistent with the identity of the applicants;
+
+c) Ensure the auditability of certificate management; any processing of certificates shall be recorded in logs. Through the analysis of log files, certificate events can be audited and tracked.
+
+==== Security audit
+
+===== 8.2.6.1 Overview
+
+During operation, the CA system involves a large number of mutual calls between functional modules as well as operations by various administrators. These calls and operations shall be recorded in the form of logs for use in system error analysis, risk analysis and security audit.
+
+===== 8.2.6.2 Functional module call logs
+
+During operation, each functional module in the system calls other functional modules or is called by other functional modules. For these mutual functional calls, each module shall record the following data:
+
+a) The reception time of the call request;
+
+b) The source network address of the call request;
+
+c) The identity of the initiator of the call request;
+
+d) The content of the call request;
+
+e) The processing result, etc.
+
+===== 8.2.6.3 CA system administrator audit
+
+The following operations of the CA system administrator shall be recorded:
+
+a) Root CA certificate loading;
+
+b) CA certificate loading;
+
+c) Certificate revocation list loading;
+
+d) Certificate revocation list update, etc.
+
+e) System configuration;
+
+f) Permission assignment.
+
+===== 8.2.6.4 CA business operator audit
+
+The following operations of the CA business operator shall be recorded:
+
+a) Certificate request approval;
+
+b) Certificate request rejection;
+
+c) Certificate request assignment;
+
+d) Certificate revocation.
+
+===== 8.2.6.5 RA business operator audit
+
+The following operations of the RA business operator shall be recorded:
+
+a) Certificate request approval;
+
+b) Certificate request rejection;
+
+c) Certificate request assignment;
+
+d) Certificate revocation.
+
+=== Data backup
+
+The purpose of data backup is to ensure that, when catastrophic damage occurs to the CA's key business data, the system can recover the damaged data in a timely manner and as completely as possible. An appropriate storage backup system shall be selected to back up important data.
+
+Different application environments may have different backup schemes, but the following basic requirements shall be met:
+
+a) Backup shall be carried out without interrupting the use of the database;
+
+b) The backup scheme shall meet the requirements of relevant national standards for information data backup;
+
+c) The backup scheme shall provide manual and automatic backup functions;
+
+d) The backup scheme shall provide real-time and periodic backup functions;
+
+e) The backup scheme shall provide incremental backup functions;
+
+f) The backup scheme shall provide log recording functions;
+
+g) Backup shall provide archive retrieval and recovery functions.
+
+=== Reliability
+
+==== Overview
+
+The CA shall provide 7×24 h service. Redundant configurations and other measures shall be adopted for the main factors affecting system reliability, such as network failures, host failures, cryptographic equipment failures, database failures and power failures.
+
+==== Network link redundancy
+
+To guarantee the service of the CA, the external interfaces of the CA network may, depending on the specific circumstances, have two physically independent links; the redundant configuration of switches, routers and firewalls shall also be considered.
+
+==== Host and cryptographic equipment redundancy
+
+For the hosts and cryptographic equipment related to key businesses in the CA system, the servers in the service network segment and the core network segment shall adopt dual-machine hot standby or dual-machine backup measures.
+
+==== Database redundancy
+
+The database of the CA system shall adopt measures such as disk arrays and disk mirroring, and shall have fault tolerance and backup capabilities.
+
+==== Power redundancy
+
+The CA system shall adopt a highly reliable power supply solution, and shall use UPS to provide uninterruptible power supply for the system.
+
+=== Physical security
+
+==== Physical environment construction
+
+The construction of the CA's buildings and machine rooms shall comply with relevant national cryptographic management policy requirements, and shall be implemented in accordance with the following standards:
+
+a) GB/T 2887 General specification for computer field;
+
+b) GB/T 6650 Technical conditions for floors used in computer rooms;
+
+c) GB/T 9361 Safety requirements for computer field;
+
+d) GB 50174 Code for design of electronic information system rooms;
+
+e) BMB 3—1999 Technical requirements and test methods for electromagnetic shielding rooms handling classified information.
+
+==== Layered access to the CA
+
+===== 8.5.2.1 Overview
+
+The CA system is divided into four areas according to function: from outside to inside, they are the public area, the service area, the management area and the core area. See Annex A for the functions and equipment configuration of each area.
+
+===== 8.5.2.2 Public area
+
+The area outside the entrance is the public area.
+
+===== 8.5.2.3 Service area
+
+All personnel entering this area use an identification card to swipe access. Glass break alarms shall be installed on every window in this area.
+
+===== 8.5.2.4 Management area
+
+All personnel entering this area need to use both an identification card and human body feature authentication to enter, and personnel entering and leaving the management area shall be logged. No windows shall be installed in any room, and all walls shall use high-strength protective walls.
+
+===== 8.5.2.5 Core area
+
+All personnel entering this area need to use both an identification card and human body feature authentication to enter, and personnel entering and leaving the area shall be logged.
+
+The core area shall be a shielded machine room, and shall be equipped with a high-strength steel security door. All lines entering and leaving the shielded room shall take electromagnetic leakage prevention measures. The shielding effect shall meet the Class C requirements in BMB 3—1999.
+
+NOTE: The Class C requirements in BMB 3—1999 are consistent with the Class C requirements in GJB 5792—2006, Classification and measurement methods for electromagnetic shielding rooms of military classified information systems.
+
+===== 8.5.2.6 Security monitoring, power distribution and fire protection
+
+The CA shall provide a security monitoring room, a system monitoring room, a power distribution room and a fire equipment room.
+
+The security monitoring room is the place where security management personnel are on duty; it can monitor personnel entering and leaving the entire CA and handle daily security events. Only security management personnel using both an identification card and human body feature authentication can enter, and they swipe to leave.
+
+The system monitoring room is the place where network management personnel work; it requires both an identification card and human body feature authentication to enter, and swiping to leave.
+
+The power distribution room is the room where all power supply equipment is placed; only the corresponding authorized personnel using both an identification card and human body feature authentication can enter, and they swipe to leave.
+
+The fire equipment room is the room where fire-fighting equipment is stored; it is recommended to use an identification card to enter the fire equipment room.
+
+==== Access control and physical intrusion alarm system
+
+The CA shall provide an access control and physical intrusion alarm system.
+
+The access control system controls entry and exit on each floor. Staff all need to use an identification card or a combination with human body feature authentication to enter and exit, and each door shall record the time and display relevant information upon entry and exit.
+
+Any illegal intrusion, entry by abnormal means, or unauthorized persons remaining in the room after authorized personnel swipe to leave shall trigger the alarm system. The alarm system shall clearly indicate the alarm location.
+
+The access control and physical intrusion alarm system shall be equipped with UPS and shall provide power supply for at least 8 h.
+
+A video surveillance system shall also be used in conjunction with the access control and physical intrusion alarm system. The monitored area shall be recorded continuously for 24 h. All video recordings shall be retained for at least 6 months as required for future inquiry.
+
+=== Personnel management system
+
+The personnel management system includes the trustworthiness appraisal of personnel, post setting, etc.
+
+The CA shall formulate a trusted personnel policy and carry out trustworthiness appraisal and recruitment of personnel accordingly. Trusted personnel shall undergo and pass extensive background investigations to prove that they are capable of the level of trust necessary for those critical operations.
+
+The CA investigates the educational level, work experience, credit status and other aspects of personnel to evaluate their trustworthiness. Background investigations of trusted personnel shall comply with relevant national laws, regulations and policies.
+
+== Key management center
+
+=== Construction principles
+
+The engineering construction of the key management center shall follow the principles of unified planning with the CA, organic integration, independent setup and separate management.
+
+=== System
+
+==== Functional requirements
+
+The key management center shall provide the following service functions:
+
+a) Provide key generation services for the CA;
+
+b) Provide key recovery services for judicial organs;
+
+c) Provide key update, key recovery and key revocation services for users.
+
+==== Performance requirements
+
+The performance of the key management center shall meet the following requirements:
+
+a) The storage period of keys shall be greater than 10 years;
+
+b) The system shall support multiple concurrent service requests;
+
+c) The state information of each module of the system is kept in configuration files and the database, ensuring the convenience of system deployment and configuration; when the system needs to change its configuration, the system service does not need to be interrupted;
+
+d) The functions of each module can be controlled through configuration files, and the system can be set according to different requirements;
+
+e) The system shall have a redundant design to ensure uninterrupted operation.
+
+==== Administrator configuration requirements
+
+The following management and operational personnel shall be set up at the KMC:
+
+——Super administrator;
+
+——Audit administrator;
+
+——Auditor;
+
+——Business administrator;
+
+——Business operator.
+
+The "super administrator" is responsible for the policy setting of the KMC system, sets up the business administrators of each subsystem, and authorizes the scope of business they manage.
+
+The "business administrator" is responsible for the business management of a subsystem of the KMC system, sets up the business operators of this subsystem, and authorizes their operation permissions.
+
+The "business operator" performs specific business operations according to their permissions.
+
+The "audit administrator" is responsible for creating and managing auditors.
+
+The "auditor" is responsible for auditing and supervising events involving system security and the behavior of various management and operational personnel.
+
+The above personnel log in using certificates; the certificates of the "super administrator" and the "audit administrator" shall be generated simultaneously during initialization of the KMC system. The certificates of KMC staff shall be issued by an independent internal CA built by the KMC itself, and the root certificate of the self-built independent CA shall be issued by the root CA of a national-level certification authority. The private key corresponding to a certificate shall be stored in read-proof cryptographic hardware (such as a smart cryptographic key).
+
+In addition, the KMC shall designate a security administrator who is fully responsible for the security work of the system.
+
+==== Initialization requirements
+
+The initialization of the KMC shall complete the following work:
+
+a) Generate the KMC organization key and back it up securely;
+
+b) Have the KMC organization certificate issued by the root CA of a national-level certification authority;
+
+c) Have the super administrator and audit administrator certificates issued by the KMC itself or by an authorized CA;
+
+d) Have the auditor, business administrator and business operator certificates issued by the KMC itself or by an authorized CA.
+
+=== Security
+
+The security of the KMC shall be carried out with reference to the requirements of 8.2.
+
+=== Data backup
+
+The data backup of the KMC shall be carried out with reference to the requirements of 8.3.
+
+=== Reliability
+
+The reliability of the KMC shall be carried out with reference to the requirements of 8.4.
+
+=== Physical security
+
+The physical security of the KMC shall be carried out with reference to the requirements of 8.5.
+
+=== Personnel management system
+
+The personnel management system of the KMC shall be carried out with reference to the requirements of 8.6.
+
+== Operational management requirements for the certificate authority
+
+=== Personnel management requirements
+
+To prevent unauthorized personnel from operating the CA system, an operator identity authentication system shall be provided on each operation terminal, and identity authentication and permission control for the relevant operators shall be performed for all operations of the system.
+
+Each operator of the CA system shall be provided with a certificate carrier (such as a smart cryptographic key) that indicates information related to personal identity; the certificate carrier shall have a password protection mechanism to ensure the security of the private key.
+
+The operational personnel include the following types:
+
+a) CA super administrator: whose permissions are to add, delete and modify CA business administrator accounts.
+
+b) CA business administrator: whose permissions are to add, delete and modify CA business operator accounts.
+
+c) CA business operator: whose permissions are to manage certificate templates, configure certificate policies, and configure the system, such as configuring host encryption server parameters, directory server, CA system parameters, RA system parameters, etc.; and to add, delete and modify RA business administrator and RA auditor accounts.
+
+d) CA audit administrator: whose permissions are to add, delete and modify CA auditor accounts.
+
+e) CA auditor: responsible for querying CA system logs and querying and auditing CA operation records.
+
+f) RA business administrator: whose permissions are to add, delete and modify RA business operator accounts.
+
+g) RA business operator: whose permissions are to enter certificate applications, enter certificate update applications and key recovery applications; review certificate applications and revocation applications; prepare certificate downloads and query certificates; review certificate update requests and key recovery requests. The entry and review work shall not be performed concurrently by the same person.
+
+h) RA auditor: responsible for querying RA system logs and querying and auditing RA operation records.
+
+The management, operational and audit personnel log in to the CA system and perform all operations in the CA using certificate-based identity authentication; it is recommended to store certificates in smart cryptographic keys. When such personnel leave their posts or are dismissed, their certificates shall be revoked in a timely manner. The operation records of administrators and operators shall be digitally signed by their corresponding executors. Audit records shall also be digitally signed by their creators.
+
+=== CA business operation management requirements
+
+==== Overview
+
+The CA shall formulate business operation management specifications to guide the daily business of the CA. The business operation management specifications shall generally include the CA management system, secure operation and maintenance of information systems, key medium management system, customer service, etc.
+
+==== CA management system
+
+The CA management system includes the access management system for CA operating premises, the customer information confidentiality system, the CA staff management system, the machine room security management system, etc., and shall be implemented in accordance with relevant national standards.
+
+==== Secure operation and maintenance specifications
+
+===== 10.2.3.1 System management
+
+The operation and maintenance specifications for system management shall include the following:
+
+a) Before any operation on the CA system, the consequences of the operation shall be fully considered and anticipated, and every operation shall be recorded;
+
+b) For changing the system configuration, an implementation plan and relevant documentation shall be prepared, and the operation shall be carried out only after approval by the superior supervisor, with two persons present during the operation;
+
+c) When a system failure occurs, it shall be checked and handled by system management personnel; other personnel shall not handle it without approval;
+
+d) No software or hardware shall be installed on the server without approval;
+
+e) No files on the server shall be deleted without approval.
+
+===== 10.2.3.2 Data backup
+
+The operation and maintenance specifications for data backup shall include the following:
+
+a) After a system upgrade, a full backup shall be performed immediately;
+
+b) For servers with large amounts of data change, an incremental backup shall be made once a day and a full backup once a week;
+
+c) For servers with small amounts of data change, a backup may be made once a week;
+
+d) Two sets of backups shall be prepared for important data, with one set stored off-site;
+
+e) Database backups shall be performed separately;
+
+f) Important directories shall be backed up separately;
+
+g) For manual backups, the backed-up server and path shall be marked on the medium;
+
+h) For automatic backups, the backup media shall be effectively distinguished;
+
+i) The selected backup media shall ensure long-term reliability of the data; otherwise, they shall be updated periodically.
+
+===== 10.2.3.3 Password management
+
+The password management specifications shall include the following:
+
+a) The password length shall be 8 bytes or more, and the password shall be a combination of letters, digits and special characters; passwords shall not use numbers or words with special meanings (such as names, birthdays, telephone numbers, etc.);
+
+b) When setting a password, a security check of password strength shall be performed;
+
+c) The period of use of passwords shall be specified and passwords shall be changed regularly;
+
+d) Passwords shall be properly kept to prevent leakage;
+
+e) Passwords transmitted over the network shall be protected;
+
+f) Network devices, hosts and applications shall be checked for default user names with default passwords, and such user names shall be identified and disabled.
+
+===== 10.2.3.4 Emergency handling
+
+The CA shall formulate an emergency handling plan; in the event of a major failure or catastrophic accident, the predetermined emergency handling plan shall be activated for handling.
+
+The emergency handling plan shall, according to the severity, urgency and category of the event, specify separately the handling processes and disposal measures for alarm, reporting, protection, disposal, aftercare, summary, etc.
+
+After the system resumes normal operation, the emergency handling process shall be summarized, and the summary shall record in detail the cause of the event, the handling process, lessons learned, improvement suggestions, etc.
+
+The emergency handling plan shall be continuously improved and revised in response to the problems exposed in emergency event handling.
+
+==== Key medium management system
+
+The key medium management system includes the registration, storage and retrieval, requisition and initialization of key media.
+
+==== Customer service specifications
+
+The CA shall provide comprehensive, timely and effective services to customers, ensuring that any problem arising during the customer's use of certificates can be responded to and resolved in a timely manner.
+
+The service process shall be recorded.
+
+=== Key share custody requirements
+
+The root keys of the CA and KMC shall be divided and backed up using a key splitting or secret sharing mechanism, and handed over to the keepers for safekeeping respectively. During recovery, the number of keepers present shall meet the number required for recovery.
+
+The conditions for selecting keepers are as follows:
+
+a) A keeper shall meet the conditions specified in the trusted personnel policy;
+
+b) Anyone meeting one of the following conditions shall not become a keeper:
+
+1) The super administrator of this certificate authentication system;
+
+2) The business administrator of this certificate authentication system;
+
+3) The business operator of this certificate authentication system;
+
+4) The system maintenance personnel of this certificate authentication system.
+
+=== Security management requirements
+
+The responsibilities of the security administrator mainly include:
+
+a) Formulate the security policy of the CA;
+
+b) Guide the security management of the CA;
+
+c) Design and guide the implementation of the CA security policy;
+
+d) Conduct regular inspection and evaluation of the security management of the CA;
+
+e) Maintain the security policy and implementation procedures on a daily basis;
+
+f) Carry out security education for relevant personnel on a regular basis.
+
+The security administrator has overall responsibility for three key areas of security, namely:
+
+a) Developing and executing security policies;
+
+b) Maintaining and improving security policies;
+
+c) Maintaining consistency with security audit.
+
+The security administrator is responsible for defining and delegating the security responsibilities of specific individuals or departments of the CA.
+
+=== Security audit requirements
+
+Auditors shall conduct security audits of the CA on a regular basis, including:
+
+a) Personnel audit: personnel of the CA shall be trustworthy and shall understand the security policy and security operating procedures.
+
+b) Physical security audit: whether physical security protection measures are complete; whether the management of security items complies with the CA security management provisions.
+
+c) Communication security audit: whether the use of all secure communication equipment of the CA complies with the CA security management provisions.
+
+d) Operational security audit: the operation records of all personnel of the CA shall be completely kept, and all operations shall comply with the CA security management provisions.
+
+e) System security audit: check the log records of the CA's operating system, database system, intrusion detection (intrusion prevention) system, vulnerability scanning system, antivirus system, firewall system, CA system, etc., to determine whether the system is abnormal.
+
+f) There shall be a clear marking method for whether a record has been audited, so that auditors can quickly distinguish audited records from unaudited records.
+
+g) Each time an audit is completed, the auditors shall digitally sign the audit records.
+
+=== Document provision requirements
+
+==== Overview
+
+The CA shall be equipped with relevant documents to guide the construction, operation, service, emergency handling and daily management of the CA. The documents can be divided into five categories: technical implementation, physical construction, personnel management, operation management, and audit and evaluation.
+
+==== Technical implementation
+
+The technical implementation category mainly includes five types of documents: CA system design, CA system security, CA system installation and configuration manual, CA system security target, and CA system user manual. The main contents described in technical implementation documents are as follows:
+
+a) CA system design: describes the logical structure, network structure, data communication design, key management, business processing flow, and software and hardware configuration of the CA system, etc.
+
+b) CA system security: describes how the CA system ensures the security of the CA through measures such as firewalls, intrusion detection (intrusion prevention), vulnerability scanning, virus prevention, access control and security configuration. At the same time, it describes the implementation of CA security measures from the aspects of data communication, key management, certificate management, security audit, physical security, etc.
+
+c) CA system installation and configuration manual: introduces the installation and configuration of the CA system.
+
+d) CA system security target: describes the compliance of the CA system with relevant national security standards.
+
+e) CA system user manual: a technical manual describing the use and operation of the CA system by users.
+
+==== Physical construction
+
+The physical construction category mainly includes two types of documents: physical site security manual and physical site security management regulations. The main contents described in physical construction documents are as follows:
+
+a) Physical site security manual: describes the security requirements and implementation of the physical site, etc.;
+
+b) Physical site security management regulations: describes management regulations such as the permissions for personnel to enter and leave each area of the CA, reception and management of visitors, use of the access control system, and operation and use of the monitoring and alarm system.
+
+==== Personnel management
+
+The personnel management category mainly includes two types of documents: trusted personnel policy, and principles for position classification and authentication of trusted personnel. The main contents described in personnel management documents are as follows:
+
+a) Trusted personnel policy: describes the trusted personnel policy and how trusted personnel investigations are conducted;
+
+b) Principles for position classification and authentication of trusted personnel: describes the principles for position classification of trusted personnel, and the authentication, background investigation and analysis of trusted personnel, etc.
+
+==== Operation management
+
+The operation management category mainly includes six types of documents: account management, CA management specifications, certification practice statement, operation manual, security emergency plan, and customer service specifications. The main contents described in operation management documents are as follows:
+
+a) Account management: describes the processing and management of accounts;
+
+b) CA management specifications: describes the provisions for the operation and security maintenance management of the CA;
+
+c) Certification practice statement: a statement of certificate authentication business services published externally;
+
+d) Operation manual: describes the certificate authentication business processes;
+
+e) Security emergency plan: describes the emergency handling processes and measures for accidents in the CA's power system, fire protection system, business system, personnel changes, security, etc.;
+
+f) Customer service specifications: a series of customer service documents formulated by the CA, including customer legal agreements, privacy protection policies, customer protection plans, etc.
+
+==== Audit and evaluation
+
+The audit and evaluation category mainly includes two types of documents: CA security and audit specifications, and security review and evaluation specifications. The main contents described in audit and evaluation documents are as follows:
+
+a) CA security and audit specifications: specifies the audit methods for the CA operating system;
+
+b) Security review and evaluation specifications: specifies the audit scope and evaluation criteria of the CA operating system.
+
+== Operational management requirements for the key management center
+
+=== Personnel management requirements
+
+To prevent unauthorized personnel from operating the key management system, an operator identity authentication system shall be provided on each operation terminal, and identity authentication and permission control for the relevant operators shall be performed for all operations of the system.
+
+Each operator of the key management system shall be provided with a certificate carrier (such as a smart cryptographic key) that indicates information related to personal identity; the certificate carrier shall have a password protection mechanism to ensure the security of the private key.
+
+The operational personnel include the following types:
+
+a) KM super administrator: whose permissions are to add, delete and modify KM business operator accounts.
+
+b) KM business operator: whose permissions are to generate keys, store keys, back up keys and recover keys.
+
+c) KM audit administrator: whose permissions are to add, delete and modify KM auditor accounts.
+
+d) KM auditor: responsible for creating and querying audit records or logs.
+
+For all personnel, their operations shall be digitally signed.
+
+=== Operation management requirements
+
+The requirements of 10.2 shall be followed.
+
+=== Key share custody requirements
+
+The requirements of 10.3 shall be followed.
+
+=== Security management requirements
+
+The requirements of 10.4 shall be followed.
+
+=== Security audit requirements
+
+The requirements of 10.5 shall be followed.
+
+=== Document provision requirements
+
+The requirements of 10.6 shall be followed.
+
+== Certificate operation processes
+
+=== Certificate application process
+
+The certificate application process is as follows:
+
+a) The customer submits a certificate application to the RA, and the RA business operator reviews the customer's application. If the review is passed, the RA business operator enters the customer information and uses cryptographic hardware (such as a cryptographic device or a smart cryptographic key) to generate a signature key pair for the customer. If the review is not passed, the customer is informed of the reason for failure. The RA business operator sends the certificate application to the CA system.
+
+b) The CA system generates a signature digital certificate for the customer, and the RA business operator downloads the signature certificate and loads it into a security carrier (such as a smart cryptographic key). Usually the signature key pair is generated in the security carrier (such as a smart cryptographic key), in which case the signature key pair is already stored inside it.
+
+c) The CA system submits the user's signature certificate public key to the key management center and applies for an encryption key pair.
+
+d) The key management center business operator takes an encryption key pair from the standby repository; when the certificate is based on the SM2 algorithm, the encryption key pair is sent to the CA system using the SM2 encryption key pair protection structure data format, and the CA generates an encryption digital certificate and sends the encryption certificate and the SM2 encryption key pair protection structure data to the RA business operator. For the SM2 encryption key pair protection structure data format, see 6.4.10 in GM/T 0016—2012.
+
+e) The RA business operator imports the encryption certificate and the corresponding private key into the security carrier (such as a smart cryptographic key).
+
+f) The RA business operator issues the security carrier containing the encryption key certificate, the signature key certificate and their corresponding private keys to the customer.
+
+=== Certificate update process
+
+The customer submits a certificate update request to the RA, and the RA business operator reviews the customer's request. If approved, the process proceeds to the certificate application process to issue a new certificate to the user. If rejected, the customer is informed of the reason for failure.
+
+In specific applications, some CAs first revoke the customer's original certificate and then issue a new certificate to the user during certificate update. Other CAs do not revoke the customer's original certificate and let it expire naturally when its expiration date arrives; the old and new certificates may be valid simultaneously for a short period of time. The advantage of this is that it avoids waiting to add the expiring certificate to the CRL list, reduces the burden of CRL list maintenance, and avoids frequent updating of the CRL list within a short period of time. Here, the method of first revoking the original certificate and then issuing the new certificate during certificate update is recommended, but it is not mandatory.
+
+=== Certificate revocation process
+
+The customer submits a certificate revocation request to the RA, and the RA business operator reviews the customer's request. If rejected, the customer is informed of the reason for failure; if approved, the RA business operator sends the digital certificate to be revoked and the revocation request to the CA system. The CA system adds the certificate information to the CRL list and changes the status of the certificate to "revoked" on the OCSP responder.
+
+If the revoked certificate is an encryption certificate, the following steps are also required: the CA system sends the request to revoke the encryption digital certificate to the key management center. The key management center business operator transfers the encryption key pair to be revoked from the in-use repository to the historical repository.
+
+=== User key recovery process
+
+The user key recovery process is as follows:
+
+a) The customer submits a key recovery request to the RA, and the RA business operator reviews the customer's request. If rejected, the customer is informed of the reason for failure; if approved, the RA business operator uses cryptographic hardware (such as a cryptographic device or a smart cryptographic key) to generate a new signature key pair for the customer. The RA business operator sends the key recovery request to the CA system.
+
+b) The CA system generates a signature digital certificate for the customer based on the signature key pair, and the RA business operator downloads the signature certificate and loads it into a security carrier (such as a smart cryptographic key). Usually the signature key pair is generated in the security carrier (such as a smart cryptographic key), and the signature key pair is already stored inside it. If the signature key pair was not generated in the security carrier (such as a smart cryptographic key), the signature key pair shall be imported into the security carrier using a key pair protection method; for the key pair protection method, refer to GM/T 0016.
+
+c) The CA system submits the user's signature certificate public key to the key management center and applies to recover the private key in the encryption key pair.
+
+d) The key management center business operator takes the encryption key pair to be recovered from the in-use repository; if the certificate in use is based on the SM2 algorithm, the key pair to be recovered is sent to the RA business operator using the SM2 encryption key pair protection structure data format. If the key recovery application is not approved, the reason for rejection is sent to the RA business operator. For the SM2 encryption key pair protection structure data format, see 6.4.10 in GM/T 0016—2012.
+
+e) The RA business operator performs a certificate query to find the encryption digital certificate corresponding to the encryption key pair, and imports the encryption certificate and the corresponding private key into the security carrier (such as a smart cryptographic key). Note that the customer's original encryption digital certificate can continue to be used and does not need to be reissued.
+
+f) The RA business operator issues the security carrier containing the encryption key certificate, the signature key certificate and their corresponding private keys to the customer.
+
+=== Judicial key recovery
+
+This is a special key recovery operation; the object of recovery is the private key in the encryption key pair, the implementation location is the key management center, and the precondition is that personnel from both parties must be present simultaneously:
+
+a) Key management center business operators with judicial recovery authority.
+
+b) Judicial forensics personnel: judicial forensics personnel shall hold a digital certificate that can prove their identity and cryptographic hardware capable of digital signature (such as a smart cryptographic key).
+
+The judicial key recovery process is as follows:
+
+a) The key management center performs identity authentication on the judicial forensics personnel; only after authentication is passed can the next step be entered.
+
+b) If the encryption certificate corresponding to the encryption key pair to be recovered has not expired and has not been revoked, the key management center business operator finds the encryption key pair to be recovered in the in-use repository; if the encryption certificate corresponding to the encryption key pair to be recovered has expired or has been revoked, the operator finds the encryption key pair to be recovered in the historical repository.
+
+c) A digital envelope may be made using the public key of the judicial forensics personnel, and the encryption key pair to be recovered is stored in the digital envelope. The recovered encryption key pair may also be stored using the SM2 encryption key pair protection structure; for the SM2 encryption key pair protection structure data format, refer to GM/T 0016.
+
+d) The recovered encryption key is stored in a judicial dedicated carrier (such as a smart cryptographic key) in the form of a digital envelope or an encryption key pair protection structure file.
+
+e) The judicial forensics personnel and the key center business operators participating in the recovery shall digitally sign the judicial key recovery record.
+
+=== Certificate suspension process
+
+The certificate holder, legal or government authority may request the suspension of a certificate and shall submit a certificate suspension request to the RA. The RA business operator reviews the suspension request; if rejected, the reason for failure is given; if approved, the RA business operator sends the digital certificate to be suspended and the suspension request to the CA system. The CA system adds the certificate information to the CRL list and changes the status of the certificate to "revoked" on the OCSP responder.
+
+=== Certificate suspension release process
+
+The party that requested the certificate suspension submits a certificate suspension release request to the RA. The RA business operator reviews the suspension release request; if rejected, the reason for failure is given; if approved, the RA business operator sends the digital certificate whose suspension is to be released and the suspension release request to the CA system. The CA system removes the certificate information from the CRL list and changes the status of the certificate to "valid" on the OCSP responder.
+
+== Annex A (informative) Network structure diagram of the certificate authentication system
+
+=== A.1 CA network structure when the RA adopts the C/S mode
+
+See Figure A.1.
+
+[FIGURE] Figure A.1 Schematic diagram of the CA network structure when the RA adopts the C/S mode
+
+=== A.2 CA network structure when the RA adopts the B/S mode
+
+See Figure A.2.
+
+[FIGURE] Figure A.2 Schematic diagram of the CA network structure when the RA adopts the B/S mode
+
+=== A.3 Connection between the CA and a remote RA
+
+See Figure A.3.
+
+[FIGURE] Figure A.3 Schematic diagram of the connection between the CA and a remote RA
+
+=== A.4 Network connection between the KMC and multiple CAs
+
+See Figure A.4.
+
+[FIGURE] Figure A.4 Schematic diagram of the network connection between the KMC and multiple CAs
+
+== Bibliography
+
+[1]　GB/T 25056—2010　Information security technology — Cryptographic and related security technical requirements for certificate authentication systems.
