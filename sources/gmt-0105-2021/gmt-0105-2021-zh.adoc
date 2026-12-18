@@ -390,13 +390,14 @@ b) 输出函数已被调用 2¹⁰ 次（即，重播种计数器阈值为 2¹�
 
 ——运行环境的安全机制，例如，操作系统通过互斥锁的机制，保证只有一个实体可以访问该熵源。
 
-== 附录A（资料性） 熵源和熵池结构示例
+[appendix,obligation=informative]
+== 熵源和熵池结构示例
 
-=== A.1 概述
+=== 概述
 
 本附录给出了一种基于操作系统中断事件的熵源示例，以及一种基于循环移位寄存器实现熵池更新的方案，供软件随机数发生器的设计者作为参考。
 
-=== A.2 熵源示例
+=== 熵源示例
 
 这里选择中断事件发生的时间作为熵源，可以采用如下两种模式对中断事件发生时间的随机性进行数字化。
 
@@ -404,7 +405,7 @@ b) 输出函数已被调用 2¹⁰ 次（即，重播种计数器阈值为 2¹�
 
 ——通过 CPU 获取中断事件发生时的高精度时间值作为熵源数据：现代 CPU 一般会有高精度计时部件，该部件以 64 位无符号整型数的格式，记录了自 CPU 上电以来所经过的时钟周期数。由于目前的 CPU 主频都非常高，因此这个部件可以达到纳秒级的计时精度，根据熵提取的方式不同，有时可能仅处理高精度时间值的最低有效位而丢弃最高有效位，因为最低有效位是快速变化的位。
 
-=== A.3 熵池示例
+=== 熵池示例
 
 一种基于循环移位寄存器实现熵池更新的方案如下：
 
@@ -439,9 +440,10 @@ table[7]=0xa00ae278
 
 [FIGURE] 图 A.1 一种基于循环移位寄存器的熵池结构示例
 
-== 附录B（规范性） 基于SM3算法的RNG设计
+[appendix,obligation=normative]
+== 基于SM3算法的RNG设计
 
-=== B.1 参数函数说明
+=== 参数函数说明
 
 本附录给出了基于 SM3 算法的 DRNG 设计实例的伪代码，该发生器的实例为 SM3_RNG，包括内部状态、初始化函数、重播种函数和输出函数等。SM3_RNG 使用的符号及参数含义如下：
 
@@ -544,7 +546,7 @@ returned_bits:每调用 1 次输出函数（SM3_RNG_Generate），返回的随�
 | Get_current_time_in_second() | 获取当前的时间值，单位为秒
 |===
 
-=== B.2 内部状态
+=== 内部状态
 
 内部状态组成为 {V, C, reseed_counter, last_reseed_time, reseed_interval_in_counter, reseed_interval_in_time}，定义如下：
 
@@ -560,7 +562,7 @@ returned_bits:每调用 1 次输出函数（SM3_RNG_Generate），返回的随�
 
 ——reseed_interval_in_time，重播种时间阈值，单位为秒，该值为常量值。
 
-=== B.3 初始化函数
+=== 初始化函数
 
 函数定义：SM3_RNG_Instantiate(personalization_string, nonce)
 
@@ -610,7 +612,7 @@ a) 从合适的熵源获取熵输入 entropy_input，entropy_input 的熵值≥m
 
 b) 返回（status，entropy_input），status 为 Success 或错误信息。
 
-=== B.4 SM3 派生函数
+=== SM3 派生函数
 
 SM3 派生函数 SM3_df 在软件随机数发生器的初始化和重播种阶段使用，对输入字符串进行杂凑运算，并返回请求的随机比特串。定义如下：
 
@@ -640,7 +642,7 @@ e)  requested_bits=leftmost(temp,number_of_bits_to_return);
 f)  返回（Success,requested_bits）。
 ----
 
-=== B.5 重播种函数
+=== 重播种函数
 
 利用熵输入及额外输入（可选）更新种子，同时对内部状态进行更新。SM3_RNG 的重播种操作函数如下：
 
@@ -671,7 +673,7 @@ c)  更新内部状态变量：
 d)  返回 V,C,reseed_counter,last_reseed_time 作为新的内部状态，即 new_working_state。
 ----
 
-=== B.6 输出函数
+=== 输出函数
 
 函数定义：SM3_RNG_Generate(working_state,requested_number_of_bits,additional_input)
 
@@ -710,9 +712,10 @@ i)  返回（Success,returned_bits,V,C,reseed_counter,last_reseed_time）。
 
 注：如果实现时不需要额外输入，那么省略额外输入参数并且 SM3_RNG_Generate 函数中的第 b) 步可以省略。
 
-== 附录C（资料性） 熵估计方法
+[appendix,obligation=informative]
+== 熵估计方法
 
-=== C.1 熵估计方法设计指导
+=== 熵估计方法设计指导
 
 假设熵源输出元素 s 的取值空间为 A={x₁,⋯,xₖ}，且取值概率分别是 P(s=xᵢ)=pᵢ，其中 i=1,2,⋯,k。
 
@@ -726,7 +729,7 @@ i)  返回（Success,returned_bits,V,C,reseed_counter,last_reseed_time）。
 
 如果熵源的概率分布复杂，设计者也可以自行设计基于预测器的熵估计方法。根据已知熵源输出序列预测熵源的下一输出，预测器预测正确的概率即可作为估计 p̂，进而得到最小熵估计。一种基于马尔可夫预测器的熵估计方法参见 C.3，更多熵估计方法参见文献[2][5]。
 
-=== C.2 熵估计流程
+=== 熵估计流程
 
 为了确保软件随机数发生器熵源的熵率与其设计者所声称的熵率一致，需要对熵源进行测试验证，图 C.1 给出了熵源测试的一般流程。这里假设设计者声称的熵估计值为 H_submitter。
 
@@ -761,7 +764,7 @@ f) 如果 c 小于 α，则重启独立性测试失败，表明熵源测试失�
 
 g) 如果 c 大于 α，则对矩阵 M 的每一行和每一列数据分别采用上述第二步中选用的统计熵估计方法进行熵估计，熵估计结果分别记为 H_R 和 H_C。理想情况下，我们期望重启测试中所采集数据矩阵 M 的每一行和每一列数据的熵估计值与 H₁ 接近。如果 min(H_R,H_C)<H₁/2，则熵源测试失败；否则，熵源的最终熵估计结果为 min(H_R,H_C,H₁)。
 
-=== C.3 基于马尔可夫预测器的熵估计方法示例
+=== 基于马尔可夫预测器的熵估计方法示例
 
 假设待测样本数据为 S={s₁,⋯,s_L}，共包含 L 个样本，其中 L=10⁶，每个样本 sᵢ∈A={x₁,⋯,xₖ}。其中，A 为样本空间，k 为样本空间的大小，如对于二元序列，k 为 2，A={0,1}；对于三元序列，k 为 8，A={0,1,⋯,7}。对于 D 阶马尔可夫模型，基于马尔可夫预测器的熵估计计算过程如下。
 
@@ -805,15 +808,16 @@ f) 计算局部预测正确率：局部预测正确率根据局部出现的最�
 
 g) 计算最小熵估计 Ĥ=−log₂ max(P′_global, P_local, 1/k)。
 
-== 附录D（规范性） 连续健康测试方法
+[appendix,obligation=normative]
+== 连续健康测试方法
 
-=== D.1 概述
+=== 概述
 
 本附录给出了两种连续健康测试方法：重复计数测试和自适应比例测试。这两种连续健康测试方法都被设计为需要最少的资源，在熵源输出样本时进行实时计算。如果熵源的连续健康测试中包括这两项健康测试，则不需要其他测试。但是，建议设计者、开发者在开发中包含针对熵源量身定制的其他连续健康测试。
 
 和所有统计测试一样，这两种测试都具有假阳性概率，即正常运行的熵源的输出无法通过测试的概率。在许多应用中，对于 I 类错误概率（即假阳性概率）的合理选择是 α=2⁻²⁰。该值将在本附录其余部分的所有计算中使用。熵源的开发人员应根据熵源及其使用方法的详细信息，确定 I 类错误的合理概率和相应的临界值。
 
-=== D.2 重复计数测试
+=== 重复计数测试
 
 重复计数测试的目的是快速检测出灾难性故障，这些故障会导致熵源长时间输出相同的值。
 
@@ -847,7 +851,7 @@ e) 重复步骤 c)。
 
 该测试的临界值 C 可以适用于任何熵估计值 H，包括非常小和非常大的熵估计值。需要注意的是，重复计数测试作用有限，它只能检测到熵源的灾难性故障。例如，假设样本最小熵估计值为 8 比特的熵源的临界值 C 为 6（即重复 6 次），以确保每生成 10¹² 个样本的假阳性率约为 1 次。如果该熵源某种程度上未能使每个样本有 1/16 的概率与先前样本相同，从而每个样本仅提供 4 比特的最小熵，那么在重复计数测试发现这个问题之前，仍然需要抽取大约 100 万个样本。
 
-=== D.3 自适应比例测试
+=== 自适应比例测试
 
 自适应比例测试的目的是检测由于某些物理故障或环境变化影响熵源而可能发生的大量熵损失。该测试连续测量一系列熵源样本中样本值的局部出现频率，以确定样本是否出现得过于频繁。因此，给定每个样本的评估熵，该测试能够检测出何时一些值比预期更频繁地出现。相比于重复计数测试，该测试可以检测熵源的更多的细微故障，而不像重复计数测试那样检测熵源的整体故障。
 
@@ -890,9 +894,10 @@ P_r(B >= C) <= alpha
 | 1 | 589 | 8 | 13
 |===
 
-== 附录E（规范性） 基于SM4算法的RNG设计
+[appendix,obligation=normative]
+== 基于SM4算法的RNG设计
 
-=== E.1 参数函数说明
+=== 参数函数说明
 
 本附录给出了基于 SM4 算法的 DRNG 设计实例的伪代码，该发生器的实例为 SM4_RNG，包括内部状态、初始化函数、重播种函数和输出函数等。SM4_RNG 使用的符号及参数含义如下：
 
@@ -1000,7 +1005,7 @@ returned_bits:输出函数（SM4_RNG_Generate）返回的随机比特串
 | Get_current_time_in_second() | 获取当前的时间值，单位为秒
 |===
 
-=== E.2 内部状态
+=== 内部状态
 
 内部状态组成为 working_state{V,Key,reseed_counter,last_reseed_time,reseed_interval_in_counter,reseed_interval_in_time}，定义如下：
 
@@ -1016,7 +1021,7 @@ returned_bits:输出函数（SM4_RNG_Generate）返回的随机比特串
 
 ——reseed_interval_in_time，重播种时间阈值，单位为秒，该值为常量值。
 
-=== E.3 初始化函数
+=== 初始化函数
 
 SM4_RNG 的初始化函数如下。
 
@@ -1053,7 +1058,7 @@ j)  last_reseed_time=Get_current_time_in_second();
 k)  Return(V,Key,reseed_counter,last_reseed_time)。
 ----
 
-=== E.4 更新函数
+=== 更新函数
 
 更新函数 SM4_RNG_Update 使用 seed_material 更新 SM4_RNG 的内部状态。
 
@@ -1088,7 +1093,7 @@ f)  V=rightmost(temp,blocklen);
 g)  Return(Key,V)。
 ----
 
-=== E.5 SM4 派生函数
+=== SM4 派生函数
 
 函数定义：SM4_df(input_string,number_of_bits_to_return)
 
@@ -1134,7 +1139,7 @@ m)  requested_bits=leftmost(temp,number_of_bits_to_return);
 n)  Return(Success,requested_bits)。
 ----
 
-=== E.6 CBC_MAC 函数
+=== CBC_MAC 函数
 
 CBC_MAC 函数是一种计算消息鉴别码的方法，使用 SM4 算法的 CBC 模式。
 
@@ -1164,7 +1169,7 @@ e)  output_block=chaining_value;
 f)  Return(output_block)。
 ----
 
-=== E.7 重播种函数
+=== 重播种函数
 
 函数定义：SM4_RNG_Reseed(working_state,additional_input)
 
@@ -1192,7 +1197,7 @@ f)  last_reseed_time=Get_current_time_in_second();
 g)  Return(V,Key,reseed_counter,last_reseed_time)。
 ----
 
-=== E.8 输出函数
+=== 输出函数
 
 函数定义：SM4_RNG_Generate(working_state,requested_number_of_bits,additional_input)
 

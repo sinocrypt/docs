@@ -1007,39 +1007,41 @@ PLC 控制系统中，密码应用接口主要通过密码模块提供，包括�
 
 密码安全服务接口是 PLC 控制系统终端设备内部业务应用和密码模块之间的接口，用于为系统设备内部业务应用提供本地密码计算、安全保护等密码安全功能。该接口存在于系统设备内的运行环境中，宜使用 API 形式提供。附录 C 给出了一个 API 格式的接口参考。
 
-== 附录A（资料性） PLC 控制系统各组成部分
+[appendix,obligation=informative]
+== PLC 控制系统各组成部分
 
-=== A.1 概述
+=== 概述
 
 参考 GB/T 33008.1 规范定义，PLC 控制系统是以 PLC 控制器为中心、控制技术和信息技术结合的基本工业控制系统，是工作在现场控制层的基础系统。PLC 控制系统在局域环境内，实现对被控对象的实时逻辑控制，具有逻辑控制功能丰富、可靠性高、实时性强、资源受限的特点。PLC 控制系统一般由 PLC 控制器、工程师站、操作员站和数据服务站组成。
 
-=== A.2 PLC 控制器
+=== PLC 控制器
 
 PLC 控制器实现用户逻辑组态的配置和运行。PLC 控制器向上通过工业局域网总线和过程监控层的上位机互联，实现用户逻辑组态运行、组态监测、数据存储和上送；向下通过现场总线与现场设备层的传感器、执行器等互联构成控制回路，通过用户逻辑组态中的逻辑运算、顺序控制、状态推演、定时、计数与基本算术运算等操作指令，实现对各类机械电子装置的控制。PLC 控制器基本组成如图 A.1 所示。
 
 [FIGURE] 图 A.1 PLC 控制器基本组成
 
-=== A.3 工程师站
+=== 工程师站
 
 工程师站一般采用通用计算机设备，在设备上运行逻辑组态软件，实现用户逻辑组态的编辑、生成
 
 和下装。
 
-=== A.4 操作员站
+=== 操作员站
 
 操作员站一般采用通用计算机设备或专业计算设备，在设备上运行监控组态软件，实现用户监控组态的编辑和运行，对 PLC 控制系统的运行状态、事件进行监测。
 
-=== A.5 数据服务站
+=== 数据服务站
 
 数据服务站一般采用通用计算机设备，在设备上运行数据库系统软件，实现 PLC 控制系统的运行状态、数据和事件的存档。
 
-== 附录B（资料性） 密码安全管理接口参考
+[appendix,obligation=informative]
+== 密码安全管理接口参考
 
-=== B.1 密码安全管理接口概述
+=== 密码安全管理接口概述
 
 本附录给出了使用 JSON 报文形式的安全管理接口参考，其中每个应用接口均采用请求（request）—响应（response）的命令交互流程，即每次交互都是一个完整事务，包括一个请求报文和一个响应报文，请求报文只能由服务端发起，密码模块只能被动响应并返回响应报文。为了和密码模块的通用 APDU 命令格式兼容，在应用接口的 JSON 报文中包含 APDU 命令，密码模块执行 APDU 命令完成密码安全功能。
 
-=== B.2 密码安全管理接口列表
+=== 密码安全管理接口列表
 
 PLC 控制系统中，密码安全管理接口列表见表 B.1。
 
@@ -1181,9 +1183,9 @@ TEEP2PAccessVerifyRequest
 TEEP2PAccessVerifyResponse | 设备申请访问授权报文。设备发出授权申请通知，服务器在请求中携带授权，设备收到授权后验证返回响应
 |===
 
-=== B.3 密码安全管理接口详细定义
+=== 密码安全管理接口详细定义
 
-==== B.3.1 通用 Request 结构
+==== 通用 Request 结构
 
 ----
 {
@@ -1234,7 +1236,7 @@ resultSW：命令执行的结果。在 Request 命令中不使用，默认填 0�
 
 expectSW：命令执行的期望结果集合，可以有多个期望的结果。
 
-==== B.3.2 通用 Response 结构
+==== 通用 Response 结构
 
 ----
 {
@@ -1293,7 +1295,7 @@ resultSW：命令执行的结果。
 
 expectSW：命令执行的期望结果集合，在 Response 命令中无意义，将 Request 中的数据直接返回。
 
-==== B.3.3 TEEPowerNotify
+==== TEEPowerNotify
 
 ----
 {
@@ -1327,7 +1329,7 @@ appStatus：安全域状态。
 
 SE 上电后，会发出该通知。安全服务器收到通知后，会更新对应 SE 及 SE 中安全域的状态。同时检查是否有需要该 SE 执行的命令，如果有，采用通用 Request 结构返回。
 
-==== B.3.4 TEEQueryNotify
+==== TEEQueryNotify
 
 ----
 {
@@ -1342,7 +1344,7 @@ SE 上电后，会发出该通知。安全服务器收到通知后，会更新�
 
 SE 上电后，会定时发出该通知查询是否有需要执行的命令。安全服务器收到通知后，会检查是否有需要该 SE 执行的命令，如果有，采用通用 Request 结构返回。
 
-==== B.3.5 TEEGetUUID
+==== TEEGetUUID
 
 TEEGetUUIDRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1379,7 +1381,7 @@ TEEGetUUIDResponse 结构见“通用 Response 结构”，其中 cmdData 定义
 }
 ----
 
-==== B.3.6 TEEGetProperty
+==== TEEGetProperty
 
 TEEGetPropertyRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1416,7 +1418,7 @@ TEEGetPropertyResponse 结构见“通用 Response 结构”，其中 cmdData �
 }
 ----
 
-==== B.3.7 TEEStoreProperty
+==== TEEStoreProperty
 
 TEEStorePropertyRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1453,7 +1455,7 @@ TEEStorePropertyResponse 结构见“通用 Response 结构”，其中 cmdData 
 }
 ----
 
-==== B.3.8 TEESyncStatus
+==== TEESyncStatus
 
 TEESyncStatusRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1491,7 +1493,7 @@ TEESyncStatusResponse 结构见“通用 Response 结构”，其中 cmdData 定
 }
 ----
 
-==== B.3.9 TEELock
+==== TEELock
 
 TEELockRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1528,7 +1530,7 @@ TEESyncStatusResponse 结构见“通用 Response 结构”，其中 cmdData 定
 }
 ----
 
-==== B.3.10 TEEUnlock
+==== TEEUnlock
 
 TEEUnlockRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1566,7 +1568,7 @@ TEEUnlockResponse 结构见“通用 Response 结构”，其中 cmdData 定义�
 }
 ----
 
-==== B.3.11 TEESuspend
+==== TEESuspend
 
 TEESuspendRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1604,7 +1606,7 @@ TEESuspendResponse 结构见“通用 Response 结构”，其中 cmdData 定义
 }
 ----
 
-==== B.3.12 TEEUnSuspend
+==== TEEUnSuspend
 
 TEEUnSuspendRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1641,7 +1643,7 @@ TEEUnSuspendResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-==== B.3.13 TEEExit
+==== TEEExit
 
 TEEExitRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1678,7 +1680,7 @@ TEEExitResponse 结构见“通用 Response 结构”，其中 cmdData 定义如
 }
 ----
 
-==== B.3.14 TEEFactoryNotify
+==== TEEFactoryNotify
 
 TEEFactoryNotify 结构如下：
 
@@ -1692,7 +1694,7 @@ TEEFactoryNotify 结构如下：
 
 seId：密码模块的唯一标识。
 
-==== B.3.15 TEEFactoryReset
+==== TEEFactoryReset
 
 TEEFactoryResetRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1730,7 +1732,7 @@ TEEFactoryResetResponse 结构见“通用 Response 结构”，其中 cmdData �
 }
 ----
 
-==== B.3.16 TEEGetStatus
+==== TEEGetStatus
 
 TEEGetStatusRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1767,7 +1769,7 @@ TEEGetStatusResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-==== B.3.17 TEEStoreStatus
+==== TEEStoreStatus
 
 TEEStoreStatusRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1804,7 +1806,7 @@ TEEStoreStatusResponse 结构见“通用 Response 结构”，其中 cmdData �
 }
 ----
 
-==== B.3.18 TEEVerifyPIN
+==== TEEVerifyPIN
 
 TEEVerifyPINRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1841,7 +1843,7 @@ TEEVerifyPINResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-==== B.3.19 TEEChangePIN
+==== TEEChangePIN
 
 TEEChangePINRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1878,7 +1880,7 @@ TEEChangePINResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-==== B.3.20 TEEReloadPIN
+==== TEEReloadPIN
 
 TEEReloadPINRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1915,7 +1917,7 @@ TEEReloadPINResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-==== B.3.21 TEEAPPDownloadNotify
+==== TEEAPPDownloadNotify
 
 TEEAPPDownloadNotify 结构如下：
 
@@ -1932,7 +1934,7 @@ seId：密码模块的唯一标识。
 
 appId：密码模块内应用（APP）的唯一标识。
 
-==== B.3.22 TEEAPPInstall
+==== TEEAPPInstall
 
 TEEAPPInstallRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -1969,7 +1971,7 @@ TEEAPPInstallResponse 结构见“通用 Response 结构”，其中 cmdData 定
 }
 ----
 
-==== B.3.23 TEEAPPInitNotify
+==== TEEAPPInitNotify
 
 TEEAPPInitNotify 结构如下：
 
@@ -1986,7 +1988,7 @@ seId：密码模块的唯一标识。
 
 appId：密码模块内安全域的唯一标识。
 
-==== B.3.24 TEEAPPUpdate
+==== TEEAPPUpdate
 
 TEEAPPUpdateRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2023,7 +2025,7 @@ TEEAPPUpdateResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-==== B.3.25 TEEAPPDeleteNotify
+==== TEEAPPDeleteNotify
 
 TEEAPPDeleteNotify 结构如下：
 
@@ -2040,7 +2042,7 @@ seId：密码模块的唯一标识。
 
 appId：密码模块内安全域的唯一标识。
 
-==== B.3.26 TEEAPPDelete
+==== TEEAPPDelete
 
 TEEAPPDeleteRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2077,7 +2079,7 @@ TEEAPPDeleteResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-==== B.3.27 TEEAPPLock
+==== TEEAPPLock
 
 TEEAPPLockRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2114,7 +2116,7 @@ TEEAPPLockResponse 结构见“通用 Response 结构”，其中 cmdData 定义
 }
 ----
 
-==== B.3.28 TEEAPPUnlock
+==== TEEAPPUnlock
 
 TEEAPPUnlockRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2151,7 +2153,7 @@ TEEAPPUnlockResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-==== B.3.29 TEEAPPSuspend
+==== TEEAPPSuspend
 
 TEEAPPSuspendRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2188,7 +2190,7 @@ TEEAPPSuspendResponse 结构见“通用 Response 结构”，其中 cmdData 定
 }
 ----
 
-==== B.3.30 TEEAPPUnSuspend
+==== TEEAPPUnSuspend
 
 TEEAPPUnSuspendRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2225,7 +2227,7 @@ TEEAPPUnSuspendResponse 结构见“通用 Response 结构”，其中 cmdData �
 }
 ----
 
-==== B.3.31 TEEAPPExit
+==== TEEAPPExit
 
 TEEAPPExitRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2262,7 +2264,7 @@ TEEAPPExitRequest 结构见“通用 Response 结构”，其中 cmdData 定义�
 }
 ----
 
-==== B.3.32 TEEAPPFactoryNotify
+==== TEEAPPFactoryNotify
 
 ----
 {
@@ -2277,7 +2279,7 @@ seId：密码模块的唯一标识。
 
 appId：密码模块内安全域的唯一标识。
 
-==== B.3.33 TEEAPPFactoryReset
+==== TEEAPPFactoryReset
 
 TEEAPPFactoryResetRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2314,7 +2316,7 @@ TEEAPPFactoryResetResponse 结构见“通用 Response 结构”，其中 cmdDat
 }
 ----
 
-==== B.3.34 TEEAPPGetStatus
+==== TEEAPPGetStatus
 
 TEEAPPGetStatusRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2351,7 +2353,7 @@ TEEAPPGetStatusResponse 结构见“通用 Response 结构”，其中 cmdData �
 }
 ----
 
-==== B.3.35 TEEAPPStoreStatus
+==== TEEAPPStoreStatus
 
 TEEAPPStoreStatusRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2388,7 +2390,7 @@ TEEAPPStoreStatusResponse 结构见“通用 Response 结构”，其中 cmdData
 }
 ----
 
-==== B.3.36 TEEAPPGenKeyPair
+==== TEEAPPGenKeyPair
 
 TEEAPPGenKeyPairRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2425,7 +2427,7 @@ TEEAPPGenKeyPairResponse 结构见“通用 Response 结构”，其中 cmdData 
 }
 ----
 
-==== B.3.37 TEEAPPPutKey
+==== TEEAPPPutKey
 
 TEEAPPPutKeyRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2462,7 +2464,7 @@ TEEAPPPutKeyResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-==== B.3.38 TEEAPPGetProperty
+==== TEEAPPGetProperty
 
 TEEAPPGetPropertyRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2499,7 +2501,7 @@ TEEAPPGetPropertyResponse 结构见“通用 Response 结构”，其中 cmdData
 }
 ----
 
-==== B.3.39 TEEAPPStoreProperty
+==== TEEAPPStoreProperty
 
 TEEAPPStorePropertyRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2536,7 +2538,7 @@ TEEAPPStorePropertyResponse 结构见“通用 Response 结构”，其中 cmdDa
 }
 ----
 
-==== B.3.40 TEEAPPCreateFile
+==== TEEAPPCreateFile
 
 TEEAPPCreateFileRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2573,7 +2575,7 @@ TEEAPPCreateFileResponse 结构见“通用 Response 结构”，其中 cmdData 
 }
 ----
 
-==== B.3.41 TEEAPPDeleteFile
+==== TEEAPPDeleteFile
 
 TEEAPPDeleteFileRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2610,7 +2612,7 @@ TEEAPPDeleteFileResponse 结构见“通用 Response 结构”，其中 cmdData 
 }
 ----
 
-==== B.3.42 TEEAPPReadBinary
+==== TEEAPPReadBinary
 
 TEEAPPReadBinaryRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2647,7 +2649,7 @@ TEEAPPReadBinaryRequest 结构见“通用 Response 结构”，其中 cmdData �
 }
 ----
 
-==== B.3.43 TEEAPPUpateBinary
+==== TEEAPPUpateBinary
 
 TEEAPPUpateBinaryRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2684,7 +2686,7 @@ TEEAPPUpateBinaryResponse 结构见“通用 Response 结构”，其中 cmdData
 }
 ----
 
-==== B.3.44 TEEAPPAuthInit
+==== TEEAPPAuthInit
 
 TEEAPPAuthInitRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2721,7 +2723,7 @@ TEEAPPAuthInitResponse 结构见“通用 Response 结构”，其中 cmdData �
 }
 ----
 
-==== B.3.45 TEEAPPAuthFinal
+==== TEEAPPAuthFinal
 
 TEEAPPAuthFinalRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2758,7 +2760,7 @@ TEEAPPAuthFinalResponse 结构见“通用 Response 结构”，其中 cmdData �
 }
 ----
 
-==== B.3.46 TEEP2PAccessNotify
+==== TEEP2PAccessNotify
 
 ----
 {
@@ -2773,7 +2775,7 @@ seId：密码模块的唯一标识。
 
 appId：密码模块内安全域的唯一标识。
 
-==== B.3.47 TEEP2PAccess
+==== TEEP2PAccess
 
 TEEP2PAccessRequest 结构见“通用 Request 结构”，其中 cmdData 定义如下：
 
@@ -2810,17 +2812,17 @@ TEEP2PAccessResponse 结构见“通用 Response 结构”，其中 cmdData 定�
 }
 ----
 
-=== B.4 APDU 命令定义
+=== APDU 命令定义
 
-==== B.4.1 SELECT 命令
+==== SELECT 命令
 
-===== B.4.1.1 功能说明
+===== 功能说明
 
 根据应用 AID 或文件 FID 选择文件。
 
 当选择应用目录成功后，应用切换到初始状态。
 
-===== B.4.1.2 命令报文
+===== 命令报文
 
 SELECT 命令报文见表 B.2。
 
@@ -2838,7 +2840,7 @@ SELECT 命令报文见表 B.2。
 | Le | ‘00’ |
 |===
 
-===== B.4.1.3 命令数据域
+===== 命令数据域
 
 数据域包含应用 AID 或文件 FID。
 
@@ -2848,7 +2850,7 @@ SELECT 命令报文见表 B.2。
 
 使用命令：00A4040008A000000003000000 选择安全域。
 
-===== B.4.1.4 响应报文
+===== 响应报文
 
 该命令执行成功的报文状态码是 0x9000。
 
@@ -2856,19 +2858,19 @@ SELECT 命令报文见表 B.2。
 
 SELECT 命令中响应的数据字段是由被选定的应用指定的信息组成的。
 
-==== B.4.2 INITIALIZE UPDATE（SCP02）命令
+==== INITIALIZE UPDATE（SCP02）命令
 
-===== B.4.2.1 功能说明
+===== 功能说明
 
 在安全通道的显式发起期间，INITIALIZE UPDATE 命令用于在 SE 和主机之间传送 SE 和会话数据。这个命令开始一个安全通道会话的发起。
 
 在当前安全通道的任何时候，都可以将 INITIALIZE UPDATE 命令发送给 SE 以发起一个新的安全通道会话。
 
-===== B.4.2.2 安全性要求
+===== 安全性要求
 
 密钥没有被锁定。
 
-===== B.4.2.3 命令报文
+===== 命令报文
 
 INITIALIZE UPDATE 命令按照表 B.3 进行编码。
 
@@ -2886,11 +2888,11 @@ INITIALIZE UPDATE 命令按照表 B.3 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.2.4 命令数据域
+===== 命令数据域
 
 命令消息的数据域包含了 16 字节的 host challenge。这个数据由 SE 外实体选择，对这个会话来说应该是唯一的。
 
-===== B.4.2.5 响应报文
+===== 响应报文
 
 该命令执行成功的报文状态码 0x9000。响应消息中包含表 B.4 中数据的串联（没有分隔符）。
 
@@ -2916,19 +2918,19 @@ SEChallenge 是内部生成的随机数。
 
 SE 认证码是一个认证密码。
 
-==== B.4.3 EXTERNAL AUTHENTICATION（SCP02）命令
+==== EXTERNAL AUTHENTICATION（SCP02）命令
 
-===== B.4.3.1 功能说明
+===== 功能说明
 
 EXTERNAL AUTHENTICATION 命令用于 SE 内对 SE 外实体进行认证，同时确定后续命令所要求的安全级别。
 
 在执行 EXTERNAL AUTHENTICATION 命令之前，应该先成功的执行 INITIALIZE UPDATE 命令。
 
-===== B.4.3.2 安全性要求
+===== 安全性要求
 
 密钥没有被锁定。
 
-===== B.4.3.3 命令报文
+===== 命令报文
 
 EXTERNAL AUTHENTICATE 命令按照表 B.5 进行编码。
 
@@ -2964,23 +2966,23 @@ EXTERNAL AUTHENTICATE 命令按照表 B.5 进行编码。
 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 不期待安全消息
 |===
 
-===== B.4.3.4 命令数据域
+===== 命令数据域
 
 命令消息的数据域包含了主机认证码和请求 MAC。
 
-===== B.4.3.5 响应报文
+===== 响应报文
 
 这个命令的响应消息中没有数据段。
 
 这个命令成功执行后，它的状态字应该为 0x9000。
 
-==== B.4.4 GET CHALLENGE 命令
+==== GET CHALLENGE 命令
 
-===== B.4.4.1 功能说明
+===== 功能说明
 
 获取随机数以便用于安全相关的过程。每次获取的随机数只对下一条指令有效，无论下一条指令是否使用该随机数，下一条指令结束后该随机数都失效。
 
-===== B.4.4.2 命令报文
+===== 命令报文
 
 GET CHANLLENGE 命令按照表 B.7 进行编码。
 
@@ -2996,19 +2998,19 @@ GET CHANLLENGE 命令按照表 B.7 进行编码。
 | Le | ‘10’ | challenge 的长度
 |===
 
-===== B.4.4.3 命令数据域
+===== 命令数据域
 
 命令无数据域
 
-===== B.4.4.4 响应报文
+===== 响应报文
 
 返回指定长度的随机数。
 
 成功返回状态字：0x9000。
 
-==== B.4.5 PUT KEY 命令
+==== PUT KEY 命令
 
-===== B.4.5.1 功能说明
+===== 功能说明
 
 PUT KEY 命令可以用来：
 
@@ -3023,11 +3025,11 @@ PUT KEY 命令可以用来：
 
 当密钥管理操作要求有多个 PUT KEY 命令时，推荐将多个 PUT KEY 命令连接起来，以保证操作的完整性。
 
-===== B.4.5.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02 安全通道，密钥没有被锁定。
 
-===== B.4.5.3 命令报文
+===== 命令报文
 
 PUT KEY 命令按照表 B.8 进行编码。
 
@@ -3081,7 +3083,7 @@ PUT KEY 命令消息的引用控制参数 P2 按照表 B.10 进行编码。
 | 1 | * | * | * | * | * | * | * | 密钥标识符
 |===
 
-===== B.4.5.4 命令数据域
+===== 命令数据域
 
 命令消息的数据字段包含一个新的密钥类型号，后面跟着是一个或多个密钥的数据字段，按照表 B.11 进行编码。
 
@@ -3119,21 +3121,21 @@ PUT KEY 命令消息的引用控制参数 P2 按照表 B.10 进行编码。
 
 密钥校验值为 3 个字节，只针对对称密钥有效，使用对称密钥对 16 个 0 进行 ECB 加密后取前面 3 个字节。
 
-===== B.4.5.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.6 INSTALL 命令
+==== INSTALL 命令
 
-===== B.4.6.1 功能说明
+===== 功能说明
 
 INSTALL 命令用来安装一个辅助安全域。
 
-===== B.4.6.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02 安全通道，密钥没有被锁定。
 
-===== B.4.6.3 命令报文
+===== 命令报文
 
 INSTALL 命令按照表 B.13 进行编码。
 
@@ -3151,7 +3153,7 @@ INSTALL 命令按照表 B.13 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.6.4 命令数据域
+===== 命令数据域
 
 INSTALL 命令的数据字段按照表 B.14 编码。
 
@@ -3173,21 +3175,21 @@ INSTALL 命令的数据字段按照表 B.14 编码。
 | 授权 TOKEN | xx |
 |===
 
-===== B.4.6.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.7 APP DOWNLOAD 命令
+==== APP DOWNLOAD 命令
 
-===== B.4.7.1 功能说明
+===== 功能说明
 
 APP DOWNLOAD 命令用来下载应用，通过这条命令将数据传入到设备进行解密。
 
-===== B.4.7.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02 安全通道，密钥没有被锁定。
 
-===== B.4.7.3 命令报文
+===== 命令报文
 
 APP DOWNLOAD 命令按照表 B.15 进行编码。
 
@@ -3217,7 +3219,7 @@ APP DOWNLOAD 命令消息的引用控制参数 P1 按照表 B.16 进行编码。
 | 1 | * | * | * | * | * | * | * | 分包下载的包号高 7 位
 |===
 
-===== B.4.7.4 命令数据域
+===== 命令数据域
 
 APP DOWNLOAD 命令的第一包数据格式按照表 B.17 进行编码。
 
@@ -3249,23 +3251,23 @@ APP DOWNLOAD 命令的第一包数据格式按照表 B.17 进行编码。
 | 应用分包数据 | 1～255 |
 |===
 
-===== B.4.7.5 响应报文
+===== 响应报文
 
 包含数据的包，返回解密后的数据。
 
 操作成功返回 0x9000。
 
-==== B.4.8 DELETE 命令
+==== DELETE 命令
 
-===== B.4.8.1 功能说明
+===== 功能说明
 
 DELETE 命令用来删除一个辅助安全域。
 
-===== B.4.8.2 安全性要求
+===== 安全性要求
 
 必须建立 SCP02 安全通道，密钥没有被锁定。
 
-===== B.4.8.3 命令报文
+===== 命令报文
 
 DELETE 命令按照表 B.19 进行编码。
 
@@ -3294,7 +3296,7 @@ DELETE 命令按照表 B.19 进行编码。
 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 删除对象及相关对象
 |===
 
-===== B.4.8.4 命令数据域
+===== 命令数据域
 
 DELETE 命令消息的数据字段将包含被删除的对象的名字，按照表 B.21 进行编码。
 
@@ -3308,21 +3310,21 @@ DELETE 命令消息的数据字段将包含被删除的对象的名字，按照�
 | AID | 5～16 |
 |===
 
-===== B.4.8.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.9 CREATE FILE 命令
+==== CREATE FILE 命令
 
-===== B.4.9.1 功能说明
+===== 功能说明
 
 CREATE FILE 命令用于在 SE 内建立各种类型的文件。执行一次 CREATE FILE 命令只能建立一个文件，创建文件后，系统默认选中该文件，可以进行读写操作。
 
-===== B.4.9.2 安全性要求
+===== 安全性要求
 
 必须建立 SCP02 安全通道或者校验 PIN，密钥没有被锁定。
 
-===== B.4.9.3 命令报文
+===== 命令报文
 
 CREATE FILE 命令按照表 B.22 进行编码。
 
@@ -3340,7 +3342,7 @@ CREATE FILE 命令按照表 B.22 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.9.4 命令数据域
+===== 命令数据域
 
 CREATE FILE 命令的数据字段，普通文件按照表 B.23 进行编码。
 
@@ -3398,21 +3400,21 @@ CREATE FILE 命令的数据字段，应用目录文件（ADF）按照表 B.24 �
 
 应用属性文件是可选文件，保存应用的一些属性信息，不使用可以填 FFFF。
 
-===== B.4.9.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.10 DELETE FILE 命令
+==== DELETE FILE 命令
 
-===== B.4.10.1 功能说明
+===== 功能说明
 
 删除指定的文件。
 
-===== B.4.10.2 安全性要求
+===== 安全性要求
 
 必须建立 SCP02 安全通道或者 PIN 认证，密钥没有被锁定。
 
-===== B.4.10.3 命令报文
+===== 命令报文
 
 DELETE FILE 命令按照表 B.25 进行编码。
 
@@ -3430,25 +3432,25 @@ DELETE FILE 命令按照表 B.25 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.10.4 命令数据域
+===== 命令数据域
 
 用 2 个字节表示删除文件的 ID。删除文件是 DF 或者 ADF，下面的文件全部删除。
 
-===== B.4.10.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.11 READ BINARY 命令
+==== READ BINARY 命令
 
-===== B.4.11.1 功能说明
+===== 功能说明
 
 读取指定的文件。
 
-===== B.4.11.2 安全性要求
+===== 安全性要求
 
 必须满足文件读权限，密钥没有被锁定。
 
-===== B.4.11.3 命令报文
+===== 命令报文
 
 READ BINARY 命令按照表 B.26 进行编码。
 
@@ -3466,25 +3468,25 @@ READ BINARY 命令按照表 B.26 进行编码。
 | Le | ‘xx’ | 读取数据的长度
 |===
 
-===== B.4.11.4 命令数据域
+===== 命令数据域
 
 无。
 
-===== B.4.11.5 响应报文
+===== 响应报文
 
 操作成功返回读取到的数据。
 
-==== B.4.12 UPDATE BINARY 命令
+==== UPDATE BINARY 命令
 
-===== B.4.12.1 功能说明
+===== 功能说明
 
 文件更新命令。
 
-===== B.4.12.2 安全性要求
+===== 安全性要求
 
 应满足文件写权限，密钥没有被锁定。
 
-===== B.4.12.3 命令报文
+===== 命令报文
 
 UPDATE BINARY 命令按照表 B.27 进行编码。
 
@@ -3502,25 +3504,25 @@ UPDATE BINARY 命令按照表 B.27 进行编码。
 | Le | ‘00’ | 读取数据的长度
 |===
 
-===== B.4.12.4 命令数据域
+===== 命令数据域
 
 写入文件的数据。
 
-===== B.4.12.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.13 VERIFY PIN 命令
+==== VERIFY PIN 命令
 
-===== B.4.13.1 功能说明
+===== 功能说明
 
 验证用户 PIN 码正确性。
 
-===== B.4.13.2 安全性要求
+===== 安全性要求
 
 密钥没有被锁定。
 
-===== B.4.13.3 命令报文
+===== 命令报文
 
 VERIFY PIN 命令按照表 B.28 进行编码。
 
@@ -3542,25 +3544,25 @@ VERIFY PIN 命令按照表 B.28 进行编码。
 
 到 PIN 认证数据。
 
-===== B.4.13.4 命令数据域
+===== 命令数据域
 
 用户 PIN。
 
-===== B.4.13.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.14 CHANGE PIN 命令
+==== CHANGE PIN 命令
 
-===== B.4.14.1 功能说明
+===== 功能说明
 
 修改用户 PIN。
 
-===== B.4.14.2 安全性要求
+===== 安全性要求
 
 密钥没有被锁定。
 
-===== B.4.14.3 命令报文
+===== 命令报文
 
 CHANGE PIN 命令按照表 B.29 进行编码。
 
@@ -3578,7 +3580,7 @@ CHANGE PIN 命令按照表 B.29 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.14.4 命令数据域
+===== 命令数据域
 
 CHANGE PIN 命令的数据字段按照表 B.30 进行编码。
 
@@ -3601,21 +3603,21 @@ CHANGE PIN 命令的数据字段按照表 B.30 进行编码。
 
 MAC 计算方法：首先将数据填充到 16 的倍数（在数据末尾添加 0x80，然后添加 00，直到 16 的倍数），然后使用 SM4 算法的 CBC 模式对数据进行加密，初始 IV 全 0，取最后 4 个字节作为 MAC。
 
-===== B.4.14.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.15 RELOAD PIN 命令
+==== RELOAD PIN 命令
 
-===== B.4.15.1 功能说明
+===== 功能说明
 
 使用重载 PIN 密钥重载 PIN 码。
 
-===== B.4.15.2 安全性要求
+===== 安全性要求
 
 密钥没有被锁定。
 
-===== B.4.15.3 命令报文
+===== 命令报文
 
 RELOAD PIN 命令按照表 B.31 进行编码。
 
@@ -3633,7 +3635,7 @@ RELOAD PIN 命令按照表 B.31 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.15.4 命令数据域
+===== 命令数据域
 
 RELOAD PIN 命令的数据字段按照表 B.32 进行编码。
 
@@ -3652,21 +3654,21 @@ RELOAD PIN 之前先获取 SE 随机数，然后使用重载 PIN 密钥加密随
 
 据、4 Byte MAC 发送到 SE。
 
-===== B.4.15.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.16 GEN KEYPAIR 命令
+==== GEN KEYPAIR 命令
 
-===== B.4.16.1 功能说明
+===== 功能说明
 
 产生 SM2 密钥对，私钥保存到 SE 内部，公钥可以导出。
 
-===== B.4.16.2 安全性要求
+===== 安全性要求
 
 密钥没有被锁定。
 
-===== B.4.16.3 命令报文
+===== 命令报文
 
 GEN KEYPAIR 命令按照表 B.33 进行编码。
 
@@ -3684,25 +3686,25 @@ GEN KEYPAIR 命令按照表 B.33 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.16.4 命令数据域
+===== 命令数据域
 
 无。
 
-===== B.4.16.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.17 GET PUBKEY 命令
+==== GET PUBKEY 命令
 
-===== B.4.17.1 功能说明
+===== 功能说明
 
 获取 SE 公钥。
 
-===== B.4.17.2 安全性要求
+===== 安全性要求
 
 密钥没有被锁定。
 
-===== B.4.17.3 命令报文
+===== 命令报文
 
 GET PUBKEY 命令按照表 B.34 进行编码。
 
@@ -3720,25 +3722,25 @@ GET PUBKEY 命令按照表 B.34 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.17.4 命令数据域
+===== 命令数据域
 
 无。
 
-===== B.4.17.5 响应报文
+===== 响应报文
 
 操作成功返回公钥。
 
-==== B.4.18 SM2 ZACAL 命令
+==== SM2 ZACAL 命令
 
-===== B.4.18.1 功能说明
+===== 功能说明
 
 用指定的公钥计算 SM2 签名用 ZA。
 
-===== B.4.18.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02 安全通道或者校验 PIN，密钥没有被锁定。
 
-===== B.4.18.3 命令报文
+===== 命令报文
 
 SM2 ZACAL 命令按照表 B.35 进行编码。
 
@@ -3756,25 +3758,25 @@ SM2 ZACAL 命令按照表 B.35 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.18.4 命令数据域
+===== 命令数据域
 
 无。
 
-===== B.4.18.5 响应报文
+===== 响应报文
 
 操作成功返回指定公钥计算后的 ZA。
 
-==== B.4.19 SM2 CAL 命令
+==== SM2 CAL 命令
 
-===== B.4.19.1 功能说明
+===== 功能说明
 
 SM2 功能调用，包括加密、加密、签名、验签。
 
-===== B.4.19.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02 安全通道或者校验 PIN，密钥没有被锁定。
 
-===== B.4.19.3 命令报文
+===== 命令报文
 
 SM2 CAL 命令按照表 B.36 进行编码。
 
@@ -3792,7 +3794,7 @@ SM2 CAL 命令按照表 B.36 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.19.4 命令数据域
+===== 命令数据域
 
 SM2 CAL 命令的数据字段按照表 B.37 进行编码。
 
@@ -3815,21 +3817,21 @@ SM2 CAL 命令的数据字段按照表 B.37 进行编码。
 
 8:SM2 验签，输入 32 个字节 SM3 算法计算的 HASH 值、64 个字节的签名，返回签名验证是否成功。
 
-===== B.4.19.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.20 SM3 CAL 命令
+==== SM3 CAL 命令
 
-===== B.4.20.1 功能说明
+===== 功能说明
 
 用 SM3 算法计算 HASH 值。
 
-===== B.4.20.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02/SCP11 安全通道或者校验 PIN，密钥没有被锁定。
 
-===== B.4.20.3 命令报文
+===== 命令报文
 
 SM3 CAL 命令按照表 B.38 进行编码。
 
@@ -3855,7 +3857,7 @@ P1 取值：
 
 2：数据结束块，进行 HASH 计算，返回 32 字节 HASH。
 
-===== B.4.20.4 命令数据域
+===== 命令数据域
 
 SM3 CAL 命令的数据字段按照表 B.39 进行编码。
 
@@ -3867,23 +3869,23 @@ SM3 CAL 命令的数据字段按照表 B.39 进行编码。
 | HASH 计算数据 | n
 |===
 
-===== B.4.20.5 响应报文
+===== 响应报文
 
 第一块和中间块操作成功返回 0x9000。
 
 最后一块成功返回 HASH 值。
 
-==== B.4.21 SM4 CAL 命令
+==== SM4 CAL 命令
 
-===== B.4.21.1 功能说明
+===== 功能说明
 
 SM4 加解密计算。
 
-===== B.4.21.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02/SCP11 安全通道或者校验 PIN，密钥没有被锁定。
 
-===== B.4.21.3 命令报文
+===== 命令报文
 
 SM4 CAL 命令按照表 B.40 进行编码。
 
@@ -3901,7 +3903,7 @@ SM4 CAL 命令按照表 B.40 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.21.4 命令数据域
+===== 命令数据域
 
 SM4 CAL 命令的数据字段按照表 B.41 进行编码。
 
@@ -3924,21 +3926,21 @@ Bit2——0:非第一块;1：第一块。
 
 当进行 CBC 计算时，第一块数据的开始部分包含 16 字节的 IV。
 
-===== B.4.21.5 响应报文
+===== 响应报文
 
 操作成功加密或者解密的数据。
 
-==== B.4.22 IMPORT SM2 PUBKEY 命令
+==== IMPORT SM2 PUBKEY 命令
 
-===== B.4.22.1 功能说明
+===== 功能说明
 
 导入 SM2 公钥。
 
-===== B.4.22.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02/SCP11 安全通道或者 PIN 校验，密钥没有被锁定。
 
-===== B.4.22.3 命令报文
+===== 命令报文
 
 IMPORT SM2 PUBKEY 命令按照表 B.42 进行编码。
 
@@ -3956,7 +3958,7 @@ IMPORT SM2 PUBKEY 命令按照表 B.42 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.22.4 命令数据域
+===== 命令数据域
 
 IMPORT SM2 PUBKEY 命令的数据字段按照表 B.43 进行编码。
 
@@ -3972,17 +3974,17 @@ IMPORT SM2 PUBKEY 之前先获取 SE 随机数，然后使用主控密钥加密�
 
 将加密后的数据和命令头（P3 加 4 个 Byte）一起用过程密钥计算 MAC，命令头、加密数据、4 Byte MAC 发送到 SE。
 
-===== B.4.22.5 响应报文
+===== 响应报文
 
 操作成功返回 0x9000。
 
-==== B.4.23 GET SE UUID
+==== GET SE UUID
 
-===== B.4.23.1 功能说明
+===== 功能说明
 
 获取芯片唯一 ID。
 
-===== B.4.23.2 命令报文
+===== 命令报文
 
 GET SE UUID 命令按照表 B.44 进行编码。
 
@@ -3998,21 +4000,21 @@ GET SE UUID 命令按照表 B.44 进行编码。
 | Le | ‘0’ | 芯片 UUID 长度
 |===
 
-===== B.4.23.3 命令数据域
+===== 命令数据域
 
 无。
 
-===== B.4.23.4 响应报文
+===== 响应报文
 
 操作成功返回 16 字节的芯片唯一 ID 和 0x9000 状态字。
 
-==== B.4.24 GET APP STATUS
+==== GET APP STATUS
 
-===== B.4.24.1 功能说明
+===== 功能说明
 
 获取应用状态，每个应用对应一个安全域，有唯一的 AID 标识，主安全域代表了设备，AID 为 A000000003000000。
 
-===== B.4.24.2 命令报文
+===== 命令报文
 
 GET APP STATUS 命令按照表 B.45 进行编码。
 
@@ -4030,7 +4032,7 @@ GET APP STATUS 命令按照表 B.45 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.24.3 命令数据域
+===== 命令数据域
 
 GET APP STATUS 命令的数据字段按照表 B.46 进行编码。
 
@@ -4042,7 +4044,7 @@ GET APP STATUS 命令的数据字段按照表 B.46 进行编码。
 | 应用 AID 标识 | 5～16
 |===
 
-===== B.4.24.4 响应报文
+===== 响应报文
 
 返回一个字节的应用状态标识。
 
@@ -4063,17 +4065,17 @@ GET APP STATUS 命令的数据字段按照表 B.46 进行编码。
 | 0x06 | 应用注销状态
 |===
 
-==== B.4.25 SET APP STATUS
+==== SET APP STATUS
 
-===== B.4.25.1 功能说明
+===== 功能说明
 
 设置应用状态，每个应用对应一个安全域，有唯一的 AID 标识，主安全域代表了设备，AID 为 A000000003000000。
 
-===== B.4.25.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02 安全通道或者 PIN 校验，密钥没有被锁定。
 
-===== B.4.25.3 命令报文
+===== 命令报文
 
 SET APP STATUS 命令按照表 B.48 进行编码。
 
@@ -4091,7 +4093,7 @@ SET APP STATUS 命令按照表 B.48 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.25.4 命令数据域
+===== 命令数据域
 
 SET APP STATUS 命令的数据字段按照表 B.49 进行编码。
 
@@ -4103,21 +4105,21 @@ SET APP STATUS 命令的数据字段按照表 B.49 进行编码。
 | 应用 AID 标识 | 5～16
 |===
 
-===== B.4.25.5 响应报文
+===== 响应报文
 
 成功返回状态字：0x9000。
 
-==== B.4.26 GET APP PROPERTY
+==== GET APP PROPERTY
 
-===== B.4.26.1 功能说明
+===== 功能说明
 
 获取应用属性。
 
-===== B.4.26.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02 安全通道或者 PIN 校验，密钥没有被锁定。
 
-===== B.4.26.3 命令报文
+===== 命令报文
 
 GET APP PROPERTY 命令按照表 B.50 进行编码。
 
@@ -4135,7 +4137,7 @@ GET APP PROPERTY 命令按照表 B.50 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.26.4 命令数据域
+===== 命令数据域
 
 GET APP PROPERTY 命令的数据字段按照表 B.51 进行编码。
 
@@ -4150,23 +4152,23 @@ GET APP PROPERTY 命令的数据字段按照表 B.51 进行编码。
 | 属性名称 | 1～32
 |===
 
-===== B.4.26.5 响应报文
+===== 响应报文
 
 返回应用属性值。
 
 成功返回状态字：0x9000。
 
-==== B.4.27 SET APP PROPERTY
+==== SET APP PROPERTY
 
-===== B.4.27.1 功能说明
+===== 功能说明
 
 设置应用属性。
 
-===== B.4.27.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02 安全通道或者 PIN 校验，密钥没有被锁定。
 
-===== B.4.27.3 命令报文
+===== 命令报文
 
 SET APP PROPERTY 命令按照表 B.52 进行编码。
 
@@ -4184,7 +4186,7 @@ SET APP PROPERTY 命令按照表 B.52 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.27.4 命令数据域
+===== 命令数据域
 
 SET APP PROPERTY 命令的数据字段按照表 B.53 进行编码。
 
@@ -4201,21 +4203,21 @@ SET APP PROPERTY 命令的数据字段按照表 B.53 进行编码。
 | 属性值 |
 |===
 
-===== B.4.27.5 响应报文
+===== 响应报文
 
 成功返回状态字：0x9000。
 
-==== B.4.28 STORE CERT
+==== STORE CERT
 
-===== B.4.28.1 功能说明
+===== 功能说明
 
 保存证书到设备里面，证书链要依次上传，先上传自签名根证书，后续证书由根证书验证。
 
-===== B.4.28.2 安全性要求
+===== 安全性要求
 
 应建立 SCP02 安全通道或者 PIN 校验，密钥没有被锁定。
 
-===== B.4.28.3 命令报文
+===== 命令报文
 
 STORE CERT 命令按照表 B.54 进行编码。
 
@@ -4233,7 +4235,7 @@ STORE CERT 命令按照表 B.54 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.28.4 命令数据域
+===== 命令数据域
 
 STORE CERT 命令的数据字段按表 B.55 进行编码。
 
@@ -4250,17 +4252,17 @@ STORE CERT 命令的数据字段按表 B.55 进行编码。
 | 证书数据 | 1～245 |
 |===
 
-===== B.4.28.5 响应报文
+===== 响应报文
 
 成功返回状态字：0x9000。
 
-==== B.4.29 GET CERT
+==== GET CERT
 
-===== B.4.29.1 功能说明
+===== 功能说明
 
 GET CERT 命令用来查询指定的证书。
 
-===== B.4.29.2 命令报文
+===== 命令报文
 
 GET CERT 命令按照表 B.56 进行编码。
 
@@ -4278,7 +4280,7 @@ GET CERT 命令按照表 B.56 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.29.3 命令数据域
+===== 命令数据域
 
 GET CERT 命令的数据字段按表 B.57 进行编码。
 
@@ -4296,19 +4298,19 @@ GET CERT 命令的数据字段按表 B.57 进行编码。
 
 第二条命令获取后续的证书数据，数据长度为 0。
 
-===== B.4.29.4 响应报文
+===== 响应报文
 
 证书数据分包返回，返回状态字 0x6310，表示证书数据还没有下载完成，继续下发第二条命令。
 
 最后一条命令返回状态字 0x9000。
 
-==== B.4.30 FACTORY RESET 命令
+==== FACTORY RESET 命令
 
-===== B.4.30.1 功能说明
+===== 功能说明
 
 清除设备上的全部数据，恢复出厂状态，相当于空白设备。
 
-===== B.4.30.2 命令报文
+===== 命令报文
 
 FACTORY RESET 命令按照表 B.58 进行编码。
 
@@ -4324,21 +4326,21 @@ FACTORY RESET 命令按照表 B.58 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.30.3 命令数据域
+===== 命令数据域
 
 命令无数据域。
 
-===== B.4.30.4 响应报文
+===== 响应报文
 
 成功返回状态字：0x9000。
 
-==== B.4.31 P2P ACCESS VERIFY
+==== P2P ACCESS VERIFY
 
-===== B.4.31.1 功能说明
+===== 功能说明
 
 设备间进行端到端的接入访问时，需要从服务器获取访问授权。执行该命令前先获取随机数，请求服务器对随机数签名，然后调用本命令验证签名。
 
-===== B.4.31.2 命令报文
+===== 命令报文
 
 P2P ACCESS VERIFY 命令按照表 B.59 进行编码。
 
@@ -4356,7 +4358,7 @@ P2P ACCESS VERIFY 命令按照表 B.59 进行编码。
 | Le | ‘00’ |
 |===
 
-===== B.4.31.3 命令数据域
+===== 命令数据域
 
 P2P ACCESS VERIFY 的数据字段按表 B.60 进行编码。
 
@@ -4368,17 +4370,18 @@ P2P ACCESS VERIFY 的数据字段按表 B.60 进行编码。
 | 签名数据 | 0x40
 |===
 
-===== B.4.31.4 响应报文
+===== 响应报文
 
 成功返回状态字：0x9000。
 
-== 附录C（资料性） 密码安全服务接口参考
+[appendix,obligation=informative]
+== 密码安全服务接口参考
 
-=== C.1 密码安全服务接口概述
+=== 密码安全服务接口概述
 
 本附录给出了使用 API 形式的安全服务接口参考。本附录在 GM/T 0016 的基础上进行了删减和扩展。
 
-=== C.2 密码安全服务接口列表
+=== 密码安全服务接口列表
 
 PLC 控制系统中，密码安全服务接口列表见表 C.1。
 
@@ -4470,33 +4473,33 @@ PLC 控制系统中，密码安全服务接口列表见表 C.1。
 | 密码服务接口 | SKF_ExtAuth | 安全通道外部认证
 |===
 
-=== C.3 密码安全服务接口详细定义
+=== 密码安全服务接口详细定义
 
-==== C.3.1 SKF_WaitForDevEvent
-
-见 GM/T 0016 中第 7 章的接口函数定义。
-
-==== C.3.2 SKF_CancelWaitForDevEvent
+==== SKF_WaitForDevEvent
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.3 SKF_EnumDev
+==== SKF_CancelWaitForDevEvent
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.4 SKF_ConnectDev
+==== SKF_EnumDev
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.5 SKF_DisconnectDev
+==== SKF_ConnectDev
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.6 SKF_GetDevState
+==== SKF_DisconnectDev
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.7 SKF_GetUUID
+==== SKF_GetDevState
+
+见 GM/T 0016 中第 7 章的接口函数定义。
+
+==== SKF_GetUUID
 
 原型　　ULONG DEVAPI SKF_GetUUID(LPSTR szDevName, LPSTR * szDevUUID)
 
@@ -4512,7 +4515,7 @@ PLC 控制系统中，密码安全服务接口列表见表 C.1。
 
 本函数为阻塞函数。
 
-==== C.3.8 SKF_GetName
+==== SKF_GetName
 
 原型　　ULONG DEVAPI SKF_WaitForDevEvent (LPSTR szDevUUID, LPSTR * szDevName)
 
@@ -4528,223 +4531,223 @@ PLC 控制系统中，密码安全服务接口列表见表 C.1。
 
 本函数为阻塞函数。
 
-==== C.3.9 SKF_SetLabel
+==== SKF_SetLabel
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.10 SKF_Transmit
+==== SKF_Transmit
 
 见 GM/T 0016 中第 7 章的接口函数定义。本接口为调试验证接口，产品出厂时禁用。
 
-==== C.3.11 SKF_GetPINInfo
+==== SKF_GetPINInfo
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.12 SKF_VerifyPIN
+==== SKF_VerifyPIN
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.13 SKF_OpenApplication
+==== SKF_OpenApplication
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.14 SKF_CloseApplication
+==== SKF_CloseApplication
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.15 SKF_CloseApplication
+==== SKF_CloseApplication
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.16 SKF_GetFileInfo
+==== SKF_GetFileInfo
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.17 SKF_WriteFile
+==== SKF_WriteFile
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.18 SKF_ReadFile
+==== SKF_ReadFile
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.19 SKF_EnumContainer
+==== SKF_EnumContainer
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.20 SKF_OpenContainer
+==== SKF_OpenContainer
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.21 SKF_CloseContainer
+==== SKF_CloseContainer
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.22 SKF_GetContainerType
+==== SKF_GetContainerType
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.23 SKF_ImportCertificate
+==== SKF_ImportCertificate
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.24 SKF_ExportCertificate
+==== SKF_ExportCertificate
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.25 SKF_GenRandom
+==== SKF_GenRandom
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.26 SKF_GenRSAKeyPair
+==== SKF_GenRSAKeyPair
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.27 SKF_ImportRSAKeyPair
+==== SKF_ImportRSAKeyPair
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.28 SKF_RSASignData
+==== SKF_RSASignData
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.29 SKF_RSAVerify
+==== SKF_RSAVerify
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.30 SKF_ExtRSAPubKeyOperation
+==== SKF_ExtRSAPubKeyOperation
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.31 SKF_GenECCKeyPair
+==== SKF_GenECCKeyPair
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.32 SKF_ImportECCKeyPair
+==== SKF_ImportECCKeyPair
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.33 SKF_ECCSignData
+==== SKF_ECCSignData
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.34 SKF_ECCVerify
+==== SKF_ECCVerify
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.35 SKF_ExtECCEncrypt
+==== SKF_ExtECCEncrypt
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.36 SKF_ExtECCVerify
+==== SKF_ExtECCVerify
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.37 SKF_GenerateAgreementDataWithECC
+==== SKF_GenerateAgreementDataWithECC
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.38 SKF_GenerateKeyWithECC
+==== SKF_GenerateKeyWithECC
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.39 SKF_GenerateAgreementDataAndKeyWithECC
+==== SKF_GenerateAgreementDataAndKeyWithECC
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.40 SKF_GenerateKeywithIKE
+==== SKF_GenerateKeywithIKE
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.41 SKF_GenerateKeywithEPK_IKE
+==== SKF_GenerateKeywithEPK_IKE
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.42 SKF_GenerateKeywithIPSEC
+==== SKF_GenerateKeywithIPSEC
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.43 SKF_GenerateKeywithEPK_IPSEC
+==== SKF_GenerateKeywithEPK_IPSEC
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.44 SKF_GenerateKeywithSSL
+==== SKF_GenerateKeywithSSL
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.45 SKF_GenerateKeywithEPK_SSL
+==== SKF_GenerateKeywithEPK_SSL
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.46 SKF_ExportPublicKey
+==== SKF_ExportPublicKey
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.47 SKF_EncryptInit
+==== SKF_EncryptInit
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.48 SKF_Encrypt
+==== SKF_Encrypt
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.49 SKF_EncryptUpdate
+==== SKF_EncryptUpdate
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.50 SKF_EncryptFinal
+==== SKF_EncryptFinal
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.51 SKF_DecryptInit
+==== SKF_DecryptInit
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.52 SKF_Decrypt
+==== SKF_Decrypt
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.53 SKF_DecryptUpdate
+==== SKF_DecryptUpdate
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.54 SKF_DecryptFinal
+==== SKF_DecryptFinal
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.55 SKF_DigestInit
+==== SKF_DigestInit
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.56 SKF_Digest
+==== SKF_Digest
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.57 SKF_DigestUpdate
+==== SKF_DigestUpdate
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.58 SKF_DigestFinal
+==== SKF_DigestFinal
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.59 SKF_MacInit
+==== SKF_MacInit
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.60 SKF_Mac
+==== SKF_Mac
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.61 SKF_MacUpdate
+==== SKF_MacUpdate
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.62 SKF_MacFinal
+==== SKF_MacFinal
 
 见 GM/T 0016 中第 7 章的接口函数定义。
 
-==== C.3.63 SKF_SetAuthKey
+==== SKF_SetAuthKey
 
 原型　　ULONG DEVAPI SKF_SetAuthKey (ULONG keyId, LPSTR key1, LPSTR key2, LPSTR key3)
 
@@ -4762,7 +4765,7 @@ PLC 控制系统中，密码安全服务接口列表见表 C.1。
 
 　　　　其他：错误码。
 
-==== C.3.64 SKF_AuthInit
+==== SKF_AuthInit
 
 原型　　ULONG DEVAPI SKF_AuthInit (ULONG scpType, ULONG keyId, ULONG mode, BYTE * certData, ULONG certDataLen)
 
@@ -4786,7 +4789,7 @@ PLC 控制系统中，密码安全服务接口列表见表 C.1。
 
 　　　　其他：错误码。
 
-==== C.3.65 SKF_ExtAuth
+==== SKF_ExtAuth
 
 原型　　ULONG DEVAPI SKF_ExtAuth (BYTE * caCertData, ULONG caCertDataLen)
 
@@ -4800,6 +4803,6 @@ PLC 控制系统中，密码安全服务接口列表见表 C.1。
 
 　　　　其他：错误码。
 
-==== C.3.66 SKF_CloseHandle
+==== SKF_CloseHandle
 
 见 GM/T 0016 中第 7 章的接口函数定义。

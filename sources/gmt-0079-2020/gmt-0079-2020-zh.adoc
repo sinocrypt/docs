@@ -928,9 +928,10 @@ q) 清除会话句柄。
 
 r) 返回 TCM_SUCCESS。
 
-== 附录A（规范性） 直接匿名证明接口数据结构
+[appendix,obligation=normative]
+== 直接匿名证明接口数据结构
 
-=== A.1 基本数据类型定义
+=== 基本数据类型定义
 
 基本数据类型定义见表 A.1。
 
@@ -944,7 +945,7 @@ r) 返回 TCM_SUCCESS。
 |UINT32|无符号 32 位整型
 |===
 
-=== A.2 导出数据类型定义
+=== 导出数据类型定义
 
 导出数据类型定义见表 A.2。
 
@@ -964,9 +965,9 @@ r) 返回 TCM_SUCCESS。
 |TCM_RESULT|UINT32|执行结果类型
 |===
 
-=== A.3 数据结构定义
+=== 数据结构定义
 
-==== A.3.1 TCM_ECDAA_ISSUER
+==== TCM_ECDAA_ISSUER
 
 TCM_ECDAA_ISSUER 用于表示 DAA Issuer 的公钥。
 
@@ -992,7 +993,7 @@ TCM_ECDAA_ISSUER 数据结构见表 A.3。
 |TCM_DIGEST|ECDAA_digest_k0|凭证颁发方公钥中 k0 的摘要值
 |===
 
-==== A.3.2 TCM_ECDAA_TCM
+==== TCM_ECDAA_TCM
 
 TCM_ECDAA_TCM 用于存储 DAA 过程中与 TCM 相关的参数信息。当该结构只能以密文形式被从 TCM 导出，且只能被创建该结构的 TCM 导入。
 
@@ -1018,7 +1019,7 @@ TCM_ECDAA_TCM 数据类型见表 A.4。
 |UNIT32|ECDAA_count|ECDAA 过程中凭证颁发方证书链长度
 |===
 
-==== A.3.3 TCM_ECDAA_CONTEXT
+==== TCM_ECDAA_CONTEXT
 
 TCM_ECDAA_CONTEXT 用于存储 ECDAA 过程的上下文信息。
 
@@ -1046,7 +1047,7 @@ TCM_ECDAA_CONTEXT 数据类型见表 A.5。
 |BYTE|ECDAA_stage|用于记录当前 ECDAA 进行到的阶段信息
 |===
 
-==== A.3.4 TCM_PERMANENT_DATA
+==== TCM_PERMANENT_DATA
 
 TCM_PERMANENT_DATA 给出了针对 ECDAA 过程 TCM_PERMANENT_DATA 中需要增加的变量。
 
@@ -1066,7 +1067,7 @@ TCM_PERMANENT_DATA 数据结构见表 A.6。
 |TCM_KEY|ecdaaBlobKey|ECDAA 存储保护密钥
 |===
 
-==== A.3.5 TCM_STANY_DATA
+==== TCM_STANY_DATA
 
 TCM_STANY_DATA 给出了针对 ECDAA 过程 TCM_STANY_DATA 中需要增加的变量。
 
@@ -1090,7 +1091,7 @@ TCM_STANY_DATA 数据类型见表 A.7。
 |TCM_ECDAA_CONTEXT|ECDAA_session|证明会话信息
 |===
 
-==== A.3.6 TCM_ECDAA_BLOB
+==== TCM_ECDAA_BLOB
 
 TCM_ECDAA_BLOB 用来表示 JOIN 过程后得到的数据块。
 
@@ -1123,7 +1124,7 @@ TCM_ECDAA_BLOB 数据类型见表 A.8。
 |BYTE|sensitiveData|记录加密后的 DAA_TCMSpecific 内容
 |===
 
-==== A.3.7 TCM_ECDAA_IOBLOB
+==== TCM_ECDAA_IOBLOB
 
 TCM_ECDAA_IOBLOB 用来表示 SIGN 过程的输入输出数据块。
 
@@ -1151,7 +1152,7 @@ TCM_ECDAA_IOBLOB 数据类型见表 A.9。
 |BYTE|Data1|data1 数据
 |===
 
-=== A.4 错误码定义
+=== 错误码定义
 
 错误码定义见表 A.10。
 
@@ -1170,9 +1171,10 @@ TCM_ECDAA_IOBLOB 数据类型见表 A.9。
 |8|TCM_ECDAA_ISSUER_VALIDITY|Issuer 的证书链校验错误
 |===
 
-== 附录B（资料性） 直接匿名证明椭圆曲线参数与辅助函数
+[appendix,obligation=informative]
+== 直接匿名证明椭圆曲线参数与辅助函数
 
-=== B.1 椭圆曲线参数选择
+=== 椭圆曲线参数选择
 
 给定一个椭圆曲线 E/F_q，一个基点 G∈E(F_q)，其阶为 n，一个点 P∈E(F_q)，则椭圆曲线离散对数问题是找到一个整数 x∈[0,n-1]，使得 P=xG。基于椭圆曲线的密码体制的安全性是建立在椭圆曲线离散对数问题难解的基础上的。对于椭圆曲线上点形成的加法群和该群中一个阶为 n 的基点 G 来说，目前比较有效的离散对数求解算法为 Pollard-rho 算法。
 
@@ -1182,7 +1184,7 @@ TCM_ECDAA_IOBLOB 数据类型见表 A.9。
 
 在本文件中，推荐使用对运算友好的曲线，即嵌入度尽量小，提高对运算效率。G₁,G₂,G_T 安全强度相同。
 
-=== B.2 辅助函数
+=== 辅助函数
 
 TCM 需要计算两类特殊的杂凑值，其算法定义为：H₂：{0,1}^{6λ} → Z_p 和 H₄：{0,1}* → Z_p。这两类杂凑算法的输出限制为 Z_p 中的值。实现方式可以采用标准密码杂凑算法的输出模 p 为输出。
 
