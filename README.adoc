@@ -43,7 +43,7 @@ Chinese-language standard prevails.
 |===
 | `sources/<standard-id>/` | Per-standard AsciiDoc sources. Bilingual model: two aligned per-language documents, `*-zh.adoc` and `*-en.adoc`.
 | `catalog.yml` | Per-standard metadata: bilingual titles, status (current/superseded), official government source links. Single source of truth for the site manifest.
-| `scripts/inject_disclaimer.rb` | Injects the unofficial-translation warning bar (with the official source link) into every built HTML page.
+| `scripts/inject_disclaimer.rb` | Injects the notice bar into every built HTML page: green where the English text is the committee's official text (`official-english-text` in the catalog), yellow otherwise; includes the official source link.
 | `scripts/merge_bilingual.rb` | Merges a `-zh`/`-en` HTML pair into one `*-bilingual.html`, pairing sections by Metanorma section ID (side-by-side or single-language via toggle).
 | `metanorma.yml` | Metanorma site manifest (source files + collection metadata).
 |===
@@ -64,8 +64,8 @@ Requires the `metanorma` CLI (with the `metanorma-gb` flavor installed).
 [source,console]
 ----
 metanorma site generate --agree-to-terms   # build all documents into _site/
-ruby scripts/inject_disclaimer.rb _site    # add warning bars + official links
-ruby scripts/merge_bilingual.rb _site/documents  # generate bilingual views
+ruby scripts/merge_bilingual.rb _site/documents  # generate bilingual views first
+ruby scripts/inject_disclaimer.rb _site    # then add warning bars + official links
 ----
 
 Single document (HTML only):

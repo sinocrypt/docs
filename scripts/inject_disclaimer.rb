@@ -34,6 +34,12 @@ end
 
 def banner(std, lang)
   official = std && official_en_url(std)
+  status_note =
+    if std && std["status"] == "superseded"
+      %(<p style="margin:.3em 0 0;font-size:.9em;">Status: superseded by #{std['superseded-by']} (this is a translation of the #{std['prefix']} #{std['number']}-#{std['year']} edition).</p>)
+    else
+      ""
+    end
 
   # Green notice: the page carries the committee's official English text.
   if official && (lang == :en || lang == :bilingual)
@@ -46,18 +52,12 @@ def banner(std, lang)
       end
     return <<~HTML
       <div id="sinocrypt-disclaimer" role="note" style="background:#e7f5e9;border-bottom:3px solid #2e7d32;color:#1b3a1e;font-family:system-ui,-apple-system,sans-serif;padding:12px 20px;text-align:center;line-height:1.5;">
-      <p style="margin:0;font-weight:700;">✓ This is the OFFICIAL English translation published by the Cryptography Industry Standardization Technical Committee (密码行业标准化技术委员会). SinoCrypt is not the authoritative site; the official Chinese text prevails in case of doubt.#{link}</p>
+      <p style="margin:0;font-weight:700;">✓ This is the OFFICIAL English translation published by the Cryptography Standardization Technical Committee (密码行业标准化技术委员会). SinoCrypt is not the authoritative site; the official Chinese text prevails in case of doubt.#{link}</p>
       <p style="margin:.3em 0 0;font-weight:700;">✓ 本页为密码行业标准化技术委员会官方英文文本。本站非权威来源；如有疑义，以中文正式标准文本为准。</p>
-      #{zh_note}</div>
+      #{status_note}#{zh_note}</div>
     HTML
   end
 
-  status_note =
-    if std && std["status"] == "superseded"
-      %(<p style="margin:.3em 0 0;font-size:.9em;">Status: superseded by #{std['superseded-by']} (this is a translation of the #{std['prefix']} #{std['number']}-#{std['year']} edition).</p>)
-    else
-      ""
-    end
   links = []
   if std
     off = std["official"] || {}
