@@ -38,7 +38,7 @@ This document is a machine-transcribed draft, not yet proofread; for reference o
 5 通则 …… 3
 5.1 时变参数 …… 3
 5.2 令牌 …… 3
-5.3 Text 字段的用法 …… 3
+5.3 stem:["Text"] 字段的用法 …… 3
 6 要求 …… 4
 7 不引入在线可信第三方的机制 …… 4
 7.1 单向鉴别 …… 4
@@ -53,7 +53,7 @@ A.2 后续对象标识符的使用 …… 17
 附录B（资料性）使用指南 …… 18
 B.1 安全属性 …… 18
 B.2 机制的比较和选择 …… 19
-附录C（资料性）Text 字段的使用方法 …… 20
+附录C（资料性）stem:["Text"] 字段的使用方法 …… 20
 参考文献 …… 21
 
 == 前言
@@ -222,27 +222,27 @@ GB/T 17902.3—2005 信息技术 安全技术 带附录的数字签名 第3部�
 
 GB/T 15843.1—2017界定的以及下列符号适用于本文件。
 
-Cert_X　实体X的证书。
+stem:["Cert"_X]　实体stem:[X]的证书。
 
-I_X　实体X的标识符，可能是i_X或Cert_X。
+stem:[I_X]　实体stem:[X]的标识符，可能是stem:[i_X]或stem:["Cert"_X]。
 
-i_X　标识实体X的字符串。
+stem:[i_X]　标识实体stem:[X]的字符串。
 
-M　输入到数字签名算法的数据串。
+stem:[M]　输入到数字签名算法的数据串。
 
-P_X　实体X的签名公钥。
+stem:[P_X]　实体stem:[X]的签名公钥。
 
-Res_X　对实体X的签名公钥或者签名公钥证书的验证结果。
+stem:["Res"_X]　对实体stem:[X]的签名公钥或者签名公钥证书的验证结果。
 
-SID_m　唯一标识机制m及该机制中的被签名数据（数字i）的常量。
+stem:["SID"_m]　唯一标识机制stem:[m]及该机制中的被签名数据（数字stem:[i]）的常量。
 
-sS_X(M)　使用实体X的签名私钥对数据串M产生的签名。签名应使M能够被恢复。
+stem:["sS"_X(M)]　使用实体stem:[X]的签名私钥对数据串stem:[M]产生的签名。签名应使stem:[M]能够被恢复。
 
-Text　可选的文本字段。
+stem:["Text"]　可选的文本字段。
 
-T_X/N_X　实体X使用的时变参数，或是序列号N_X或是时间戳T_X。
+stem:[T_X/N_X]　实体stem:[X]使用的时变参数，或是序列号stem:[N_X]或是时间戳stem:[T_X]。
 
-X || Y　按指定顺序将数据项X和Y连接在一起的结果。在本文件规定的机制中，如果对连
+stem:[X || Y]　按指定顺序将数据项stem:[X]和stem:[Y]连接在一起的结果。在本文件规定的机制中，如果对连
 接后的结果进行签名，则应对数据项进行组合，使连接结果能够被唯一地解析为原始数据项，不存在歧义。
 
 注：依据应用的不同，存在多种不同的方式实现唯一解析。例如：a) 在机制所定义的范围内，固定每个子字符串的长度；或 b) 使用能够保证唯一解码的方法（例如，使用可区分的编码）对连接的字符串序列进行编码，可参照ISO/IEC 8825-1^[1]中定义的规则。
@@ -279,20 +279,20 @@ UNI：单向（unilateral）
 
 本文件中，令牌的定义如下：
 
-Token = X₁ || … || Xᵢ || sS_A(Y₁ || … || Yⱼ)
+stem:["Token" = X_1 || … || X_i || "sS"_A(Y_1 || … || Y_j)]
 
-本文件中，“被签名数据”是指“Y₁ || … || Yⱼ”。它被用作数字签名机制的输入，而“未被签名数据”是指“X₁ || … || Xᵢ”。
+本文件中，“被签名数据”是指“stem:[Y_1 || … || Y_j]”。它被用作数字签名机制的输入，而“未被签名数据”是指“stem:[X_1 || … || X_i]”。
 
 通常，“未被签名数据”中包含的信息未经过本文件中的实体鉴别机制进行鉴别。
 
 如果令牌的“被签名数据”中包含的信息可以从签名中恢复[使用带消息恢复的签名机制的情况，符合ISO/IEC 9796（所有部分）]，或验证方已经拥有该“被签名数据”，则在发送给声称方的令牌中不需要包含该信息。
 
-如果令牌的“被签名数据”中包含的信息不能从签名中恢复[使用不带消息恢复的数字签名机制的情况，符合ISO/IEC 14888（所有部分）]，可在相应的签名之前将“被签名数据”M加入到“未被签名数据”中，即使用由M || sS_A(M)代替sS_A(M)。若接收方已拥有“被签名数据”M中的一部分，则这部分数据可从“未被签名数据”中删除。
+如果令牌的“被签名数据”中包含的信息不能从签名中恢复[使用不带消息恢复的数字签名机制的情况，符合ISO/IEC 14888（所有部分）]，可在相应的签名之前将“被签名数据”stem:[M]加入到“未被签名数据”中，即使用由stem:[M || "sS"_A(M)]代替stem:["sS"_A(M)]。若接收方已拥有“被签名数据”stem:[M]中的一部分，则这部分数据可从“未被签名数据”中删除。
 
-=== Text 字段的用法
+=== stem:["Text"] 字段的用法
 
-本文件所规定机制中的所有Text字段均可被其他应用所使用（Text字段可能为空）。Text字段
-之间的关系和内容取决于特定的应用。有关Text字段的使用方法，见附录C。
+本文件所规定机制中的所有stem:["Text"]字段均可被其他应用所使用（stem:["Text"]字段可能为空）。stem:["Text"]字段
+之间的关系和内容取决于特定的应用。有关stem:["Text"]字段的使用方法，见附录C。
 
 == 要求
 
@@ -312,15 +312,15 @@ c) 在实现本文件规定的机制时，所使用的签名私钥应不同于�
 
 d) 在鉴别机制中，应组合所有的被签名数据串，以防止它们被互换。
 
-为了实现要求d)，本文件中的机制在被签名数据中包含了常量SID_m。
+为了实现要求d)，本文件中的机制在被签名数据中包含了常量stem:["SID"_m]。
 
-注：本文件未规定常量SID_m的具体形式。但为了满足要求d)，其包括以下数据元素：
+注：本文件未规定常量stem:["SID"_m]的具体形式。但为了满足要求d)，其包括以下数据元素：
 
 ● 附录A中规定的对象标识符，特别是用于标识ISO/IEC标准、系列标准序号和鉴别机制的标识符；
 
 ● 在机制中用于唯一标识签名字符串的常量。在仅包含一个签名字符串的机制中，忽略该常量。
 
-签名的接收方应验证被签名数据中的常量SID_m是否符合预期。
+签名的接收方应验证被签名数据中的常量stem:["SID"_m]是否符合预期。
 
 若上述要求中的任何一条没有得到满足，则会导致鉴别过程的安全性降低或不能成功完成鉴别。
 
@@ -334,67 +334,67 @@ d) 在鉴别机制中，应组合所有的被签名数据串，以防止它们�
 
 ==== UNL.TS 机制——一次传递鉴别
 
-该鉴别机制通过产生并检验时间戳或序列号（见GB/T 15843.1—2017的附录B）实现唯一性和时效性。声称方A启动鉴别过程，由验证方B鉴别A。
+该鉴别机制通过产生并检验时间戳或序列号（见GB/T 15843.1—2017的附录B）实现唯一性和时效性。声称方stem:[A]启动鉴别过程，由验证方stem:[B]鉴别stem:[A]。
 
 UNL.TS机制见图1。
 
 [FIGURE] 图 1　UNL.TS 机制
 
-声称方A发送给验证方B的令牌（TokenAB）形式是：
+声称方stem:[A]发送给验证方stem:[B]的令牌（stem:["TokenAB"]）形式是：
 
-TokenAB = Text2 || sS_A(SID_UNL.TS || T_A/N_A || i_B || Text1)
+stem:["TokenAB" = "Text2" || "sS"_A("SID"_"UNL.TS" || T_A/N_A || i_B || "Text1")]
 
-此处声称方A用序列号N_A或时间戳T_A作为时变参数，具体选用哪一个取决于声称方与验证方的技术能力及使用场景。
+此处声称方stem:[A]用序列号stem:[N_A]或时间戳stem:[T_A]作为时变参数，具体选用哪一个取决于声称方与验证方的技术能力及使用场景。
 
-注1：为防止预期验证方之外的任何实体接受令牌，有必要在TokenAB的被签名数据中包含标识i_B。
+注1：为防止预期验证方之外的任何实体接受令牌，有必要在stem:["TokenAB"]的被签名数据中包含标识stem:[i_B]。
 
 注2：这种机制可用于签名公钥或证书的分发（见GB/T 15843.1—2017的附录A）。
 
 该机制执行下列步骤。
 
-a) A发送TokenAB给B，并可选地发送A的标识符I_A。
+a) stem:[A]发送stem:["TokenAB"]给stem:[B]，并可选地发送stem:[A]的标识符stem:[I_A]。
 
-b) 收到包含TokenAB的消息后，B执行下列步骤：
+b) 收到包含stem:["TokenAB"]的消息后，stem:[B]执行下列步骤：
 
-1) 检查接收到的标识I_A，并通过验证A的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体A是否可信；
+1) 检查接收到的标识stem:[I_A]，并通过验证stem:[A]的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体stem:[A]是否可信；
 
-注3：B也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注3：stem:[B]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 确认拥有A的有效签名公钥；
+2) 确认拥有stem:[A]的有效签名公钥；
 
-3) 通过验证令牌中A的签名的有效性，检查令牌中的SID，检查时间戳或序列号，并检查TokenAB的被签名数据中的标识字段i_B的值是否等于实体B的可区分标识符，以验证TokenAB的有效性。
+3) 通过验证令牌中stem:[A]的签名的有效性，检查令牌中的stem:["SID"]，检查时间戳或序列号，并检查stem:["TokenAB"]的被签名数据中的标识字段stem:[i_B]的值是否等于实体stem:[B]的可区分标识符，以验证stem:["TokenAB"]的有效性。
 
 ==== UNL.CR 机制——两次传递鉴别
 
-该鉴别机制通过产生并检验随机数R_B（见GB/T 15843.1—2017的附录B）实现唯一性和时效性。验证方B启动鉴别过程，对声称方A进行鉴别。
+该鉴别机制通过产生并检验随机数stem:[R_B]（见GB/T 15843.1—2017的附录B）实现唯一性和时效性。验证方stem:[B]启动鉴别过程，对声称方stem:[A]进行鉴别。
 
 UNL.CR机制见图2。
 
 [FIGURE] 图 2　UNL.CR 机制
 
-声称方A发送给验证方B的令牌（TokenAB）形式是：
+声称方stem:[A]发送给验证方stem:[B]的令牌（stem:["TokenAB"]）形式是：
 
-TokenAB = Text3 || sS_A(SID_UNL.CR || R_A || R_B || i_B || Text2)
+stem:["TokenAB" = "Text3" || "sS"_A("SID"_"UNL.CR" || R_A || R_B || i_B || "Text2")]
 
-注1：为防止预期验证方之外的任何实体接受令牌（例如，发生中间人攻击时），在TokenAB的被签名数据中需包含标识i_B。
+注1：为防止预期验证方之外的任何实体接受令牌（例如，发生中间人攻击时），在stem:["TokenAB"]的被签名数据中需包含标识stem:[i_B]。
 
-注2：在TokenAB的被签名数据中包含随机数R_A，可防止B在启动鉴别机制之前通过选择数据获得A对该选择的数据的签名。
+注2：在stem:["TokenAB"]的被签名数据中包含随机数stem:[R_A]，可防止stem:[B]在启动鉴别机制之前通过选择数据获得stem:[A]对该选择的数据的签名。
 
 该机制执行下列步骤。
 
-a) B向A发送随机数R_B，并可选地发送一个字段Text1。
+a) stem:[B]向stem:[A]发送随机数stem:[R_B]，并可选地发送一个字段stem:["Text1"]。
 
-b) A产生并向B发送TokenAB，并可选地发送A的标识符I_A。
+b) stem:[A]产生并向stem:[B]发送stem:["TokenAB"]，并可选地发送stem:[A]的标识符stem:[I_A]。
 
-c) 收到包含TokenAB的消息后，B就执行下列步骤：
+c) 收到包含stem:["TokenAB"]的消息后，stem:[B]就执行下列步骤：
 
-1) 检查接收到的标识符I_A，并通过验证A的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体A是否可信；
+1) 检查接收到的标识符stem:[I_A]，并通过验证stem:[A]的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体stem:[A]是否可信；
 
-注3：B也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注3：stem:[B]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 确认拥有A的有效签名公钥；
+2) 确认拥有stem:[A]的有效签名公钥；
 
-3) 通过验证令牌中A的签名的有效性，检查SID，检验步骤a)中发送给A的随机数R_B是否与TokenAB的被签名数据中的随机数相等，检验步骤b)中TokenAB的被签名数据中的标识字段i_B的值是否等于B的可区分标识符，以验证TokenAB的有效性。
+3) 通过验证令牌中stem:[A]的签名的有效性，检查stem:["SID"]，检验步骤a)中发送给stem:[A]的随机数stem:[R_B]是否与stem:["TokenAB"]的被签名数据中的随机数相等，检验步骤b)中stem:["TokenAB"]的被签名数据中的标识字段stem:[i_B]的值是否等于stem:[B]的可区分标识符，以验证stem:["TokenAB"]的有效性。
 
 === 双向鉴别
 
@@ -414,49 +414,49 @@ MUT.TS机制见图3。
 
 [FIGURE] 图 3　MUT.TS 机制
 
-A发送给B的令牌（TokenAB）格式与7.1.2所规定的相似。
+stem:[A]发送给stem:[B]的令牌（stem:["TokenAB"]）格式与7.1.2所规定的相似。
 
-TokenAB = Text2 || sS_A(SID_MUT.TS || T_A/N_A || i_B || Text1)
+stem:["TokenAB" = "Text2" || "sS"_A("SID"_"MUT.TS" || T_A/N_A || i_B || "Text1")]
 
-B发送给A的令牌（TokenBA）形式为：
+stem:[B]发送给stem:[A]的令牌（stem:["TokenBA"]）形式为：
 
-TokenBA = Text4 || sS_B(SID_MUT.TS || T_B/N_B || T_A/N_A || i_A || Text3)
+stem:["TokenBA" = "Text4" || "sS"_B("SID"_"MUT.TS" || T_B/N_B || T_A/N_A || i_A || "Text3")]
 
 此处声称方用序列号或时间戳作为时变参数，具体选用哪一个取决于声称方与验证方的技术能力及使用场景。
 
-注1：为防止验证方之外的任何实体接受令牌，有必要在TokenBA和TokenAB的被签名数据中包含标识i_A和标识i_B。
+注1：为防止验证方之外的任何实体接受令牌，有必要在stem:["TokenBA"]和stem:["TokenAB"]的被签名数据中包含标识stem:[i_A]和标识stem:[i_B]。
 
-注2：如果TokenBA中省略T_A/N_A，则两条消息没有以任何方式绑定在一起。该机制两次独立地使用7.1.2机制，时效上存在隐含关系，却不再实现双向鉴别。
+注2：如果stem:["TokenBA"]中省略stem:[T_A/N_A]，则两条消息没有以任何方式绑定在一起。该机制两次独立地使用7.1.2机制，时效上存在隐含关系，却不再实现双向鉴别。
 
 该机制执行下列步骤。
 
-a) A发送TokenAB给B，并可选地发送A的标识符I_A。
+a) stem:[A]发送stem:["TokenAB"]给stem:[B]，并可选地发送stem:[A]的标识符stem:[I_A]。
 
-b) 收到包含TokenAB的消息后，B执行下列步骤：
+b) 收到包含stem:["TokenAB"]的消息后，stem:[B]执行下列步骤：
 
-1) 检查接收到的标识符I_A，并通过验证A的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体A是否可信；
+1) 检查接收到的标识符stem:[I_A]，并通过验证stem:[A]的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体stem:[A]是否可信；
 
-注3：B也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注3：stem:[B]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 确认拥有A的有效签名公钥；
+2) 确认拥有stem:[A]的有效签名公钥；
 
-3) 通过验证令牌中A的签名的有效性，检查SID，检验时间戳或序列号，以及检验TokenAB的被签名数据中标识字段i_B的值是否等于实体B的可区分标识符，以验证TokenAB的有效性。
+3) 通过验证令牌中stem:[A]的签名的有效性，检查stem:["SID"]，检验时间戳或序列号，以及检验stem:["TokenAB"]的被签名数据中标识字段stem:[i_B]的值是否等于实体stem:[B]的可区分标识符，以验证stem:["TokenAB"]的有效性。
 
-c) B向A发送TokenBA，并可选地发送B的标识符I_B。
+c) stem:[B]向stem:[A]发送stem:["TokenBA"]，并可选地发送stem:[B]的标识符stem:[I_B]。
 
-d) 收到包含TokenBA的消息后，A执行下列步骤：
+d) 收到包含stem:["TokenBA"]的消息后，stem:[A]执行下列步骤：
 
-1) 检查接收到的标识符I_B，并通过验证B的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体B是否可信；
+1) 检查接收到的标识符stem:[I_B]，并通过验证stem:[B]的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体stem:[B]是否可信；
 
-注4：A也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注4：stem:[A]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 确认接收到的标识符I_B与TokenAB中的标识字段i_B是否相符；
+2) 确认接收到的标识符stem:[I_B]与stem:["TokenAB"]中的标识字段stem:[i_B]是否相符；
 
-3) 确认拥有B的有效签名公钥；
+3) 确认拥有stem:[B]的有效签名公钥；
 
-4) 通过验证令牌中B的签名的有效性，检查SID，检验时间戳或序列号，以及检验TokenBA的被签名数据中标识字段i_A的值是否等于实体A的可区分标识符，以验证TokenBA的有效性；
+4) 通过验证令牌中stem:[B]的签名的有效性，检查stem:["SID"]，检验时间戳或序列号，以及检验stem:["TokenBA"]的被签名数据中标识字段stem:[i_A]的值是否等于实体stem:[A]的可区分标识符，以验证stem:["TokenBA"]的有效性；
 
-5) 检验TokenBA中的T_A/N_A是否与步骤a)中TokenAB中的T_A/N_A完全相同。
+5) 检验stem:["TokenBA"]中的stem:[T_A/N_A]是否与步骤a)中stem:["TokenAB"]中的stem:[T_A/N_A]完全相同。
 
 ==== MUT.CR 机制——三次传递鉴别
 
@@ -468,43 +468,43 @@ MUT.CR机制见图4。
 
 令牌形式如下：
 
-TokenAB = Text3 || sS_A(SID_MUT.CR || R_A || R_B || i_B || Text2)
+stem:["TokenAB" = "Text3" || "sS"_A("SID"_"MUT.CR" || R_A || R_B || i_B || "Text2")]
 
-TokenBA = Text5 || sS_B(SID_MUT.CR || R'_B || R_A || i_A || Text4)
+stem:["TokenBA" = "Text5" || "sS"_B("SID"_"MUT.CR" || R'_B || R_A || i_A || "Text4")]
 
-注1：当TokenAB中不包含标识i_B（或者TokenBA不包含标识i_A）时，A无法确定B是否要对A进行鉴别（反之亦然），此外，也不能保证Text2和Text4协商一致。
+注1：当stem:["TokenAB"]中不包含标识stem:[i_B]（或者stem:["TokenBA"]不包含标识stem:[i_A]）时，stem:[A]无法确定stem:[B]是否要对stem:[A]进行鉴别（反之亦然），此外，也不能保证stem:["Text2"]和stem:["Text4"]协商一致。
 
-注2：在TokenAB的被签名数据中包含随机数R_A，防止了B在启动鉴别机制之前通过选择数据获得A对该数据的签名。在TokenBA的被签名数据中包含R'_B也有类似作用。R'_B可与R_B相同，但这种情况下，在发送TokenAB之前，A能够通过选择数据获得B对该数据的签名。
+注2：在stem:["TokenAB"]的被签名数据中包含随机数stem:[R_A]，防止了stem:[B]在启动鉴别机制之前通过选择数据获得stem:[A]对该数据的签名。在stem:["TokenBA"]的被签名数据中包含stem:[R'_B]也有类似作用。stem:[R'_B]可与stem:[R_B]相同，但这种情况下，在发送stem:["TokenAB"]之前，stem:[A]能够通过选择数据获得stem:[B]对该数据的签名。
 
 该机制执行下列步骤。
 
-a) B向A发送一个随机数R_B，并可选地发送一个字段Text1。
+a) stem:[B]向stem:[A]发送一个随机数stem:[R_B]，并可选地发送一个字段stem:["Text1"]。
 
-b) A向B发送TokenAB，并可选地发送它的标识符I_A给B。
+b) stem:[A]向stem:[B]发送stem:["TokenAB"]，并可选地发送它的标识符stem:[I_A]给stem:[B]。
 
-c) 收到包含TokenAB的消息后，B执行下列步骤：
+c) 收到包含stem:["TokenAB"]的消息后，stem:[B]执行下列步骤：
 
-1) 检查接收到的标识符I_A，并通过验证A的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体A是否可信；
+1) 检查接收到的标识符stem:[I_A]，并通过验证stem:[A]的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体stem:[A]是否可信；
 
-注3：B也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注3：stem:[B]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 确认拥有A的有效签名公钥；
+2) 确认拥有stem:[A]的有效签名公钥；
 
-3) 通过验证令牌中A的签名的有效性，检查SID，检验步骤a)中发送给A的随机数R_B是否与TokenAB的被签名数据中的随机数相等，检验TokenAB的被签名数据中的标识字段i_B的值是否等于B的可区分标识符，以验证TokenAB的有效性。
+3) 通过验证令牌中stem:[A]的签名的有效性，检查stem:["SID"]，检验步骤a)中发送给stem:[A]的随机数stem:[R_B]是否与stem:["TokenAB"]的被签名数据中的随机数相等，检验stem:["TokenAB"]的被签名数据中的标识字段stem:[i_B]的值是否等于stem:[B]的可区分标识符，以验证stem:["TokenAB"]的有效性。
 
-d) B向A发送TokenBA，并可选地发送它的标识符I_B给A。
+d) stem:[B]向stem:[A]发送stem:["TokenBA"]，并可选地发送它的标识符stem:[I_B]给stem:[A]。
 
-e) 收到包含TokenBA的消息后，A执行下列步骤：
+e) 收到包含stem:["TokenBA"]的消息后，stem:[A]执行下列步骤：
 
-1) 检查接收到的标识符I_B，并通过验证B的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体B是否可信；
+1) 检查接收到的标识符stem:[I_B]，并通过验证stem:[B]的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式确定实体stem:[B]是否可信；
 
-注4：A也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注4：stem:[A]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 确认接收到的标识符I_B与TokenAB中的标识字段i_B是否相符；
+2) 确认接收到的标识符stem:[I_B]与stem:["TokenAB"]中的标识字段stem:[i_B]是否相符；
 
-3) 确认拥有B的有效签名公钥；
+3) 确认拥有stem:[B]的有效签名公钥；
 
-4) 通过验证令牌中B的签名的有效性，检查SID，检验步骤b)中发送给B的随机数R_A是否与TokenBA的被签名数据中的随机数相等，检验TokenBA的被签名数据中标识字段i_A的值是否等于实体A的可区分标识符，以验证TokenBA的有效性。
+4) 通过验证令牌中stem:[B]的签名的有效性，检查stem:["SID"]，检验步骤b)中发送给stem:[B]的随机数stem:[R_A]是否与stem:["TokenBA"]的被签名数据中的随机数相等，检验stem:["TokenBA"]的被签名数据中标识字段stem:[i_A]的值是否等于实体stem:[A]的可区分标识符，以验证stem:["TokenBA"]的有效性。
 
 ==== MUT.CR.par 机制——两次传递并行鉴别
 
@@ -516,41 +516,41 @@ MUT.CR.par机制见图5。
 
 令牌的形式与7.1.3中类似：
 
-TokenAB = Text4 || sS_A(SID_MUT.CR.par || R_A || R_B || i_B || Text3)
+stem:["TokenAB" = "Text4" || "sS"_A("SID"_"MUT.CR.par" || R_A || R_B || i_B || "Text3")]
 
-TokenBA = Text6 || sS_B(SID_MUT.CR.par || R_B || R_A || i_A || Text5)
+stem:["TokenBA" = "Text6" || "sS"_B("SID"_"MUT.CR.par" || R_B || R_A || i_A || "Text5")]
 
-注1：随机数R_A包含在TokenAB中，防止了B在启动鉴别机制之前通过选择数据获得A对该数据的签名。基于相同原因，TokenBA中也包含随机数R_B。受步骤a)和步骤a')中消息到达接收端的时间差影响，一方在选择随机数时可能已获知另一方的随机数。为防止此类情况发生，双方可分别在TokenAB的Text3和Text5中插入新的随机数R'_A和R'_B。
+注1：随机数stem:[R_A]包含在stem:["TokenAB"]中，防止了stem:[B]在启动鉴别机制之前通过选择数据获得stem:[A]对该数据的签名。基于相同原因，stem:["TokenBA"]中也包含随机数stem:[R_B]。受步骤a)和步骤a')中消息到达接收端的时间差影响，一方在选择随机数时可能已获知另一方的随机数。为防止此类情况发生，双方可分别在stem:["TokenAB"]的stem:["Text3"]和stem:["Text5"]中插入新的随机数stem:[R'_A]和stem:[R'_B]。
 
-注2：因消息顺序不固定，所以在这个机制的两个签名中采用相同的标识SID_MUT.CR.par。
+注2：因消息顺序不固定，所以在这个机制的两个签名中采用相同的标识stem:["SID"_"MUT.CR.par"]。
 
 该机制执行下列步骤。
 
-a) A向B发送R_A，并可选地发送它的标识符I_A和一个字段Text1。
+a) stem:[A]向stem:[B]发送stem:[R_A]，并可选地发送它的标识符stem:[I_A]和一个字段stem:["Text1"]。
 
-a') B向A发送R_B，并可选地发送它的标识符I_B和一个字段Text2。
+a') stem:[B]向stem:[A]发送stem:[R_B]，并可选地发送它的标识符stem:[I_B]和一个字段stem:["Text2"]。
 
-b) A和B各自执行下列步骤：
+b) stem:[A]和stem:[B]各自执行下列步骤：
 
-1) A和B各自检查接收到的标识符I_X，并通过验证对方的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式来确定对方实体是否可信；
+1) stem:[A]和stem:[B]各自检查接收到的标识符stem:[I_X]，并通过验证对方的证书或将其与所存储的可信实体列表进行匹配，或通过其他方式来确定对方实体是否可信；
 
-注3：A和B也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注3：stem:[A]和stem:[B]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) A和B各自确认拥有对方的有效签名公钥。
+2) stem:[A]和stem:[B]各自确认拥有对方的有效签名公钥。
 
-c) A向B发送TokenAB，其中包括步骤b)中A所信任的B的标识字段i_B。
+c) stem:[A]向stem:[B]发送stem:["TokenAB"]，其中包括步骤b)中stem:[A]所信任的stem:[B]的标识字段stem:[i_B]。
 
-c') B向A发送TokenBA，其中包括步骤b)中B所信任的A的标识字段i_A。
+c') stem:[B]向stem:[A]发送stem:["TokenBA"]，其中包括步骤b)中stem:[B]所信任的stem:[A]的标识字段stem:[i_A]。
 
-d) A和B执行下列步骤：
+d) stem:[A]和stem:[B]执行下列步骤：
 
-1) 它们各自验证令牌中签名的有效性（使用步骤b)中的签名公钥）和检查SID所接收到的令牌；
+1) 它们各自验证令牌中签名的有效性（使用步骤b)中的签名公钥）和检查stem:["SID"]所接收到的令牌；
 
 2) 它们各自检查之前发送的随机数是否与令牌中被签名数据中的第一个随机数相等；
 
 3) 它们各自检查之前（在步骤a)）接收的随机数是否与令牌中被签名数据的第二个随机数相等；
 
-4) 它们各自检查令牌中被签名数据中的标识符I_X是否与自己的标识相同。
+4) 它们各自检查令牌中被签名数据中的标识符stem:[I_X]是否与自己的标识相同。
 
 == 引入在线可信第三方的机制
 
@@ -558,43 +558,43 @@ d) A和B执行下列步骤：
 
 本章中的机制应使用ISO/IEC 14888（所有部分）或ISO/IEC 9796（所有部分）中定义的签名算法实现。
 
-在本章规范的三元对等实体鉴别TePA-EA系列机制中，令牌和Text字段的形式遵循第3章和第5章的描述。此外，在本章规范的机制中，字段Res_A、Res_B、Status和Failure的值应具有以下形式：
+在本章规范的三元对等实体鉴别TePA-EA系列机制中，令牌和stem:["Text"]字段的形式遵循第3章和第5章的描述。此外，在本章规范的机制中，字段stem:["Res"_A]、stem:["Res"_B]、stem:["Status"]和stem:["Failure"]的值应具有以下形式：
 
-——Res_A = (Cert_A || Status)，(i_A || P_A)或Failure；
+——stem:["Res"_A = ("Cert"_A || "Status")]，stem:[(i_A || P_A)]或stem:["Failure"]；
 
-——Res_B = (Cert_B || Status)，(i_B || P_B)或Failure；
+——stem:["Res"_B = ("Cert"_B || "Status")]，stem:[(i_B || P_B)]或stem:["Failure"]；
 
-——Status = True或False。如果证书验证（例如，根据ISO/IEC 9594-8[3]，ITU-T X.509[5]或TTP所在域的安全策略）失败，则设置该字段的值为False，否则设置该字段的值为True；
+——stem:["Status" = "True"]或stem:["False"]。如果证书验证（例如，根据ISO/IEC 9594-8[3]，ITU-T X.509[5]或TTP所在域的安全策略）失败，则设置该字段的值为stem:["False"]，否则设置该字段的值为stem:["True"]；
 
-——Failure：如果TTP无法找到签名公钥或实体X的证书，则Res_X（X∈{A,B}）将设置为Failure。
+——stem:["Failure"]：如果TTP无法找到签名公钥或实体stem:[X]的证书，则stem:["Res"_X]（stem:[X in {A,B}]）将设置为stem:["Failure"]。
 
 注：三元对等实体鉴别TePA-EA（TePA-based entity authentication）是基于三元对等架构实现通信实体之间对等鉴别的系列安全机制。其中，三元对等架构TePA（Tri-element peer architecture）是一种为网络连接双方提供对等安全的架构，其核心是引入可信第三方，为在连接建立前需要通过端实体访问可信第三方的一端和对端之间提供对等安全保障。
 
-在本章定义的机制中，如果TTP确认掌握X（X∈{A,B}）的身份与签名公钥P_X的映射关系，则I_X = i_X，否则I_X = Cert_X，且i_X应等于Cert_X的可区分标识符字段值。如果X或Cert_X被允许作为一种标识，则应预先定义一种方法使得TTP能够区分这两种类型的标识。Res_X（X∈{A,B}）的值应按表1确定。
+在本章定义的机制中，如果TTP确认掌握stem:[X]（stem:[X in {A,B}]）的身份与签名公钥stem:[P_X]的映射关系，则stem:[I_X = i_X]，否则stem:[I_X = Cert_X]，且stem:[i_X]应等于stem:["Cert"_X]的可区分标识符字段值。如果stem:[X]或stem:["Cert"_X]被允许作为一种标识，则应预先定义一种方法使得TTP能够区分这两种类型的标识。stem:["Res"_X]（stem:[X in {A,B}]）的值应按表1确定。
 
-.表 1　Res_X 的值
+.表 1　stem:["Res"_X] 的值
 |===
 | 域 | 选项1 | 选项2
 
-| I_X | i_X | Cert_X
-| Res_X | (X \|\| P_X)或Failure | (Cert_X \|\| Status)或Failure
+| stem:[I_X] | stem:[i_X] | stem:["Cert"_X]
+| stem:["Res"_X] | (stem:[X \|\| P_X])或stem:["Failure"] | (stem:["Cert"_X \|\| "Status"])或stem:["Failure"]
 |===
 
 === 单向鉴别
 
 ==== 通则
 
-8.2中的实体鉴别机制要求两个实体A（或B）使用在线可信第三方（可区分标识符为TTP）验证对方的签名公钥。该可信第三方应具有验证A（或B）签名公钥的真实性的能力。实体A（或B）应拥有TTP签名公钥的可信副本。
+8.2中的实体鉴别机制要求两个实体stem:[A]（或stem:[B]）使用在线可信第三方（可区分标识符为TTP）验证对方的签名公钥。该可信第三方应具有验证stem:[A]（或stem:[B]）签名公钥的真实性的能力。实体stem:[A]（或stem:[B]）应拥有TTP签名公钥的可信副本。
 
 注：签名公钥的可信副本是指与签名公钥完全相同的一段数据。
 
-8.2中规定了两种四次传递鉴别机制，它们都实现了实体A和B之间的单向鉴别。8.2中的机制还提供了对TTP的实体鉴别、原发鉴别和鉴别结果的防重放功能。四次传递鉴别是一种原子性业务。
+8.2中规定了两种四次传递鉴别机制，它们都实现了实体stem:[A]和stem:[B]之间的单向鉴别。8.2中的机制还提供了对TTP的实体鉴别、原发鉴别和鉴别结果的防重放功能。四次传递鉴别是一种原子性业务。
 
 机制的实现应使用ISO/IEC 14888（所有部分）或ISO/IEC 9796（所有部分）中规定的签名机制之一。
 
-==== TTP.UNL.1 机制——四次传递鉴别（A发起）
+==== TTP.UNL.1 机制——四次传递鉴别（stem:[A]发起）
 
-该鉴别机制中，声称方B被验证方A鉴别。该机制由A发起，A拥有可信第三方TTP签名公钥的可信副本，借助TTP参与鉴别。TTP能够验证实体B的签名公钥的有效性。
+该鉴别机制中，声称方stem:[B]被验证方stem:[A]鉴别。该机制由stem:[A]发起，stem:[A]拥有可信第三方TTP签名公钥的可信副本，借助TTP参与鉴别。TTP能够验证实体stem:[B]的签名公钥的有效性。
 
 TTP.UNL.1机制见图6。
 
@@ -602,33 +602,33 @@ TTP.UNL.1机制见图6。
 
 令牌结构如下：
 
-TokenBA = Text2 \|\| M \|\| sS_B(SID_TTP.UNL.1 \|\| R_A \|\| i_A \|\| Text3)
+stem:["TokenBA" = "Text2" || M || "sS"_B("SID"_"TTP.UNL.1" || R_A || i_A || "Text3")]
 
-TokenTA = Text5 \|\| M \|\| sS_TTP(SID_TTP.UNL.1 \|\| R'_A \|\| Res_B \|\| Text6)
+stem:["TokenTA" = "Text5" || M || "sS"_"TTP"("SID"_"TTP.UNL.1" || R'_A || "Res"_B || "Text6")]
 
 该机制执行下列步骤。
 
-a) A发送随机数R_A及可选文本Text1给B。
+a) stem:[A]发送随机数stem:[R_A]及可选文本stem:["Text1"]给stem:[B]。
 
-b) B发送令牌TokenBA给A。
+b) stem:[B]发送令牌stem:["TokenBA"]给stem:[A]。
 
-c) A发送随机数R'_A、标识符I_A以及可选文本Text4给TTP。
+c) stem:[A]发送随机数stem:[R'_A]、标识符stem:[I_A]以及可选文本stem:["Text4"]给TTP。
 
-d) TTP收到A在步骤c)发来的消息后，执行下列步骤：如果I_A是i_A，TTP提取P_A；如果I_A是Cert_A，TTP检查证书Cert_A的有效性。TTP检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
+d) TTP收到stem:[A]在步骤c)发来的消息后，执行下列步骤：如果stem:[I_A]是stem:[i_A]，TTP提取stem:[P_A]；如果stem:[I_A]是stem:["Cert"_A]，TTP检查证书stem:["Cert"_A]的有效性。TTP检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
 
-e) TTP发送TokenTA给A。TokenTA中的Res_B字段应为：B的证书及其状态，或者是B的可区分标识符及其签名公钥，或者是Failure失败标识。
+e) TTP发送stem:["TokenTA"]给stem:[A]。stem:["TokenTA"]中的stem:["Res"_B]字段应为：stem:[B]的证书及其状态，或者是stem:[B]的可区分标识符及其签名公钥，或者是stem:["Failure"]失败标识。
 
-f) 实体A收到TTP在步骤e)发来的消息后，执行下列操作：
+f) 实体stem:[A]收到TTP在步骤e)发来的消息后，执行下列操作：
 
-1) 通过验证TokenTA中的TTP的签名的有效性，检查SID，检查被签名数据中包含的随机数R'_A是否与在步骤c)中发送给TTP的随机数R'_A相等，并检查Res_B不为Failure来验证TokenTA；
+1) 通过验证stem:["TokenTA"]中的TTP的签名的有效性，检查stem:["SID"]，检查被签名数据中包含的随机数stem:[R'_A]是否与在步骤c)中发送给TTP的随机数stem:[R'_A]相等，并检查stem:["Res"_B]不为stem:["Failure"]来验证stem:["TokenTA"]；
 
-注：A也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注：stem:[A]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 从消息中提取实体B的签名公钥，通过校验在步骤b)收到的令牌中实体B的签名，检查SID，检查TokenBA中的标识字段i_A的值是否等于实体A的可区分标识符，并检查TokenBA中的随机数R_A是否与在步骤a)发送给B的随机数相等，以验证TokenBA的有效性。
+2) 从消息中提取实体stem:[B]的签名公钥，通过校验在步骤b)收到的令牌中实体stem:[B]的签名，检查stem:["SID"]，检查stem:["TokenBA"]中的标识字段stem:[i_A]的值是否等于实体stem:[A]的可区分标识符，并检查stem:["TokenBA"]中的随机数stem:[R_A]是否与在步骤a)发送给stem:[B]的随机数相等，以验证stem:["TokenBA"]的有效性。
 
-==== TTP.UNL.2 机制——四次传递鉴别（B发起）
+==== TTP.UNL.2 机制——四次传递鉴别（stem:[B]发起）
 
-该鉴别机制中，声称方A被验证方B鉴别。该机制由实体B发起，B拥有可信第三方TTP签名公钥的可信副本，借助TTP参与鉴别。TTP能够验证实体A的签名公钥的有效性。
+该鉴别机制中，声称方stem:[A]被验证方stem:[B]鉴别。该机制由实体stem:[B]发起，stem:[B]拥有可信第三方TTP签名公钥的可信副本，借助TTP参与鉴别。TTP能够验证实体stem:[A]的签名公钥的有效性。
 
 TTP.UNL.2机制见图7。
 
@@ -636,48 +636,48 @@ TTP.UNL.2机制见图7。
 
 令牌结构如下：
 
-TokenTA = Text3 \|\| M \|\| sS_TTP(SID_TTP.UNL.2 \|\| R_B \|\| Res_A \|\| Text4)
+stem:["TokenTA" = "Text3" || M || "sS"_"TTP"("SID"_"TTP.UNL.2" || R_B || "Res"_A || "Text4")]
 
-TokenAB = Text5 || M || TokenTA || sS_A(SID_TTP.UNL.2 || R_B || i_B || Text6)
+stem:["TokenAB" = "Text5" || M || "TokenTA" || "sS"_A("SID"_"TTP.UNL.2" || R_B || i_B || "Text6")]
 
 该机制执行下列步骤。
 
-a) B发送随机数R_B及可选文本Text1给A。
+a) stem:[B]发送随机数stem:[R_B]及可选文本stem:["Text1"]给stem:[A]。
 
-b) A发送R_B、I_A和可选字段Text2给TTP。
+b) stem:[A]发送stem:[R_B]、stem:[I_A]和可选字段stem:["Text2"]给TTP。
 
-c) 收到A在步骤b)中发来的消息后，TTP执行如下操作：如果I_A是i_A，TTP提取P_A；如果I_A是Cert_A，TTP检查证书Cert_A的有效性。TTP检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
+c) 收到stem:[A]在步骤b)中发来的消息后，TTP执行如下操作：如果stem:[I_A]是stem:[i_A]，TTP提取stem:[P_A]；如果stem:[I_A]是stem:["Cert"_A]，TTP检查证书stem:["Cert"_A]的有效性。TTP检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
 
-d) TTP发送TokenTA给A。TokenTA中的Res_A应为：A的证书及其状态，或者是A的可区分标识符及其签名公钥，或者是Failure失败标识。
+d) TTP发送stem:["TokenTA"]给stem:[A]。stem:["TokenTA"]中的stem:["Res"_A]应为：stem:[A]的证书及其状态，或者是stem:[A]的可区分标识符及其签名公钥，或者是stem:["Failure"]失败标识。
 
-e) A发送令牌TokenAB给B。
+e) stem:[A]发送令牌stem:["TokenAB"]给stem:[B]。
 
-f) 收到A在步骤e)中发来的消息后，B执行如下操作：
+f) 收到stem:[A]在步骤e)中发来的消息后，stem:[B]执行如下操作：
 
-1) 通过验证TokenTA中TTP的签名的有效性，检查SID，检查被签名数据中包含的随机数R_B是否与在步骤a)中发送给A的随机数R_B相等，并检查Res_A是否为Failure来验证TokenTA；
+1) 通过验证stem:["TokenTA"]中TTP的签名的有效性，检查stem:["SID"]，检查被签名数据中包含的随机数stem:[R_B]是否与在步骤a)中发送给stem:[A]的随机数stem:[R_B]相等，并检查stem:["Res"_A]是否为stem:["Failure"]来验证stem:["TokenTA"]；
 
-注：B也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注：stem:[B]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 从消息中提取实体A的签名公钥，通过验证令牌中实体A的签名的有效性，检查SID，检查TokenAB中的标识字段i_B的值是否等于实体B的可区分标识符，并检查TokenAB中的随机数R_B是否与在步骤a)发送给A的随机数相等，以验证TokenAB的有效性。
+2) 从消息中提取实体stem:[A]的签名公钥，通过验证令牌中实体stem:[A]的签名的有效性，检查stem:["SID"]，检查stem:["TokenAB"]中的标识字段stem:[i_B]的值是否等于实体stem:[B]的可区分标识符，并检查stem:["TokenAB"]中的随机数stem:[R_B]是否与在步骤a)发送给stem:[A]的随机数相等，以验证stem:["TokenAB"]的有效性。
 
 === 双向鉴别
 
 ==== 通则
 
-8.3中规定的鉴别机制要求两个实体A和B使用一个或两个在线可信第三方验证彼此签名公钥的有效性。
+8.3中规定的鉴别机制要求两个实体stem:[A]和stem:[B]使用一个或两个在线可信第三方验证彼此签名公钥的有效性。
 
 如果仅使用一个在线可信第三方，则由TTP表示其可区分标识符。
 
-如果使用两个在线可信第三方，则它们的可区分标识符分别用TTP_A和TTP_B表示。仅通过TTP_A验证A的签名公钥的有效性，仅通过TTP_B验证B的签名公钥的有效性。实体A信任TTP_A（A认为由TTP_A签名的任何断言都是有效的），并应拥有TTP_A的签名公钥的可靠副本。实体B信任TTP_B（B认
-为TTP_B签名的任何断言都是有效的），并应拥有TTP_B的签名公钥的可靠副本。TTP_A和TTP_B互相信任。TTP_A具有TTP_B的签名公钥的可靠副本，且TTP_B具有TTP_A的签名公钥的可靠副本。
+如果使用两个在线可信第三方，则它们的可区分标识符分别用stem:["TTP"_A]和stem:["TTP"_B]表示。仅通过stem:["TTP"_A]验证stem:[A]的签名公钥的有效性，仅通过stem:["TTP"_B]验证stem:[B]的签名公钥的有效性。实体stem:[A]信任stem:["TTP"_A]（stem:[A]认为由stem:["TTP"_A]签名的任何断言都是有效的），并应拥有stem:["TTP"_A]的签名公钥的可靠副本。实体stem:[B]信任stem:["TTP"_B]（stem:[B]认
+为stem:["TTP"_B]签名的任何断言都是有效的），并应拥有stem:["TTP"_B]的签名公钥的可靠副本。stem:["TTP"_A]和stem:["TTP"_B]互相信任。stem:["TTP"_A]具有stem:["TTP"_B]的签名公钥的可靠副本，且stem:["TTP"_B]具有stem:["TTP"_A]的签名公钥的可靠副本。
 
-8.3中规定了两种五次传递鉴别机制和一种七次传递鉴别机制。所有这些机制均实现了实体A和B之间的双向鉴别。此外，这些机制还提供了对TTP、TTP_A或TTP_B的实体鉴别，以及原发鉴别和鉴别结果的防重放功能。五次传递鉴别和七次传递鉴别都是一种原子性业务。
+8.3中规定了两种五次传递鉴别机制和一种七次传递鉴别机制。所有这些机制均实现了实体stem:[A]和stem:[B]之间的双向鉴别。此外，这些机制还提供了对TTP、stem:["TTP"_A]或stem:["TTP"_B]的实体鉴别，以及原发鉴别和鉴别结果的防重放功能。五次传递鉴别和七次传递鉴别都是一种原子性业务。
 
-注：8.3中规定的机制在封闭的场景中使用。所有的实体共享同一个TTP，拥有TTP公开密钥签名公钥的可靠副本。如果使用选项1，TTP只提供证书校验服务。如果使用选项2，TTP除了提供证书校验服务之外，还提供实体A和B之间的鉴别服务。
+注：8.3中规定的机制在封闭的场景中使用。所有的实体共享同一个TTP，拥有TTP公开密钥签名公钥的可靠副本。如果使用选项1，TTP只提供证书校验服务。如果使用选项2，TTP除了提供证书校验服务之外，还提供实体stem:[A]和stem:[B]之间的鉴别服务。
 
-如果选项1应用于B（或A）知道TTP正在为B（或A）验证A（或B）身份的场景中，选项1中TTP签名的Text字段宜包括I_A（或I_B）。更具体地讲，TTP使用I_A作为TokenTA第一个签名的Text字段部分，使用I_B作为TokenTA第二个签名的Text字段部分。在这种情况下，A、B和TTP宜就Text字段中包括的I_A（或I_B）格式和位置达成共识。
+如果选项1应用于stem:[B]（或stem:[A]）知道TTP正在为stem:[B]（或stem:[A]）验证stem:[A]（或stem:[B]）身份的场景中，选项1中TTP签名的stem:["Text"]字段宜包括stem:[I_A]（或stem:[I_B]）。更具体地讲，TTP使用stem:[I_A]作为stem:["TokenTA"]第一个签名的stem:["Text"]字段部分，使用stem:[I_B]作为stem:["TokenTA"]第二个签名的stem:["Text"]字段部分。在这种情况下，stem:[A]、stem:[B]和TTP宜就stem:["Text"]字段中包括的stem:[I_A]（或stem:[I_B]）格式和位置达成共识。
 
-==== TTP.MUT.1 机制——五次传递鉴别（A发起）
+==== TTP.MUT.1 机制——五次传递鉴别（stem:[A]发起）
 
 该鉴别机制通过产生和检查随机数实现唯一性和时效性（见GB/T 15843.1—2017的附录B）。
 
@@ -689,55 +689,55 @@ TTP.MUT.1机制见图8。
 
 选项1：
 
-TokenBA = Text3 || sS_B(SID_TTP.MUT.1-1 || i_B || R_A || R_B || i_A || Text2)
+stem:["TokenBA" = "Text3" || "sS"_B("SID"_"TTP.MUT.1-1" || i_B || R_A || R_B || i_A || "Text2")]
 
-TokenTA = sS_TTP(SID_TTP.MUT.1-1 || R'_A || Res_B || Text6) || sS_T(SID_TTP.MUT.1-1 || R_B || Res_A || Text5)
+stem:["TokenTA" = "sS"_"TTP"("SID"_"TTP.MUT.1-1" || R'_A || "Res"_B || "Text6") || "sS"_T("SID"_"TTP.MUT.1-1" || R_B || "Res"_A || "Text5")]
 
-TokenAB = Text9 || sS_TTP(SID_TTP.MUT.1-1 || R_B || Res_A || Text5) || sS_A(SID_TTP.MUT.1-1 || R_B || R'_A || i_B || i_A || Text8)
+stem:["TokenAB" = "Text9" || "sS"_"TTP"("SID"_"TTP.MUT.1-1" || R_B || "Res"_A || "Text5") || "sS"_A("SID"_"TTP.MUT.1-1" || R_B || R'_A || i_B || i_A || "Text8")]
 
 选项2：
 
-TokenBA = Text3 || sS_B(SID_TTP.MUT.1-2 || i_B || R_A || R_B || i_A || Text2)
+stem:["TokenBA" = "Text3" || "sS"_B("SID"_"TTP.MUT.1-2" || i_B || R_A || R_B || i_A || "Text2")]
 
-TokenTA = sS_TTP(SID_TTP.MUT.1-2 || R'_A || R_B || Res_A || Res_B || Text5)
+stem:["TokenTA" = "sS"_"TTP"("SID"_"TTP.MUT.1-2" || R'_A || R_B || "Res"_A || "Res"_B || "Text5")]
 
-TokenAB = Text9 || TokenTA || sS_A(SID_TTP.MUT.1-2 || R_B || R'_A || i_B || i_A || Text8)
+stem:["TokenAB" = "Text9" || "TokenTA" || "sS"_A("SID"_"TTP.MUT.1-2" || R_B || R'_A || i_B || i_A || "Text8")]
 
 注1：该机制的实现者能选择支持一个或者两个上述选项。
 
-注2：随机数R_A包含在TokenAB中，防止了B在启动鉴别机制之前通过选择数据获得A对该数据的签名。出于类似的原因，TokenBA中也包含随机数R_B。
+注2：随机数stem:[R_A]包含在stem:["TokenAB"]中，防止了stem:[B]在启动鉴别机制之前通过选择数据获得stem:[A]对该数据的签名。出于类似的原因，stem:["TokenBA"]中也包含随机数stem:[R_B]。
 
 该机制执行下列步骤。
 
-a) A发送随机数R_A、标识符I_A和可选字段Text1到B。
+a) stem:[A]发送随机数stem:[R_A]、标识符stem:[I_A]和可选字段stem:["Text1"]到stem:[B]。
 
-b) B发送TokenBA和标识符I_B到A。
+b) stem:[B]发送stem:["TokenBA"]和标识符stem:[I_B]到stem:[A]。
 
-c) A发送随机数R'_A、随机数R_B、标识符I_A、标识符I_B以及可选字段Text4到TTP。
+c) stem:[A]发送随机数stem:[R'_A]、随机数stem:[R_B]、标识符stem:[I_A]、标识符stem:[I_B]以及可选字段stem:["Text4"]到TTP。
 
-d) 收到来自步骤c)中A的消息后，TTP执行下列步骤：如果I_A=i_A，且I_B=i_B，则TTP提取P_A和P_B；如果I_A=Cert_A，且I_B=Cert_B，则TTP检查Cert_A和Cert_B的有效性。TTP检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
+d) 收到来自步骤c)中stem:[A]的消息后，TTP执行下列步骤：如果stem:[I_A=i_A]，且stem:[I_B=i_B]，则TTP提取stem:[P_A]和stem:[P_B]；如果stem:[I_A=Cert_A]，且stem:[I_B=Cert_B]，则TTP检查stem:["Cert"_A]和stem:["Cert"_B]的有效性。TTP检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
 
-e) TTP发送可选字段Text7和TokenTA到A。TokenTA中的Res_A和Res_B应为A和B的证书及其状态，或者是A和B的可区分标识符及其签名公钥，或者是指示符Failure。
+e) TTP发送可选字段stem:["Text7"]和stem:["TokenTA"]到stem:[A]。stem:["TokenTA"]中的stem:["Res"_A]和stem:["Res"_B]应为stem:[A]和stem:[B]的证书及其状态，或者是stem:[A]和stem:[B]的可区分标识符及其签名公钥，或者是指示符stem:["Failure"]。
 
-f) 收到来自步骤e)中TTP的消息后，A执行下列步骤：
+f) 收到来自步骤e)中TTP的消息后，stem:[A]执行下列步骤：
 
-1) 通过验证TokenTA中TTP的签名的有效性，检查SID，检查步骤c)中发送给TTP的随机数R'_A与TokenTA中TTP的签名数据中的随机数R'_A是否一致是否相等，以验证TokenTA的有效性。宜检查包含Res_B的签名，可选地检查不包含Res_B的签名，如果检查不包含Res_B的签名，则宜检查R_B；
+1) 通过验证stem:["TokenTA"]中TTP的签名的有效性，检查stem:["SID"]，检查步骤c)中发送给TTP的随机数stem:[R'_A]与stem:["TokenTA"]中TTP的签名数据中的随机数stem:[R'_A]是否一致是否相等，以验证stem:["TokenTA"]的有效性。宜检查包含stem:["Res"_B]的签名，可选地检查不包含stem:["Res"_B]的签名，如果检查不包含stem:["Res"_B]的签名，则宜检查stem:[R_B]；
 
-注3：A也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注3：stem:[A]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 从消息中提取B的签名公钥，通过验证步骤b)中收到的令牌B的签名的有效性，检查SID，检查TokenBA中B的签名数据中的标识字段i_A的值是否等于A的可区分标识符，检查TokenBA中随机数R_A与在步骤a)中发送给B的随机数R_A是否相等，以验证TokenBA的有效性。
+2) 从消息中提取stem:[B]的签名公钥，通过验证步骤b)中收到的令牌stem:[B]的签名的有效性，检查stem:["SID"]，检查stem:["TokenBA"]中stem:[B]的签名数据中的标识字段stem:[i_A]的值是否等于stem:[A]的可区分标识符，检查stem:["TokenBA"]中随机数stem:[R_A]与在步骤a)中发送给stem:[B]的随机数stem:[R_A]是否相等，以验证stem:["TokenBA"]的有效性。
 
-g) A发送TokenAB到B。
+g) stem:[A]发送stem:["TokenAB"]到stem:[B]。
 
-h) 收到来自步骤g)中A的消息后，B执行下列步骤：
+h) 收到来自步骤g)中stem:[A]的消息后，stem:[B]执行下列步骤：
 
-1) 通过验证TokenTA（实体A）或者TokenAB（实体B）中TTP的签名的有效性，检查SID，检查TokenTA中TTP的签名数据的随机数R_B与在步骤b)中发送给A的随机数R_B是否相等，以验证TokenTA的有效性；
+1) 通过验证stem:["TokenTA"]（实体stem:[A]）或者stem:["TokenAB"]（实体stem:[B]）中TTP的签名的有效性，检查stem:["SID"]，检查stem:["TokenTA"]中TTP的签名数据的随机数stem:[R_B]与在步骤b)中发送给stem:[A]的随机数stem:[R_B]是否相等，以验证stem:["TokenTA"]的有效性；
 
-注4：B也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注4：stem:[B]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 从消息中提取A的签名公钥，通过验证TokenAB中A的签名的有效性，检查SID，检查TokenAB中A的签名数据中的标识字段i_B的值是否等于B的可区分标识符，检查TokenAB中A的签名数据的随机数R_B与在步骤b)中发送给A的随机数R_B是否相等，以验证TokenAB的有效性。
+2) 从消息中提取stem:[A]的签名公钥，通过验证stem:["TokenAB"]中stem:[A]的签名的有效性，检查stem:["SID"]，检查stem:["TokenAB"]中stem:[A]的签名数据中的标识字段stem:[i_B]的值是否等于stem:[B]的可区分标识符，检查stem:["TokenAB"]中stem:[A]的签名数据的随机数stem:[R_B]与在步骤b)中发送给stem:[A]的随机数stem:[R_B]是否相等，以验证stem:["TokenAB"]的有效性。
 
-==== TTP.MUT.2 机制——五次传递鉴别（B发起）
+==== TTP.MUT.2 机制——五次传递鉴别（stem:[B]发起）
 
 该鉴别机制通过产生和检查随机数实现唯一性和时效性（见GB/T 15843.1—2017的附录B）。
 
@@ -749,56 +749,56 @@ TTP.MUT.2机制见图9。
 
 选项1：
 
-TokenTA = sS_TTP(SID_TTP.MUT.2-1 || R'_A || Res_B || Text4) || sS_TTP(SID_TTP.MUT.2-1 || R_B || Res_A || Text3)
+stem:["TokenTA" = "sS"_"TTP"("SID"_"TTP.MUT.2-1" || R'_A || "Res"_B || "Text4") || "sS"_"TTP"("SID"_"TTP.MUT.2-1" || R_B || "Res"_A || "Text3")]
 
-TokenAB = Text7 || sS_TTP(SID_TTP.MUT.2-1 || R_B || Res_A || Text3) || sS_A(SID_TTP.MUT.2-1 || R_B || R_A || i_B || i_A || Text6)
+stem:["TokenAB" = "Text7" || "sS"_"TTP"("SID"_"TTP.MUT.2-1" || R_B || "Res"_A || "Text3") || "sS"_A("SID"_"TTP.MUT.2-1" || R_B || R_A || i_B || i_A || "Text6")]
 
-TokenBA = Text9 || sS_B(SID_TTP.MUT.2-1 || i_A || R_A || R'_B || i_B || Text8)
+stem:["TokenBA" = "Text9" || "sS"_B("SID"_"TTP.MUT.2-1" || i_A || R_A || R'_B || i_B || "Text8")]
 
 选项2：
 
-TokenTA = sS_TTP(SID_TTP.MUT.2-2 || R'_A || R_B || Res_A || Res_B || Text3)
+stem:["TokenTA" = "sS"_"TTP"("SID"_"TTP.MUT.2-2" || R'_A || R_B || "Res"_A || "Res"_B || "Text3")]
 
-TokenAB = Text7 || TokenTA || sS_A(SID_TTP.MUT.2-2 || R_B || R_A || i_B || i_A || Text6)
+stem:["TokenAB" = "Text7" || "TokenTA" || "sS"_A("SID"_"TTP.MUT.2-2" || R_B || R_A || i_B || i_A || "Text6")]
 
-TokenBA = Text9 || sS_B(SID_TTP.MUT.2-2 || R_A || R'_B || i_A || i_B || Text8)
+stem:["TokenBA" = "Text9" || "sS"_B("SID"_"TTP.MUT.2-2" || R_A || R'_B || i_A || i_B || "Text8")]
 
 注1：该机制的实现者能选择支持一个或者两个上述选项。
 
 该机制执行下列步骤。
 
-a) B发送随机数R_B、标识符I_B和可选字段Text1到A。
+a) stem:[B]发送随机数stem:[R_B]、标识符stem:[I_B]和可选字段stem:["Text1"]到stem:[A]。
 
-b) A发送随机数R'_A、随机数R_B、标识符I_A、标识符I_B以及可选字段Text2到TTP。
+b) stem:[A]发送随机数stem:[R'_A]、随机数stem:[R_B]、标识符stem:[I_A]、标识符stem:[I_B]以及可选字段stem:["Text2"]到TTP。
 
-c) 收到来自步骤b)中A的消息后，TTP执行下列步骤：如果I_A=i_A，且I_B=i_B，则TTP提取P_A和P_B；如果I_A=Cert_A，且I_B=Cert_B，则TTP检查Cert_A和Cert_B的有效性。TTP检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
+c) 收到来自步骤b)中stem:[A]的消息后，TTP执行下列步骤：如果stem:[I_A=i_A]，且stem:[I_B=i_B]，则TTP提取stem:[P_A]和stem:[P_B]；如果stem:[I_A=Cert_A]，且stem:[I_B=Cert_B]，则TTP检查stem:["Cert"_A]和stem:["Cert"_B]的有效性。TTP检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
 
-d) TTP发送可选字段Text5和TokenTA到A。TokenTA中的Res_A和Res_B应为A和B的证书及其状态，或者是A和B的可区分标识符及其签名公钥，或者是指示符Failure。
+d) TTP发送可选字段stem:["Text5"]和stem:["TokenTA"]到stem:[A]。stem:["TokenTA"]中的stem:["Res"_A]和stem:["Res"_B]应为stem:[A]和stem:[B]的证书及其状态，或者是stem:[A]和stem:[B]的可区分标识符及其签名公钥，或者是指示符stem:["Failure"]。
 
-e) A发送身份I_A和TokenAB到B。
+e) stem:[A]发送身份stem:[I_A]和stem:["TokenAB"]到stem:[B]。
 
-f) 收到来自步骤e)中A的消息后，B执行下列步骤：
+f) 收到来自步骤e)中stem:[A]的消息后，stem:[B]执行下列步骤：
 
-1) 通过验证TokenAB中TTP的签名的有效性，检查SID，检查步骤a)中发送给A的随机数R_B与TokenAB中TTP的签名数据中的随机数R_B是否相等，以验证TokenAB的有效性；
+1) 通过验证stem:["TokenAB"]中TTP的签名的有效性，检查stem:["SID"]，检查步骤a)中发送给stem:[A]的随机数stem:[R_B]与stem:["TokenAB"]中TTP的签名数据中的随机数stem:[R_B]是否相等，以验证stem:["TokenAB"]的有效性；
 
-注2：B也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注2：stem:[B]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 从消息中提取A的签名公钥，通过验证TokenAB中A的签名的有效性，检查SID，检查TokenAB中A的签名数据的标识字段i_B的值是否等于B的可区分标识符，检查
-TokenAB中A的签名数据的随机数R_B与在步骤a)中发送给A的随机数R_B是否相等，以验证TokenAB的有效性。
+2) 从消息中提取stem:[A]的签名公钥，通过验证stem:["TokenAB"]中stem:[A]的签名的有效性，检查stem:["SID"]，检查stem:["TokenAB"]中stem:[A]的签名数据的标识字段stem:[i_B]的值是否等于stem:[B]的可区分标识符，检查
+stem:["TokenAB"]中stem:[A]的签名数据的随机数stem:[R_B]与在步骤a)中发送给stem:[A]的随机数stem:[R_B]是否相等，以验证stem:["TokenAB"]的有效性。
 
-g) B发送TokenBA到A。
+g) stem:[B]发送stem:["TokenBA"]到stem:[A]。
 
-h) 收到来自步骤g)中B的消息后，A执行下列步骤：
+h) 收到来自步骤g)中stem:[B]的消息后，stem:[A]执行下列步骤：
 
-1) 通过验证TokenTA中TTP的签名的有效性，检查TokenTA中TTP的签名数据的随机数R'_A与在步骤b)中发送给TTP的随机数R'_A是否相等，以验证步骤d)消息中的TokenTA的有效性。宜检查包含Res_B的签名，可选地检查不包含Res_B的签名；
+1) 通过验证stem:["TokenTA"]中TTP的签名的有效性，检查stem:["TokenTA"]中TTP的签名数据的随机数stem:[R'_A]与在步骤b)中发送给TTP的随机数stem:[R'_A]是否相等，以验证步骤d)消息中的stem:["TokenTA"]的有效性。宜检查包含stem:["Res"_B]的签名，可选地检查不包含stem:["Res"_B]的签名；
 
-注3：A也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注3：stem:[A]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 从步骤d)的消息中提取B的签名公钥，通过验证TokenBA中B的签名的有效性，检查TokenBA中B的签名数据中的标识字段i_A的值是否等于A的可区分标识符，检查TokenBA中随机数R_A与步骤e)中发送给B的随机数R_A是否相等，以验证TokenBA的有效性。
+2) 从步骤d)的消息中提取stem:[B]的签名公钥，通过验证stem:["TokenBA"]中stem:[B]的签名的有效性，检查stem:["TokenBA"]中stem:[B]的签名数据中的标识字段stem:[i_A]的值是否等于stem:[A]的可区分标识符，检查stem:["TokenBA"]中随机数stem:[R_A]与步骤e)中发送给stem:[B]的随机数stem:[R_A]是否相等，以验证stem:["TokenBA"]的有效性。
 
 ==== TTP.MUT.3 机制——七次传递鉴别
 
-该鉴别机制包含七条消息的传递，使用两个在线可信第三方（TTP_A和TTP_B），通过产生和检查随机数实现唯一性和时效性（见GB/T 15843.1—2017的附录B）。
+该鉴别机制包含七条消息的传递，使用两个在线可信第三方（stem:["TTP"_A]和stem:["TTP"_B]），通过产生和检查随机数实现唯一性和时效性（见GB/T 15843.1—2017的附录B）。
 
 TTP.MUT.3机制见图10。
 
@@ -806,57 +806,57 @@ TTP.MUT.3机制见图10。
 
 令牌结构如下：
 
-TokenTTPAB = M || sS_TTPA(SID_TTP.MUT.3 || Res_A || I_B || R_B || Text3)
+stem:["TokenTTPAB" = M || "sS"_"TTPA"("SID"_"TTP.MUT.3" || "Res"_A || I_B || R_B || "Text3")]
 
-TokenTTPBA = M || sS_TTPB(SID_TTP.MUT.3 || Res_A || R_B || Text4) || sS_TTPB(SID_TTP.MUT.3 || Res_B || R_TTPA || Text5)
+stem:["TokenTTPBA" = M || "sS"_"TTPB"("SID"_"TTP.MUT.3" || "Res"_A || R_B || "Text4") || "sS"_"TTPB"("SID"_"TTP.MUT.3" || "Res"_B || R_("TTPA") || "Text5")]
 
-TokenTA = M || sS_TTPA(SID_TTP.MUT.3 || Res_B || R'_A || Text6) || sS_TTPB(SID_TTP.MUT.3 || Res_A || R_B || Text4)
+stem:["TokenTA" = M || "sS"_"TTPA"("SID"_"TTP.MUT.3" || "Res"_B || R'_A || "Text6") || "sS"_"TTPB"("SID"_"TTP.MUT.3" || "Res"_A || R_B || "Text4")]
 
-TokenAB = M || sS_TTPB(SID_TTP.MUT.3 || Res_A || R_B || Text4) || sS_A(SID_TTP.MUT.3 || R_B || R_A || i_B || i_A || Text7)
+stem:["TokenAB" = M || "sS"_"TTPB"("SID"_"TTP.MUT.3" || "Res"_A || R_B || "Text4") || "sS"_A("SID"_"TTP.MUT.3" || R_B || R_A || i_B || i_A || "Text7")]
 
-TokenBA = M || sS_B(SID_TTP.MUT.3 || R_A || R_B || i_A || i_B || Text8)
+stem:["TokenBA" = M || "sS"_B("SID"_"TTP.MUT.3" || R_A || R_B || i_A || i_B || "Text8")]
 
 该机制执行下列步骤。
 
-a) B发送随机数R_B、标识符I_B和可选字段Text1到A。
+a) stem:[B]发送随机数stem:[R_B]、标识符stem:[I_B]和可选字段stem:["Text1"]到stem:[A]。
 
-b) A发送随机数R'_A、随机数R_B、标识符I_A、标识符I_B以及可选字段Text2到TTP_A。
+b) stem:[A]发送随机数stem:[R'_A]、随机数stem:[R_B]、标识符stem:[I_A]、标识符stem:[I_B]以及可选字段stem:["Text2"]到stem:["TTP"_A]。
 
-c) 收到来自步骤b)中A的消息后，TTP_A执行下列步骤：如果I_A=i_A，则TTP_A提取P_A；如果I_A=Cert_A，则TTP_A检查Cert_A的有效性。TTP_A检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
+c) 收到来自步骤b)中stem:[A]的消息后，stem:["TTP"_A]执行下列步骤：如果stem:[I_A=i_A]，则stem:["TTP"_A]提取stem:[P_A]；如果stem:[I_A=Cert_A]，则stem:["TTP"_A]检查stem:["Cert"_A]的有效性。stem:["TTP"_A]检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
 
-d) TTP_A发送R_TTPA和TokenTTPAB到TTP_B。
+d) stem:["TTP"_A]发送stem:[R_("TTPA")]和stem:["TokenTTPAB"]到stem:["TTP"_B]。
 
-e) TTP_B收到TTP_A发送的消息后，执行下列步骤：
+e) stem:["TTP"_B]收到stem:["TTP"_A]发送的消息后，执行下列步骤：
 
-1) 通过验证TokenTTPAB中TTP_A的签名的有效性，以验证令牌中TTP_A的签名的有效性；
+1) 通过验证stem:["TokenTTPAB"]中stem:["TTP"_A]的签名的有效性，以验证令牌中stem:["TTP"_A]的签名的有效性；
 
-2) 如果I_B=i_B，则TTP_B提取P_B；如果I_B=Cert_B，则TTP_B检查Cert_B的有效性。TTP_B检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
+2) 如果stem:[I_B=i_B]，则stem:["TTP"_B]提取stem:[P_B]；如果stem:[I_B=Cert_B]，则stem:["TTP"_B]检查stem:["Cert"_B]的有效性。stem:["TTP"_B]检查证书有效性的过程可能需要防范拒绝服务攻击，具体的防范方法超出了本文件的范围。
 
-f) TTP_B向TTP_A发送令牌TokenTTPBA。
+f) stem:["TTP"_B]向stem:["TTP"_A]发送令牌stem:["TokenTTPBA"]。
 
-g) TTP_A收到TTP_B发送的消息后，TTP_A通过下列方式校验TokenTTPBA：验证令牌中TTP_B的签名的有效性，检查TokenTTPBA中的被签名数据的随机数R_TTPA与步骤d)中发送给TTP_B的随机数R_TTPA是否相等。
+g) stem:["TTP"_A]收到stem:["TTP"_B]发送的消息后，stem:["TTP"_A]通过下列方式校验stem:["TokenTTPBA"]：验证令牌中stem:["TTP"_B]的签名的有效性，检查stem:["TokenTTPBA"]中的被签名数据的随机数stem:[R_("TTPA")]与步骤d)中发送给stem:["TTP"_B]的随机数stem:[R_("TTPA")]是否相等。
 
-h) TTP_A发送令牌TokenTA给A。TokenTA中的Res_A和Res_B应为A和B的证书及其状态，或者是A和B的可区分标识符及其签名公钥，或者是指示符Failure。
+h) stem:["TTP"_A]发送令牌stem:["TokenTA"]给stem:[A]。stem:["TokenTA"]中的stem:["Res"_A]和stem:["Res"_B]应为stem:[A]和stem:[B]的证书及其状态，或者是stem:[A]和stem:[B]的可区分标识符及其签名公钥，或者是指示符stem:["Failure"]。
 
-i) A发送TokenAB和标识符I_A到B。
+i) stem:[A]发送stem:["TokenAB"]和标识符stem:[I_A]到stem:[B]。
 
-j) B收到步骤i)的消息后，执行下列步骤：
+j) stem:[B]收到步骤i)的消息后，执行下列步骤：
 
-1) 通过验证TokenAB中TTP_B的签名的有效性，检查TokenAB中被签名数据的随机数R_B与步骤a)中发送给A的随机数R_B是否相等，以验证TTP_B的签名的有效性；
+1) 通过验证stem:["TokenAB"]中stem:["TTP"_B]的签名的有效性，检查stem:["TokenAB"]中被签名数据的随机数stem:[R_B]与步骤a)中发送给stem:[A]的随机数stem:[R_B]是否相等，以验证stem:["TTP"_B]的签名的有效性；
 
-注1：B也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注1：stem:[B]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 从消息中提取A的签名公钥，通过验证TokenAB中A的签名的有效性，检查TokenAB中A的签名数据的标识字段i_B的值是否等于B的可区分标识符，检查TokenAB中随机数R_B与步骤a)中发送给A的随机数R_B是否相等，以验证TokenAB的有效性。
+2) 从消息中提取stem:[A]的签名公钥，通过验证stem:["TokenAB"]中stem:[A]的签名的有效性，检查stem:["TokenAB"]中stem:[A]的签名数据的标识字段stem:[i_B]的值是否等于stem:[B]的可区分标识符，检查stem:["TokenAB"]中随机数stem:[R_B]与步骤a)中发送给stem:[A]的随机数stem:[R_B]是否相等，以验证stem:["TokenAB"]的有效性。
 
-k) B发送TokenBA到A。
+k) stem:[B]发送stem:["TokenBA"]到stem:[A]。
 
-l) A收到B的消息后，执行下列步骤：
+l) stem:[A]收到stem:[B]的消息后，执行下列步骤：
 
-1) 通过验证TokenTA中TTP_A的签名的有效性，检查TokenTA中被签名数据的随机数R'_A与步骤b)中发送给TTP_A的随机数R'_A是否相等，以验证TokenTA的有效性；
+1) 通过验证stem:["TokenTA"]中stem:["TTP"_A]的签名的有效性，检查stem:["TokenTA"]中被签名数据的随机数stem:[R'_A]与步骤b)中发送给stem:["TTP"_A]的随机数stem:[R'_A]是否相等，以验证stem:["TokenTA"]的有效性；
 
-注2：A也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
+注2：stem:[A]也能检查接收到的标识是否与自己的标识一致。在许多应用中，实体针对自身进行鉴别也被视为安全事项。
 
-2) 从消息中提取B的签名公钥，通过验证TokenBA中B的签名的有效性，检查TokenBA中B的签名数据中的标识字段i_A的值是否等于A的可区分标识符，检查TokenBA中随机数R_A与步骤i)中发送给B的随机数R_A是否相等，以验证TokenBA的有效性。
+2) 从消息中提取stem:[B]的签名公钥，通过验证stem:["TokenBA"]中stem:[B]的签名的有效性，检查stem:["TokenBA"]中stem:[B]的签名数据中的标识字段stem:[i_A]的值是否等于stem:[A]的可区分标识符，检查stem:["TokenBA"]中随机数stem:[R_A]与步骤i)中发送给stem:[B]的随机数stem:[R_A]是否相等，以验证stem:["TokenBA"]的有效性。
 
 [appendix,obligation=normative]
 == 对象标识符
@@ -910,23 +910,23 @@ END--EntityAuthenticationMechanisms-3 --
 
 ——与对方在有关代理及其角色方面存在弱共识；
 
-——在可能的情况下，与对方就随机数和Text字段达成数据一致。
+——在可能的情况下，与对方就随机数和stem:["Text"]字段达成数据一致。
 
-提供上述属性的机制可抵御中间人攻击、反射攻击和重放攻击（在按照GB/T 15843.1—2017附录B正确地使用了时变参数的情况下）。对于涉及在线可信第三方的机制，尽管实体A和B都确信TTP的存活性（反之没有），但仅在A和B之间考虑这些属性，在TTP和A（或B）之间并没有考虑这些属性。
+提供上述属性的机制可抵御中间人攻击、反射攻击和重放攻击（在按照GB/T 15843.1—2017附录B正确地使用了时变参数的情况下）。对于涉及在线可信第三方的机制，尽管实体stem:[A]和stem:[B]都确信TTP的存活性（反之没有），但仅在stem:[A]和stem:[B]之间考虑这些属性，在TTP和stem:[A]（或stem:[B]）之间并没有考虑这些属性。
 
 ==== 单向和双向鉴别
 
-单向鉴别协议仅能保证对等方之一的安全性。例如，向实体B保证A的存活性、弱共识和数据一致，反之则不然。在双向鉴别中，两个对等方可以确保彼此的存活性、弱共识和数据一致。
+单向鉴别协议仅能保证对等方之一的安全性。例如，向实体stem:[B]保证stem:[A]的存活性、弱共识和数据一致，反之则不然。在双向鉴别中，两个对等方可以确保彼此的存活性、弱共识和数据一致。
 
 注：弱共识和数据一致的要求意味着不能通过简单组合两种单向鉴别机制就实现双向鉴别。
 
 ==== 证书分发与可信
 
-所有机制都允许在消息中包含I_X作为可选字段。I_X包含证书Cert_X或标识X。这允许声称方将关于其标识和（或）证书的信息提供给验证方。但是，声称方没有为验证方提供能够对声称方所提供信息加以信任的方法。验证方仍然需要验证证书，或者等效地，需要拥有声称方的签名公钥的可信副本。但是，此验证步骤超出了本文件的范围。
+所有机制都允许在消息中包含stem:[I_X]作为可选字段。stem:[I_X]包含证书stem:["Cert"_X]或标识stem:[X]。这允许声称方将关于其标识和（或）证书的信息提供给验证方。但是，声称方没有为验证方提供能够对声称方所提供信息加以信任的方法。验证方仍然需要验证证书，或者等效地，需要拥有声称方的签名公钥的可信副本。但是，此验证步骤超出了本文件的范围。
 
-机制UNL.TS、UNL.CR、MUT.TS、MUT.CR和MUT.CR中由给A和（或）B进行证书和（或）签名公钥的验证（可能涉及辅助机制，例如与第三方合作的OCSP）。
+机制UNL.TS、UNL.CR、MUT.TS、MUT.CR和MUT.CR中由给stem:[A]和（或）stem:[B]进行证书和（或）签名公钥的验证（可能涉及辅助机制，例如与第三方合作的OCSP）。
 
-TTP.UNL.1、TTP.UNL.2和TTP.MUT.1到TTP.MUT.3机制直接包含一个或两个可信第三方（TTP）以验证A和B的签名公钥或证书。这将验证证书和（或）签名公钥的任务从参与方A和B转移到TTP。注意，TTP如何执行此验证步骤超出了本文件的范围。假定TTP的标识和签名公钥对于A和B都是已知的（或者在两个TTP的情况下，每一方都知道各自TTP的标识和签名公钥），即，该机制只能在具有固定TTP的封闭环境中使用。
+TTP.UNL.1、TTP.UNL.2和TTP.MUT.1到TTP.MUT.3机制直接包含一个或两个可信第三方（TTP）以验证stem:[A]和stem:[B]的签名公钥或证书。这将验证证书和（或）签名公钥的任务从参与方stem:[A]和stem:[B]转移到TTP。注意，TTP如何执行此验证步骤超出了本文件的范围。假定TTP的标识和签名公钥对于stem:[A]和stem:[B]都是已知的（或者在两个TTP的情况下，每一方都知道各自TTP的标识和签名公钥），即，该机制只能在具有固定TTP的封闭环境中使用。
 
 TTP在实体鉴别机制执行期间仅与参与方之一交互，但向双方提供证书验证结果。对于该机制的每次执行，TTP需要在线可用。而且，TTP会在每次执行该机制时了解所涉及双方的未经验证的身份。在某些设置中，并不希望第三方获取有关通信双方身份的信息，而不论该信息是否真实。
 
@@ -940,16 +940,16 @@ TTP在实体鉴别机制执行期间仅与参与方之一交互，但向双方�
 |===
 | 机制 | 双向 | TTP | 消息条数 | 时效性与唯一性
 
-| UNL.TS机制 | N | N | 1 | T_A/N_A
-| UNL.CR机制 | N | N | 2 | R_A
-| MUT.TS机制 | Y | N | 2 | T_A/N_A和T_B/N_B
-| MUT.CR机制 | Y | N | 3 | R_A和R_B
-| MUT.CR.par机制 | Y | N | 4 | R_A和R_B
-| TTP.UNL.1机制 | N | Y | 4 | R_A和R'_A
-| TTP.UNL.2机制 | N | Y | 4 | R_B
-| TTP.MUT.1机制 | Y | Y | 5 | R_A、R'_A和R_B
-| TTP.MUT.2机制 | Y | Y | 5 | R_A、R'_A和R_B
-| TTP.MUT.3机制 | Y | Y | 7 | R_A、R'_A和R_B
+| UNL.TS机制 | N | N | 1 | stem:[T_A/N_A]
+| UNL.CR机制 | N | N | 2 | stem:[R_A]
+| MUT.TS机制 | Y | N | 2 | stem:[T_A/N_A]和stem:[T_B/N_B]
+| MUT.CR机制 | Y | N | 3 | stem:[R_A]和stem:[R_B]
+| MUT.CR.par机制 | Y | N | 4 | stem:[R_A]和stem:[R_B]
+| TTP.UNL.1机制 | N | Y | 4 | stem:[R_A]和stem:[R'_A]
+| TTP.UNL.2机制 | N | Y | 4 | stem:[R_B]
+| TTP.MUT.1机制 | Y | Y | 5 | stem:[R_A]、stem:[R'_A]和stem:[R_B]
+| TTP.MUT.2机制 | Y | Y | 5 | stem:[R_A]、stem:[R'_A]和stem:[R_B]
+| TTP.MUT.3机制 | Y | Y | 7 | stem:[R_A]、stem:[R'_A]和stem:[R_B]
 |===
 
 ==== 选择机制的建议
@@ -967,21 +967,21 @@ TTP在实体鉴别机制执行期间仅与参与方之一交互，但向双方�
 ——证书和密钥验证：如何实现验证不在本文件的范围之内。所有机制都可以用各方可以执行的证书验证机制进行修改（直接或通过另一方间接执行）。在封闭的环境中，可以由单个实体负责验证证书/密钥，可考虑使用TTP－*类的机制之一。
 
 [appendix,obligation=informative]
-== Text 字段的使用方法
+== stem:["Text"] 字段的使用方法
 
-第7章和第8章规定的令牌包括Text字段。在一次具体地传递中，不同Text字段的实际用途及各Text字段间的关系取决于具体应用。下面给出一些例子，也可参见GB/T 15843.1—2017的附录A。
+第7章和第8章规定的令牌包括stem:["Text"]字段。在一次具体地传递中，不同stem:["Text"]字段的实际用途及各stem:["Text"]字段间的关系取决于具体应用。下面给出一些例子，也可参见GB/T 15843.1—2017的附录A。
 
-若使用不带消息恢复的数字签名方案，且被签名Text字段不为空，则要求验证方在检验签名之前已有该Text字段。在本附录中，“被签名Text字段”指被签名数据中的Text字段，而“未被签名Text字段”指未在被签名数据中的Text字段。
+若使用不带消息恢复的数字签名方案，且被签名stem:["Text"]字段不为空，则要求验证方在检验签名之前已有该stem:["Text"]字段。在本附录中，“被签名stem:["Text"]字段”指被签名数据中的stem:["Text"]字段，而“未被签名stem:["Text"]字段”指未在被签名数据中的stem:["Text"]字段。
 
-例如，若使用不带消息恢复的数字签名方案，任何需要进行数据起源鉴别的信息都应放到令牌的被签名Text字段和（作为一部分放到）未被签名Text字段中。
+例如，若使用不带消息恢复的数字签名方案，任何需要进行数据起源鉴别的信息都应放到令牌的被签名stem:["Text"]字段和（作为一部分放到）未被签名stem:["Text"]字段中。
 
-若令牌未含有（足够的）冗余，被签名Text字段可以用来提供额外的冗余。
+若令牌未含有（足够的）冗余，被签名stem:["Text"]字段可以用来提供额外的冗余。
 
-被签名Text字段可以用来指示，令牌只有用于实体鉴别目的时才是有效的。宜注意，一个实体可能会蓄意地选择一个“退化”的值来让另一个实体签名。为防范这种可能性，另一实体可以在Text字段中引入一个随机数。
+被签名stem:["Text"]字段可以用来指示，令牌只有用于实体鉴别目的时才是有效的。宜注意，一个实体可能会蓄意地选择一个“退化”的值来让另一个实体签名。为防范这种可能性，另一实体可以在stem:["Text"]字段中引入一个随机数。
 
-假如使用某种算法时，某个声称方对所有与之通信的验证方都使用同一密钥，那么将可能发生潜在的攻击。若认为这种潜在的攻击是一个威胁，则需要在被签名Text字段和（若必要）未被签名Text字段中，包含预期验证方的身份。
+假如使用某种算法时，某个声称方对所有与之通信的验证方都使用同一密钥，那么将可能发生潜在的攻击。若认为这种潜在的攻击是一个威胁，则需要在被签名stem:["Text"]字段和（若必要）未被签名stem:["Text"]字段中，包含预期验证方的身份。
 
-未被签名Text字段也可以用于向验证方提供信息，以指明声称方正在声称（但尚未被鉴别）的身份。若不用证书方式分发签名公钥，则要求使用这种信息让验证方确定用哪个签名公钥鉴别声称方。
+未被签名stem:["Text"]字段也可以用于向验证方提供信息，以指明声称方正在声称（但尚未被鉴别）的身份。若不用证书方式分发签名公钥，则要求使用这种信息让验证方确定用哪个签名公钥鉴别声称方。
 
 == 参考文献
 
