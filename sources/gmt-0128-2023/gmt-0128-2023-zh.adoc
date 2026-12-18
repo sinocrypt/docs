@@ -251,7 +251,7 @@ DTLCP 使用显式序列号，位于记录中的 sequence_number 域。对于每
 
 压缩算法将一个 DTLSPlaintext 结构的数据转换成一个 DTLSCompressed 结构的数据。
 
-压缩后的数据长度最多只能增加 1024 个字节。如果解压缩后的数据长度超过了 2¹⁴ 个字节，则报告一个 decompression failure 致命错误。
+压缩后的数据长度最多只能增加 1024 个字节。如果解压缩后的数据长度超过了 stem:[2^14] 个字节，则报告一个 decompression failure 致命错误。
 
 与 TLCP 相比，DTLCP 压缩后数据结构增加了 epoch 和 sequence_number 字段：
 
@@ -272,7 +272,7 @@ a) type、version、epoch、sequence_number 的定义同 6.3.3.2。
 
 b) length
 
-以字节为单位的 DTLSCompressed.fragment 长度，小于或等于 2¹⁴ + 1024。
+以字节为单位的 DTLSCompressed.fragment 长度，小于或等于 stem:[2^14 + 1024]。
 
 c) fragment
 
@@ -306,7 +306,7 @@ a) type、version、epoch、sequence_number 的定义同 6.3.3.2。
 
 b) length
 
-以字节为单位的 DTLSCiphertext.fragment 长度，小于或等于 2¹⁴ + 2048。
+以字节为单位的 DTLSCiphertext.fragment 长度，小于或等于 stem:[2^14 + 2048]。
 
 c) fragment
 
@@ -316,7 +316,7 @@ c) fragment
 
 校验码的计算是在加密之前进行，运算方法如下：
 
-HMAC_hash(write_MAC_secret, DTLSCompressed.epoch + DTLSCompressed.sequence_number + DTLSCompressed.type + DTLSCompressed.version + DTLSCompressed.length + DTLSCompressed.fragment)
+stem:["HMAC_hash"("write_MAC_secret", "DTLSCompressed.epoch" + "DTLSCompressed.sequence_number" + "DTLSCompressed.type" + "DTLSCompressed.version" + "DTLSCompressed.length" + "DTLSCompressed.fragment")]
 
 其中：
 
@@ -336,9 +336,9 @@ DTLCP 的序列号是显式传送，MAC 计算值与前后的记录层数据报�
 
 ====== 6.3.3.4.4 AEAD 算法的数据处理
 
-使用 AEAD 算法加解密数据的处理过程及参数应符合 GB/T 38636—2020 中 6.3.3.4.4 的规定，附加鉴别数据（additional_data）定义中的 64 位序列号由 epoch + sequence_number 构成：
+使用 AEAD 算法加解密数据的处理过程及参数应符合 GB/T 38636—2020 中 6.3.3.4.4 的规定，附加鉴别数据（additional_data）定义中的 64 位序列号由 stem:[epoch + sequence_number] 构成：
 
-additional_data = DTLSCompressed.epoch + DTLSCompressed.sequence_number + DTLSCompressed.type + DTLSCompressed.version + DTLSCompressed.length。
+stem:["additional_data" = "DTLSCompressed.epoch" + "DTLSCompressed.sequence_number" + "DTLSCompressed.type" + "DTLSCompressed.version" + "DTLSCompressed.length"]。
 
 ===== 6.3.3.5 抗重放
 
@@ -451,7 +451,7 @@ enum {
 
 每个 DTLCP 消息应在单个 UDP 报文内。对于超出最大记录大小的握手消息，DTLCP 提供消息分片与重组机制，将一个握手消息分片为多个记录，每个记录可被分别传送，从而避免了 IP 分片。
 
-当传输握手消息时，发送者将消息分为 N 个连续的数据序列。这些序列不能大于最大握手分片大小且应共同包含整个握手消息。这些序列不应重叠。发送者应为这 N 个连续的数据序列产生 N 个握手消息，这些消息具有与原始的握手消息相同的 message_seq。每个新消息都由 fragment_offset(前一个分片包含的字节数)和 fragment_length(这个分片的长度)来标识。所有消息的 length 域都应与原始的消息相同。对于未分片的消息：fragment_offst=0 且 fragment_length=length。
+当传输握手消息时，发送者将消息分为 stem:[N] 个连续的数据序列。这些序列不能大于最大握手分片大小且应共同包含整个握手消息。这些序列不应重叠。发送者应为这 stem:[N] 个连续的数据序列产生 stem:[N] 个握手消息，这些消息具有与原始的握手消息相同的 message_seq。每个新消息都由 fragment_offset(前一个分片包含的字节数)和 fragment_length(这个分片的长度)来标识。所有消息的 length 域都应与原始的消息相同。对于未分片的消息：stem:[fragment_offst=0] 且 stem:[fragment_length=length]。
 
 在 CertificateVerify 消息的哈希运算和 Finished 消息的校验数据计算中，分片的消息应作为一个整体进行分片重组后参与运算。
 
@@ -537,7 +537,7 @@ b) cookie
 
 服务端产生的 cookie。服务端应使用与原始的 ClientHello 相同的参数值（版本、随机数、会话 ID、密码套件、压缩算法）来生成 cookie，并使用收到的 cookie 来验证这些值是否正确。DTLCP 服务端的 cookie 生成方式应为无状态，能在服务端不保存任何 client 状态的情况下验证 cookie。为了避免序列号在多个 HelloVerifyRequest 中重复，服务端应将 ClientHello 中的记录序列号用作 HelloVerifyRequest 中的记录序列号。应用如下的方式产生 cookie:
 
-cookie = HMAC_hash(secret, clientIP + ClientHello.client_version + ClientHello.random + ClientHello.session_id + ClientHello.cipher_suites + ClientHello.compression_methods);
+stem:["cookie" = "HMAC_hash"("secret", "clientIP" + "ClientHello.client_version" + "ClientHello.random" + "ClientHello.session_id" + "ClientHello.cipher_suites" + "ClientHello.compression_methods")];
 
 其中：
 

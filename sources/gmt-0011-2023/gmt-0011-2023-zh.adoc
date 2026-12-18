@@ -1192,7 +1192,7 @@ SM2 密钥协商有两个阶段，该命令与 TCM2_EC_Ephemeral() 命令配合�
 
 TCM2_EC_Ephemeral() 命令用于生成短暂生命周期的密钥(短暂密钥)并返回该密钥的公钥及一些数据值，使用这些数据值 TCM 可重新生成该密钥对应的私钥部分。
 
-该命令的输入参数为来自 B 方的静态公钥(inQsU)，短暂密钥(inQeU)，以及 TCM2_EC_Ephemeral() 命令返回的参数 commitCounter。TCM 使用计数器值重新计算短暂私钥(d_e,v)以及对应的公钥(Q_e,v)，keyA 提供静态短暂元素(d_s,v)和(Q_s,v)，TCM 将计算出 Z_e 和 Z_s 的值。
+该命令的输入参数为来自 B 方的静态公钥(inQsU)，短暂密钥(inQeU)，以及 TCM2_EC_Ephemeral() 命令返回的参数 commitCounter。TCM 使用计数器值重新计算短暂私钥(stem:[d_(e,v)])以及对应的公钥(stem:[Q_(e,v)])，keyA 提供静态短暂元素(stem:[d_(s,v)])和(stem:[Q_(s,v)])，TCM 将计算出 stem:[Z_e] 和 stem:[Z_s] 的值。
 
 该命令接口输入和输出具体参数要求见表 37 和表 38。
 
@@ -1203,11 +1203,11 @@ TCM2_EC_Ephemeral() 命令用于生成短暂生命周期的密钥(短暂密钥)�
 |UINT32|commandSize|命令长度
 |TCM2_CC|commandCode|TCM2_CC_ZGen_2Phase
 |TCMI_DH_OBJECT|@keyA|非限制 ECC 解密密钥句柄
-该句柄的私钥为 d_s,A
+该句柄的私钥为 stem:[d_(s,A)]
 授权索引：1
 授权角色：USER
-|TCM2B_ECC_POINT|inQsB|第二方静态密钥公钥(Q_sB = (X_sB, Y_sB))
-|TCM2B_ECC_POINT|inQeB|第二方短暂密钥公钥(Q_eB = (X_eB, Y_eB))
+|TCM2B_ECC_POINT|inQsB|第二方静态密钥公钥(stem:[Q_(sB) = (X_(sB), Y_(sB))])
+|TCM2B_ECC_POINT|inQeB|第二方短暂密钥公钥(stem:[Q_(eB) = (X_(eB), Y_(eB))])
 |TCMI_ECC_KEY_EXCHANGE|inScheme|密钥交换策略
 |UINT16|counter|TCM2_EC_Ephemeral()返回的值
 |===
@@ -1282,7 +1282,7 @@ TCM2_EC_Ephemeral() 命令用于生成短暂生命周期的密钥(短暂密钥)�
 
 ==== TCM2_ECDH_ZGen
 
-该命令使用 TCM 从一个公共的点(Q_h)公钥部分和私钥(d_s)来恢复 Z 的值。它将执行提供的 inPoint(Q_h)与私钥(d_s)的乘法，并返回 point[Z=(x_Z, y_Z)=[hd_s]Q_h；其中 h 是曲线的余因子]坐标的结果。
+该命令使用 TCM 从一个公共的点(stem:[Q_h])公钥部分和私钥(stem:[d_s])来恢复 stem:[Z] 的值。它将执行提供的 inPoint(stem:[Q_h])与私钥(stem:[d_s])的乘法，并返回 point[stem:[Z = (x_Z, y_Z) = [h d_s\]Q_h]；其中 stem:[h] 是曲线的余因子]坐标的结果。
 
 keyHandle 为已加载的受限属性 CLEAR 和解密属性集(TCM2_RC_ATTRIBUTES)的 ECC 密钥(TCM2_RC_KEY)。
 
@@ -1314,12 +1314,12 @@ inPoint 应位于 keyHandle 引用的密钥的曲线上(TCM2_RC_ECC_POINT)。
 |TCM2_ST|tag|如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出 tag 是 TCM2_ST_NO_SESSIONS
 |UINT32|responseSize|返回数据大小
 |TCM2_RC|responseCode|返回码
-|TCM2B_ECC_POINT|outPoint|X 与 Y 坐标乘积，Z=(x_z, y_z)=[hd_s]Q_h
+|TCM2B_ECC_POINT|outPoint|X 与 Y 坐标乘积，stem:[Z = (x_z, y_z) = [h d_s\]Q_h]
 |===
 
 ==== TCM2_ECDH_KeyGen
 
-这个命令使用 TCM 生成一个临时密钥对(d_e, Q_e，其中 Q_e=[d_e]G)，它使用私有临时密钥和加载的公钥(Q_h)来计算共享密钥值(P=[hd_e]Q_h)。
+这个命令使用 TCM 生成一个临时密钥对(stem:[d_e], stem:[Q_e]，其中 stem:[Q_e = [d_e\]G])，它使用私有临时密钥和加载的公钥(stem:[Q_h])来计算共享密钥值(stem:[P = [h d_e\]Q_h])。
 
 KeyHandle 是加载的 ECC 密钥(TCM 密钥)。keyHandle 不应加载此密钥的敏感部分。利用加载的 ECC 密钥的曲线参数生成临时密钥。
 
@@ -1345,8 +1345,8 @@ zPoint 的返回值可使用参数加密进行加密。
 |TCM2_ST|tag|如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出 tag 是 TCM2_ST_NO_SESSIONS
 |UINT32|responseSize|返回数据大小
 |TCM2_RC|responseCode|返回码
-|TCM2B_ECC_POINT|zPoint|P=[hd_e]Q_h 的结果
-|TCM2B_ECC_POINT|pubPoint|产生临时的公共点 point(Q_e)
+|TCM2B_ECC_POINT|zPoint|stem:[P = [h d_e\]Q_h] 的结果
+|TCM2B_ECC_POINT|pubPoint|产生临时的公共点 point(stem:[Q_e])
 |===
 
 === 对称算法命令
@@ -1775,7 +1775,7 @@ TCM 将对 PCRSelect 参数选择的 PCR 并使用 signHandle 指向的密钥关
 |TCM2_ST|tag|如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出 tag 是 TCM2_ST_NO_SESSIONS
 |UINT32|responseSize|返回数据大小
 |TCM2_RC|responseCode|返回码
-|TCM2B_ECC_POINT|Q|短暂公钥 Q:=[r]G
+|TCM2B_ECC_POINT|Q|短暂公钥 stem:[Q := [r\]G]
 |UINT16|counter|commitCount 的低 16 比特
 |===
 
@@ -1809,9 +1809,9 @@ TCM2_Commit()执行 ECC 匿名签名操作的第一部分。TCM 将对提供的�
 |TCM2_ST|tag|如果命令执行成功，输出标记应与输入标记相同，如果命令执行失败，则输出 tag 是 TCM2_ST_NO_SESSIONS
 |UINT32|responseSize|返回数据大小
 |TCM2_RC|responseCode|返回码
-|TCM2B_ECC_POINT|K|ECC 上的点 K=[d_s](x2,y2)
-|TCM2B_ECC_POINT|L|ECC 上的点 L=[r](x2,y2)
-|TCM2B_ECC_POINT|E|ECC 上的点 E=[r]P1
+|TCM2B_ECC_POINT|K|ECC 上的点 stem:[K = [d_s\](x_2, y_2)]
+|TCM2B_ECC_POINT|L|ECC 上的点 stem:[L = [r\](x_2, y_2)]
+|TCM2B_ECC_POINT|E|ECC 上的点 stem:[E = [r\]P_1]
 |UINT16|counter|计数器的最低有效 16 比特
 |===
 
