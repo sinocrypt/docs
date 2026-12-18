@@ -32,13 +32,12 @@ jobs:
       - name: Build all documents (GB flavor)
         shell: bash
         run: |
-          set -e
-          fail=0
-          while IFS= read -r f; do
-            echo "Building $f"
-            RUBYOPT="-r$PWD/scripts/gb_formula_patch.rb" metanorma -t gb -x html --agree-to-terms "$f" || fail=1
-          done < <(find sources -name "*.adoc" | sort)
-          exit $fail
+          set -euo pipefail
+          export RUBYOPT="-r$PWD/scripts/gb_formula_patch.rb"
+          find sources -name "*.adoc" | sort | xargs -P "$(nproc)" -n 1 sh -c '
+            echo "Building $1"
+            metanorma -t gb -x html --agree-to-terms "$1" || exit 255
+          ' _
 
       - name: Assemble site and post-process
         run: |
