@@ -107,47 +107,47 @@ GB/T 35276　信息安全技术　SM2 密码算法使用规范
 
 下列符号适用于本文件。
 
-+：串联。
+stem:[+]：串联。
 
-⊕：异或运算。
+stem:[oplus]：异或运算。
 
-0^s：包含 s 个‘0’比特的比特串。
+stem:[0^s]：包含 stem:[s] 个‘0’比特的比特串。
 
-CIPH_K(X)：对于密钥为 K，分组为 X 的分组密文的输出。
+stem:["CIPH"_K(X)]：对于密钥为 stem:[K]，分组为 stem:[X] 的分组密文的输出。
 
-GCTR_K(ICB, X)：对于比特串为 X，初始技术分组为 ICB，密钥为 K 的 GCTR 函数的输出。
+stem:["GCTR"_K("ICB", X)]：对于比特串为 stem:[X]，初始技术分组为 stem:["ICB"]，密钥为 stem:[K] 的 GCTR 函数的输出。
 
-GHASH_H(X)：对于杂凑密钥为 H，比特串为 H 的 GHASH 的输出。
+stem:["GHASH"_H(X)]：对于杂凑密钥为 stem:[H]，比特串为 stem:[H] 的 GHASH 的输出。
 
-HMAC(X, Y)：以 X 为密钥对 Y 进行密码杂凑运算。
+stem:["HMAC"(X, Y)]：以 stem:[X] 为密钥对 stem:[Y] 进行密码杂凑运算。
 
-inc_s(X)：比特串 X 的最右边 s 比特的递增输出。
+stem:["inc"_s(X)]：比特串 stem:[X] 的最右边 stem:[s] 比特的递增输出。
 
-int(X)：比特串 X 的整数表示。
+stem:["int"(X)]：比特串 stem:[X] 的整数表示。
 
-len(X)：比特串 X 的长度。
+stem:["len"(X)]：比特串 stem:[X] 的长度。
 
-LSB_s(X)：比特串 X 的最右段的 s 位比特串。
+stem:["LSB"_s(X)]：比特串 stem:[X] 的最右段的 stem:[s] 位比特串。
 
-MSB_s(X)：比特串 X 的最左端的 s 位比特串。
+stem:["MSB"_s(X)]：比特串 stem:[X] 的最左端的 stem:[s] 位比特串。
 
-X || Y：比特串 X 与比特串 Y 的连接。
+stem:[X || Y]：比特串 stem:[X] 与比特串 stem:[Y] 的连接。
 
-A：附加可鉴别的数据。
+stem:[A]：附加可鉴别的数据。
 
-C：密文。
+stem:[C]：密文。
 
-H：杂凑子密钥。
+stem:[H]：杂凑子密钥。
 
-K：分组密钥。
+stem:[K]：分组密钥。
 
-P：明文。
+stem:[P]：明文。
 
-R：算法中用于分组乘法运算的常数。
+stem:[R]：算法中用于分组乘法运算的常数。
 
-T：鉴别标签。
+stem:[T]：鉴别标签。
 
-t：鉴别标签的长度。
+stem:[t]：鉴别标签的长度。
 
 === 缩略语
 
@@ -202,32 +202,32 @@ TLCP 是利用密码技术，为两个应用程序之间提供保密性和数据
 
 用于对称密钥生成和完整性校验。
 
-==== 数据扩展函数 P_hash
+==== 数据扩展函数 stem:["P_hash"]
 
-P_hash 函数定义如下：
+stem:["P_hash"] 函数定义如下：
 
-P_hash(secret, seed) = HMAC(secret, A(1) + seed) +
-                       HMAC(secret, A(2) + seed) +
-                       HMAC(secret, A(3) + seed) +
-                       ...
+stem:["P_hash"("secret", "seed") = "HMAC"("secret", A(1) + "seed") +]
+                       stem:["HMAC"("secret", A(2) + "seed") +]
+                       stem:["HMAC"("secret", A(3) + "seed") +]
+                       stem:[...]
 
 其中：
 
-secret 是进行计算所需要的密钥。
+stem:["secret"] 是进行计算所需要的密钥。
 
-seed 是进行计算所需要的数据。
+stem:["seed"] 是进行计算所需要的数据。
 
-A(0) = seed
+stem:[A(0) = "seed"]
 
-A(i) = HMAC(secret, A(i-1))
+stem:[A(i) = "HMAC"("secret", A(i-1))]
 
-P_hash 能够反复迭代直至产生要求长度的数据。
+stem:["P_hash"] 能够反复迭代直至产生要求长度的数据。
 
 ==== 伪随机函数 PRF
 
 PRF 的计算方法如下：
 
-PRF(secret, label, seed) = P_hash(secret, label + seed)
+stem:["PRF"("secret", "label", "seed") = "P_hash"("secret", "label" + "seed")]
 
 === 密钥种类
 
@@ -416,7 +416,7 @@ MAC 长度。
 
 ===== 6.3.3.2 分段
 
-记录层将数据分成 2¹⁴ 字节或者更小的片段。
+记录层将数据分成 stem:[2^14] 字节或者更小的片段。
 
 每个片段结构如下：
 
@@ -455,7 +455,7 @@ struct {
 
 c) length
 
-以字节为单位的片段长度，小于或等于 2¹⁴。
+以字节为单位的片段长度，小于或等于 stem:[2^14]。
 
 d) fragment
 
@@ -467,7 +467,7 @@ d) fragment
 
 压缩算法将一个 TLSPlaintext 结构的数据转换成一个 TLSCompressed 结构的数据。
 
-压缩后的数据长度最多只能增加 1 024 个字节。如果解压缩后的数据长度超过了 2¹⁴ 个字节，则报告一个 decompression failure 致命错误。
+压缩后的数据长度最多只能增加 1 024 个字节。如果解压缩后的数据长度超过了 stem:[2^14] 个字节，则报告一个 decompression failure 致命错误。
 
 压缩后数据结构如下：
 
@@ -486,7 +486,7 @@ a) type、version 的定义同 6.3.3.2 中的 a)、b)。
 
 b) length
 
-以字节为单位的 TLSCompressed.fragment 长度，小于或等于 2¹⁴+1 024。
+以字节为单位的 TLSCompressed.fragment 长度，小于或等于 stem:[2^14+1 024]。
 
 c) fragment
 
@@ -518,7 +518,7 @@ a) type、version 的定义同 6.3.3.2 中 a)、b)。
 
 b) length
 
-以字节为单位的 TLSCiphertext.fragment 长度，小于或等于 2¹⁴+2 048。
+以字节为单位的 TLSCiphertext.fragment 长度，小于或等于 stem:[2^14+2 048]。
 
 c) fragment
 
@@ -528,13 +528,13 @@ c) fragment
 
 校验码的计算是在加密之前进行，运算方法如下：
 
-HMAC_hash(MAC_write_secret,seq_num + TLSCompressed.type + TLSCompressed.version + TLSCompressed.length + TLSCompressed.fragment)
+stem:["HMAC_hash"("MAC_write_secret", "seq_num" + "TLSCompressed.type" + "TLSCompressed.version" + "TLSCompressed.length" + "TLSCompressed.fragment")]
 
 其中：
 
 a) seq_num
 
-序列号。每一个读写状态都分别维持一个单调递增序列号。序列号的类型为 uint64，序列号初始值为零，最大不能超出 2⁶⁴−1。序列号不能回绕。如果序列号溢出，那就应重新开始握手。
+序列号。每一个读写状态都分别维持一个单调递增序列号。序列号的类型为 uint64，序列号初始值为零，最大不能超出 stem:[2^64-1]。序列号不能回绕。如果序列号溢出，那就应重新开始握手。
 
 b) hash
 
@@ -603,16 +603,16 @@ struct {
 
 额外认证数据(additional_data)定义如下：
 
-additional_data = seq_num + TLSCompressed.type + TLSCompressed.version + TLSCompressed.length;
+stem:["additional_data" = "seq_num" + "TLSCompressed.type" + "TLSCompressed.version" + "TLSCompressed.length"];
 
 AEAD 的输出是由 AEAD 加密操作的密文输出组成。其长度通常比 TLSCompressed.length 长，但是多出的长度在 AEAD 密码算法中并不统一。因为密码算法可能包括了填充，所以开销的数量可能随着不同的 TLSCompressed.length 值而不同。每个 AEAD 密码算法生成的扩展应不能多于 1 024
 比特。
 
-AEADEncrypted = AEAD-Encrypt(write_key, nonce, plaintext,additional_data)
+stem:["AEADEncrypted" = "AEAD-Encrypt"("write_key", "nonce", "plaintext", "additional_data")]
 
 为了解密和验证，密码算法把密钥、随机数、additional_data 和 AEADEncrypted 值当作输入。输出为明文或者一个指示解密失败的错误。没有另外的完整性检查。即：
 
-TLSCompressed.fragment = AEAD-Decrypt (write_key, nonce, AEADEncrypted, additional_data)
+stem:["TLSCompressed.fragment" = "AEAD-Decrypt"("write_key", "nonce", "AEADEncrypted", "additional_data")]
 
 如果解密失败，应生成一个致命的 bad_record_mac 警告。
 
@@ -1301,7 +1301,7 @@ struct {
 
 verify_data 为校验数据，该数据产生方法如下：
 
-PRF(master_secret,finished_label,SM3(handshake_messages))[0..11]。
+stem:["PRF"(master_secret, finished_label, "SM3"(handshake_messages)) [0..11\]]。
 
 表达式中：
 
@@ -1321,8 +1321,8 @@ b) handshake_messages
 
 计算方法如下：
 
-master_secret = PRF(pre_master_secret, "master secret",
-                    ClientHello.random + ServerHello.random) [0..47]
+stem:[master_secret = "PRF"(pre_master_secret, "master secret",]
+                    stem:[ClientHello.random + ServerHello.random) [0..47\]]
 
 ==== 工作密钥
 
@@ -1330,17 +1330,17 @@ master_secret = PRF(pre_master_secret, "master secret",
 
 计算方法如下：
 
-key_block = PRF(SecurityParameters.master_secret, "key expansion",
-                SecurityParameters.server_random + SecurityParameters.client_random);
+stem:[key_block = "PRF"(SecurityParameters.master_secret, "key expansion",]
+                stem:[SecurityParameters.server_random + SecurityParameters.client_random];
 
 直到生成所需长度的输出，然后按顺序分割得到所需的密钥：
 
-client_write_MAC_secret[SecurityParameters.hash_size]
-server_write_MAC_secret[SecurityParameters.hash_size]
-client_write_key[SecurityParameters.key_material_length]
-server_write_key[SecurityParameters.key_material_length]
-client_write_IV[SecurityParameters.fixed_iv_length]
-server_write_IV[SecurityParameters.fixed_iv_length]
+stem:["client_write_MAC_secret"[SecurityParameters.hash_size\]]
+stem:["server_write_MAC_secret"[SecurityParameters.hash_size\]]
+stem:["client_write_key"[SecurityParameters.key_material_length\]]
+stem:["server_write_key"[SecurityParameters.key_material_length\]]
+stem:["client_write_IV"[SecurityParameters.fixed_iv_length\]]
+stem:["server_write_IV"[SecurityParameters.fixed_iv_length\]]
 
 [appendix,obligation=normative]
 == GCM 可鉴别加密模式
@@ -1363,7 +1363,7 @@ GCM 的工作依赖于底层的对称密钥分组密码的选择，因而可以�
 
 对于任何给定的密钥，模式的底层分组密码由两个互逆函数组成。分组密码的选择包括将分组密码的两个函数之一指定为前向密码函数。
 
-前向密码函数是一个定长的比特串上的置换，这个串被称为分组，分组的长度称为分组大小。密钥用 K 表示，由此产生的分组密码的前向密码函数表示为 CIPH_K。
+前向密码函数是一个定长的比特串上的置换，这个串被称为分组，分组的长度称为分组大小。密钥用 stem:[K] 表示，由此产生的分组密码的前向密码函数表示为 stem:["CIPH"_K]。
 
 底层分组密码的分组大小应为 128 比特，密钥长度应至少为 128 比特。密钥应随机均匀，或近似随机均匀生成。因此，密钥有很高的概率不同于任何以前的密钥。并且密钥仅用于 GCM 所选的分组密码。
 
@@ -1375,11 +1375,11 @@ GCM 的工作依赖于底层的对称密钥分组密码的选择，因而可以�
 
 根据分组密码和密钥的选择，可鉴别加密函数有三个输入字符串：
 
-——明文，表示为 P；
+——明文，表示为 stem:[P]；
 
-——附加的可鉴别数据(AAD)，表示为 A；
+——附加的可鉴别数据(AAD)，表示为 stem:[A]；
 
-——初始向量，表示为 IV。
+——初始向量，表示为 stem:["IV"]。
 
 明文和 AAD 是 GCM 保护的两类数据。GCM 保护明文和 AAD 的真实性；GCM 也保护明文的机密性，而 AAD 则被保留是明文的。
 
@@ -1389,11 +1389,11 @@ IV 本质上是一个 nonce，即，在指定上下文中唯一的一个值。
 
 可鉴别加密函数的输入字符串的比特长度应满足以下要求：
 
-len(P)≤2^39−256
+stem:["len"(P)<=2^39-256]
 
-len(A)≤2^64−1
+stem:["len"(A)<=2^64-1]
 
-1≤len(IV)≤2^64−1
+stem:[1<="len"("IV")<=2^64-1]
 
 GCM 是在比特串上定义的，明文、AAD 和 IV 的比特长度都是 8 的倍数。
 
@@ -1403,143 +1403,143 @@ GCM 是在比特串上定义的，明文、AAD 和 IV 的比特长度都是 8 �
 
 下面的两个比特串组成了可鉴别加密函数的输出数据：
 
-——密文，表示为 C，其比特长度与明文相同。
+——密文，表示为 stem:[C]，其比特长度与明文相同。
 
-——可鉴别标签(或简称标签)，表示为 T。
+——可鉴别标签(或简称标签)，表示为 stem:[T]。
 
-标签的比特长度（表示为 t）是一个安全参数。一般来说，t 可以是下列五个值中的任何一个：128、120、112、104 或 96。对于某些应用程序，t 可以是 64 或 32。
+标签的比特长度（表示为 stem:[t]）是一个安全参数。一般来说，stem:[t] 可以是下列五个值中的任何一个：128、120、112、104 或 96。对于某些应用程序，stem:[t] 可以是 64 或 32。
 
 ====== 可鉴别解密函数
 
-根据分组密码、密钥和相关联的标签长度的选择，可鉴别解密函数的输入为 IV、A、C 和 T 的值，如上面 A.1.2.1 所述。输出是下列之一：
+根据分组密码、密钥和相关联的标签长度的选择，可鉴别解密函数的输入为 stem:["IV"]、stem:[A]、stem:[C] 和 stem:[T] 的值，如上面 A.1.2.1 所述。输出是下列之一：
 
-——与密文 C 相对应的明文 P，或
+——与密文 stem:[C] 相对应的明文 stem:[P]，或
 
 ——一个特殊错误代码，在本文档中表示为 FAIL。
 
-输出 P 表明 T 是 IV、A 和 C 的正确的可鉴别标签；否则，输出是 FAIL。
+输出 stem:[P] 表明 stem:[T] 是 stem:["IV"]、stem:[A] 和 stem:[C] 的正确的可鉴别标签；否则，输出是 FAIL。
 
 ==== GCM 的数学基础
 
 ===== 比特串的基本运算和函数
 
-对于一个实数 x，⌈x⌉表示≥x 的最小整数，例如⌈2.1⌉=3,⌈4⌉=4。
+对于一个实数 stem:[x]，stem:[⌈x⌉]表示stem:[>= x] 的最小整数，例如stem:[⌈2.1⌉=3],stem:[⌈4⌉=4]。
 
-给定一个正整数 s，0^s 表示包含 s 个‘0’的比特串，例如 0^8=00000000。
+给定一个正整数 stem:[s]，stem:[0^s] 表示包含 stem:[s] 个‘0’的比特串，例如 stem:[0^8=00000000]。
 
-比特串之间的拼接操作用“||”表示，例如 001||10111=00110111。
+比特串之间的拼接操作用“stem:[||]”表示，例如 stem:[001||10111=00110111]。
 
-给定两个相同长度的比特串，它们的异或运算用“⊕”表示，又称为模 2 加，例如 10011⊕10101=00110。
+给定两个相同长度的比特串，它们的异或运算用“stem:[oplus]”表示，又称为模 2 加，例如 stem:[10011 oplus 10101=00110]。
 
-给定一个比特串 X，其长度用 len(X)表示，例如 len(00010)=5。
+给定一个比特串 stem:[X]，其长度用 stem:["len"(X)]表示，例如 stem:["len"(00010)=5]。
 
-给定一个比特串 X 和一个非负整数 s，其中 len(X)≥s，LSB_s(X)和 MSB_s(X)分别表示比特串 X 的最低位(最右)s 比特和最高位(最左)s 比特。例如 LSB_5(111011010)=010, MSB_5(111011010)=1110。
+给定一个比特串 stem:[X] 和一个非负整数 stem:[s]，其中 stem:["len"(X)>=s]，stem:["LSB"_s(X)]和stem:["MSB"_s(X)]分别表示比特串 stem:[X] 的最低位(最右)stem:[s] 比特和最高位(最左)stem:[s] 比特。例如 stem:["LSB"_5(111011010)=010], stem:["MSB"_5(111011010)=1110]。
 
-给定一个比特串 X，单比特右移函数表示为 X≫1，其右移结果为 MSB_len(X)(0||X)。例如 0110111≫1=0011011。
+给定一个比特串 stem:[X]，单比特右移函数表示为 stem:[X ≫ 1]，其右移结果为 stem:["MSB"_("len"(X))(0||X)]。例如 stem:[0110111 ≫ 1 = 0011011]。
 
-给定一个正整数 s 和一个非负整数 x，其中 x<2^s，整数转比特串的函数记为[x]_s，即将整数 x 表示为二进制字符串。例如，一个十进制整数 39，其二进制表示为 100111，[39]_8=00100111。
+给定一个正整数 stem:[s] 和一个非负整数 stem:[x]，其中 stem:[x < 2^s]，整数转比特串的函数记为stem:[[x\]_s]，即将整数 stem:[x] 表示为二进制字符串。例如，一个十进制整数 39，其二进制表示为 100111，stem:[[39\]_8=00100111]。
 
-给定一个非空比特串 X，比特串转整数的函数记为 int(X)，例如 int(00011010)=26。
+给定一个非空比特串 stem:[X]，比特串转整数的函数记为 stem:["int"(X)]，例如 stem:["int"(00011010)=26]。
 
-===== 递增函数 inc_s(X)
+===== 递增函数 stem:["inc"_s(X)]
 
-给定一个正整数 s 和一个比特串 X，其中 len(X)≥s，设 inc_s(X)为一个 s 比特递增函数，其定义为：
+给定一个正整数 stem:[s] 和一个比特串 stem:[X]，其中 stem:["len"(X)>=s]，设 stem:["inc"_s(X)]为一个 stem:[s] 比特递增函数，其定义为：
 
-inc_s(X)=MSB_{len(X)−s}(x)||[int(LSB_s(X))+1 mod 2s]_s
+stem:["inc"_s(X)="MSB"_(len(X)-s)(x)||["int"("LSB"_s(X))+1 mod 2s\]_s]
 
-此函数将 X 的右 s 比特加 1 后取模 2s，左边的 len(X)−s 比特不变。
+此函数将 stem:[X] 的右 stem:[s] 比特加 1 后取模 stem:[2s]，左边的 stem:["len"(X)-s] 比特不变。
 
 ===== 分组之间的乘法运算
 
-设 R 是一个比特串 11100001||0^120，给定两个分组 X 和 Y，算法 1 计算乘积 X·Y：
+设 stem:[R] 是一个比特串 stem:[11100001||0^120]，给定两个分组 stem:[X] 和 stem:[Y]，算法 1 计算乘积 stem:[X·Y]：
 
-算法 1：计算 X·Y。
+算法 1：计算 stem:[X·Y]。
 
-输入：分组 X，Y。
+输入：分组 stem:[X]，stem:[Y]。
 
-输出：X·Y。
+输出：stem:[X·Y]。
 
 开始
 
-a) 令 x_0,x_1⋯x_127 表示 X 的比特序列；
+a) 令 stem:[x_0,x_1⋯x_127] 表示 stem:[X] 的比特序列；
 
-b) 令 Z_0=0^128，V_0=Y；
+b) 令 stem:[Z_0=0^128]，stem:[V_0=Y]；
 
-c) 对于 i 从 0～127
+c) 对于 stem:[i] 从 0～127
 
-计算分组 Z_{i+1} 和 V_{i+1} 如下：
+计算分组 stem:[Z_(i+1)] 和 stem:[V_(i+1)] 如下：
 
-Z_{i+1}={Z_i，当 X_i=0；Z_i⊕V_i，当 X_i=1}
+stem:[Z_(i+1) = {Z_i]，当 stem:[X_i=0]；stem:[Z_i oplus V_i]，当 stem:[X_i=1]}
 
-V_{i+1}={V_i≫1，当 LSB_2(V_i)=0；(V_i≫1)⊕R，当 LSB_2(V_i)=1}
+stem:[V_(i+1) = {V_i ≫ 1]，当 stem:["LSB"_2(V_i)=0]；stem:[(V_i ≫ 1) oplus R]，当 stem:["LSB"_2(V_i)=1]}
 
-d) 返回 Z_128。
+d) 返回 stem:[Z_128]。
 
-分组乘法运算符“·”表示有限域中的 2^128 个元素之间的乘法运算。固定的分组 R 确定了有限域的模二进制多项式的表示。从比特串到二进制多项式之间的转换是小端格式(little endian)，即如果令 u 为多项式的变量，则分组 x_0,x_1⋯x_127 对应多项式 x_0+x_1u+⋯x_127u^127。异或运算用于多项式的相同次数项的系数的模 2 相加。模约多项式是一个次数为 128 的多项式，即 R||1。
+分组乘法运算符“stem:[·]”表示有限域中的 stem:[2^128] 个元素之间的乘法运算。固定的分组 stem:[R] 确定了有限域的模二进制多项式的表示。从比特串到二进制多项式之间的转换是小端格式(little endian)，即如果令 stem:[u] 为多项式的变量，则分组 stem:[x_0,x_1⋯x_127] 对应多项式 stem:[x_0+x_1u+⋯x_127u^127]。异或运算用于多项式的相同次数项的系数的模 2 相加。模约多项式是一个次数为 128 的多项式，即 stem:[R||1]。
 
-对于一个正整数 i，分组 X 的第 i 次方表示为 X^i，例如 H^2=H·H，H^3=H·H·H。
+对于一个正整数 stem:[i]，分组 stem:[X] 的第 stem:[i] 次方表示为 stem:[X^i]，例如 stem:[H^2=H·H]，stem:[H^3=H·H·H]。
 
 ===== GHASH 泛杂凑函数
 
-算法 2：GHASH_H(X)。
+算法 2：stem:["GHASH"_H(X)]。
 
-已知：分组 H，作为杂凑运算的子密钥。
+已知：分组 stem:[H]，作为杂凑运算的子密钥。
 
-输入：比特串 X，其中 len(X)=128m，m 是一个正整数。
+输入：比特串 stem:[X]，其中 stem:["len"(X)=128m]，stem:[m] 是一个正整数。
 
-输出：分组 GHASH_H(X)。
+输出：分组 stem:["GHASH"_H(X)]。
 
 开始
 
-a) 设 X_1,X_2,⋯,X_m 为比特串 X 的分组序列，满足 X=X_1||X_2||⋯||X_m；
+a) 设 stem:[X_1,X_2,⋯,X_m] 为比特串 stem:[X] 的分组序列，满足 stem:[X=X_1||X_2||⋯||X_m]；
 
-b) 设 Y_0=0^128；
+b) 设 stem:[Y_0=0^128]；
 
-c) 对于 i 从 1～m
+c) 对于 stem:[i] 从 1～m
 
-Y_i=(Y_{i−1}⊕X_i)·H；
+stem:[Y_i=(Y_(i-1) oplus X_i)·H]；
 
-d) 返回 Y_m。
+d) 返回 stem:[Y_m]。
 
-事实上，GHASH 泛杂凑函数计算的值为 X_1·H^m ⊕ X_2·H^{m−1} ⊕⋯⊕ X_m·H，如图 A.1 所示。
+事实上，GHASH 泛杂凑函数计算的值为 stem:[X_1·H^m oplus X_2·H^(m-1) oplus⋯oplus X_m·H]，如图 A.1 所示。
 
 [FIGURE] 图 A.1 GHASH 泛杂凑函数流程图
 
 ===== GCTR 函数
 
-算法 3：GCTR_K(ICB,X)
+算法 3：stem:["GCTR"_K("ICB",X)]
 
-已知：分组密码算法 CIPH，其分组长度为 128 比特；密钥为 K；
+已知：分组密码算法 CIPH，其分组长度为 128 比特；密钥为 stem:[K]；
 
-输入：初始计数器分组 ICB，任意长度的比特串 X。
+输入：初始计数器分组 stem:["ICB"]，任意长度的比特串 stem:[X]。
 
-输出：比特串 Y，其长度为 len(X)。
+输出：比特串 stem:[Y]，其长度为 stem:["len"(X)]。
 
 开始
 
-a) 如果 X 是空比特串，则返回空比特串 Y；
+a) 如果 stem:[X] 是空比特串，则返回空比特串 stem:[Y]；
 
-b) 令 n=⌈len(X)/128⌉；
+b) 令 stem:[n=⌈"len"(X)/128⌉]；
 
-c) 设 X_1,X_2,⋯,X_{n−1},X_n* 为比特串 X 的分组序列，满足 X=X_1||X_2||⋯||X_{n−1}||X_n*，其中前 n−1 个分组都是完整大小的分组；
+c) 设 stem:[X_1,X_2,⋯,X_(n-1),X_n^*] 为比特串 stem:[X] 的分组序列，满足 stem:[X=X_1||X_2||⋯||X_(n-1)||X_n^*]，其中前 stem:[n-1] 个分组都是完整大小的分组；
 
-d) 令 CB_1=ICB；
+d) 令 stem:[CB_1="ICB"]；
 
-e) 对于 i 从 2～n
+e) 对于 stem:[i] 从 2～n
 
-CB_i=inc_32(CB_{i−1})；
+stem:[CB_i="inc"_32(CB_(i-1))]；
 
-f) 对于 i 从 1～(n−1)
+f) 对于 stem:[i] 从 1～(n-1)
 
-Y_i=X_i⊕CIPH_K(CB_i)；
+stem:[Y_i=X_i oplus "CIPH"_K(CB_i)]；
 
-g) Y_n*=X_n*⊕MSB_{len(X_n*)}(CIPH_K(CB_n))；
+g) stem:[Y_n^*=X_n^* oplus "MSB"_(len(X_n^*))("CIPH"_K(CB_n))]；
 
-h) Y=Y_1||Y_2||⋯||Y_{n−1}||Y_n*；
+h) stem:[Y=Y_1||Y_2||⋯||Y_(n-1)||Y_n^*]；
 
-i) 返回 Y。
+i) 返回 stem:[Y]。
 
-在步骤 b)和 c)中，将任意长度的比特串划分成若干个分组的序列，其最后部分 X_n* 有可能不足一个分组。在步骤 d)和 e)中，使用 32 比特的递增函数，生成一系列循环计数分组。在步骤 f)和 g)中，进行各个分组与计数分组的异或操作。步骤 h)进行输出结果的拼接，如图 A.2 所示。
+在步骤 b)和 c)中，将任意长度的比特串划分成若干个分组的序列，其最后部分 stem:[X_n^*] 有可能不足一个分组。在步骤 d)和 e)中，使用 32 比特的递增函数，生成一系列循环计数分组。在步骤 f)和 g)中，进行各个分组与计数分组的异或操作。步骤 h)进行输出结果的拼接，如图 A.2 所示。
 
 [FIGURE] 图 A.2 GCTR 函数流程图
 
@@ -1549,49 +1549,49 @@ i) 返回 Y。
 
 算法 4 描述了可鉴别加密函数的流程。
 
-算法 4：GCM-AE_K(IV,P,A)。
+算法 4：stem:["GCM-AE"_K("IV",P,A)]。
 
 已知：分组密码算法 CIPH，其分组长度为 128 比特；
 
-密钥 K；
+密钥 stem:[K]；
 
 输入-输出长度定义；
 
-与密钥 K 相关的标签 tag 长度 t。
+与密钥 stem:[K] 相关的标签 tag 长度 stem:[t]。
 
-输入：初始向量 IV；
+输入：初始向量 stem:["IV"]；
 
-明文 P；
+明文 stem:[P]；
 
-附加的鉴别数据 A。
+附加的鉴别数据 stem:[A]。
 
-输出：密文 C；
+输出：密文 stem:[C]；
 
-鉴别标签 T。
+鉴别标签 stem:[T]。
 
 开始
 
-a) 令 H=CIPH_K(0^128)；
+a) 令 stem:[H="CIPH"_K(0^128)]；
 
-b) 定义一个分组 J_0：
+b) 定义一个分组 stem:[J_0]：
 
-当 len(IV)=96，则 J_0=IV||0^31||1；
+当 stem:["len"("IV")=96]，则 stem:[J_0="IV"||0^31||1]；
 
-当 len(IV)≠96，则 J_0=GHASH_H(IV||0^{s+64}||[len(IV)]_64)，其中 s=128⌈len(IV)/128⌉−len(IV)；
+当 stem:["len"("IV")!=96]，则 stem:[J_0="GHASH"_H("IV"||0^(s+64)||["len"("IV")\]_64)]，其中 stem:[s=128⌈"len"("IV")/128⌉-"len"("IV")]；
 
-c) C=GCTR_K(inc_32(J_0),P)；
+c) stem:[C="GCTR"_K("inc"_32(J_0),P)]；
 
-d) u=128·⌈len(C)/128⌉−len(C)；
+d) stem:[u=128·⌈"len"(C)/128⌉-"len"(C)]；
 
-v=128·⌈len(A)/128⌉−len(A)；
+stem:[v=128·⌈"len"(A)/128⌉-"len"(A)]；
 
-e) 定义一个分组 S，S=GHASH_H(A||0^v||C||0^u||[len(A)]_64||[len(C)]_64)；
+e) 定义一个分组 stem:[S]，stem:[S="GHASH"_H(A||0^v||C||0^u||["len"(A)\]_64||["len"(C)\]_64)]；
 
-f) T=MSB_t(GCTR_K(J_0,S))；
+f) stem:[T="MSB"_t("GCTR"_K(J_0,S))]；
 
-g) 返回(C,T)。
+g) 返回 stem:[(C,T)]。
 
-在步骤 a)中，通过对“0”分组的加密得到 GHASH 泛杂凑函数的子密钥。在步骤 b)中，由初始向量 IV 生成分组 J_0。在步骤 c)中，根据分组 J_0 和明文 P，利用 32 位递增函数 inc_32()和 GCTR 函数生成初始的计数器时钟。步骤 d)、e)和 g)生成鉴别标签 T。步骤 7 返回密文 C 和鉴别标签 T，如图 A.3 所示。
+在步骤 a)中，通过对“0”分组的加密得到 GHASH 泛杂凑函数的子密钥。在步骤 b)中，由初始向量 stem:["IV"] 生成分组 stem:[J_0]。在步骤 c)中，根据分组 stem:[J_0] 和明文 stem:[P]，利用 32 位递增函数 stem:["inc"_32()]和 GCTR 函数生成初始的计数器时钟。步骤 d)、e)和 g)生成鉴别标签 stem:[T]。步骤 7 返回密文 stem:[C] 和鉴别标签 stem:[T]，如图 A.3 所示。
 
 [FIGURE] 图 A.3 GCM 可鉴定加密算法流程图
 
@@ -1599,51 +1599,51 @@ g) 返回(C,T)。
 
 算法 5 描述了可鉴别解密函数的流程。
 
-算法 5：GCM-AD_K(IV,C,A,T)。
+算法 5：stem:["GCM-AD"_K("IV",C,A,T)]。
 
 已知：分组密码算法 CIPH，其分组长度为 128 比特；
 
-密钥 K；
+密钥 stem:[K]；
 
 输入-输出长度定义；
 
-与密钥 K 相关的标签 tag 长度 t。
+与密钥 stem:[K] 相关的标签 tag 长度 stem:[t]。
 
-输入：初始向量 IV；
+输入：初始向量 stem:["IV"]；
 
-明文 P；
+明文 stem:[P]；
 
-附加的鉴别数据 A。
+附加的鉴别数据 stem:[A]。
 
-输出：明文 P；
+输出：明文 stem:[P]；
 
 鉴别结果(成功或失败)。
 
 开始
 
-a) 如果 IV、A 或 C 的比特长度不支持，或者 len(T)≠t，则返回“失败”；
+a) 如果 stem:["IV"]、stem:[A] 或 stem:[C] 的比特长度不支持，或者 stem:["len"(T)!=t]，则返回“失败”；
 
-b) 令 H=CIPH_K(0^128)；
+b) 令 stem:[H="CIPH"_K(0^128)]；
 
-c) 定义一个分组 J_0：
+c) 定义一个分组 stem:[J_0]：
 
-当 len(IV)=96，则 J_0=IV||0^31||1；
+当 stem:["len"("IV")=96]，则 stem:[J_0="IV"||0^31||1]；
 
-当 len(IV)≠96，则 J_0=GHASH_H(IV||0^{s+64}||[len(IV)]_64)，其中 s=128⌈len(IV)/128⌉−len(IV)；
+当 stem:["len"("IV")!=96]，则 stem:[J_0="GHASH"_H("IV"||0^(s+64)||["len"("IV")\]_64)]，其中 stem:[s=128⌈"len"("IV")/128⌉-"len"("IV")]；
 
-d) P=GCTR_K(inc_32(J_0),C)；
+d) stem:[P="GCTR"_K("inc"_32(J_0),C)]；
 
-e) u=128·⌈len(C)/128⌉−len(C)；
+e) stem:[u=128·⌈"len"(C)/128⌉-"len"(C)]；
 
-v=128·⌈len(A)/128⌉−len(A)；
+stem:[v=128·⌈"len"(A)/128⌉-"len"(A)]；
 
-f) 定义一个分组 S，S=GHASH_H(A||0^v||C||0^u||[len(A)]_64||[len(C)]_64)；
+f) 定义一个分组 stem:[S]，stem:[S="GHASH"_H(A||0^v||C||0^u||["len"(A)\]_64||["len"(C)\]_64)]；
 
-g) T'=MSB_t(GCTR_K(J_0,S))；
+g) stem:[T'="MSB"_t("GCTR"_K(J_0,S))]；
 
-h) 如果 T=T'，则返回明文 P；否则，返回“失败”。
+h) 如果 stem:[T=T']，则返回明文 stem:[P]；否则，返回“失败”。
 
-在步骤 a)中，验证初始向量、密文以及鉴别标签等的长度是否支持。在步骤 b)中，通过对“0”分组的加密得到 GHASH 泛杂凑函数的子密钥。在步骤 c)中，由初始向量 IV 生成分组 J_0。在步骤 d)中，根据分组 J_0 和密文 C，利用 32 位递增函数 inc_32()和 GCTR 函数生成初始的计数器时钟。步骤 e)、f)和 g)生成鉴别标签 T'。步骤 h)比较 T 和 T'是否相等，并根据结果返回明文 P 或“失败”，如图 A.4 所示。
+在步骤 a)中，验证初始向量、密文以及鉴别标签等的长度是否支持。在步骤 b)中，通过对“0”分组的加密得到 GHASH 泛杂凑函数的子密钥。在步骤 c)中，由初始向量 stem:["IV"] 生成分组 stem:[J_0]。在步骤 d)中，根据分组 stem:[J_0] 和密文 stem:[C]，利用 32 位递增函数 stem:["inc"_32()]和 GCTR 函数生成初始的计数器时钟。步骤 e)、f)和 g)生成鉴别标签 stem:[T']。步骤 h)比较 stem:[T] 和 stem:[T']是否相等，并根据结果返回明文 stem:[P] 或“失败”，如图 A.4 所示。
 
 [FIGURE] 图 A.4 GCM 可鉴别解密算法流程图
 
