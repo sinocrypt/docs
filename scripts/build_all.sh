@@ -11,7 +11,7 @@ build_one() {
   local f="$1"
   local log="/tmp/mnbuild-$(basename "$f" .adoc).log"
   if timeout 400 docker run --rm -v "$PWD":/metanorma -w /metanorma \
-      -e RUBYOPT=-r/metanorma/scripts/gb_formula_patch.rb \
+      -e RUBYOPT="-r/metanorma/scripts/gb_formula_patch.rb -r/metanorma/scripts/lutaml_type_resolution_patch.rb" \
       metanorma/metanorma:latest metanorma -t gb -x html --agree-to-terms --no-install-fonts "$f" > "$log" 2>&1; then
     echo "PASS $f" >> build-report.txt
   else
