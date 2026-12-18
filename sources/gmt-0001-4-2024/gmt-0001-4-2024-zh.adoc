@@ -154,118 +154,118 @@ GB/T 25069 界定的以及下列术语和定义适用于本文件。
 
 下列符号和缩略语适用于本文件。
 
-A：附属数据，只进行完整性保护而不进行机密性保护的数据
+stem:[A]：附属数据，只进行完整性保护而不进行机密性保护的数据
 
-C：密文
+stem:[C]：密文
 
-Conv：转换函数
+stem:["Conv"]：转换函数
 
-Encode：编码函数
+stem:["Encode"]：编码函数
 
-GHASH：基于有限域多项式运算的泛杂凑函数
+stem:["GHASH"]：基于有限域多项式运算的泛杂凑函数
 
-H：泛杂凑函数的密钥，长度为 128 比特
+stem:[H]：泛杂凑函数的密钥，长度为 128 比特
 
 IV：初始向量，长度与所用 ZUC 算法初始向量相同
 
-K：ZUC-GXM 的工作密钥，长度与所用 ZUC 算法工作密钥相同
+stem:[K]：ZUC-GXM 的工作密钥，长度与所用 ZUC 算法工作密钥相同
 
-K₁：ZUC-MUR 的第一个工作密钥，长度与所用 ZUC 算法工作密钥相同
+stem:[K_1]：ZUC-MUR 的第一个工作密钥，长度与所用 ZUC 算法工作密钥相同
 
-K₂：ZUC-MUR 的第二个工作密钥，长度与所用 ZUC 算法工作密钥相同
+stem:[K_2]：ZUC-MUR 的第二个工作密钥，长度与所用 ZUC 算法工作密钥相同
 
-Klen：工作密钥的比特长度
+stem:["Klen"]：工作密钥的比特长度
 
-L_X：|X| 的 2 进制表示，长度为 64 比特，如 |X|=22 时，L_X=0⁵⁹||10110
+stem:[L_X]：stem:[|X|] 的 2 进制表示，长度为 64 比特，如 stem:[|X|=22] 时，stem:[L_X=0^59||10110]
 
-LSBₙ(X)：比特串 X 的最右边 n 比特
+stem:["LSB"_n(X)]：比特串 stem:[X] 的最右边 stem:[n] 比特
 
-MSBₙ(X)：比特串 X 的最左边 n 比特
+stem:["MSB"_n(X)]：比特串 stem:[X] 的最左边 stem:[n] 比特
 
-P：明文
+stem:[P]：明文
 
-Partition(X)：X 的 128 比特分组表示，若最后一个分组小于 128 比特，使用比特 0 填充右边至 128 比特，若 X 的长度为 128 比特的整数倍时（X 可为空串），则无需填充。即
+stem:["Partition"(X)]：stem:[X] 的 128 比特分组表示，若最后一个分组小于 128 比特，使用比特 0 填充右边至 128 比特，若 stem:[X] 的长度为 128 比特的整数倍时（stem:[X] 可为空串），则无需填充。即
 
 [stem]
 ++++
 "Partition"(X) = X || 0^s, s = 128 times lceiling (|X|)/128 rceiling - |X|
 ++++
 
-Tag：消息鉴别码
+stem:["Tag"]：消息鉴别码
 
-v：初始向量的比特长度
+stem:[v]：初始向量的比特长度
 
-|X|：比特串 X 的比特长度
+stem:[|X|]：比特串 stem:[X] 的比特长度
 
-⌈X⌉：不小于 X 的最小整数
+stem:[⌈X⌉]：不小于 stem:[X] 的最小整数
 
 ZUC：祖冲之序列密码算法或祖冲之算法
 
 ZUC-GXM：ZUC 算法的一种鉴别式加密机制，要求 IV 不重复使用
 
-ZUC_L(IV,K)：以 IV 为初始向量，以 K 为祖冲之算法的工作密钥，L 为输出密钥流的比特长度，按照文件 GB/T 33133.1 给出的方法运行 ZUC 算法产生 ⌈L/32⌉ 个 32 比特字的密钥流，并从中截取最左边 L 比特作为密钥流输出
+stem:["ZUC"_L("IV",K)]：以 IV 为初始向量，以 stem:[K] 为祖冲之算法的工作密钥，stem:[L] 为输出密钥流的比特长度，按照文件 GB/T 33133.1 给出的方法运行 ZUC 算法产生 stem:[⌈L/32⌉] 个 32 比特字的密钥流，并从中截取最左边 stem:[L] 比特作为密钥流输出
 
 ZUC-MUR：ZUC 算法的一种鉴别式加密机制，IV 可重复使用
 
-τ：消息鉴别码的比特长度
+stem:[τ]：消息鉴别码的比特长度
 
-≪n：左移 n 位
+stem:[≪n]：左移 stem:[n] 位
 
-⊕：异或运算
+stem:[oplus]：异或运算
 
-⊗：有限域上的乘法
+stem:[otimes]：有限域上的乘法
 
-⊥：表示解密失败的返回值
+stem:[bot]：表示解密失败的返回值
 
-||：字符串连接符
+stem:[||]：字符串连接符
 
-0ⁿ：n 个“0”组成的比特串
+stem:[0^n]：stem:[n] 个“0”组成的比特串
 
-{0,1}ⁿ：所有 n 比特串组成的集合
+stem:[{0,1}^n]：所有 stem:[n] 比特串组成的集合
 
 == 基本运算及辅助函数
 
 === 概述
 
-在本文件定义的鉴别式加密机制 ZUC-GXM 和 ZUC-MUR 中，涉及的辅助函数包括：编码函数 Encode、泛杂凑函数 GHASH，以及转换函数 Conv_v，其中 GHASH 中涉及有限域 GF(2¹²⁸) 中的运算。
+在本文件定义的鉴别式加密机制 ZUC-GXM 和 ZUC-MUR 中，涉及的辅助函数包括：编码函数 Encode、泛杂凑函数 GHASH，以及转换函数 stem:["Conv"_v]，其中 GHASH 中涉及有限域 stem:["GF"(2^128)] 中的运算。
 
 === 有限域运算
 
-泛杂凑函数 GHASH 使用的运算为有限域 GF(2¹²⁸)=GF(2)[x]/f(x) 中的运算，其中 f(x)=x¹²⁸+x⁷+x²+x+1。将 GF(2¹²⁸) 中的元素表示为 GF(2) 上次数小于 128 的多项式，则 {0,1}¹²⁸ 中的比特串 a=a₀a₁…a₁₂₆a₁₂₇ 和 GF(2¹²⁸) 中的多项式 a(x)=a₁₂₇x¹²⁷+a₁₂₆x¹²⁶+…+a₁x+a₀ 对应。
+泛杂凑函数 GHASH 使用的运算为有限域 stem:["GF"(2^128)="GF"(2)[x\]/f(x)] 中的运算，其中 stem:[f(x)=x^128+x^7+x^2+x+1]。将 stem:["GF"(2^128)] 中的元素表示为 stem:["GF"(2)] 上次数小于 128 的多项式，则 stem:[{0,1}^128] 中的比特串 stem:[a=a_0 a_1 ... a_126 a_127] 和 stem:["GF"(2^128)] 中的多项式 stem:[a(x)=a_127 x^127+a_126 x^126+...+a_1 x+a_0] 对应。
 
-GF(2¹²⁸) 中的两个多项式“⊗”为 GF(2) 上多项式相乘后模 f(x)。具体地，令 X 和 Y 是两个 128 位的比特串，则 128 位的比特串 Z=X⊗Y 可以如下计算：
+stem:["GF"(2^128)] 中的两个多项式“stem:[otimes]”为 stem:["GF"(2)] 上多项式相乘后模 stem:[f(x)]。具体地，令 stem:[X] 和 stem:[Y] 是两个 128 位的比特串，则 128 位的比特串 stem:[Z=X otimes Y] 可以如下计算：
 
-a) 令 X 为比特串 x₀x₁…x₁₂₇；
+a) 令 stem:[X] 为比特串 stem:[x_0 x_1 ... x_127]；
 
-b) 令 Z=0¹²⁸，U=Y；
+b) 令 stem:[Z=0^128]，stem:[U=Y]；
 
-c) 对于 i=0,1,…,127，执行以下两个步骤：
+c) 对于 stem:[i=0,1,...,127]，执行以下两个步骤：
 
-1) 若 xᵢ=1，则令 Z=Z⊕U；
+1) 若 stem:[x_i=1]，则令 stem:[Z=Z oplus U]；
 
-2) 若 LSB₁(U)=0，则令 U=U≫1；否则令 U=(U≫1)⊕(11100001||0¹²⁰)。
+2) 若 stem:["LSB"_1(U)=0]，则令 stem:[U=U≫1]；否则令 stem:[U=(U≫1) oplus (11100001||0^120)]。
 
 === 编码函数 Encode
 
-Encode 的输入为长度小于 2⁶⁴ 比特的附属数据 A 和长度小于 2⁶⁴ 比特的数据 X，Encode(A,X) 的计算步骤为：
+Encode 的输入为长度小于 stem:[2^64] 比特的附属数据 stem:[A] 和长度小于 stem:[2^64] 比特的数据 stem:[X]，stem:["Encode"(A,X)] 的计算步骤为：
 
-a) 计算 A′=Partition(A)，X′=Partition(X)；
+a) 计算 stem:[A'="Partition"(A)]，stem:[X'="Partition"(X)]；
 
-b) 计算 Encode(A,X)=A′||X′||L_A||L_X。
+b) 计算 stem:["Encode"(A,X)=A'||X'||L_A||L_X]。
 
 === 泛杂凑函数 GHASH
 
-GHASH 的输入为 128 比特的密钥 H 和比特长度为 128 整数倍的数据 X，输出为数据 Y，Y=GHASH_H(X) 的计算步骤如下：
+GHASH 的输入为 128 比特的密钥 stem:[H] 和比特长度为 128 整数倍的数据 stem:[X]，输出为数据 stem:[Y]，stem:[Y="GHASH"_H(X)] 的计算步骤如下：
 
-a) 将 X 分为 128 比特的块 X=X₁||X₂||…||X_t；
+a) 将 stem:[X] 分为 128 比特的块 stem:[X=X_1||X_2||...||X_t]；
 
-b) 令 Y=0¹²⁸；
+b) 令 stem:[Y=0^128]；
 
-c) 对 j=1,2,…,t，计算 Y=H⊗(Y⊕X_j)。
+c) 对 stem:[j=1,2,...,t]，计算 stem:[Y=H otimes (Y oplus X_j)]。
 
 === 转换函数 Conv
 
-函数 Y=Conv_v(X) 为将数据 X 转化为 v 比特长的数据 Y 的运算，即：
+函数 stem:[Y="Conv"_v(X)] 为将数据 stem:[X] 转化为 stem:[v] 比特长的数据 stem:[Y] 的运算，即：
 
 [stem]
 ++++
@@ -276,31 +276,31 @@ Y = {(X || 0^{v-|X|}, "若" |X| <= v),(MSB_v(X), "若" |X| > v):}
 
 === 通用要求
 
-ZUC-GXM 包括鉴别式加密算法 ZUC-GXM_E 和鉴别式解密算法 ZUC-GXM_D，初始向量不应重复。
+ZUC-GXM 包括鉴别式加密算法 stem:["ZUC-GXM"_E] 和鉴别式解密算法 stem:["ZUC-GXM"_D]，初始向量不应重复。
 
-ZUC-GXM_E 的输入为 IV、H、K、A、P、τ，输出为密文 C 和 τ 比特鉴别码 Tag。
+stem:["ZUC-GXM"_E] 的输入为 IV、stem:[H]、stem:[K]、stem:[A]、stem:[P]、stem:[τ]，输出为密文 stem:[C] 和 stem:[τ] 比特鉴别码 Tag。
 
-ZUC-GXM_D 的输入为 IV、H、K、A、C、Tag、τ，输出为明文 P 或 ⊥。
+stem:["ZUC-GXM"_D] 的输入为 IV、stem:[H]、stem:[K]、stem:[A]、stem:[C]、Tag、stem:[τ]，输出为明文 stem:[P] 或 stem:[bot]。
 
-注 1：如需减少密钥存储量，H、K 能通过密钥派生算法计算得到，密钥派生算法的相关示例见附录 A 的 A.2。
+注 1：如需减少密钥存储量，stem:[H]、stem:[K] 能通过密钥派生算法计算得到，密钥派生算法的相关示例见附录 A 的 A.2。
 
 注 2：ZUC-GXM 的性质和使用指导见附录 B 的 B.2，ZUC-GXM 的示例见附录 C 的 C.2。
 
 === 鉴别式加密算法
 
-ZUC-GXM_E(IV,H,K,A,P,τ) 的计算步骤如下：
+stem:["ZUC-GXM"_E("IV",H,K,A,P,τ)] 的计算步骤如下：
 
-a) 产生密钥流 Z：运行 ZUC_L(IV,K) 产生密钥流 Z，Z=Z₀||Z₁，其中 L=|P|+τ′，τ′=32×⌈τ/32⌉，Z₀ 为 τ′ 比特，Z₁ 为 |P| 比特；
+a) 产生密钥流 stem:[Z]：运行 stem:["ZUC"_L("IV",K)] 产生密钥流 stem:[Z]，stem:[Z=Z_0||Z_1]，其中 stem:[L=|P|+τ']，stem:[τ'=32×⌈τ/32⌉]，stem:[Z_0] 为 stem:[τ'] 比特，stem:[Z_1] 为 stem:[|P|] 比特；
 
-b) 计算密文 C：C=P⊕Z₁；
+b) 计算密文 stem:[C]：stem:[C=P oplus Z_1]；
 
-c) 计算 X=Encode(A,C)；
+c) 计算 stem:[X="Encode"(A,C)]；
 
-d) 计算 Y=GHASH_H(X)；
+d) 计算 stem:[Y="GHASH"_H(X)]；
 
-e) 计算鉴别码 Tag：Tag=MSB_τ(Z₀)⊕MSB_τ(Y)；
+e) 计算鉴别码 Tag：stem:["Tag"="MSB"_τ(Z_0) oplus "MSB"_τ(Y)]；
 
-f) 输出 (C,Tag)。
+f) 输出 stem:[(C,"Tag")]。
 
 === 鉴别式加密算法流程
 
@@ -310,17 +310,17 @@ f) 输出 (C,Tag)。
 
 === 鉴别式解密算法
 
-ZUC-GXM_D(IV,H,K,A,C,Tag,τ) 的计算步骤如下：
+stem:["ZUC-GXM"_D("IV",H,K,A,C,"Tag",τ)] 的计算步骤如下：
 
-a) 产生密钥流 Z：运行 ZUC_L(IV,K) 产生密钥流 Z，Z=Z₀||Z₁，其中 τ′=32×⌈τ/32⌉，L=|P|+τ′，Z₀ 为 τ′ 比特，Z₁ 为 |C| 比特；
+a) 产生密钥流 stem:[Z]：运行 stem:["ZUC"_L("IV",K)] 产生密钥流 stem:[Z]，stem:[Z=Z_0||Z_1]，其中 stem:[τ'=32×⌈τ/32⌉]，stem:[L=|P|+τ']，stem:[Z_0] 为 stem:[τ'] 比特，stem:[Z_1] 为 stem:[|C|] 比特；
 
-b) 计算 X=Encode(A,C)；
+b) 计算 stem:[X="Encode"(A,C)]；
 
-c) 计算 Y=GHASH_H(X)；
+c) 计算 stem:[Y="GHASH"_H(X)]；
 
-d) 计算鉴别码 Tag′：Tag′=MSB_τ(Z₀)⊕MSB_τ(Y)；
+d) 计算鉴别码 stem:["Tag"']：stem:["Tag"'="MSB"_τ(Z_0) oplus "MSB"_τ(Y)]；
 
-e) 若 Tag′≠Tag，报错并退出，返回⊥；否则输出明文 P：P=C⊕Z₁。
+e) 若 stem:["Tag"' != "Tag"]，报错并退出，返回 stem:[bot]；否则输出明文 stem:[P]：stem:[P=C oplus Z_1]。
 
 === 鉴别式解密算法流程
 
@@ -332,31 +332,31 @@ e) 若 Tag′≠Tag，报错并退出，返回⊥；否则输出明文 P：P=C�
 
 === 通用要求
 
-ZUC-MUR 包括鉴别式加密算法 ZUC-MUR_E 和鉴别式解密算法 ZUC-MUR_D。
+ZUC-MUR 包括鉴别式加密算法 stem:["ZUC-MUR"_E] 和鉴别式解密算法 stem:["ZUC-MUR"_D]。
 
-ZUC-MUR_E 的输入为 IV、H、K₁、K₂、A、P、τ，输出为密文 C 和 τ 比特鉴别码 Tag。
+stem:["ZUC-MUR"_E] 的输入为 IV、stem:[H]、stem:[K_1]、stem:[K_2]、stem:[A]、stem:[P]、stem:[τ]，输出为密文 stem:[C] 和 stem:[τ] 比特鉴别码 Tag。
 
-ZUC-MUR_D 的输入为 IV、H、K₁、K₂、A、C、Tag、τ，输出为明文 P 或 ⊥。
+stem:["ZUC-MUR"_D] 的输入为 IV、stem:[H]、stem:[K_1]、stem:[K_2]、stem:[A]、stem:[C]、Tag、stem:[τ]，输出为明文 stem:[P] 或 stem:[bot]。
 
-注 1：如需减少密钥存储量，密钥 H、K₁、K₂ 能通过密钥派生算法计算得到，密钥派生算法的相关示例见 A.3。
+注 1：如需减少密钥存储量，密钥 stem:[H]、stem:[K_1]、stem:[K_2] 能通过密钥派生算法计算得到，密钥派生算法的相关示例见 A.3。
 
 注 2：ZUC-MUR 的性质和使用指导意见见 B.3；ZUC-MUR 的示例见 C.3。
 
 === 鉴别式加密算法
 
-ZUC-MUR_E(IV, H, K₁, K₂, A, P, τ) 的计算步骤如下：
+stem:["ZUC-MUR"_E("IV", H, K_1, K_2, A, P, τ)] 的计算步骤如下：
 
-a) 计算 X=Encode(A, P)；
+a) 计算 stem:[X="Encode"(A, P)]；
 
-b) 计算 Y=GHASH_H(X)；
+b) 计算 stem:[Y="GHASH"_H(X)]；
 
-c) 计算鉴别码 Tag：Tag=ZUC_τ(Conv_v(Y)⊕IV, K₂)；
+c) 计算鉴别码 Tag：stem:["Tag"="ZUC"_τ("Conv"_v(Y) oplus "IV", K_2)]；
 
-d) 产生密钥流 Z：Z=ZUC_{|P|}(Conv_v(Tag)⊕IV, K₁)；
+d) 产生密钥流 stem:[Z]：stem:[Z="ZUC"_(|P|)("Conv"_v("Tag") oplus "IV", K_1)]；
 
-e) 计算密文 C：C=P⊕Z；
+e) 计算密文 stem:[C]：stem:[C=P oplus Z]；
 
-f) 输出 (C, Tag)。
+f) 输出 stem:[(C, "Tag")]。
 
 === 鉴别式加密算法流程
 
@@ -366,19 +366,19 @@ f) 输出 (C, Tag)。
 
 === 鉴别式解密算法
 
-ZUC-MUR_D(IV, H, K₁, K₂, A, C, Tag, τ) 的计算步骤如下：
+stem:["ZUC-MUR"_D("IV", H, K_1, K_2, A, C, "Tag", τ)] 的计算步骤如下：
 
-a) 产生密钥流 Z：Z=ZUC_{|C|}(Conv_v(Tag)⊕IV, K₁)；
+a) 产生密钥流 stem:[Z]：stem:[Z="ZUC"_(|C|)("Conv"_v("Tag") oplus "IV", K_1)]；
 
-b) 计算明文 P：P=C⊕Z；
+b) 计算明文 stem:[P]：stem:[P=C oplus Z]；
 
-c) 计算 X=Encode(A, P)；
+c) 计算 stem:[X="Encode"(A, P)]；
 
-d) 计算 Y=GHASH_H(X)；
+d) 计算 stem:[Y="GHASH"_H(X)]；
 
-e) 计算鉴别码 Tag′：Tag′=ZUC_τ(Conv_v(Y)⊕IV, K₂)；
+e) 计算鉴别码 stem:["Tag"']：stem:["Tag"'="ZUC"_τ("Conv"_v(Y) oplus "IV", K_2)]；
 
-f) 若 Tag′≠Tag，则报错并退出，返回⊥；否则输出明文 P。
+f) 若 stem:["Tag"' != "Tag"]，则报错并退出，返回 stem:[bot]；否则输出明文 stem:[P]。
 
 === 鉴别式解密算法流程
 
@@ -395,13 +395,13 @@ ZUC-GXM 需要两个相互独立的随机密钥，ZUC-MUR 需要三个相互独�
 
 === 密钥派生算法 1
 
-密钥派生算法 KDF1(IV₀, K₀)，以 v 比特初始向量 IV₀（IV₀ 可取任意 v 比特数据，未特别约定时取值为 IV₀=0^v）和 klen 比特初始密钥 K₀ 为输入，运行 ZUC 算法产生 128 比特密钥 H 和 klen 比特密钥 K，即 H||K=KDF1(IV₀, K₀)=ZUC_{128+klen}(IV₀, K₀)。密钥派生算法 1 流程见图 A.1。
+密钥派生算法 stem:["KDF1"("IV"_0, K_0)]，以 stem:[v] 比特初始向量 stem:["IV"_0]（stem:["IV"_0] 可取任意 stem:[v] 比特数据，未特别约定时取值为 stem:["IV"_0=0^v]）和 stem:["klen"] 比特初始密钥 stem:[K_0] 为输入，运行 ZUC 算法产生 128 比特密钥 stem:[H] 和 stem:["klen"] 比特密钥 stem:[K]，即 stem:[H||K="KDF1"("IV"_0, K_0)="ZUC"_(128+"klen")("IV"_0, K_0)]。密钥派生算法 1 流程见图 A.1。
 
 [FIGURE] 图 A.1 密钥派生算法 1 流程
 
 === 密钥派生算法 2
 
-密钥派生算法 KDF2(IV₀, K₀)，以 v 比特初始向量 IV₀（IV₀ 可取任意 v 比特数据，未特别约定时取 IV₀=0^v）和 klen 比特初始密钥 K₀ 为输入，运行 ZUC 算法产生 128 比特密钥 H 和两个 klen 比特密钥 K₁、K₂，即 H||K₁||K₂=KDF2(IV₀, K₀)=ZUC_{128+2klen}(IV₀, K₀)。密钥派生算法 2 流程见图 A.2。
+密钥派生算法 stem:["KDF2"("IV"_0, K_0)]，以 stem:[v] 比特初始向量 stem:["IV"_0]（stem:["IV"_0] 可取任意 stem:[v] 比特数据，未特别约定时取 stem:["IV"_0=0^v]）和 stem:["klen"] 比特初始密钥 stem:[K_0] 为输入，运行 ZUC 算法产生 128 比特密钥 stem:[H] 和两个 stem:["klen"] 比特密钥 stem:[K_1]、stem:[K_2]，即 stem:[H||K_1||K_2="KDF2"("IV"_0, K_0)="ZUC"_(128+2"klen")("IV"_0, K_0)]。密钥派生算法 2 流程见图 A.2。
 
 [FIGURE] 图 A.2 密钥派生算法 2 流程
 
@@ -438,7 +438,7 @@ d) 建议鉴别码输出长度不小于 64 比特。
 
 ==== 性质：
 
-a) 在 ZUC 算法的理想安全假设下，不同的三元组 (IV, A, P) 对应的 ZUC-MUR 密文具有独立随机性，同时满足存在性不可伪造；相同的三元组 (IV, A, P) 对应的 ZUC-MUR 密文和鉴别码相同。
+a) 在 ZUC 算法的理想安全假设下，不同的三元组 stem:[("IV", A, P)] 对应的 ZUC-MUR 密文具有独立随机性，同时满足存在性不可伪造；相同的三元组 stem:[("IV", A, P)] 对应的 ZUC-MUR 密文和鉴别码相同。
 
 b) 支持任意长度的明文和附属数据，不需要填充。
 

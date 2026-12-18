@@ -289,7 +289,7 @@ HASH(msg)：使用密码杂凑算法对 msg 进行数据摘要运算，HASH 函�
 
 PRF(key,msg)：使用密钥 key，对消息 msg 进行数据摘要运算，计算结果为定长值。PRF 的计算方法如下：
 
-PRF(key, msg) = HMAC(key, msg)。其中，HMAC 基于 SM3 实现。
+stem:["PRF"(key, msg) = "HMAC"(key, msg)]。其中，HMAC 基于 SM3 实现。
 
 ==== 变换阶段及模式
 
@@ -347,15 +347,15 @@ SA 载荷采用的载荷封装形式为变换载荷封装在建议载荷中，�
 
 发起方交换的数据如下：
 
-XCHi = Asymmetric_Encrypt(Ski, pub_r) | Symmetric_Encrypt(Ni,Ski) | Symmetric_Encrypt(IDi,Ski)|CERT_sig_i|CERT_enc_i
+stem:[XCHi = "Asymmetric_Encrypt"(Ski, pub_r) | "Symmetric_Encrypt"(Ni,Ski) | "Symmetric_Encrypt"(IDi,Ski)|CERT_sig_i|CERT_enc_i]
 
-SIGi_b = Asymmetric_Sign(Ski_b | Ni_b | IDi_b | CERT_enc_i_b, priv_i)
+stem:[SIGi_b = "Asymmetric_Sign"(Ski_b | Ni_b | IDi_b | CERT_enc_i_b, priv_i)]
 
 响应方交换的数据如下：
 
-XCHr = Asymmetric_Encrypt(Skr, pub_i) | Symmetric_Encrypt (Nr, Skr) | Symmetric_Encrypt(IDr, Skr)
+stem:[XCHr = "Asymmetric_Encrypt"(Skr, pub_i) | "Symmetric_Encrypt" (Nr, Skr) | "Symmetric_Encrypt"(IDr, Skr)]
 
-SIGr_b = Asymmetric_Sign(Skr_b | Nr_b | IDr_b|CERT_enc_r_b, priv_r)
+stem:[SIGr_b = "Asymmetric_Sign"(Skr_b | Nr_b | IDr_b|CERT_enc_r_b, priv_r)]
 
 上述过程中使用的非对称密码算法、对称密码算法和密码杂凑算法均由消息 1 和消息 2 确定。临时密钥 Sk 由发起方和响应方各自随机生成，其长度应符合对称密码算法对密钥长度的要求。
 
@@ -369,25 +369,25 @@ Idi 和 Idr 的类型应使用 ID_DER_ASN1_DN。
 
 消息 3 和消息 4 交互完成后，参与通信的双方生成基本密钥参数 KEYID，以生成后续密钥 KEYID_d、SKEYID_a、SKEYID_e，计算方法分别如下（下述计算公式中的值 0、1、2 是单个字节的数值）：
 
-SKEYID = PRF(HASH(Ni_b | Nr_b), CKY-I | CKY-R)
+stem:[SKEYID = "PRF"("HASH"(Ni_b | Nr_b), CKY-I | CKY-R)]
 
-SKEYID_d = PRF(SKEYID, CKY-I | CKY-R | 0)
+stem:[SKEYID_d = "PRF"(SKEYID, CKY-I | CKY-R | 0)]
 
-SKEYID_a = PRF(SKEYID, SKEYID_d | CKY-I | CKY-R | 1)
+stem:[SKEYID_a = "PRF"(SKEYID, SKEYID_d | CKY-I | CKY-R | 1)]
 
-SKEYID_e = PRF(SKEYID, SKEYID_a | CKY-I | CKY-R | 2)
+stem:[SKEYID_e = "PRF"(SKEYID, SKEYID_a | CKY-I | CKY-R | 2)]
 
 SKEYID_e 是 ISAKMP SA 用来保护其消息机密性所使用的工作密钥。SKEYID_a 是 ISAKMP SA 用来验证其消息完整性以及数据源身份所使用的工作密钥。SKEYID_d 用于会话密钥的产生。
 
 所有 SKEYID 的长度都由 PRF 函数的输出长度决定。如果 PRF 函数的输出长度太短，不能作为一个密钥来使用，则 SKEYID_e 应进行扩展。例如，HMAC 的一个 PRF 可产生 128 位的输出，但密码算法要求用到大于 128 位的密钥的时候，SKEYID_e 应利用反馈及连接方法加以扩展，直到满足对密钥长度的要求为止。反馈及连接方法如下：
 
-K = K1 | K2 | K3…
+stem:[K = K_1 | K_2 | K_3 ...]
 
-K1 = PRF(SKEYID_e, 0)
+stem:[K_1 = "PRF"(SKEYID_e, 0)]
 
-K2 = PRF(SKEYID_e, K1)
+stem:[K_2 = "PRF"(SKEYID_e, K_1)]
 
-K3 = PRF(SKEYID_e, K2)
+stem:[K_3 = "PRF"(SKEYID_e, K_2)]
 
 …
 
@@ -395,7 +395,7 @@ K3 = PRF(SKEYID_e, K2)
 
 消息 5 和消息 6：发起方和响应方鉴别前面的交换过程。这两个消息中传递的信息使用对称密码算法加密。对称密码算法由消息 1 和消息 2 确定，密钥使用 SKEYID_e。对称密码运算使用 CBC 模式，初始化向量 IV 是消息 3 中的 Ski 和消息 4 中的 Skr 串连起来经过 HASH 运算得到的：
 
-IV = HASH(Ski_b | Skr_b)
+stem:[IV = "HASH"(Ski_b | Skr_b)]
 
 HASH 算法由消息 1 和消息 2 确定。
 
@@ -403,9 +403,9 @@ HASH 算法由消息 1 和消息 2 确定。
 
 为了鉴别交换，发起方产生 HASHi，响应方产生 HASHr，计算公式如下：
 
-HASHi = PRF(SKEYID, CKY-I | CKY-R | SAi_b | IDi_b)
+stem:[HASHi = "PRF"(SKEYID, CKY-I | CKY-R | SAi_b | IDi_b)]
 
-HASHr = PRF(SKEYID, CKY-R | CKY-I | SAr_b | IDr_b)
+stem:[HASHr = "PRF"(SKEYID, CKY-R | CKY-I | SAr_b | IDr_b)]
 
 ===== 6.1.3.3 第二阶段——快速模式
 
@@ -440,21 +440,21 @@ IV = HASH(第一阶段的最后一组密文 | MsgID)
 
 杂凑载荷中消息摘要的计算方法如下：
 
-HASH_1 = PRF(SKEYID_a, MsgID | Ni_b | SA | [ IDi | IDr ])
+stem:[HASH_1 = "PRF"(SKEYID_a, MsgID | Ni_b | SA | [ IDi | IDr \])]
 
 消息 2：响应方向发起方发送一个杂凑载荷、一个 SA 载荷、一个 nonce 载荷和标识载荷。
 
 杂凑载荷中消息摘要的计算方法如下：
 
-HASH_2 = PRF(SKEYID_a, MsgID | Ni_b | SA | Nr_b [ IDi | IDr ])
+stem:[HASH_2 = "PRF"(SKEYID_a, MsgID | Ni_b | SA | Nr_b [ IDi | IDr \])]
 
 消息 3：发起方向响应方发送一个杂凑载荷，用于对前面的交换进行鉴别。
 
 杂凑载荷中消息摘要的计算方法如下：
 
-HASH_3 = PRF(SKEYID_a, 0 | MsgID | Ni_b | Nr_b)
+stem:[HASH_3 = "PRF"(SKEYID_a, 0 | MsgID | Ni_b | Nr_b)]
 
-最后，会话密钥素材定义为 KEYMAT = PRF(SKEYID_d, protocol | SPI | Ni_b | Nr_b)
+最后，会话密钥素材定义为 stem:[KEYMAT = "PRF"(SKEYID_d, protocol | SPI | Ni_b | Nr_b)]
 
 其中，protocol 和 SPI 是从协商得到的 ISAKMP 建议载荷中选取。
 
@@ -462,13 +462,13 @@ HASH_3 = PRF(SKEYID_a, 0 | MsgID | Ni_b | Nr_b)
 
 如果 IPSec SA 协商过程中选择的是 GCM 模式的可鉴别的加密机制，则加密算法所要求的加密密钥和 Salt 值都按照各自长度要求从 KEYMAT 中依次选取。本文件规定，在为 ESP 协议协商 IPSec SA 时，如果双方协商使用 GCM 模式的 SM4 加密算法（简称 SM4_GCM），此时则先选取 16 字节长度的 SM4 加密密钥，然后再选取 4 字节长度的 Salt 值，该 Salt 值用于构建 SM4_GCM 加密算法所要求的启动变量 S。GCM 模式的可鉴别的加密机制应遵守 GB/T 36624—2018 的规定。
 
-当 PRF 函数的输出长度小于 KEYMAT 要求的密钥素材长度时，应利用反馈及连接方法加以扩展，直到满足对密钥长度的要求为止。即：KEYMAT = K1 | K2 | K3 | …，其中：
+当 PRF 函数的输出长度小于 KEYMAT 要求的密钥素材长度时，应利用反馈及连接方法加以扩展，直到满足对密钥长度的要求为止。即：stem:[KEYMAT = K_1 | K_2 | K_3 | ...]，其中：
 
-K1 = PRF(SKEYID_d, protocol | SPI | Ni_b | Nr_b)
+stem:[K_1 = "PRF"(SKEYID_d, protocol | SPI | Ni_b | Nr_b)]
 
-K2 = PRF(SKEYID_d, K1 | protocol | SPI | Ni_b | Nr_b)
+stem:[K_2 = "PRF"(SKEYID_d, K_1 | protocol | SPI | Ni_b | Nr_b)]
 
-K3 = PRF(SKEYID_d, K2 | protocol | SPI | Ni_b | Nr_b)
+stem:[K_3 = "PRF"(SKEYID_d, K_2 | protocol | SPI | Ni_b | Nr_b)]
 
 …
 
@@ -482,7 +482,7 @@ K3 = PRF(SKEYID_d, K2 | protocol | SPI | Ni_b | Nr_b)
 
 其中 N/D 是一个 ISAKMP 通知载荷，或是一个 ISAKMP 删除载荷。HASH_1 的计算方法：
 
-HASH_1 = PRF(SKEYID_a, MsgID | N/D)
+stem:[HASH_1 = "PRF"(SKEYID_a, MsgID | N/D)]
 
 其中，MsgID 不能与同一个 ISAKMP SA 保护的其他第二阶段交换的 MsgID 相同。
 

@@ -71,7 +71,7 @@ m) 增加了“Hello发起扩展字段”（见 6.4.5.2.3）；
 
 n) 更改了 certificate_type 中的一个枚举类型[见 6.4.5.5a)，2014 年版的 6.4.4.4a)]；
 
-o) 增加了 client_write_IV[SecurityParameters.fixed_iv_length]和 server_write_IV[SecurityParameters.fixed_iv_length]（见 6.5.2）；
+o) 增加了 stem:["client_write_IV"[SecurityParameters.fixed_iv_length\]]和 stem:["server_write_IV"[SecurityParameters.fixed_iv_length\]]（见 6.5.2）；
 
 p) 更改了 Client Key Exchange 消息中的 PKCS#1 版本为 2.1（见 6.4.5.8，2014 年版的 6.4.4.7）；
 
@@ -167,9 +167,9 @@ GB/T 25069 和 GM/Z 4001 界定的以及下列术语和定义适用于本文件�
 
 下列符号适用于本文件。
 
-+:串联
+stem:[+]:串联
 
-HMAC(X,Y)：以 X 为密钥对 Y 进行密码杂凑运算
+stem:["HMAC"(X, Y)]：以 stem:[X] 为密钥对 stem:[Y] 进行密码杂凑运算
 
 === 缩略语
 
@@ -215,35 +215,35 @@ VPN：虚拟专用网络（Virtual Private Network）
 
 密码杂凑算法包括 SM3 算法和 SHA256 算法，用于对称密钥生成、完整性校验和数字签名。
 
-==== 数据扩展函数 P_hash
+==== 数据扩展函数 stem:["P_hash"]
 
-P_hash 函数定义如下：
+stem:["P_hash"] 函数定义如下：
 
-P_hash(secret, seed) = HMAC (secret, A(1) + seed) +
+stem:["P_hash"(secret, seed) = "HMAC" (secret, A(1) + seed) +]
 
-                     HMAC (secret, A(2) + seed) +
+                     stem:["HMAC" (secret, A(2) + seed) +]
 
-                     HMAC (secret, A(3) + seed) +
+                     stem:["HMAC" (secret, A(3) + seed) +]
 
-                     ...
+                     stem:[...]
 
 其中：
 
-secret 是进行计算所需要的密钥；
+stem:["secret"] 是进行计算所需要的密钥；
 
-seed 是进行计算所需要的数据；
+stem:["seed"] 是进行计算所需要的数据；
 
-A(0) = seed;
+stem:[A(0) = "seed"];
 
-A(i) = HMAC (secret, A(i-1));
+stem:[A(i) = "HMAC" (secret, A(i-1))];
 
-P_hash 能反复迭代直至产生要求长度的数据。
+stem:["P_hash"] 能反复迭代直至产生要求长度的数据。
 
 ==== 伪随机函数 PRF
 
 PRF 的计算方法如下：
 
-PRF(secret, label, seed) = P_hash(secret, label + seed)。
+stem:["PRF"(secret, label, seed) = "P_hash"(secret, label + seed)]。
 
 === 密钥种类
 
@@ -443,7 +443,7 @@ MAC 长度。
 
 ===== 6.3.3.2 分段
 
-记录层将数据分成 2^14 字节或者更小的片段。
+记录层将数据分成 stem:[2^14] 字节或者更小的片段。
 
 每个片段结构如下：
 
@@ -485,7 +485,7 @@ struct {
 
 c) length
 
-以字节为单位的片段长度,小于或等于 2^14。
+以字节为单位的片段长度,小于或等于 stem:[2^14]。
 
 d) fragment
 
@@ -497,7 +497,7 @@ d) fragment
 
 压缩算法将一个 TLSPlaintext 结构的数据转换成一个 TLSCompressed 结构的数据。
 
-压缩后的数据长度最多只能增加 1 024 个字节。如果解压缩后的数据长度超过了 2^14 个字节，则报告一个 decompression_failure 致命错误。
+压缩后的数据长度最多只能增加 1 024 个字节。如果解压缩后的数据长度超过了 stem:[2^14] 个字节，则报告一个 decompression_failure 致命错误。
 
 压缩后数据结构如下：
 
@@ -519,7 +519,7 @@ a) type、version 的定义同 6.3.3.2。
 
 b) length
 
-以字节为单位的 TLSCompressed.fragment 长度,小于或等于 2^14+1 024。
+以字节为单位的 TLSCompressed.fragment 长度,小于或等于 stem:[2^14+1 024]。
 
 c) fragment
 
@@ -559,7 +559,7 @@ a) type、version 的定义同 6.3.3.2。
 
 b) length
 
-以字节为单位的 TLSCiphertext.fragment 长度,小于或等于 2^14+2 048。
+以字节为单位的 TLSCiphertext.fragment 长度,小于或等于 stem:[2^14+2 048]。
 
 c) fragment
 
@@ -573,7 +573,7 @@ HMAC_hash(MAC_write_secret, seq_num + TLSCompressed.type + TLSCompressed.version
 
 a) seq_num
 
-序列号。每一个读写状态都分别维持一个单调递增序列号。序列号的类型为 uint64，序列号初始值为零，最大不能超过 2^64-1。序列号不能回绕。如果序列号溢出，应重新开始握手。
+序列号。每一个读写状态都分别维持一个单调递增序列号。序列号的类型为 uint64，序列号初始值为零，最大不能超过 stem:[2^64-1]。序列号不能回绕。如果序列号溢出，应重新开始握手。
 
 b) hash
 
@@ -651,15 +651,15 @@ struct {
 
 额外认证数据(additional_data)定义如下:
 
-additional_data = seq_num + TLSCompressed.type + TLSCompressed.version + TLSCompressed.length;
+stem:[additional_data = seq_num + TLSCompressed.type + TLSCompressed.version + TLSCompressed.length];
 
 AEAD 的输出是由 AEAD 加密操作的密文输出组成,其长度通常比 TLSCompressed.length 长,但是多出的长度在 AEAD 密码算法中并不统一,因为密码算法可能包括了填充,所以开销的数量可能随着不同的 TLSCompressed.length 值而不同。每个 AEAD 密码算法生成的扩展应不能多于 1024 比特。
 
-AEADEncrypted = AEAD-Encrypt(write_key, nonce, plaintext, additional_data)
+stem:[AEADEncrypted = "AEAD-Encrypt"(write_key, nonce, plaintext, additional_data)]
 
 为了解密和验证,将密码算法密钥、随机数、additional_data 和 AEADEncrypted 值当作输入。输出为明文或者一个指示解密失败的错误。即：
 
-TLSCompressed.fragment = AEAD-Decrypt(write_key, nonce, AEADEncrypted, additional_data)
+stem:[TLSCompressed.fragment = "AEAD-Decrypt"(write_key, nonce, AEADEncrypted, additional_data)]
 
 如果解密失败,应生成一个致命的 bad_record_mac 警告。
 
@@ -1568,7 +1568,7 @@ struct {
 
 verify_data 为校验数据，该数据产生方法如下：
 
-PRF(master_secret, finished_label, SM3(handshake_messages)) [0..11]。
+stem:["PRF"(master_secret, finished_label, "SM3"(handshake_messages)) [0..11\]]。
 
 表达式中：
 
@@ -1588,9 +1588,9 @@ b) handshake_messages
 
 计算方法如下：
 
-master_secret = PRF(pre_master_secret, "master secret",
+stem:[master_secret = "PRF"(pre_master_secret, "master secret",]
 
-                    ClientHello.random + ServerHello.random) [0..47]
+                    stem:[ClientHello.random + ServerHello.random) [0..47\]]
 
 ==== 工作密钥
 
@@ -1598,23 +1598,23 @@ master_secret = PRF(pre_master_secret, "master secret",
 
 计算方法如下：
 
-key_block = PRF(SecurityParameters.master_secret, "key expansion",
+stem:[key_block = "PRF"(SecurityParameters.master_secret, "key expansion",]
 
-                SecurityParameters.server_random + SecurityParameters.client_random);
+                stem:[SecurityParameters.server_random + SecurityParameters.client_random]);
 
 直到生成所需长度的输出，然后按顺序分别得到所需的密钥：
 
-client_write_MAC_secret[SecurityParameters.hash_size]
+stem:["client_write_MAC_secret"[SecurityParameters.hash_size\]]
 
-server_write_MAC_secret[SecurityParameters.hash_size]
+stem:["server_write_MAC_secret"[SecurityParameters.hash_size\]]
 
-client_write_key[SecurityParameters.key_material_length]
+stem:["client_write_key"[SecurityParameters.key_material_length\]]
 
-server_write_key[SecurityParameters.key_material_length]
+stem:["server_write_key"[SecurityParameters.key_material_length\]]
 
-client_write_IV[SecurityParameters.fixed_iv_length]
+stem:["client_write_IV"[SecurityParameters.fixed_iv_length\]]
 
-server_write_IV[SecurityParameters.fixed_iv_length]
+stem:["server_write_IV"[SecurityParameters.fixed_iv_length\]]
 
 === 网关到网关协议
 
