@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Builds every AsciiDoc source into HTML using the metanorma Docker image
-# (GB flavor). Runs three builds concurrently. Results: build-report.txt
+# (GB flavor). Runs JOBS builds concurrently (default: all CPU cores).
+# Results: build-report.txt
 set -uo pipefail
 cd "$(dirname "$0")/.."
+JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
 
 rm -f build-report.txt
 build_one() {
@@ -21,7 +23,7 @@ n=0
 while IFS= read -r f; do
   build_one "$f" &
   n=$((n+1))
-  [ $((n % 3)) -eq 0 ] && wait
+  [ $((n % JOBS)) -eq 0 ] && wait
 done < <(find sources -name "*.adoc" | sort)
 wait
 
