@@ -1,17 +1,22 @@
 SITE_DIR := _site
 
-.PHONY: all site post bilingual clean
+# The disclaimer must be injected AFTER merge_bilingual: the bilingual pages
+# are built from the Chinese shell, so a banner injected earlier would be the
+# Chinese page's yellow one (and would be stripped by the merge).
+.PHONY: all site bilingual post fixups clean
 
-all: site post bilingual
+all: site bilingual post fixups
 
 site:
 	metanorma site generate --agree-to-terms
 
+bilingual:
+	ruby scripts/merge_bilingual.rb $(SITE_DIR)/documents
+
 post:
 	ruby scripts/inject_disclaimer.rb $(SITE_DIR)
 
-bilingual:
-	ruby scripts/merge_bilingual.rb $(SITE_DIR)/documents
+fixups:
 	ruby scripts/inject_site_nav.rb $(SITE_DIR)
 	ruby scripts/scrub_metanorma.rb $(SITE_DIR)
 	ruby scripts/fix_gb_html.rb $(SITE_DIR)

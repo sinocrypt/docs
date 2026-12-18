@@ -317,6 +317,12 @@ pairs.each do |zh_path, en_path|
   zh_doc = Nokogiri::HTML(File.read(zh_path))
   en_doc = Nokogiri::HTML(File.read(en_path))
 
+  # Drop any per-language disclaimer injected before the merge: the bilingual
+  # page gets its own banner from inject_disclaimer.rb (green when the English
+  # text is official, yellow otherwise) when the pipeline runs after this step.
+  zh_doc.at("#sinocrypt-disclaimer")&.remove
+  en_doc.at("#sinocrypt-disclaimer")&.remove
+
   zh_root = zh_doc.at("main.main-section") || zh_doc.at("main") || zh_doc.at("body")
   en_root = en_doc.at("main.main-section") || en_doc.at("main") || en_doc.at("body")
 
