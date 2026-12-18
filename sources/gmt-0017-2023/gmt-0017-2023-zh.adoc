@@ -396,7 +396,7 @@ UUID　　通用唯一识别码（Universally Unique Identifier）
 
 情况4：stem:[L = 5 + (B_2 ‖ B_3)]，stem:[(B_1) = 0]，并且stem:[(B_2 ‖ B_3) != 0]。
 
-——Lc字段由前3个字节组成，其中stem:[B_1 = 0]，stem:[B_2]和stem:[B_3]为Lc（≠0）的实际值（1～65 535），stem:[B_2]为高位字节。
+——Lc字段由前3个字节组成，其中stem:[B_1 = 0]，stem:[B_2]和stem:[B_3]为Lc（stem:[!= 0]）的实际值（1～65 535），stem:[B_2]为高位字节。
 
 ——stem:[B_4]～stem:[B_(l-2)]是数据字段中的Lc字节。
 
@@ -591,7 +591,7 @@ INS表示请求处理的命令。按照GB/T 16649.3的规定，值6X和9X是无�
 
 [FIGURE] 图 6 状态字节的结构方案
 
-注：当SW1=63或65时，非易失存储器的状态变化。当SW1除63和65外的6X时，非易失存储器的状态不变化。
+注：当stem:["SW1" = 63]或65时，非易失存储器的状态变化。当SW1除63和65外的6X时，非易失存储器的状态不变化。
 
 本文件定义的SW1 SW2编码的一般含义见表7。对于每个命令，相应的条款提供了更详细的含义。常用的状态字节的定义和说明应符合附录A的规定。
 
@@ -603,7 +603,7 @@ INS表示请求处理的命令。按照GB/T 16649.3的规定，值6X和9X是无�
 |正常的处理|正常的处理
 |9000|处理正常，无进一步限定
 |执行出错|执行出错
-|64XX|非易失存储器状态不变化（SW2=00，其他值都是RFU）
+|64XX|非易失存储器状态不变化（stem:["SW2" = "00"]，其他值都是RFU）
 |65XX|非易失存储器状态变化（在SW2中进一步的限定，见表8）
 |校验出错|校验出错
 |6700|错误的长度
@@ -617,14 +617,14 @@ INS表示请求处理的命令。按照GB/T 16649.3的规定，值6X和9X是无�
 |6F00|没有精确的诊断
 |===
 
-.表 8　当SW1=65时，SW2的编码
+.表 8　当stem:["SW1" = 65]时，SW2的编码
 |===
 |SW2|含义
 |00|没有信息被给出
 |81|写EEPROM出错
 |===
 
-.表 9　当SW1=68时，SW2的编码
+.表 9　当stem:["SW1" = 68]时，SW2的编码
 |===
 |SW2|含义
 |00|没有信息被给出
@@ -632,7 +632,7 @@ INS表示请求处理的命令。按照GB/T 16649.3的规定，值6X和9X是无�
 |82|安全报文不被支持
 |===
 
-.表 10　当SW1=69时，SW2的编码
+.表 10　当stem:["SW1" = 69]时，SW2的编码
 |===
 |SW2|含义
 |00|没有信息被给出
@@ -644,7 +644,7 @@ INS表示请求处理的命令。按照GB/T 16649.3的规定，值6X和9X是无�
 |86|命令不被允许
 |===
 
-.表 11　当SW1=6A时，SW2的编码
+.表 11　当stem:["SW1" = "6A"]时，SW2的编码
 |===
 |SW2|含义
 |00|没有信息被给出
@@ -2842,7 +2842,7 @@ ECCSignData命令使用指定容器中SM2签名私钥对输入数据进行签名
 |P1|1|XX|1:输入为待签名数据的原文。当使用SM2算法时,在设备内进行SM2预处理,然后对预处理结果进行签名操作;2:输入的待签名数据为原始数据的杂凑值。当使用SM2算法时,该待签名数据为原始数据经过SM2签名预处理的结果。(SM2的预处理过程遵守GB/T 35276的要求)其他值暂不支持
 |P2|1|00|—
 |Lc|3|00XXXX|命令报文数据长度
-|DATA|Lc|XX…XX|P1=1时,应用ID(2字节)+容器ID(2字节)+用户ID长度(4字节)+用户ID值+输入的待签名数据;P1=2时,应用ID(2字节)+容器ID(2字节)+输入的待签名数据
+|DATA|Lc|XX…XX|stem:["P1" = 1]时,应用ID(2字节)+容器ID(2字节)+用户ID长度(4字节)+用户ID值+输入的待签名数据;stem:["P1" = 2]时,应用ID(2字节)+容器ID(2字节)+输入的待签名数据
 |Le|2|0000|期望设备返回所有签名结果数据
 |===
 
@@ -5367,7 +5367,7 @@ b) 将设备回送的8字节随机数加上stem:[L - 8]个字节0x00,得到stem:
 
 c) 按照顺序将以下数据连接成数据块:
 
-CLA、INS、P1、P2、Lc+4、Data;
+CLA、INS、P1、P2、stem:["Lc" + 4]、Data;
 
 (CLA的低半字节置为0x4)
 
@@ -9005,7 +9005,7 @@ IKE一阶段(主模式)计算IKE工作密钥的过程应符合GM/T 0022中的规
 
 见表F.2。
 
-当P1=00时,命令报文数据域中不包含外部SM2公钥。
+当stem:["P1" = "00"]时,命令报文数据域中不包含外部SM2公钥。
 
 .表 F.2　GenKeyWithIKE命令报文数据域编码
 |===
@@ -9029,13 +9029,13 @@ IKE一阶段(主模式)计算IKE工作密钥的过程应符合GM/T 0022中的规
 |—|YCoordinate|BYTE ARRAY|ulBits/8|外部SM2公钥的YCoordinate
 |===
 
-注：P1=00时,ulPubkeyBits、XCoordinate和YCoordinate不存在。
+注：stem:["P1" = "00"]时,ulPubkeyBits、XCoordinate和YCoordinate不存在。
 
 ==== 响应报文数据域
 
 见表F.3。
 
-当P1=00时,响应报文数据域中不包含密钥密文。
+当stem:["P1" = "00"]时,响应报文数据域中不包含密钥密文。
 
 .表 F.3　GenKeyWithIKE响应报文数据域编码
 |===
@@ -9051,7 +9051,7 @@ IKE一阶段(主模式)计算IKE工作密钥的过程应符合GM/T 0022中的规
 |—|pbKey_e|BYTE ARRAY|ulKeyLen_e|返回的SKEYID_e密钥密文
 |===
 
-注：P1=00时,ulKeyLen_d、pbKey_d、ulKeyLen_a、pbKey_a、ulKeyLen_e和pbKey_e不存在。
+注：stem:["P1" = "00"]时,ulKeyLen_d、pbKey_d、ulKeyLen_a、pbKey_a、ulKeyLen_e和pbKey_e不存在。
 
 表F.3中,密钥的密文数据结构见表F.4。
 
@@ -9113,7 +9113,7 @@ GenKeyWithIPSEC命令应用于GenKeyWithIKE命令之后,并将GenKeyWithIKE命�
 
 见表F.7。
 
-当P1=00时,命令报文数据域中不包含外部SM2公钥。
+当stem:["P1" = "00"]时,命令报文数据域中不包含外部SM2公钥。
 
 .表 F.7　GenKeyWithIPSEC命令报文数据域编码
 |===
@@ -9137,13 +9137,13 @@ GenKeyWithIPSEC命令应用于GenKeyWithIKE命令之后,并将GenKeyWithIKE命�
 |—|YCoordinate|BYTE ARRAY|ulBits/8|外部SM2公钥的YCoordinate
 |===
 
-注：P1=00时,ulPubkeyBits、XCoordinate和YCoordinate不存在。
+注：stem:["P1" = "00"]时,ulPubkeyBits、XCoordinate和YCoordinate不存在。
 
 ==== 响应报文数据域
 
 见表F.8。其中,密钥的密文数据结构见表F.4。
 
-当P1=00时,响应报文数据域中不包含密钥密文。
+当stem:["P1" = "00"]时,响应报文数据域中不包含密钥密文。
 
 .表 F.8　GenKeyWithIPSEC响应报文数据域编码
 |===
@@ -9156,7 +9156,7 @@ GenKeyWithIPSEC命令应用于GenKeyWithIKE命令之后,并将GenKeyWithIKE命�
 |—|pbKey_Mac|BYTE ARRAY|ulKeyLen_Mac|返回的杂凑密钥密文
 |===
 
-注：P1=00时,ulKeyLen_Enc、pbKey_Enc、ulKeyLen_Mac和pbKey_Mac不存在。
+注：stem:["P1" = "00"]时,ulKeyLen_Enc、pbKey_Enc、ulKeyLen_Mac和pbKey_Mac不存在。
 
 ==== 响应报文状态码
 
@@ -9203,7 +9203,7 @@ GenKeyWithSSL命令使用SSL握手协议得到的密钥计算参数计算SSL工�
 
 见表F.11。
 
-当P1=00时,命令报文数据域中不包含外部SM2公钥。
+当stem:["P1" = "00"]时,命令报文数据域中不包含外部SM2公钥。
 
 .表 F.11　GenKeyWithSSL命令报文数据域编码
 |===
@@ -9227,13 +9227,13 @@ GenKeyWithSSL命令使用SSL握手协议得到的密钥计算参数计算SSL工�
 |—|YCoordinate|BYTE ARRAY|ulBits/8|外部SM2公钥的YCoordinate
 |===
 
-注：P1=00时,ulPubkeyBits、XCoordinate和YCoordinate不存在。
+注：stem:["P1" = "00"]时,ulPubkeyBits、XCoordinate和YCoordinate不存在。
 
 ==== 响应报文数据域
 
 见表F.12。其中,密钥的密文数据结构见表F.4。
 
-当P1=00时,响应报文数据域中不包含密钥密文。
+当stem:["P1" = "00"]时,响应报文数据域中不包含密钥密文。
 
 .表 F.12　GenKeyWithSSL响应报文数据域编码
 |===
@@ -9256,7 +9256,7 @@ GenKeyWithSSL命令使用SSL握手协议得到的密钥计算参数计算SSL工�
 |—|pbKey_ServerEnc|BYTE ARRAY|ulKeyLen_ServerEnc|返回的服务端加密密钥密文
 |===
 
-注：P1=00时,ulKeyLen_ClientMac、pbKey_ClientMac、ulKeyLen_ServerMac、pbKey_ServerMac、ulKeyLen_ClientEnc、pbKey_ClientEnc、ulKeyLen_ServerEnc和pbKey_ServerEnc不存在。
+注：stem:["P1" = "00"]时,ulKeyLen_ClientMac、pbKey_ClientMac、ulKeyLen_ServerMac、pbKey_ServerMac、ulKeyLen_ClientEnc、pbKey_ClientEnc、ulKeyLen_ServerEnc和pbKey_ServerEnc不存在。
 
 ==== 响应报文状态码
 
