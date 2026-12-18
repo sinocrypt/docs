@@ -1,0 +1,1227 @@
+= GM/T 0053—2016 Cryptographic device management — remote monitoring and compliance inspection interface data specification
+:docnumber: 0053
+:edition: 1
+:copyright-year: 2016
+:language: en
+:script: Latn
+:title-main-zh: 密码设备管理 远程监控与合规性检验接口数据规范
+:title-main-en: Cryptographic device management — remote monitoring and compliance inspection interface data specification
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+Foreword
+Introduction
+1 Scope
+2 Normative references
+3 Terms and definitions
+4 Abbreviated terms
+5 Cryptographic device management application system
+5.1 Architecture
+5.2 Basic requirements for cryptographic devices
+5.3 Basic requirements for management agents
+5.4 Basic requirements for security tunnels
+6 Interface data for remote monitoring and compliance inspection of cryptographic devices
+6.1 Remote monitoring of cryptographic devices
+6.1.1 Remote monitoring message format
+6.1.2 Message format for requesting monitoring information
+6.1.3 Message format for returning monitoring information
+6.2 Device compliance inspection
+6.2.1 Overview of device compliance inspection
+6.2.2 Message format for device compliance inspection
+6.2.3 Algorithm validity verification
+6.2.4 Device self-test
+
+== Foreword
+
+This standard was drafted in accordance with the rules given in GB/T 1.1—2009.
+
+GM/T 0053 Cryptographic device management — Remote monitoring and compliance inspection interface data specification is one of the cryptographic device management specifications. This category of specifications consists of one basic specification and a series of management application specifications, currently including:
+
+——Basic specification: GM/T 0050 Cryptographic device management — Device management technical specification
+
+——Management application specification: GM/T 0051 Cryptographic device management — Symmetric key management specification
+
+——Management application specification: GM/T 0052 Cryptographic device management — VPN device supervision and management specification
+
+——Management application specification: GM/T 0053 Cryptographic device management — Remote monitoring and compliance inspection interface data specification
+
+Any content of this standard involving cryptographic algorithms shall be implemented in accordance with relevant national laws and regulations.
+
+This standard was proposed by and is under the jurisdiction of the Cryptography Industry Standardization Technical Committee.
+
+Drafting organizations of this standard: Shanghai Information Security Engineering Technology Research Center, Shanghai Xinhao Information Technology Co., Ltd., Westone Information Industry Inc., School of Information Security of Shanghai Jiao Tong University, Shanghai Pengyue Jinghong Information Technology Development Co., Ltd., Shanghai Topsec Network Security Technology Co., Ltd., Shanghai Huatang Network Co., Ltd.
+
+Main drafters of this standard: Wang Jun, Yuan Feng, Li Jian, Tian Li, Huang Zhirong, Liao Ye, Zou Shao, Pan Shuyuan, Yao Le, Lü Mingzhong, Wang Hegang, Wang Shanyi, Zhang Yuanchen, Zhou Zhihong, Li Junshan, Pan Limin.
+
+== Introduction
+
+Based on the cryptographic device management platform architecture in GM/T 0050 Cryptographic device management — Device management technical specification, this standard proposes interface data specifications for management applications such as remote monitoring of cryptographic devices and device compliance inspection, and defines the message transmission format between management applications and cryptographic devices. The security tunnel adopted by this standard is established in accordance with the management application interface in GM/T 0050; for related content, refer to GM/T 0050.
+
+== Scope
+
+This standard specifies the interface data for management applications including remote monitoring and device compliance inspection of cryptographic devices, and defines the message transmission format between management applications and cryptographic devices.
+
+This standard applies to the development and application of the management agent in cryptographic devices, and can also guide the testing of such cryptographic device management agents.
+
+== Normative references
+
+The following documents are indispensable for the application of this document. For dated references, only the edition dated applies to this document. For undated references, the latest edition (including all amendments) applies to this document.
+
+GM/T 0006—2012　Cryptographic application identifier specification
+
+GM/T 0050—2016　Cryptographic device management — Device management technical specification
+
+== Terms and definitions
+
+The terms and definitions given in GM/T 0050—2016 and the following apply to this document.
+
+=== cryptography device
+
+A cryptographic device that can accept device management operations, such as a network cryptographic machine or an application cryptographic machine/card; component-level devices such as intelligent cryptographic terminals and cryptographic chips are not included.
+
+NOTE: Adapted from GM/T 0050—2016, definition 3.1.
+
+=== device certificate
+
+Digital information that can identify the identity of a cryptographic device, including the basic information of the cryptographic device, device public key information and other supplementary information. The device certificate is issued by the device management platform.
+
+NOTE: Adapted from GM/T 0050—2016, definition 3.2.
+
+=== security tunnels
+
+A secure connection established through the communication protocol between the device management center and the cryptographic device management agent, for the purpose of providing confidentiality and integrity protection for the information exchange between device management applications and cryptographic devices.
+
+[GM/T 0050—2016, definition 3.3]
+
+=== device key pair
+
+An asymmetric key pair stored inside the device and used for device management, including a signature key pair and an encryption key pair.
+
+[GM/T 0050—2016, definition 3.4]
+
+=== device-managed agent
+
+The device-managed agent is a logical entity between the cryptographic device management platform and the cryptographic device that processes message commands issued by the device management application layer and returns the processing results to the device management application layer. Each cryptographic device corresponds to one device-managed agent, and the device-managed agent is implemented inside the cryptographic device.
+
+NOTE: Adapted from GM/T 0050—2016, definition 3.6.
+
+=== cryptography device management platform
+
+A management system that provides management applications with the establishment of remote security tunnels to managed objects.
+
+[GM/T 0050—2016, definition 3.9]
+
+=== key desynchronization
+
+The situation in which the two parties conducting encrypted communication cannot correctly encrypt or decrypt communication messages due to incomplete communication messages or inconsistent keys is called key desynchronization. Generally, the cryptographic device needs to obtain the key from the key management center, or the two communicating parties renegotiate the key.
+
+=== tunnel connectivity
+
+The communication and connection between a cryptographic device and other devices that need to be interconnected.
+
+== Abbreviated terms
+
+The following abbreviations apply to this document.
+
+PDU: Package Data Unit
+
+VID: managed device attribute identifier (Value ID)
+
+== Cryptographic device management application system
+
+=== Architecture
+
+For the architecture of the cryptographic device management system, see 5.3 of GM/T 0050—2016. The structure diagram is shown in Figure 1 (solid lines in the figure represent physical connections and dashed lines represent logical connections). The management system is divided by function into three layers: the management application layer, the management platform layer and the cryptographic device layer; for their detailed definitions, see 5.4, 5.5 and 5.6 of GM/T 0050—2016.
+
+The management application in the cryptographic device management system is a management instruction initiated from the management application layer, which reaches the device management agent through the device management platform layer and the security tunnel; the management agent is responsible for parsing it and operating according to the instruction content.
+
+This standard mainly concerns the management application interfaces of the cryptographic device management platform layer and the cryptographic device layer, including remote monitoring, device compliance inspection, etc.
+
+[FIGURE] Figure 1 Architecture diagram of the cryptographic device management application system
+
+=== Basic requirements for cryptographic devices
+
+Cryptographic devices shall be equipped with cryptographic algorithms approved by the national cryptographic authority, including symmetric algorithms, asymmetric algorithms and hash algorithms, and shall have key management functions such as key generation, installation, secure storage, update, destruction, backup and recovery.
+
+A management agent shall be installed in a cryptographic device in the device management system, and its application interface shall comply with this standard.
+
+=== Basic requirements for management agents
+
+The cryptographic device management agent is responsible for receiving policies and instructions issued by the management application layer through the device management platform and the security tunnel, parsing instructions including security tunnel messages, device management messages and management application messages, invoking specific modules to perform management operations on the cryptographic device, and returning the operation results. This standard mainly concerns management application messages.
+
+The basic requirements for the management agent follow 5.6 of GM/T 0050—2016.
+
+A schematic diagram of the logical structure of the management agent is shown in Figure 2. Cryptographic device manufacturers shall implement the management agent according to the interface data specification specified in this standard.
+
+[FIGURE] Figure 2 Schematic diagram of the management agent
+
+=== Basic requirements for security tunnels
+
+All messages between the management agent and the device management platform are sent through the security tunnel.
+
+The timing for establishing the security tunnel, the formats of the request and response messages for establishing the security tunnel, and the format of the PDU message sent through the security tunnel after the security tunnel is established follow the definitions in 6.2 of GM/T 0050—2016; the instructions for using the security tunnel follow 6.3 and 6.4 of GM/T 0050—2016.
+
+== Interface data for remote monitoring and compliance inspection of cryptographic devices
+
+=== Remote monitoring of cryptographic devices
+
+==== Remote monitoring message format
+
+Remote monitoring of cryptographic devices refers to monitoring the status of cryptographic devices, including cryptographic service status, tunnel connectivity status, etc.
+
+The device remote monitoring application calls the SMF_SecTunnelSendData function in 9.4.1 of GM/T 0050—2016 to fill the management instruction into the message PDU of the device management platform instruction, with the management message assigned to the sendData field; the specific message format is shown in Figure 3 (see 6.2 of GM/T 0050—2016):
+
+[FIGURE] Figure 3 Definition of the device remote monitoring message format
+
+[cols="1,1,1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 1 byte | 2 bytes | 8 bytes | 4 bytes | 32 bytes | 32 bytes | 1 byte | 1 byte | | 2 bytes |
+
+| Version number | Security mode | Reserved | Message ID | PDU length | Destination ID | Sender ID | Operation type | Remote monitoring identifier | Remote monitoring message | Signature length | Signature value/HMAC
+|===
+
+Message header: version number, security mode, reserved, message ID, PDU length, destination ID, sender ID, operation type.
+
+Message PDU: remote monitoring identifier, remote monitoring message.
+
+Message trailer: signature length, signature value/HMAC.
+
+where:
+
+* the operation type is sending a message over the security tunnel, with identifier 0xA3;
+* the management application identifier for remote monitoring is 0xC1;
+* this clause specifies the remote monitoring message PDU following 0xC1;
+* device remote monitoring messages include the monitoring information request message and the monitoring information response message, which are defined in Table 1 and Table 2 respectively.
+
+==== Message format for requesting monitoring information
+
+The message format for the management application to request monitoring information from the management agent is shown in Table 1.
+
+.Table 1 Monitoring information request
+[cols="1,1,1,3",options="header"]
+|===
+| 1 byte | 32 bytes | 8 bytes | 14 bytes
+
+| Type 0xC3 | Request device ID | VID | Request parameters (used only when obtaining logs)
+|===
+
+where:
+
+* type 0xC3 is the identifier for the management application layer to request monitoring information from the management agent;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* the definition of VID is given in Table 2 below;
+* the request parameters are used only when obtaining logs; their first 7 bytes are the log acquisition start time and their second 7 bytes are the log acquisition end time; the specific definition of time is given in 7.2 of GM/T 0050—2016.
+
+==== Message format for returning monitoring information
+
+The message format for the management agent to return monitoring information to the management application layer is shown in Table 2. Refer to the tree structure in 7.3 of GM/T 0050—2016: the attributes of managed objects are divided into a device status monitoring group and a device log supervision group, with group numbers 0x05 and 0x06 respectively; device manufacturers and device management application developers shall develop according to this rule. Undefined parts may be extended by the developers themselves according to the VID definition rules.
+
+.Table 2 Monitoring information response
+[cols="1,1,1,3",options="header"]
+|===
+| 1 byte | 32 bytes | 8 bytes | N bytes
+
+| Type 0xC4 | Request device ID | VID | Return result
+|===
+
+The return result is defined as follows:
+
+[cols="1,1,1,3",options="header"]
+|===
+| Information group | Name | VID | Description of return result
+
+.7+| Device status monitoring
+| Cryptographic service status
+| 0x05000002 +
+0x00000000
+| Whether the underlying hardware can provide normal cryptographic services (1 byte): 0: normal +
+1: abnormal
+
+| Key update status
+| 0x05000003 +
+0x00000000
+| Key update status (1 byte): +
+1: pending update 2: updating +
+3: updated 4: update failed
+
+| Tunnel connectivity
+| 0x05000004 +
+0x00000000
+| Status of whether the tunnel is connected (1 byte): +
+0: connected 1: not connected
+
+| Key desynchronization monitoring
+| 0x05000005 +
+0x00000000
+| Status of whether the key is desynchronized (1 byte): +
+0: not desynchronized 1: desynchronized
+
+| Whether the IP address has changed
+| 0x05000008 +
+0x00000000
+| Determines whether the actual IP address accessed by the device is consistent with the IP address registered in the management center; this monitoring item is handled by the center side (1 byte): +
+0: inconsistent 1: consistent
+
+| Status of the random number generator
+| 0x05000009 +
+0x00000000
+| Determines the status of the random number generator in the cryptographic device (1 byte): 0: normal +
+1: abnormal
+
+| Critical program verification
+| 0x0500000A +
+0x00000000
+| Validity of critical programs (1 byte): +
+0: normal 1: abnormal (for example, whether the core program running in the cryptographic device has been tampered with)
+
+.2+| Device log supervision
+| Number of cryptographic device logs
+| 0x06000001 +
+0x00000000
+| Number of logs of the cryptographic device (4 bytes)
+
+| Cryptographic device log table
+| 0x06000002 +
+0x00000000 +
+(NOTE: logs are obtained using the get_bulk command; before obtaining logs, the number of logs must first be obtained using get_bulk)
+| Log sequence number (1 byte) +
+Log level (1 byte): +
+1: information 2: warning 3: error +
+Log content (4 bytes) +
+Log recording time (7 bytes, year-month-day-hour-minute-second)
+|===
+
+NOTE: The message format of the get-bulk operation follows the definition in 8.6 of GM/T 0050—2016.
+
+where:
+
+* type 0xC4 is the identifier for the management agent to return monitoring information to the management application layer;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers.
+
+=== Device compliance inspection
+
+==== Overview of device compliance inspection
+
+Device compliance inspection includes algorithm validity verification and device self-test of cryptographic devices.
+
+Algorithm validity verification refers to the process in which the management agent, after receiving the data packet issued by the management application layer, parses out the standard data, computes the verification data according to the cryptographic algorithm (the algorithm identifier follows GM/T 0006—2012), and then encapsulates the data and returns it to the management application layer.
+
+Device self-test refers to the management application layer issuing a status query instruction to the cryptographic device management agent, letting the device itself check the correctness of the cryptographic algorithm implementation, the integrity of the key, and whether the main functions are normal.
+
+==== Message format for device compliance inspection
+
+Device compliance inspection calls the SMF_SecTunnelSendData function in 9.4.1 of GM/T 0050—2016 to fill the management instruction into the message PDU of the device management platform instruction, with the management message assigned to the sendData field; the specific message format is shown in Figure 4 (see 6.2 of GM/T 0050—2016):
+
+[FIGURE] Figure 4 Definition of the device compliance inspection message format
+
+[cols="1,1,1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 1 byte | 2 bytes | 8 bytes | 4 bytes | 32 bytes | 32 bytes | 1 byte | 1 byte | | 2 bytes |
+
+| Version number | Security mode | Reserved | Message ID | PDU length | Destination ID | Sender ID | Operation type | Device compliance identifier | Device compliance inspection message | Signature length | Signature value/HMAC
+|===
+
+Message header: version number, security mode, reserved, message ID, PDU length, destination ID, sender ID, operation type.
+
+Message PDU: device compliance identifier, device compliance inspection message.
+
+Message trailer: signature length, signature value/HMAC.
+
+where:
+
+* the operation type is sending a message over the security tunnel, with identifier 0xA3;
+* the management application identifier for device compliance inspection is 0xC4;
+* this clause specifies the device compliance inspection message PDU following the management application identifier 0xC4;
+* between the management application layer and the management agent, the 0x93 command sends data and the 0x94 command receives data;
+* the management application layer sends standard data (such as the algorithm identifier, algorithm length, plaintext, key and ciphertext of a symmetric algorithm) to the management agent; after receiving the 0x93 data packet, the management agent parses out the standard data according to the defined message format, computes the corresponding return value according to the relevant algorithm, and then encapsulates and sends it to the application layer according to the message format defined by the application layer. The application layer verifies the returned data against the standard data.
+
+==== Algorithm validity verification
+
+===== 6.2.3.1 Send data
+
+====== 6.2.3.1.1 Message format
+
+The send data message format defines the message format of the algorithm validity verification instruction for cryptographic devices, as shown in Table 3.
+
+.Table 3 Send data message format
+[cols="1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes
+
+| Packet type 0x93 | Request device ID | Data direction | Scheme number | Scheme length | Scheme content
+|===
+
+The scheme content is defined as follows:
+
+[cols="1,1,1,2",options="header"]
+|===
+| 1 byte algorithm class | 1 byte working mode | 1 byte cryptographic technology | 1 byte standard data combination
+
+.4+| 0x00: symmetric algorithm
+| 0x00: ECB
+| 0x00: encryption
+| 0x00: plaintext
+
+| 0x01: CBC
+| 0x01: decryption
+| 0x01: plaintext + key
+
+| 0x02: CFB
+|
+| 0x02: ciphertext + key
+
+| 0x03: OFB
+|
+|
+
+.5+| 0x01: asymmetric algorithm
+| Algorithm type
+| 0x00: encryption
+| 0x00: public key + plaintext
+
+| 0x00: RSA
+| 0x01: decryption
+| 0x01: private key + digital envelope
+
+| 0x01: SM2
+| 0x02: signing
+| 0x02: private key + plaintext
+
+|
+| 0x03: signature verification
+| 0x03: public key + signature
+
+|
+| 0x04: key exchange
+| 0x04: public key + temporary public key + initiator ID
+
+| 0x02: hash algorithm
+| 0x00
+|
+| 0x01: greater than or equal to block +
+0x02: less than block
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* the data direction identifier 0x00 indicates that the management application layer sends data to the management agent, and 0x01 indicates that the management agent sends data to the management application layer;
+* the scheme number is a data format determined according to the algorithm class, working mode, cryptographic technology, standard data combination, etc.;
+* the scheme length indicates the number of bytes of the following scheme content;
+* the scheme content is defined in Tables 4 to 12 below.
+
+====== 6.2.3.1.2 Symmetric algorithm
+
+a) Symmetric algorithm encryption of plaintext: the standard data combination is plaintext, and the corresponding return value is the ciphertext and the key. The definition format is shown in Table 4.
+
+.Table 4 Symmetric algorithm encryption, plaintext
+[cols="1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | 4 bytes
+
+| Packet type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme length | Algorithm identifier | Plaintext length | Plaintext content
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x00000000 | ECB
+
+| 0x00010000 | CBC
+
+| 0x00020000 | CFB
+
+| 0x00030000 | OFB
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x00 indicates that the management application layer sends data to the management agent;
+* the scheme number identifies the four working modes of symmetric algorithm encryption;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, plaintext length and plaintext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the plaintext length indicates the number of bytes of the plaintext content;
+* the plaintext content is the standard data of the plaintext.
+
+b) Symmetric algorithm encryption of plaintext: the standard data combination is plaintext and key, and the corresponding return value is ciphertext. The definition format is shown in Table 5.
+
+.Table 5 Symmetric algorithm encryption, plaintext and key
+[cols="1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | | 4 bytes |
+
+| Packet type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme length | Algorithm identifier | Key length | Key value | Plaintext length | Plaintext content
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x00000001 | ECB
+
+| 0x00010001 | CBC
+
+| 0x00020001 | CFB
+
+| 0x00030001 | OFB
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x00 indicates that the management application layer sends data to the management agent;
+* the scheme number identifies the four working modes of symmetric algorithm encryption;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, key length, key value, plaintext length and plaintext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the key length indicates the number of bytes of the key value;
+* the key value is the standard data of the key;
+* the plaintext length indicates the number of bytes of the plaintext content;
+* the plaintext content is the standard data of the plaintext.
+
+c) Symmetric algorithm decryption of ciphertext: the standard data combination is ciphertext and key, and the corresponding return value is plaintext. The definition format is shown in Table 6.
+
+.Table 6 Symmetric algorithm decryption, ciphertext and key
+[cols="1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | | 4 bytes |
+
+| Packet type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme length | Algorithm identifier | Key length | Key value | Ciphertext length | Ciphertext content
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x00000102 | ECB
+
+| 0x00010102 | CBC
+
+| 0x00020102 | CFB
+
+| 0x00030102 | OFB
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x00 indicates that the management application layer sends data to the management agent;
+* the scheme number identifies the four working modes of symmetric algorithm decryption;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, key length, key value, ciphertext length and ciphertext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the key length indicates the number of bytes of the key value;
+* the key value is the standard data of the key;
+* the ciphertext length indicates the number of bytes of the ciphertext content;
+* the ciphertext content is the standard data of the ciphertext.
+
+====== 6.2.3.1.3 Asymmetric algorithm
+
+a) Asymmetric algorithm encryption: the standard data combination is public key and plaintext, and the corresponding return value is the digital envelope. The definition format is shown in Table 7.
+
+.Table 7 Asymmetric algorithm encryption, public key and plaintext
+[cols="1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | | 4 bytes |
+
+| Packet type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme length | Algorithm identifier | Public key length | Public key value | Plaintext length | Plaintext
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000000 | RSA
+
+| 0x01010000 | SM2
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x00 indicates that the management application layer sends data to the management agent;
+* the scheme number identifies the two asymmetric algorithms for encryption;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, public key length, public key value, plaintext length and plaintext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the public key length indicates the number of bytes of the public key value;
+* the public key value is the standard data of the public key;
+* the plaintext length indicates the number of bytes of the plaintext content;
+* the plaintext content is the standard data of the plaintext.
+
+b) Asymmetric algorithm decryption: the standard data combination is private key and digital envelope, and the corresponding return value is plaintext. The definition format is shown in Table 8.
+
+.Table 8 Asymmetric algorithm decryption, private key and digital envelope
+[cols="1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | | 4 bytes |
+
+| Packet type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme length | Algorithm identifier | Private key length | Private key value | Digital envelope length | Digital envelope
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000101 | RSA
+
+| 0x01010101 | SM2
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x00 indicates that the management application layer sends data to the management agent;
+* the scheme number identifies the two asymmetric algorithms for decryption;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, private key length, private key value, digital envelope length and digital envelope content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the private key length indicates the number of bytes of the private key value;
+* the private key value is the standard data of the private key;
+* the digital envelope length indicates the number of bytes of the digital envelope content;
+* the digital envelope content is the standard data of the digital envelope.
+
+c) Asymmetric algorithm signing: the standard data combination is private key and plaintext, and the corresponding return value is the digital signature. The definition format is shown in Table 9.
+
+.Table 9 Asymmetric algorithm signing, private key and plaintext
+[cols="1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | | 4 bytes |
+
+| Packet type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme length | Algorithm identifier | Private key length | Private key value | Plaintext length | Plaintext
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000200 | RSA
+
+| 0x01010200 | SM2
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x00 indicates that the management application layer sends data to the management agent;
+* the scheme number identifies the two asymmetric algorithms for signing;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, private key length, private key value, plaintext length and plaintext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the private key length indicates the number of bytes of the private key value;
+* the private key value is the standard data of the private key;
+* the plaintext length indicates the number of bytes of the plaintext content;
+* the plaintext content is the standard data of the plaintext.
+
+d) Asymmetric algorithm signature verification: the standard data combination is public key and signature value, and the corresponding return value is plaintext. The definition format is shown in Table 10.
+
+.Table 10 Asymmetric algorithm signature verification, public key and signature value
+[cols="1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | | 4 bytes |
+
+| Packet type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme length | Algorithm identifier | Public key length | Public key value | Signature value length | Signature value
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000300 | RSA
+
+| 0x01010300 | SM2
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x00 indicates that the management application layer sends data to the management agent;
+* the scheme number identifies the two asymmetric algorithms for signature verification;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, public key length, public key value, signature value length and signature value content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the public key length indicates the number of bytes of the public key value;
+* the public key value is the standard data of the public key;
+* the signature value length indicates the number of bytes of the signature value content;
+* the signature value content is the standard data of the signature value.
+
+e) Key exchange: the standard data combination is public key, temporary public key and initiator ID, and the corresponding return value is public key, temporary public key and response ID. The definition format is shown in Table 11.
+
+.Table 11 Key exchange, public key, temporary public key and initiator ID
+[cols="1,1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | | 4 bytes | | 4 bytes
+
+| Packet type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme length | Algorithm identifier | Public key length | Public key value | Temporary public key length | Temporary public key | Initiator ID
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000400 | RSA
+
+| 0x01010400 | SM2
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x00 indicates that the management application layer sends data to the management agent;
+* the scheme number identifies the two asymmetric algorithms;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, public key length, public key value, temporary public key length, temporary public key value and initiator ID;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the public key length indicates the number of bytes of the public key value;
+* the public key value is the standard data of the public key;
+* the temporary public key length indicates the number of bytes of the public key value;
+* the temporary public key value is the standard data of the public key;
+* the initiator ID is the device unique identifier obtained from the device management platform layer when the initiating device registers.
+
+====== 6.2.3.1.4 Hash algorithm
+
+The corresponding return value is a hash value. The definition format is shown in Table 12.
+
+.Table 12 Hash algorithm
+[cols="1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes |
+
+| Packet type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme length | Algorithm identifier | Plaintext length | Plaintext
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x02000001 | Hash algorithm for data greater than or equal to the block
+
+| 0x02000002 | Hash algorithm for data less than the block
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x00 indicates that the management application layer sends data to the management agent;
+* the scheme number identifies the hash algorithm for data greater than or equal to the block length and for data less than the block length;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, plaintext length and plaintext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the plaintext length indicates the number of bytes of the plaintext content;
+* the plaintext content is the standard data of the plaintext.
+
+===== 6.2.3.2 Verification data
+
+====== 6.2.3.2.1 Message format
+
+The verification data message format defines the message format used by the management agent to respond to the cryptographic device algorithm validity verification instruction issued by the management application layer. It is encapsulated using 0x94 and is defined in Table 13.
+
+.Table 13 Verification data message
+[cols="1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification result | Scheme number | Scheme length | Scheme content
+|===
+
+where:
+
+* type 0x94 is the identifier for response data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* in the verification result, 0x00 indicates verification success and 0x01 indicates verification failure;
+* the scheme number is composed of the algorithm class, working mode, cryptographic technology, standard data combination, etc., and its specific definition is specified in 6.2.3.1.1;
+* the scheme length indicates the number of bytes of the following scheme content;
+* the scheme content is defined in Tables 14 to 22.
+
+====== 6.2.3.2.2 Verification succeeded
+
+====== 6.2.3.2.2.1 Return message
+
+When the operation succeeds, a message indicating verification success is returned.
+
+This clause defines message formats according to the return value; return values with the same meaning are defined as one message format.
+
+====== 6.2.3.2.2.2 Symmetric algorithm
+
+a) The message format where a symmetric algorithm encrypts plaintext, the standard data combination is plaintext, and the return value is ciphertext and key is defined in Table 14.
+
+.Table 14 Symmetric algorithm with return value of ciphertext and key
+[cols="1,1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | | 4 bytes |
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification success 0x00 | Scheme number | Scheme length | Algorithm identifier | Key length | Key value | Ciphertext length | Ciphertext value
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x00000000 | ECB
+
+| 0x00010000 | CBC
+
+| 0x00020000 | CFB
+
+| 0x00030000 | OFB
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x00 indicates verification success;
+* the scheme number identifies the four working modes of symmetric algorithm encryption;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, key length, key value, ciphertext length and ciphertext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the key length indicates the number of bytes of the key value;
+* the key value is the key used to encrypt the plaintext;
+* the ciphertext length indicates the number of bytes of the ciphertext content;
+* the ciphertext content is the result of encrypting the plaintext.
+
+b) The message format where a symmetric algorithm encrypts plaintext, the standard data combination is plaintext and key, and the return value is ciphertext is defined in Table 15.
+
+.Table 15 Symmetric algorithm with return value of ciphertext
+[cols="1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes |
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification success 0x00 | Scheme number | Scheme length | Algorithm identifier | Ciphertext length | Ciphertext value
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x00000001 | ECB
+
+| 0x00010001 | CBC
+
+| 0x00020001 | CFB
+
+| 0x00030001 | OFB
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x00 indicates verification success;
+* the scheme number identifies the four working modes of symmetric algorithm encryption;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, ciphertext length and ciphertext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the ciphertext length indicates the number of bytes of the ciphertext content;
+* the ciphertext content is the result of encrypting the plaintext.
+
+c) The message format where a symmetric algorithm decrypts ciphertext, the standard data combination is ciphertext and key, and the return value is plaintext is defined in Table 16.
+
+.Table 16 Symmetric algorithm with return value of plaintext
+[cols="1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes |
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification result 0x00 | Scheme number | Scheme length | Algorithm identifier | Plaintext length | Plaintext value
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x00000100 | ECB
+
+| 0x00010100 | CBC
+
+| 0x00020100 | CFB
+
+| 0x00030100 | OFB
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x00 indicates verification success;
+* the scheme number identifies the four working modes of symmetric algorithm decryption;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, plaintext length and plaintext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the plaintext length indicates the number of bytes of the plaintext content;
+* the plaintext content is the result of decrypting the ciphertext.
+
+====== 6.2.3.2.2.3 Asymmetric algorithm
+
+a) The message format where an asymmetric algorithm encrypts plaintext, the standard data combination is public key and plaintext, and the return value is a digital envelope is defined in Table 17.
+
+.Table 17 Asymmetric algorithm with return value of digital envelope
+[cols="1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes |
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification result 0x00 | Scheme number | Scheme length | Algorithm identifier | Digital envelope length | Digital envelope
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000000 | RSA
+
+| 0x01010000 | SM2
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x00 indicates verification success;
+* the scheme number identifies the two asymmetric algorithms that generate digital envelopes;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, digital envelope length and digital envelope content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the digital envelope length indicates the number of bytes of the digital envelope;
+* the digital envelope content is the result of encrypting the plaintext with the public key.
+
+b) The message format where an asymmetric algorithm decrypts ciphertext, the standard data combination is private key and digital envelope, and the return value is plaintext is defined in Table 18.
+
+.Table 18 Asymmetric algorithm with return value of plaintext
+[cols="1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes |
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification result 0x00 | Scheme number | Scheme length | Algorithm identifier | Plaintext length | Plaintext
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000101 | RSA
+
+| 0x01010101 | SM2
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x00 indicates verification success;
+* the scheme number identifies the two asymmetric algorithms for decrypting the digital envelope;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, plaintext length and plaintext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the plaintext length indicates the number of bytes of the plaintext content;
+* the plaintext content is the result of decrypting the digital envelope with the private key.
+
+c) The message format where an asymmetric algorithm signs plaintext, the standard data combination is private key and plaintext, and the return value is a signature value is defined in Table 19.
+
+.Table 19 Asymmetric algorithm with return value of signature value
+[cols="1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes |
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification result 0x00 | Scheme number | Scheme length | Algorithm identifier | Signature value length | Signature value
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000200 | RSA
+
+| 0x01010200 | SM2
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x00 indicates verification success;
+* the scheme number identifies the two asymmetric algorithms for signing;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, signature value length and signature content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the signature value length indicates the number of bytes of the signature value content;
+* the signature value content is the signature result after encrypting the plaintext with the private key.
+
+d) The message format where an asymmetric algorithm verifies a signature, the standard data combination is public key and signature value, and the return value is the verified plaintext is defined in Table 20.
+
+.Table 20 Asymmetric algorithm with return value of plaintext
+[cols="1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes |
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification result 0x00 | Scheme number | Scheme length | Algorithm identifier | Plaintext length | Plaintext
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000300 | RSA
+
+| 0x01010300 | SM2
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x00 indicates verification success;
+* the scheme number identifies the two asymmetric algorithms for signature verification;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, plaintext length and plaintext content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the plaintext length indicates the number of bytes of the plaintext content;
+* the plaintext content is the content obtained by decrypting the signature with the public key.
+
+e) The message format where key exchange has the standard data combination of public key, temporary public key and initiator ID, and the return value is public key, temporary public key and responder ID, is defined in Table 21.
+
+.Table 21 Return value of public key, temporary public key and responder ID
+[cols="1,1,1,1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes | | 4 bytes | | 4 bytes
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification result 0x00 | Scheme number | Scheme length | Algorithm identifier | Public key length | Public key value | Temporary public key length | Temporary public key | Responder ID
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x01000400 | RSA
+
+| 0x01010400 | SM2
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x00 indicates verification success;
+* the scheme number identifies the two asymmetric algorithms;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, public key length, public key value, temporary public key length, temporary public key value and responder ID;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the public key length indicates the number of bytes of the public key value;
+* the public key value is the standard data of the public key;
+* the temporary public key length indicates the number of bytes of the public key value;
+* the temporary public key value is the standard data of the public key;
+* the responder ID is the device unique identifier obtained from the device management platform layer when the responding device registers.
+
+====== 6.2.3.2.2.4 Hash algorithm
+
+The message format definition for the hash algorithm is shown in Table 22.
+
+.Table 22 Message format for returning a hash value
+[cols="1,1,1,1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes |
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification result 0x00 | Scheme number | Scheme length | Algorithm identifier | Hash value length | Hash value
+|===
+
+Scheme number values:
+
+[cols="1,1",options="header"]
+|===
+| 0x02000001 | Hash algorithm for data greater than or equal to the block
+
+| 0x02000002 | Hash algorithm for data less than the block
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x00 indicates verification success;
+* the scheme number identifies the hash algorithm for data greater than or equal to the block length and for data less than the block length;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, hash value length and hash content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the hash value length indicates the number of bytes of the hash value;
+* the hash value is the calculation result of the hash algorithm.
+
+===== 6.2.3.2.3 Verification failed
+
+If algorithm validity verification fails, a failure result is returned and the failure reasons are listed, as shown in Table 23.
+
+.Table 23 Algorithm validity verification failure
+[cols="1,1,1,1,1,1,1,1,2",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes | 4 bytes | 4 bytes |
+
+| Packet type 0x94 | Request device ID | Data direction 0x01 | Verification failure 0x01 | Scheme number | Scheme length | Algorithm identifier | Length of returned error information | Error information (UTF-string)
+|===
+
+Reasons in the error information:
+
+[cols="2,3",options="header"]
+|===
+2+| Reasons in the error information
+
+| 0x01000000+0x00000001 | Unknown error
+
+| 0x01000000+0x00000003 | Communication with the device failed
+
+| 0x01000000+0x00000008 | Invocation of a non-existent key
+
+| 0x01000000+0x00000009 | Invocation of an unsupported algorithm
+
+| 0x01000000+0x0000000A | Invocation of an unsupported algorithm mode
+
+| 0x01000000+0x0000000B | Public key operation failed
+
+| 0x01000000+0x0000000C | Private key operation failed
+
+| 0x01000000+0x0000000D | Signature operation failed
+
+| 0x01000000+0x0000000E | Signature verification operation failed
+
+| 0x01000000+0x0000000F | Symmetric algorithm operation failed
+
+| 0x01000000+0x00000014 | Key type error
+
+| 0x01000000+0x00000015 | Key error
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* verification result 0x01 indicates verification failure;
+* for the scheme number, see 6.2.3.1.1;
+* the scheme length indicates the number of bytes of the following scheme content; the scheme content includes the algorithm identifier, error information length and error information content;
+* the cryptographic algorithm identifier follows GM/T 0006—2012;
+* the error information length indicates the number of bytes of the error information.
+
+==== Device self-test
+
+Device self-test of cryptographic devices refers to the management application layer issuing a status query instruction to the cryptographic device management agent, letting the device itself check the correctness of the cryptographic algorithm implementation, the integrity of the key, and whether the main functions are normal.
+
+The message format of device self-test is shown in Table 24.
+
+.Table 24 Device self-test message
+[cols="1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 4 bytes | 4 bytes
+
+| Type 0x93 | Request device ID | Data direction 0x00 | Scheme number | Scheme content
+|===
+
+The scheme content is defined as follows:
+
+[cols="1,1,1,1",options="header"]
+|===
+| 1 byte | 1 byte | 1 byte | 1 byte
+
+| Cryptographic algorithm correctness +
+(0x00: check; +
+0x01: do not check)
+| Random number +
+(0x00: check; +
+0x01: do not check)
+| Key integrity +
+(0x00: check; +
+0x01: do not check)
+| Cryptographic service function correctness +
+(0x00: check; +
+0x01: do not check)
+|===
+
+where:
+
+* type 0x93 is the identifier for sending data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* the data direction identifier 0x00 indicates that the management application layer sends data to the management agent;
+* scheme number 0x03000000 identifies the device self-test message.
+
+The message format for a device self-test returning an operation success result is shown in Table 25.
+
+.Table 25 Message returning an operation success result
+[cols="1,1,1,1,1,1",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes
+
+| Type 0x94 | Request device ID | Data direction 0x01 | Self-test result 0x00 | 0x03000000 | Scheme content
+|===
+
+The scheme content is defined as follows:
+
+[cols="1,1,1,1",options="header"]
+|===
+| 1 byte | 1 byte | 1 byte | 1 byte
+
+| Cryptographic algorithm correctness +
+(0x00: correct; +
+0x01: error)
+| Random number +
+(0x00: correct; +
+0x01: error)
+| Key integrity +
+(0x00: normal; +
+0x01: abnormal)
+| Cryptographic service function +
+(0x00: normal; +
+0x01: abnormal)
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* self-test result 0x00 indicates that the self-test succeeded;
+* scheme number 0x03000000 identifies the device self-test message.
+
+If device self-test verification fails, a failure result is returned and the failure reasons are listed. The message format is defined in Table 26.
+
+.Table 26 Message returning a self-test verification failure result
+[cols="1,1,1,1,1,1,2",options="header"]
+|===
+| 1 byte | 32 bytes | 1 byte | 1 byte | 4 bytes | 4 bytes |
+
+| Type 0x94 | Request device ID | Data direction 0x01 | Self-test result 0x01 | 0x03000000 | Length of returned error information | Error information (UTF-string)
+|===
+
+Failure reasons:
+
+[cols="2,2",options="header"]
+|===
+| 0x01000000 + 0x00000001 | Unknown error
+
+| 0x01000000 + 0x00000016 | Status value cannot be obtained
+|===
+
+where:
+
+* type 0x94 is the identifier for returned data;
+* the request device ID is the device unique identifier obtained from the device management platform layer when the requesting device registers;
+* data direction 0x01 indicates that the management agent sends data to the management application layer;
+* self-test result 0x01 indicates that the self-test failed;
+* scheme number 0x03000000 identifies the device self-test message;
+* the error message length indicates the number of bytes of the following error message.

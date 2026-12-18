@@ -1,0 +1,619 @@
+= GM/T 0046—2024 Test specification for financial cryptographic server
+:docnumber: 0046
+:edition: 1
+:copyright-year: 2024
+:language: en
+:script: Latn
+:title-main-zh: 金融数据密码机检测规范
+:title-main-en: Test specification for financial cryptographic server
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+Foreword …… III
+1 Scope …… 1
+2 Normative references …… 1
+3 Terms and definitions …… 1
+4 Abbreviated terms …… 2
+5 Test environment …… 2
+6 Test content and test methods …… 3
+6.1 Test items …… 3
+6.2 Appearance and structure inspection …… 3
+6.3 Functional testing …… 3
+6.4 Performance testing …… 7
+6.5 Other testing …… 8
+7 Requirements for technical documentation submitted for testing …… 8
+8 Determination rules …… 8
+Annex A (normative) List of test items …… 9
+
+== Foreword
+
+This document is drafted in accordance with the provisions of GB/T 1.1—2020 "Directives for standardization — Part 1: Rules for the structure and drafting of standardization documents".
+
+This document replaces GM/T 0046—2016 "Test specification for financial cryptographic device". Compared with GM/T 0046—2016, apart from structural adjustments and editorial changes, the main technical changes are as follows:
+
+a) changed the inspection requirements for the components and ports of the financial cryptographic device in the appearance and structure inspection (see 6.2; 6.2 in the 2016 edition);
+
+b) changed the test methods for system initial configuration, initializing the administrator or operator, and initial key generation (or recovery) and installation in the initialization test (see 6.3.1; 6.3.1 in the 2016 edition);
+
+c) changed the test methods for the correctness of symmetric cryptographic algorithms, asymmetric cryptographic algorithms and hash algorithms in the cryptographic algorithm test (see 6.3.2; 6.3.2 in the 2016 edition);
+
+d) changed the test requirements and test methods for key management functions in the key management test (see 6.3.3; 6.3.3 in the 2016 edition);
+
+e) changed the basis standard of the random number test and the test requirements and test methods for the random number generators used in the random number test (see 6.3.4; 6.3.4 in the 2016 edition);
+
+f) changed the test requirements and test methods for the access control mechanism in the access control test (see 6.3.5; 6.3.5 in the 2016 edition);
+
+g) changed the test requirements and test methods for the remote device management test, and added the conditions for remote device management (see 6.3.6; 6.3.6 in the 2016 edition);
+
+h) changed the test requirements for the log audit test, and added the log types and log content of the log audit test (see 6.3.7; 6.3.7 in the 2016 edition);
+
+i) changed the clause title of the service function test and the test methods for service functions (see 6.3.9; 6.3.9 in the 2016 edition);
+
+j) changed the calculation methods for performance indicators and the performance units in the performance test (see 6.4; 6.4 in the 2016 edition);
+
+k) changed the requirements for technical documentation submitted for testing, and deleted the content that the documentation should contain (see Clause 7; Clause 7 in the 2016 edition);
+
+l) changed the clause title and requirements of the determination rules (see Clause 8; Clause 8 in the 2016 edition);
+
+m) changed the format and test content of the list of test items (see Annex A; Annex A in the 2016 edition).
+
+Attention is drawn to the possibility that some of the contents of this document may involve patents. The issuing organization of this document does not assume the responsibility for identifying patents.
+
+This document was proposed by and is under the jurisdiction of the Cryptographic Industry Standardization Technical Committee.
+
+Drafting organizations of this document: Commercial Cryptography Testing and Certification Center, CETC Cyber Security Technology Co., Ltd., Xingtang Communication Technology Co., Ltd., Shandong De'an Information Technology Co., Ltd., Wuxi Jiangnan Information Security Engineering Technology Center.
+
+Main drafters of this document: Li Hongfang, Deng Kaiyong, Luo Peng, Cui Yongna, Xie Yali, Li Guoyou, Xiao Qiulin, Zhao Yinchun, An Xuegang, Ma Hongfu, Zhang Suocheng, Qi Chuanbing, Liu Chang, Ding Yuquan, Liu Xianxiang, Li Yuanzheng, Wang Nina, Kong Fanyu, Li Dawei.
+
+The previous editions of this document and of the documents it replaces are as follows:
+
+——First published in 2016 as GM/T 0046—2016;
+
+——This is the first revision.
+
+== Scope
+
+This document specifies the test environment, test content and test methods, requirements for technical documentation submitted for testing, and determination rules for financial cryptographic devices.
+
+This document applies to the testing of financial cryptographic devices, and may also be used to guide the development, production and testing of financial cryptographic devices.
+
+== Normative references
+
+The contents of the following documents constitute indispensable provisions of this document through normative reference in the text. For dated references, only the edition corresponding to that date applies to this document; for undated references, the latest edition (including all amendments) applies to this document.
+
+GB/T 32915 Information security technology — Randomness test methods for binary sequence
+
+GB/T 38625—2020 Information security technology — Security test requirements for cryptographic modules
+
+GM/T 0045—2016 Specifications of financial cryptographic server
+
+GM/T 0050 Cryptography device management — Specification of device management technology
+
+GM/T 0062—2018 Random number testing requirements for cryptographic products
+
+GM/Z 4001 Cryptographic terminology
+
+== Terms and definitions
+
+The terms and definitions given in GM/Z 4001 and the following apply to this document.
+
+3.1
+
+financial cryptographic device
+
+A cryptographic device used in the financial field to protect the security of financial data, mainly implementing cryptographic service functions such as PIN encryption, PIN translation, MAC generation and verification, data encryption and decryption, signature verification, and key management.
+
+3.2
+
+physical protection
+
+Protection of a hardware cryptographic device and its keys or sensitive information by physical means.
+
+NOTE: Anti-tampering means are used to prevent unauthorized opening of the cryptographic device.
+
+3.3
+
+master key
+
+The top level of the hierarchical key structure of a symmetric cryptographic system, used for the generation or protection of lower-level keys.
+
+3.4
+
+check value
+
+The result value computed by an irreversible algorithm; a check value is usually the result of cryptographically transforming an arbitrary string under a key.
+
+NOTE: Without knowing the key, it is infeasible to compute the correct check value, and a key cannot be determined from the check value.
+
+3.5
+
+personal identification number
+
+In financial business, a digital identification code used to authenticate the cardholder in an authorization request message.
+
+NOTE: A PIN contains only decimal digits.
+
+== Abbreviated terms
+
+The following abbreviated terms apply to this document:
+
+API: Application Program Interface
+
+ARQC: Authorization Request Cryptogram
+
+CBC: Cipher Block Chaining (mode of operation for block ciphers)
+
+ECB: Electronic Codebook (mode of operation for block ciphers)
+
+LMK: Local Master Key
+
+MAC: Message Authentication Code
+
+PIN: Personal Identification Number
+
+RSA: Rivest-Shamir-Adleman Algorithm
+
+TAK: Terminal MAC Key
+
+TMK: Terminal Master Key
+
+TPK: Terminal PIN Key
+
+ZMK: Zone Master Key
+
+ZPK: Zone PIN Key
+
+== Test environment
+
+The test environment for financial cryptographic devices is used to test the functions and performance of financial cryptographic devices. The topology of the test environment is shown in Figure 1.
+
+[FIGURE] Figure 1 Topology of the test environment for financial cryptographic devices
+
+The test environment mainly consists of the financial cryptographic device, a management terminal, a printer, a test platform and the related communication links. The management terminal is used for the initialization test, key management test, access control test, log audit test and device self-test of the financial cryptographic device; the test platform is used for the cryptographic algorithm test, service function test, random number test, remote device management test and performance test; the printer is used for the functional test of printing PIN envelopes during the application program interface test.
+
+== Test content and test methods
+
+=== Test items
+
+The test content includes appearance and structure inspection, functional testing, performance testing and other testing, and shall comply with the test items specified in Annex A.
+
+=== Appearance and structure inspection
+
+Test requirements:
+
+A financial cryptographic device shall have the following components or ports:
+
+a) visual and audible indications of power-on and operating fault states;
+
+b) at least 1 service port;
+
+c) at least 1 management port;
+
+d) if the key storage adopts a micro-electronic protection storage method, a key self-destruction device shall be provided.
+
+A financial cryptographic device should have the following components or ports:
+
+a) 1 print port;
+
+b) redundant power supplies;
+
+c) an IC card socket;
+
+d) a USB port;
+
+e) human-machine interaction components, such as a display screen and keys.
+
+Test method:
+
+Based on the physical parameters of the product, the tester checks, by observing the appearance, internal components and accessories, that the financial cryptographic device has the above components or ports.
+
+=== Functional testing
+
+==== Initialization test
+
+Test requirements:
+
+The financial cryptographic device shall have an initialization function to realize the transition of the device from the initial state to the working state. The initialization operations of the financial cryptographic device mainly include system initial configuration, initializing the administrator or operator, and initial key generation (or recovery) and installation. The financial cryptographic device shall provide cryptographic services only after the initialization operations are completed. The initialization test shall meet the requirements of 5.6 in GM/T 0045—2016.
+
+Test method:
+
+a) The tester powers on the financial cryptographic device for the first time, and checks that the financial cryptographic device alerts by means of status indicators and sound, prompting the user to perform initialization;
+
+b) The tester performs cryptographic services on an uninitialized financial cryptographic device; the operation shall fail;
+
+c) The tester performs initialization operations through the management tool of the financial cryptographic device; the initialization content shall at least include system initial configuration (such as service port configuration and management port configuration), adding an administrator or operator, and generating (or recovering) and installing the initial key;
+
+d) The tester performs cryptographic services on the initialized financial cryptographic device; the operation shall succeed.
+
+==== Cryptographic algorithm test
+
+Test requirements:
+
+The financial cryptographic device shall use cryptographic algorithms that meet the requirements of national cryptographic management, and shall at least support the SM4 symmetric cryptographic algorithm, the SM2 asymmetric cryptographic algorithm and the SM3 hash algorithm. Symmetric cryptographic algorithms shall at least include the ECB and CBC modes. The cryptographic algorithm test shall meet the requirements of 5.1 in GM/T 0045—2016.
+
+Test method:
+
+a) Symmetric cryptographic algorithm:
+
+1) Encryption: call the encryption function of the financial cryptographic device to encrypt the given plaintext with the given key using the specified algorithm and mode of operation; if the result is identical to the given ciphertext, the encryption is correct;
+
+2) Decryption: call the decryption function of the financial cryptographic device to decrypt the given ciphertext with the given key using the specified algorithm and mode of operation; if the result is identical to the given plaintext, the decryption is correct.
+
+b) Asymmetric cryptographic algorithm:
+
+1) Key generation: call the financial cryptographic device to generate a key pair, sign the given data with the private key, and if the result is successfully verified by the corresponding public key, the key generation is correct;
+
+2) Signature: call the signature function of the financial cryptographic device to sign the given data with the internal private key, and if the result is successfully verified by the corresponding public key, the signature is correct;
+
+3) Signature verification: call the signature verification function of the financial cryptographic device to verify the given signature value with the given public key; if the verification succeeds, the signature verification is correct;
+
+4) Encryption: call the encryption function of the financial cryptographic device to encrypt the given plaintext with the given public key; if the result is successfully decrypted by the corresponding private key, the encryption is correct;
+
+5) Decryption: call the decryption function of the financial cryptographic device to decrypt the given ciphertext with the internal private key; if the result is identical to the corresponding plaintext, the decryption is correct.
+
+c) Hash algorithm:
+
+Call the hash operation function of the financial cryptographic device to compute the hash value of the given message; if the result is identical to the given hash value, the hash operation is correct.
+
+==== Key management test
+
+Test requirements:
+
+The financial cryptographic device shall have complete key management functions; key management includes key generation, injection, import/export, backup/recovery, query and destruction. The financial cryptographic device must ensure the security of keys in every link of their life cycle. The key management test shall meet the requirements of 5.2 in GM/T 0045—2016.
+
+Test method:
+
+The test of the key management functions of the financial cryptographic device is carried out by the device's own key management tool, and the following tests shall be performed:
+
+a) Generate master key: the tester uses the key management tool to generate a master key with the specified parameters; the master key shall be generated successfully and its check value displayed;
+
+b) Export master key: the tester exports the master key through the backup function of the key management tool, and checks that the master key is securely stored in a secure medium;
+
+c) Import master key: the tester imports the master key from an external secure medium through the key management tool; the master key shall be imported successfully and its check value displayed;
+
+d) Query master key: the tester queries the master key with the specified query parameters through the key management tool; the check value of the master key shall be displayed successfully;
+
+e) Back up keys: the tester backs up the internally stored keys through the key management tool, and checks that the keys are backed up to a secure medium in a secure manner;
+
+f) Restore keys: the tester restores the backed-up keys to the financial cryptographic device through the key management tool; the key status shall be displayed correctly;
+
+g) Destroy keys: the tester destroys keys through the key management tool using the specified key destruction method; if the financial cryptographic device provides a hardware destruction method, the keys are destroyed through the destruction switch; after the keys are destroyed, querying through the key management tool shall show that the keys do not exist;
+
+h) Key self-destruction mechanism: if the key storage adopts a micro-electronic protection storage method, the tester shall check the key self-destruction device of the financial cryptographic device; when the enclosure is opened in both the powered and unpowered states, the keys shall be automatically destroyed; after the keys are destroyed, querying through the key management tool shall show that the keys do not exist.
+
+==== Random number test
+
+Test requirements:
+
+The financial cryptographic device shall have a random number generation function. Random numbers shall be generated by XORing the random numbers produced by at least two independent random number generators based on physical entropy sources that have been certified by cryptographic testing. The quality of the random numbers shall be tested in accordance with the requirements of GB/T 32915. The random number test shall meet the requirements of 5.3 in GM/T 0045—2016.
+
+Test method:
+
+The tester checks that the random number generation principle of the financial cryptographic device is reasonable and effective, generates random numbers by calling the random number generation interface, and the random number quality test results shall meet the requirements of GB/T 32915.
+
+==== Access control test
+
+Test requirements:
+
+The financial cryptographic device shall provide measures to prevent unauthorized opening of the device, and opening the financial cryptographic device shall be restricted by physical access control measures. Different management operations of the financial cryptographic device shall be assigned different operation permissions; logging in to the management tool of the financial cryptographic device shall have an identity authentication mechanism, and any unauthorized access or operation shall be rejected. The access control test shall meet the requirements of 5.4 in GM/T 0045—2016.
+
+Test method:
+
+a) The tester physically accesses the financial cryptographic device and checks that it has physical protection measures to prevent unauthorized opening of the device;
+
+b) The tester performs the access control test through the management tool of the financial cryptographic device:
+
+1) Log in with different management roles, and check that the financial cryptographic device shall adopt multi-factor login;
+
+2) Configure the management roles and permissions of the financial cryptographic device, and check that the roles and permissions are divided for at least the administrator, auditor and operator;
+
+3) After authorization by the administrator, perform the critical security operations of the financial cryptographic device (such as key injection and key backup/recovery and other key management functions); the operations shall succeed;
+
+4) Set the authorized access mechanism for the service port of the financial cryptographic device, and check that it at least has the function of verifying the IP address of a legitimate host.
+
+==== Remote device management test
+
+Test requirements:
+
+When there is a need for remote centralized management, the financial cryptographic device should have a remote centralized device management function, and the implementation of the device management function shall meet the requirements of GM/T 0050. The remote device management test shall meet the requirements of 5.5.2 in GM/T 0045—2016.
+
+Test method:
+
+The tester issues instructions to the financial cryptographic device through the cryptographic device management center in accordance with the management instruction requirements of GM/T 0050; the financial cryptographic device shall respond correctly.
+
+==== Log audit test
+
+Test requirements:
+
+The financial cryptographic device shall provide functions for logging, viewing and exporting logs. The content of each log shall include elements such as the subject of the log and the time when the log was generated. The log types of the financial cryptographic device shall include operation logs, management logs and runtime logs. The log audit test shall meet the requirements of 5.5.1 in GM/T 0045—2016.
+
+Test method:
+
+The tester uses the log management tool of the financial cryptographic device to perform the log audit test.
+
+a) Check the log types of the financial cryptographic device; they shall include at least operation logs, management logs and runtime logs.
+
+b) Check the log content of the financial cryptographic device; it shall include at least:
+
+1) Operation logs: record the operation behaviour of administrators, including login authentication, system configuration, key management, etc.; if the device is connected to the device management center, the corresponding operations shall be recorded;
+
+2) Management logs: record security events requiring audit, including self-test failure, authentication failure, unauthorized access, etc.;
+
+3) Runtime logs: record the operating state of the device, including exceptions, rejections, alarms, etc. of the device.
+
+c) View the log content of the financial cryptographic device and execute the log export function; the export shall succeed.
+
+==== Device self-test
+
+Test requirements:
+
+The financial cryptographic device shall support the power-on/reset self-test, manual self-test and periodic self-test functions. The self-test items mainly include correctness testing of cryptographic algorithms, integrity testing of sensitive information such as stored keys, and correctness testing of key components such as cryptographic operation components. Random number testing shall be performed in accordance with the requirements for Class E products in GM/T 0062—2018. If any self-test item fails, the device shall alarm and stop providing cryptographic functions externally. The device self-test shall meet the requirements of 5.7 in GM/T 0045—2016.
+
+Test method:
+
+a) The tester performs power-on/reset on the financial cryptographic device; the power-on/reset self-test shall be executed automatically after each power-on/reset start. According to the power-on/reset self-test result, check the completeness of the self-test items and the effectiveness of the self-test mechanism. If the self-test succeeds, the financial cryptographic device automatically enters the management state or working state. If the self-test fails, the financial cryptographic device shall report the result and stop providing cryptographic services externally.
+
+b) The tester performs a manual self-test through the management interface; after the self-test ends, the test result shall be reported; according to the test result, check the completeness of the self-test items and the effectiveness of the self-test mechanism.
+
+c) The tester configures the self-test period through the management tool; the financial cryptographic device executes the self-test automatically according to the set period; according to the execution result, check the completeness of the self-test items and the effectiveness of the self-test mechanism. If the self-test fails, the financial cryptographic device shall report the result and stop providing cryptographic services externally.
+
+d) The tester sets a self-test abnormal condition for the financial cryptographic device; the financial cryptographic device shall report the abnormal result, and further calls to cryptographic functions shall fail.
+
+==== Service function test
+
+Test requirements:
+
+The service functions of the financial cryptographic device shall meet the requirements of Clause 7 in GM/T 0045—2016.
+
+Test method:
+
+Test item by item according to the service function application program interfaces specified in GM/T 0045—2016; if all interfaces are tested correctly, the test is passed.
+
+a) Send correct data messages to the financial cryptographic device and parse the response messages; the device shall return the correct results and complete the corresponding functions.
+
+b) Send data messages to the financial cryptographic device covering the types of general error codes in Table 3 of GM/T 0045—2016 and parse the response messages; the corresponding error codes shall be returned, and vendor-defined error codes shall not conflict with the general error codes.
+
+=== Performance testing
+
+Test requirements:
+
+The performance test of the financial cryptographic device includes: symmetric cryptographic algorithm performance, asymmetric cryptographic algorithm performance, hash algorithm performance, common calculation method performance (PIN, MAC, ARQC), and random number generator performance.
+
+Test method:
+
+a) Encryption/decryption performance test of the symmetric cryptographic algorithm:
+
+Send data of length L bytes to the financial cryptographic device for encryption/decryption operation, with X threads in parallel and the operation repeated N times, and measure the completion time Ts. Calculate according to formula (1).
+
+[stem]
+++++
+S = (8 * L * N * X) / (1024 * 1024 * T)
+++++
+
+where:
+
+S — speed, in megabits per second (Mbit/s);
+
+L — length of the data message, in bytes;
+
+X — number of threads;
+
+N — number of tests;
+
+T — time consumed by the test, in seconds (s).
+
+b) Asymmetric key generation performance test:
+
+The financial cryptographic device generates and outputs a key pair, with X threads in parallel and the operation repeated N times; measure the completion time Ts. Calculate according to formula (2).
+
+[stem]
+++++
+S = (X * N) / T
+++++
+
+where:
+
+S — speed, in pairs per second (pairs/s);
+
+X — number of threads;
+
+N — number of tests;
+
+T — time consumed by the test, in seconds (s).
+
+c) Encryption/decryption performance test of the asymmetric cryptographic algorithm:
+
+Send data of length L bytes to the financial cryptographic device for encryption/decryption operation, with X threads in parallel and the operation repeated N times, and measure the completion time Ts. Calculate according to formula (1).
+
+d) Signature/signature verification performance test of the asymmetric cryptographic algorithm:
+
+Send fixed-length data to the financial cryptographic device for signature/signature verification operation, with X threads in parallel and the operation repeated N times, and measure the completion time Ts. Calculate according to formula (3):
+
+[stem]
+++++
+S = (X * N) / T
+++++
+
+where:
+
+S — speed, in operations per second (operations/s);
+
+X — number of threads;
+
+N — number of tests;
+
+T — time consumed by the test, in seconds (s).
+
+e) Hash algorithm performance test:
+
+Send data of length L bytes to the financial cryptographic device for hash operation, with X threads in parallel and the operation repeated N times, and measure the completion time Ts. Calculate according to formula (1).
+
+f) PIN encryption performance test:
+
+Send a PIN to the financial cryptographic device for encryption operation, with X threads in parallel and the operation repeated N times, and measure the completion time Ts. Calculate according to formula (3).
+
+g) PIN translation performance test:
+
+Send a PIN block protected by the LMK to the financial cryptographic device and translate it into a PIN block protected by the ZPK, with X threads in parallel and the operation repeated N times, and measure the completion time Ts. Calculate according to formula (3).
+
+h) MAC calculation performance test:
+
+Call the financial cryptographic device to compute a fixed-length MAC value, with X threads in parallel and the operation repeated N times, and measure the completion time Ts. Calculate according to formula (3).
+
+i) ARQC verification performance test:
+
+Call the financial cryptographic device to verify an ARQC value, with X threads in parallel and the operation repeated N times, and measure the completion time Ts. Calculate according to formula (3).
+
+j) Random number generator performance test:
+
+Call the financial cryptographic device to generate and output a random sequence of length L bytes satisfying randomness characteristics, with X threads in parallel and executed N times continuously, and measure the completion time Ts. Calculate according to formula (1).
+
+=== Other testing
+
+==== Security test
+
+The security test of the financial cryptographic device shall meet the requirements of GB/T 38625—2020.
+
+==== Environmental adaptability test
+
+The environmental adaptability test of the financial cryptographic device shall meet the requirements of 6.4 in GM/T 0045—2016.
+
+==== Reliability test
+
+The reliability test of the financial cryptographic device shall meet the requirements of 6.5 in GM/T 0045—2016.
+
+== Requirements for technical documentation submitted for testing
+
+The organization submitting the product for testing shall submit the relevant documentation in accordance with the requirements of the commercial cryptography testing and certification body.
+
+== Determination rules
+
+In this document, for all test items other than 6.4, 6.5.2 and 6.5.3, if any one of the test results fails, the product is determined to fail the test.
+
+== Annex A (normative) List of test items
+
+The list of test items is shown in Table A.1.
+
+.Table A.1 Test items
+
+[cols="1,3"]
+|===
+|Test item |Test content
+
+|Appearance and structure inspection |The financial cryptographic device shall have the following main components or ports: a) visual and audible indications of power-on and operating fault states; b) at least 1 service port; c) at least 1 management port; d) if the key storage adopts a micro-electronic protection storage method, a key self-destruction mechanism shall be provided
+|Appearance and structure inspection |The financial cryptographic device should have the following components or ports: a) 1 print port; b) redundant power supplies; c) an IC card socket; d) a USB port; e) human-machine interaction components, such as a display screen and keys
+|Initialization test |Whether an alarm is prompted if the device is not initialized
+|Initialization test |Whether the device can enter the working state after initialization
+|Initialization test |Administrator creation
+|Initialization test |Service port configuration
+|Initialization test |Management port configuration
+|Cryptographic algorithm test |SM4 ECB encryption
+|Cryptographic algorithm test |SM4 ECB decryption
+|Cryptographic algorithm test |SM4 CBC encryption
+|Cryptographic algorithm test |SM4 CBC decryption
+|Cryptographic algorithm test |SM3 hash
+|Cryptographic algorithm test |SM2 key generation
+|Cryptographic algorithm test |SM2 signature
+|Cryptographic algorithm test |SM2 signature verification
+|Cryptographic algorithm test |SM2 encryption
+|Cryptographic algorithm test |SM2 decryption
+|Key management test |Generate master key
+|Key management test |Export master key
+|Key management test |Import master key
+|Key management test |Query master key
+|Key management test |Back up keys
+|Key management test |Restore keys
+|Key management test |Destroy keys
+|Key management test |Key self-destruction mechanism
+|Random number test |Random number generation mechanism
+|Random number test |Random number quality test
+|Random number test |Product random number test: a) factory test; b) power-on test; c) periodic test; d) single test
+|Access control test |Physical access control
+|Access control test |Division of management roles and permissions
+|Access control test |Authorized identity authentication mechanism
+|Access control test |Critical security operations must be authorized by the administrator
+|Access control test |Authorized access mechanism for the service port
+|Remote device management test |Tested in accordance with the requirements of GM/T 0050
+|Log audit test |Log types and content: a) operation logs; b) management logs; c) runtime logs
+|Log audit test |Log export
+|Device self-test |Power-on/reset self-test
+|Device self-test |Manual self-test
+|Device self-test |Periodic self-test
+|Service function test |X0 Generate key
+|Service function test |A6 Import key
+|Service function test |A8 Export key
+|Service function test |GG Synthesize ZMK
+|Service function test |X2 Encrypt key with LMK
+|Service function test |AG TAK from LMK to TMK
+|Service function test |MG TAK from LMK to ZMK
+|Service function test |MI TAK from ZMK to LMK
+|Service function test |KA Generate key check value
+|Service function test |BA Encrypt PIN
+|Service function test |NG Decrypt PIN
+|Service function test |BE PIN verification
+|Service function test |JE PIN block from ZPK to LMK
+|Service function test |JC PIN block from TPK to LMK
+|Service function test |JG PIN block from LMK to ZPK
+|Service function test |MS Generate terminal MAC
+|Service function test |MC Verify terminal MAC
+|Service function test |ME Verify and convert terminal MAC
+|Service function test |CW Generate CVV
+|Service function test |CY Verify card verification code CVV
+|Service function test |PE Print PIN envelope
+|Service function test |V2 Derived key encryption
+|Service function test |EI Generate RSA key pair
+|Service function test |UA Decompose RSA private key components
+|Service function test |UK Public key operation
+|Service function test |VA External private key operation
+|Service function test |GM Generate message digest
+|Service function test |EW RSA signature
+|Service function test |VC Secure message calculation
+|Service function test |EY RSA signature verification
+|Service function test |VM ARQC/ARPC generation or verification
+|Service function test |VI Script encryption and decryption
+|Service function test |VK Calculate script MAC
+|Service function test |VS IC card issuance data translation and encryption protection
+|Service function test |CC PIN translation
+|Service function test |UO Generate SM2 key pair
+|Service function test |UQ SM2 signature
+|Service function test |US SM2 signature verification
+|Service function test |UU SM2 public key encryption
+|Service function test |UW SM2 private key decryption
+|Service function test |UY Translate SM2 private key
+|Service function test |5E Data encryption and decryption
+|Performance test |PIN encryption
+|Performance test |PIN translation
+|Performance test |MAC calculation
+|Performance test |ARQC verification
+|Performance test |SM4 ECB encryption
+|Performance test |SM4 ECB decryption
+|Performance test |SM4 CBC encryption
+|Performance test |SM4 CBC decryption
+|Performance test |SM2 encryption
+|Performance test |SM2 decryption
+|Performance test |SM3 hash
+|Performance test |Random number generation performance
+|Performance test |SM2 key generation
+|Performance test |SM2 signature
+|Performance test |SM2 signature verification
+|Security test |The device security test shall comply with GB/T 38625—2020
+|Environmental adaptability |The environmental adaptability test of the financial cryptographic device shall meet the requirements of 6.4 in GM/T 0045—2016
+|Reliability test |The reliability test of the financial cryptographic device shall meet the requirements of 6.5 in GM/T 0045—2016
+|===

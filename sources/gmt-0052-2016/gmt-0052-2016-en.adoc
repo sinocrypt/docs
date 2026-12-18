@@ -1,0 +1,539 @@
+= GM/T 0052—2016 Cryptographic equipment management — Monitoring management specification of VPN equipment
+:docnumber: 0052
+:edition: 1
+:copyright-year: 2016
+:language: en
+:script: Latn
+:title-main-zh: 密码设备管理 VPN设备监察管理规范
+:title-main-en: Cryptographic equipment management — Monitoring management specification of VPN equipment
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+Foreword
+Introduction
+1 Scope
+2 Normative references
+3 Terms and definitions
+4 Abbreviated terms
+5 Monitoring management system for VPN equipment
+5.1 Architecture
+5.2 Functional requirements
+5.3 Management application layer
+5.4 Management platform layer
+5.5 Compliance monitoring device layer for VPN equipment
+5.6 Secure communication
+5.7 Monitoring management process for VPN equipment
+6 Monitoring data collection rules for VPN equipment
+6.1 Filtering rules
+6.2 Detection rules based on the IPSec VPN protocol
+6.3 Detection rules based on the SSL VPN protocol
+7 Message definitions for monitoring management of VPN equipment
+7.1 Overview
+7.2 Configuration message of the VPN compliance monitoring device
+7.3 Filtering rule message
+7.4 Alert message of the VPN compliance monitoring device
+Annex A (informative) Examples of XML definitions of messages
+A.1 XML definition of the configuration message of the VPN compliance monitoring device
+A.2 XML definition of the filtering rule message of the VPN compliance monitoring device
+A.3 XML definition of the alert message of the VPN compliance monitoring device
+Bibliography
+
+== Foreword
+
+This standard was drafted in accordance with the rules given in GB/T 1.1—2009.
+
+GM/T 0052 "Cryptographic equipment management — Monitoring management specification of VPN equipment" is one of the specifications for the management of cryptographic equipment. This class of specifications consists of one basic specification and a series of management application specifications, which currently include:
+
+——Basic specification: GM/T 0050 Cryptographic equipment management — Technical specification for equipment management;
+
+——Management application specification: GM/T 0051 Cryptographic equipment management — Symmetric key management specification;
+
+——Management application specification: GM/T 0052 Cryptographic equipment management — Monitoring management specification of VPN equipment;
+
+——Management application specification: GM/T 0053 Cryptographic equipment management — Interface data specification for remote monitoring and compliance testing.
+
+Any content of this standard involving cryptographic algorithms shall be implemented in accordance with the relevant national regulations.
+
+This standard was proposed by and is under the jurisdiction of the Cryptography Industry Standardization Technical Committee.
+
+Drafting organizations of this standard: Shanghai Information Security Engineering Technology Research Center, School of Information Security of Shanghai Jiao Tong University, Shanghai Pengyue Jinghong Information Technology Development Co., Ltd., Shanghai Huatang Network Co., Ltd., Westone Information Industry Inc., Shanghai Topsec Network Security Technology Co., Ltd., Shanghai Xinhao Information Technology Co., Ltd.
+
+Main drafters of this standard: Wang Jun, Tian Li, Zhou Zhihong, Huang Zhirong, Liao Ye, Zou Ru, Yuan Feng, Pan Shuyuan, Wang Hegang, Li Junshan, Zhang Yuanchen, Lü Mingzhong, Pan Limin, Li Gaojian.
+
+== Introduction
+
+This standard is based on the cryptographic equipment management platform architecture in GM/T 0050 "Cryptographic equipment management — Technical specification for equipment management", and proposes monitoring management specifications for VPN equipment in important information systems and networks, including the management system, management process, and management message formats. The secure channel adopted in this standard is established in accordance with the management application interface in GM/T 0050; for related content, please refer to GM/T 0050.
+
+== Scope
+
+This standard specifies the monitoring management of VPN equipment in important information systems and networks, so as to discover and locate illegal VPN equipment in networks and to detect violations by legitimate equipment during use.
+
+This standard applies to the development and application of VPN equipment monitoring management systems and compliance monitoring devices, and may also be used to guide the testing of such compliance monitoring devices.
+
+== Normative references
+
+The following documents are indispensable for the application of this document. For dated references, only the dated edition applies to this document. For undated references, the latest edition (including all amendments) applies to this document.
+
+GM/T 0022—2014　IPSec VPN technical specification
+
+GM/T 0024—2014　SSL VPN technical specification
+
+GM/T 0050—2016　Cryptographic equipment management — Technical specification for equipment management
+
+GM/T 0053—2016　Cryptographic equipment management — Interface data specification for remote monitoring and compliance testing
+
+== Terms and definitions
+
+The following terms and definitions apply to this document.
+
+=== VPN device
+
+Equipment that uses VPN technology to provide secure communication services in a network. In this standard, VPN devices refer to IPsec VPN and SSL VPN devices, including network cryptographic machines that use the IPsec and SSL protocols and conform to national standards.
+
+=== VPN compliance monitoring device
+
+A network device that, in accordance with the monitoring management application rules, filters and analyzes target packets in the monitored network and reports key information.
+
+=== Berkeley packet filter
+
+A packet capture mechanism that operates in the operating system kernel; it first captures link-layer packets, then filters them, and finally provides specific filtered packets to the application layer.
+
+=== white list
+
+A list of VPN devices that have been filed with the competent national cryptographic administration and are "known to be good", used by the management application layer to identify a list of secure and trusted compliant devices. Information in the white list includes the registered IP address of the device, the cryptographic algorithm identifier of the device, and other information.
+
+== Abbreviated terms
+
+The following abbreviations apply to this document.
+
+BPF: Berkeley Packet Filter
+
+IPSec: Internet Protocol Security
+
+ISAKMP: Internet Security Association and Key Management Protocol
+
+PDU: Package Data Unit
+
+SSL: Secure Socket Layer
+
+VPN: Virtual Private Network
+
+== Monitoring management system for VPN equipment
+
+=== Architecture
+
+The monitoring management system for VPN equipment follows 5.3 of GM/T 0050—2016; its architecture is shown in Figure 1.
+
+[FIGURE] Figure 1 Architecture of the monitoring management system for VPN equipment
+
+The contents of each layer in Figure 1 are described in detail in 5.3, 5.4 and 5.5 below.
+
+=== Functional requirements
+
+The functional requirements of the monitoring management system are:
+
+a) Obtain monitoring data of VPN equipment online;
+
+b) Analyze these monitoring data to determine whether the use of the VPN equipment is compliant;
+
+c) If non-compliant VPN equipment is found, issue real-time alerts and perform forensic analysis;
+
+d) Maintain (add, modify and delete) the list of non-compliant algorithms;
+
+e) Maintain the filtered IP list and establish a white list mechanism;
+
+f) Collect statistics on the number of communications of VPN equipment in the whole network;
+
+g) Provide query and statistical analysis of historical data.
+
+=== Management application layer
+
+The management application involved in this standard is the monitoring management of VPN equipment.
+
+For the monitoring management of VPN equipment, packets in the VPN key negotiation phase shall be captured and detected to analyze the use of VPN equipment in the network and to issue alerts for non-compliant VPN equipment, so as to ensure the legitimacy and compliance of VPN equipment.
+
+=== Management platform layer
+
+The requirements for the management platform layer follow 5.5 of GM/T 0050—2016.
+
+=== Compliance monitoring device layer for VPN equipment
+
+The VPN compliance monitoring device is managed by the equipment management agent and follows 5.6 of GM/T 0050—2016 as well as 5.3 and 5.4 of GM/T 0053—2016.
+
+The VPN compliance monitoring device is deployed at the ingress and egress of the monitored network and performs monitoring management on all VPN devices in the network by means of bypass packet capture. It is responsible for receiving the policies and instructions issued by the management application layer through the equipment management platform and the secure channel, parsing the instructions, and returning the execution results.
+
+The logical structure of the VPN compliance monitoring device is shown in Figure 2.
+
+[FIGURE] Figure 2 Schematic diagram of the VPN compliance monitoring device
+
+The main functions of the VPN compliance monitoring device are:
+
+a) High-speed packet capture, enabling real-time data capture and analysis of network core switching devices;
+
+b) VPN communication discovery, supporting protocol analysis of IPSec and SSL;
+
+c) Encryption algorithm determination: for discovered VPN communications, extract the corresponding encryption algorithm identifier and other related information, and determine whether the algorithm is a legitimate cryptographic algorithm;
+
+d) VPN device location: for discovered VPN devices in use, locate the network address or network segment address of the device. Record the information of legitimate VPN devices in the database, and record the information of non-compliant VPN devices in the non-compliant device database;
+
+e) Information collection and alerting: submit the relevant alert information and other collected information required by the management application layer to the management application layer in real time;
+
+f) Management and maintenance: support the management application layer in real-time status monitoring, remote management and maintenance of VPN compliance monitoring devices.
+
+=== Secure communication
+
+In the cryptographic equipment management system, the management application initiates management instructions from the management application layer; the instructions reach the equipment management agent through the equipment management platform layer and the secure channel; the equipment management agent parses the instructions and performs operations according to the instruction content.
+
+The VPN compliance monitoring device is managed by the equipment management agent. All messages between it and the equipment management platform are sent through the secure channel; the message PDU and usage instructions of the secure channel follow Chapter 6 of GM/T 0050—2016.
+
+The information exchanged between the management application layer and the VPN compliance monitoring device includes two aspects:
+
+a) Information reported by the VPN compliance monitoring device to the management application layer, including non-compliant VPN alert information, etc.;
+
+b) Information issued by the management application layer to the VPN compliance monitoring device, including the configuration information and filtering rule information of the VPN compliance monitoring device, etc.
+
+=== Monitoring management process for VPN equipment
+
+The workflow of the monitoring management system is as follows:
+
+a) Deploy the VPN compliance monitoring device at a network backbone node, initialize it, and configure the uplink IP address;
+
+b) After power-on, the VPN compliance monitoring device automatically initiates a connection to the management application layer for identity authentication, including bidirectional IP binding with the uplink device and device ID authentication;
+
+c) After the management application layer has authenticated the identity of the VPN compliance monitoring device, it performs initial configuration of the compliance monitoring device;
+
+d) The VPN compliance monitoring device filters the captured packets according to the configuration rules and collects various types of VPN packets;
+
+e) Inspect the captured VPN packets; if, based on the IP address information, the VPN device is in the white list, skip the subsequent inspection steps and no further inspection is required;
+
+f) If the VPN device is not in the white list, extract the cryptographic algorithm attribute values (referring to the cryptographic algorithm attribute values in the first phase of the key exchange protocol); if they cannot be extracted, go to i);
+
+g) Compare the extracted algorithm attribute values with the definitions of algorithm attribute values in GM/T 0022—2014 and GM/T 0024—2014 issued by the State Cryptography Administration;
+
+h) If the extracted algorithm attribute values conform to the definitions in the technical specifications, the VPN device is compliant; otherwise, proceed to the next step;
+
+i) The VPN compliance monitoring device converts the collected "non-compliant" VPN information into a unified format and sends it to the management application layer;
+
+j) In accordance with the requirements of 6.2 in GM/T 0053—2016, check the compliance of the device; if it is not compliant, issue a real-time alarm;
+
+k) The management application layer writes the alarm information into the database.
+
+The flowchart is shown in Figure 3.
+
+[FIGURE] Figure 3 Workflow of the monitoring management system
+
+== Monitoring data collection rules for VPN equipment
+
+=== Filtering rules
+
+VPN equipment that uses private-protocol encryption shall be filed with the competent national cryptographic administration. A filed VPN device that passes the device compliance test shall be deemed compliant; the device compliance test follows 6.2 of GM/T 0053—2016. For other VPN equipment, the compliance of their use shall be monitored according to the data collection rules in this chapter.
+
+The management application layer issues packet filtering rules to the VPN compliance monitoring device. After receiving the packet filtering rule message, the compliance monitoring device filters packets and analyzes packet contents at the ingress and egress nodes of VPN network communication according to the filtering rule base, and submits the collected information to the management application layer in real time.
+
+The default packet filtering rules issued by the management application layer are port 443 of the TCP protocol and ports 500 and 4500 of the UDP protocol. Where:
+
+port 443 of the TCP protocol corresponds to the SSL VPN protocol.
+
+port 500 of the UDP protocol corresponds to the ISAKMP protocol of IPSec VPN.
+
+port 4500 of the UDP protocol corresponds to the case where IPSec VPN has NAT traversal and UDP encapsulation.
+
+The default rule can be written as:
+
+tcp port 443 or udp port 500 or udp port 4500
+
+Since manufacturers may modify the standard network ports, the port range of packet filtering rules may be relaxed to all TCP and UDP ports.
+
+The packet filtering rule language conforms to BPF syntax. For a detailed description of the BPF filter rule language, see reference [1].
+
+=== Detection rules based on the IPSec VPN protocol
+
+The monitoring management of IPSec VPN includes monitoring of the device and monitoring of the algorithms used by the device. The specific monitoring steps are:
+
+a) Extract cryptographic algorithm attribute values, including symmetric algorithm attribute values, asymmetric algorithm attribute values, and hash algorithm attribute values. If they cannot be extracted, go to d);
+
+b) Compare the extracted algorithm attribute values with the definitions of algorithm attribute values in GM/T 0022—2014 issued by the State Cryptography Administration;
+
+c) If the extracted algorithm attribute values conform to those defined in the specification, the IPSec VPN is compliant; otherwise, proceed to the next step;
+
+d) The VPN compliance monitoring device converts the collected "non-compliant" VPN information into a unified format and reports it to the management application layer.
+
+The algorithm monitoring process is shown in Figure 4.
+
+[FIGURE] Figure 4 Detection flowchart based on the IPSec VPN protocol
+
+The IPSec VPN monitoring rules may support aggressive mode.
+
+=== Detection rules based on the SSL VPN protocol
+
+The monitoring management of SSL VPN includes monitoring of the device and monitoring of the algorithms used by the device. The specific steps are:
+
+a) Extract cryptographic algorithm attribute values, including symmetric algorithm attribute values, asymmetric algorithm attribute values, and hash algorithm attribute values. If they cannot be extracted, go to d);
+
+b) Compare the extracted algorithm attribute values with the cryptographic algorithm suites specified in GM/T 0024—2014;
+
+c) If the extracted algorithm attribute values conform to those defined in the specification, the SSL VPN is compliant; otherwise, proceed to the next step;
+
+d) The VPN compliance monitoring device converts the collected "non-compliant" VPN information into a unified format and reports it to the management application layer.
+
+The detection process is shown in Figure 5.
+
+[FIGURE] Figure 5 Detection flowchart based on the SSL VPN protocol
+
+== Message definitions for monitoring management of VPN equipment
+
+=== Overview
+
+The communication process of VPN equipment monitoring management is mainly network communication between the management application layer and the compliance monitoring device; all messages are transmitted confidentially through the secure channel.
+
+The VPN equipment monitoring management messages call the SMF_SecTunnelSendData function in 9.4.1 of GM/T 0050—2016, filling the management message instruction into the message PDU of the equipment management platform instruction, with the management message assigned to the sendData field, as shown in Figure 6.
+
+[FIGURE] Figure 6 Monitoring management message format
+
+[cols="1,1,1,1,1,1,1,1,1,1,1,1"]
+|===
+|1 byte |1 byte |2 bytes |8 bytes |4 bytes |32 bytes |32 bytes |1 byte |1 byte | |2 bytes |
+|Version number |Security mode |Reserved |Message ID |PDU length |Destination ID |Sender ID |Operation type 0xA3 |Management application 0xC5 |Device application compliance management message |Signature length |HMAC
+|===
+
+The message header (version number to management application 0xC5); the compliance management message PDU (device application compliance management message); and the message trailer (signature length to HMAC).
+
+Where:
+
+Operation type 0xA3 indicates a secure channel data transmission message.
+
+Management application identifier 0xC5 refers to device monitoring management.
+
+This chapter specifies the management message PDU following the management application identifier 0xC5.
+
+The message format is defined in XML. This standard defines the most basic data structure, which may be extended as required in practice. The top-level class of all messages is agent, and each type of message is a subclass of this class. The agent defines the unique ID, IP address and other description information of the VPN compliance monitoring device. The management application layer assigns an ID to the compliance monitoring device as one of the authorization identifiers for the device to access the network. When the management application layer receives a message from the VPN compliance monitoring device, it shall verify the message format and determine its validity based on conditions such as the compliance monitoring device ID; if the format is incorrect, it shall reject the message and instruct the compliance monitoring device to retransmit it.
+
+The operation types of VPN equipment monitoring management include agent-config (configuration message of the VPN compliance monitoring device), agent-rule (rule message of the VPN compliance monitoring device), and agent-alert (alert of the VPN compliance monitoring device), etc.
+
+=== Configuration message of the VPN compliance monitoring device
+
+The VPN compliance monitoring device configuration message agent-config is the configuration issued by the management application layer to the compliance monitoring device and is directly a subclass of agent. It mainly involves the management of multiple compliance monitoring devices by the monitoring management application layer, configuration maintenance, and issuance of policies and rules. It defines subclasses such as uplink devices (servers class), heartbeat interval, information reporting time window, and timestamp. The servers class shall contain multiple server subclasses, and the element value of a server determines whether it is used as the primary server or for other purposes. Its message format is defined as follows:
+
+Agent-config = \{update time (YYYY-MM-DD HH:MM:SS format) || uplink device configuration (name, ID, IP, port) || VPN compliance monitoring device configuration (VPN compliance monitoring device name, ID, IP, port) || heartbeat interval || sampling time\}.
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<agent xmltype="agent-config" name="VPN compliance monitoring device name" id="VPN compliance monitoring device id" ip="VPN compliance monitoring device IP">
+  <agent-config>
+    <update-time>YYYY-MM-DD HH:MM:SS</update-time>
+    <servers>
+      <server name="uplink device name" ip="uplink device IP" status="1" default="yes" port="1070"/>
+    </servers>
+    <client name="VPN compliance monitoring device name" id="VPN compliance monitoring device id" ip="VPN compliance monitoring device IP" port="1070">
+      <interface>eth0</interface>
+    </client>
+    <global-sets>
+      <time-interval>
+        <heartbeat>30</heartbeat>
+        <sample>120</sample>
+      </time-interval>
+    </global-sets>
+  </agent-config>
+</agent>
+----
+
+For the detailed message definition, see A.1.
+
+=== Filtering rule message
+
+The VPN compliance monitoring device filtering rule message agent-rule is directly a subclass of agent. It is a packet capture rule configured for the IPSec and SSL VPN protocols and defines a series of filtering rules for information collection by the VPN compliance monitoring device; based on the filtering rules, the compliance monitoring device decides which types of information to collect and which not to collect. Currently, the rules are TCP port 443 and UDP ports 500 and 4 500; moreover, if the captured algorithm attribute values are already defined in the filtering rules, the connection is considered a compliant VPN connection and does not need to be reported to the management application layer. Its message format is defined as follows:
+
+Agent-rule = \{update time (YYYY-MM-DD HH:MM:SS format) || filtering rule expression || IPSec/SSL flag || symmetric algorithm attribute value || hash algorithm attribute value || authentication algorithm attribute value\}
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<agent xmltype="agent-rule" description="agent config xml" name="*" id="*" ip="*">
+  <agent-rule>
+    <update-time>YYYY-MM-DD HH:MM:SS</update-time>
+    <localfilters>
+      <localfilter>filter expression</localfilter>
+    </localfilters>
+    <filters>
+      <filter>
+        <filter-name>VPNPROTOCOL</filter-name>
+        <init-param>
+          <param-value>IPSEC</param-value>
+          <param-value>SSL</param-value>
+        </init-param>
+      </filter>
+    </filters>
+    <auth-arithmetic-mappings type="IPSEC">
+      <arithmetic type="ENC">
+        <sn>128</sn>
+      </arithmetic>
+      <arithmetic type="HASH">
+        <sn>2</sn>
+        <sn>20</sn>
+      </arithmetic>
+      <arithmetic type="AUTH">
+        <sn>10</sn>
+      </arithmetic>
+      <arithmetic type="GROUP"/>
+    </auth-arithmetic-mappings>
+    <auth-arithmetic-mappings type="SSL">
+      <arithmetic type="ENC"/>
+    </auth-arithmetic-mappings>
+  </agent-rule>
+</agent>
+----
+
+For the detailed message definition, see A.2.
+
+=== Alert message of the VPN compliance monitoring device
+
+The VPN compliance monitoring device alert message agent-alert is a subclass of alert-reports. The compliance monitoring device uploads information about non-compliant VPN devices to the management application layer as alert information. The alert information format is defined as follows:
+
+Agent-report = \{detection start time of the VPN compliance monitoring device (YYYY-MM-DD HH:MM:SS format) || detection end time (YYYY-MM-DD HH:MM:SS format) || IPSec/SSL flag || symmetric algorithm attribute value || hash algorithm attribute value || authentication algorithm attribute value || group algorithm attribute value || VPN compliance monitoring device IP || uplink device IP || VPN compliance monitoring device port || uplink device port || whether it is legitimate || whether it is a cryptographic device
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<agent ip="VPN compliance monitoring device IP" id="VPN compliance monitoring device id" name="VPN compliance monitoring device name" description="agent.xml" xmltype="alert-report">
+  <agent-reports>
+    <agent-report type="alert-report" description="report commu-alert">
+      <vpn>
+        <detecting-time>YYYY-MM-DD HH:MM:SS</detecting-time>
+        <end-time>YYYY-MM-DD HH:MM:SS</end-time>
+        <protocol>IPSEC</protocol>
+        <arithmetic-enc>encryption algorithm attribute value</arithmetic-enc>
+        <arithmetic-hash>hash algorithm attribute value</arithmetic-hash>
+        <arithmetic-auth>public key algorithm attribute value</arithmetic-auth>
+        <arithmetic-group>group algorithm attribute value</arithmetic-group>
+        <sourceAddress>VPN compliance monitoring device IP</sourceAddress>
+        <destAddress>uplink device IP</destAddress>
+        <sourcePort>VPN compliance monitoring device port</sourcePort>
+        <destPort>uplink device port</destPort>
+        <isillegal>unknown</isillegal>
+        <isdevice>unknown</isdevice>
+      </vpn>
+    </agent-report>
+  </agent-reports>
+</agent>
+----
+
+NOTE: If the IPSec or SSL protocol flag is SSL, the algorithm attribute value field shall be the SSL algorithm suite ID.
+
+== Annex A (informative) Examples of XML definitions of messages
+
+=== A.1 XML definition of the configuration message of the VPN compliance monitoring device
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<agent xmltype="agent-config" name="agent200801" id="agent200801" ip="192.168.47.221">
+  <agent-config>
+    <update-time>2007-12-21 02:29:17</update-time>
+    <servers>
+      <server name="www.bss.org" ip="127.0.0.1" status="1" default="yes" port="1070"/>
+      <server name="www.infosec" ip="127.0.0.1" status="0" default="no" port="1070"/>
+    </servers>
+    <client name="agent200801" id="agent200801" ip="127.0.0.1" port="1070">
+      <interface>eth0</interface>
+    </client>
+    <global-sets>
+      <time-interval>
+        <heartbeat>30</heartbeat>
+        <sample>120</sample>
+      </time-interval>
+    </global-sets>
+  </agent-config>
+</agent>
+----
+
+=== A.2 XML definition of the filtering rule message of the VPN compliance monitoring device
+
+The filtering rules are TCP port 443 and UDP ports 500 and 4500.
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<agent xmltype="agent-rule" description="agent config xml" name="*" id="*" ip="*">
+<agent-rule>
+<update-time>2007-12-20 16:37:05</update-time>
+<localfilters>
+<localfilter>(udp and port 500) or(tcp and port 443) or(udp and port 4 500)</localfilter>
+</localfilters>
+<filters>
+<filter>
+<filter-name>VPNPROTOCOL</filter-name>
+<init-param>
+<param-value>IPSEC</param-value>
+<param-value>SSL</param-value>
+</init-param>
+</filter>
+</filters>
+<auth-arithmetic-mappings type="IPSEC">
+<arithmetic type="ENC">
+<sn>128</sn>
+</arithmetic>
+<arithmetic type="HASH">
+<sn>2</sn>
+<sn>20</sn>
+</arithmetic>
+<arithmetic type="AUTH">
+<sn>10</sn>
+</arithmetic>
+<arithmetic type="GROUP"/>
+</auth-arithmetic-mappings>
+<auth-arithmetic-mappings type="SSL">
+<arithmetic type="ENC"/>
+</auth-arithmetic-mappings>
+</agent-rule>
+</agent>
+----
+
+=== A.3 XML definition of the alert message of the VPN compliance monitoring device
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<agent ip="*" id="*" name="*" description="agent xml" xmltype="alert-report">
+<agent-reports>
+<agent-report type="alert-report" description="report commu-alert">
+<vpn>
+<detecting-time>2013-12-02 13:49:14</detecting-time>
+<end-time>2013-12-02 13:49:35</end-time>
+<protocol>IPSEC</protocol>
+<arithmetic-enc>5</arithmetic-enc>
+<arithmetic-hash>2</arithmetic-hash>
+<arithmetic-auth>3</arithmetic-auth>
+<arithmetic-group>2</arithmetic-group>
+<sourceAddress>*</sourceAddress>
+<destAddress>*</destAddress>
+<sourcePort>500</sourcePort>
+<destPort>500</destPort>
+<isillegal>unknown</isillegal>
+<isdevice>unknown</isdevice>
+</vpn>
+</agent-report>
+</agent-reports>
+</agent>
+----
+
+== Bibliography
+
+[1]　http://www.manpagez.com/man/7/pcap-filter/

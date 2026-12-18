@@ -1,0 +1,973 @@
+= GM/T 0006—2023 Cryptographic application identifier criterion specification
+:docnumber: 0006
+:edition: 1
+:copyright-year: 2023
+:language: en
+:script: Latn
+:title-main-zh: 密码应用标识规范
+:title-main-en: Cryptographic application identifier criterion specification
+:technical-committee-type: technical
+:library-ics: 35.040
+:library-ccs: L80
+:scope: sector
+:topic: method
+:prefix: GM/T
+:mandate: recommended
+:proposer: 国家密码管理局
+:authority: 国家密码管理局
+:stem:
+
+
+[NOTE]
+====
+本文档为机器转录草稿，未经人工校对，仅供参考。
+This document is a machine-transcribed draft, not yet proofread; for reference only.
+====
+
+== Table of contents
+
+Foreword …… III
+Introduction …… IV
+1 Scope …… 1
+2 Normative references …… 1
+3 Terms and definitions …… 1
+4 Abbreviated terms …… 1
+5 Format and encoding of identifiers …… 2
+6 Cryptographic service class identifiers …… 2
+6.1 Overview …… 2
+6.2 Algorithm identifiers …… 2
+6.3 Data identifiers …… 5
+6.4 Protocol identifiers …… 10
+7 Security management class identifiers …… 11
+7.1 Overview …… 11
+7.2 Role management identifiers …… 11
+7.3 Key management identifiers …… 12
+7.4 System management identifiers …… 13
+7.5 Device management identifiers …… 14
+8 Object identifiers …… 16
+Bibliography …… 20
+
+== Foreword
+
+This document is drafted in accordance with GB/T 1.1—2020 Guidelines for standardization — Part 1: Structure and drafting of standardization documents.
+
+This document replaces GM/T 0006—2012 Cryptographic application identifier criterion specification. Compared with GM/T 0006—2012, in addition to structural adjustments and editorial changes, the main technical changes are as follows:
+
+a) Deleted the SSF33 block cipher algorithm identifier (see 5.2.1 of the 2012 edition) and the SHA1 cryptographic hash algorithm identifier (see 5.2.3 of the 2012 edition);
+
+b) Added SM4 and SM7 block cipher algorithm identifiers (see 6.2.1), the SM9 IBC asymmetric cryptographic algorithm identifier (see 6.2.2), and SM3_HMAC and SHA256_HMAC cryptographic hash algorithm identifiers (see 6.2.3);
+
+c) Added some certificate parsing item identifiers to "Data identifiers" (see 6.3.4), and some interface description identifiers to "Protocol identifiers" (see 6.4.1);
+
+d) Changed the relevant OID definitions in the commercial cryptography field (see Clause 8; Annex A of the 2012 edition).
+
+Attention is drawn to the possibility that some of the elements of this document may be the subject of patent rights. The issuing organization of this document shall not be held responsible for identifying any or all such patent rights.
+
+This document was proposed and is under the jurisdiction of the Cryptographic Industry Standardization Technical Committee.
+
+Drafting organizations of this document: Shandong De'an Information Technology Co., Ltd., CETC Cyberspace Security Technology Co., Ltd., Wuxi Jiangnan Information Security Engineering Technology Center, Xingtang Communication Technology Co., Ltd., Koal Software Co., Ltd., Beijing Certificate Authority Co., Ltd., Wonders Information Co., Ltd., Changchun Jida Zhengyuan Information Technology Co., Ltd., Beijing Haitai Fangyuan Technology Co., Ltd., Shanghai Digital Certificate Certification Center Co., Ltd., Beijing Guomai Xin'an Technology Co., Ltd., China Electric Power Research Institute Co., Ltd., Beijing Infosec Technology Co., Ltd., Sansec Technology Co., Ltd.
+
+Main drafters of this document: Liu Ping, Li Zhihu, Liu Xiaodong, Kong Fanyu, Ma Hongfu, Wang Quanjing, Li Yuanzheng, Xu Qiang, Liu Zengshou, Li Shusheng, Tan Wuzheng, Zheng Qiang, Li Yufeng, Li Weiping, Cui Jiuqiang, Zhou Dong, Yuan Feng, Wang Zongbin, Gao Zhiquan.
+
+The previous editions of this document and the documents it replaces are as follows:
+
+— GM/T 0006—2012 was first published in 2012;
+
+— This is the first revision.
+
+== Introduction
+
+In cryptographic applications, a field or phrase is usually used to represent the cryptographic algorithm or data entity information data used. If the definitions of these identifiers are not unified, it is difficult to achieve interconnection and interoperability between cryptographic protocols and cryptographic interfaces.
+
+The purpose of this document is to standardize the identifiers used in cryptographic protocol interfaces and management, so as to achieve compatibility and uniformity among the components of cryptographic infrastructure. It also provides effective guidance and assistance for the development of cryptographic devices and the implementation of protocols, and helps administrative departments carry out effective management.
+
+The OIDs of algorithms defined in international standards follow the relevant international standards and are not re-specified in this document.
+
+During the preparation of this document, guidance was received from the Overall Working Group of the National Commercial Cryptography Application Technology System.
+
+== Scope
+
+This document describes the cryptographic service class identifiers, security management class identifiers and various object identifiers in the commercial cryptography field that are used in cryptographic applications.
+
+This document applies to the standardized use of identifiers in the development and use of cryptographic devices and cryptographic systems, and also applies to the use of identifiers in the preparation of other related standards and protocols.
+
+== Normative references
+
+The contents of the following documents, through normative reference in the text, constitute indispensable provisions of this document. For dated references, only the edition corresponding to that date applies to this document. For undated references, the latest edition (including all amendments) applies to this document.
+
+GM/Z 4001 Cryptographic terminology
+
+== Terms and definitions
+
+The terms and definitions defined in GM/Z 4001 and the following apply to this document.
+
+=== identifier
+
+An integer used to identify a cryptographic algorithm, operational data, cryptographic protocol, role management, key management, system management or device management involved in cryptographic applications.
+
+=== network byte order
+
+A data representation format specified using the Big-endian ordering.
+
+NOTE: Network byte order is independent of the specific CPU type and operating system, thereby ensuring that data can be correctly interpreted when transmitted between different hosts.
+
+== Abbreviated terms
+
+The following abbreviated terms apply to this document.
+
+BC: Block Chaining
+
+CBC: Cipher Block Chaining
+
+CCM: Counter with CBC-MAC
+
+CFB: Ciphertext Feedback
+
+CRL: Certificate Revocation List
+
+CTR: Counter
+
+DER: Distinguished Encoding Rules
+
+ECB: Electronic Code Book
+
+GCM: Galois Counter Mode
+
+HCTR: universal Hash function based CTR
+
+HMAC: keyed-Hash Message Authentication Code
+
+IBC: Identity-Based Cryptography
+
+MAC: Message Authentication Code
+
+OCSP: Online Certificate Status Protocol
+
+OFB: Output Feedback
+
+OFBNLF: Output Feedback with a Nonlinear Function
+
+OID: Object Identifier
+
+PEM: Privacy-Enhanced Mail
+
+PKI: Public Key Infrastructure
+
+XEX: Xor-Encryption-Xor
+
+XTS: XEX Tweakable block cipher with ciphertext Stealing
+
+== Format and encoding of identifiers
+
+An identifier is a 32-bit unsigned integer type; in the specific implementation or invocation of cryptographic applications, it shall be defined or processed directly as an integer type.
+
+When identifiers are transmitted across platforms, to avoid the effects or errors caused by differences in byte order between platforms, identifiers shall be processed in network byte order, in which the most significant byte is stored at the lowest address.
+
+== Cryptographic service class identifiers
+
+=== Overview
+
+The cryptographic service class identifiers define the representation phrases and data for the cryptographic algorithms, operational data and cryptographic protocols involved in cryptographic service devices or cryptographic service interfaces. Such data identifiers are used in the calling process of cryptographic service devices or cryptographic service interfaces, such as in data encryption, digital signature and identity authentication application scenarios.
+
+=== Algorithm identifiers
+
+==== Block cipher algorithm identifiers
+
+Block cipher algorithm identifiers include the type and key length of the cryptographic algorithm and the encryption mode of the block algorithm, and are used when calling a cryptographic service object to perform cryptographic operations or when obtaining the cryptographic computation capability of a cryptographic service object.
+
+The encoding rule of block cipher algorithm identifiers is as follows: from low bit to high bit, bits 0 to 7 and bits 24 to 31 indicate the working mode of the block cipher algorithm bit by bit, and bits 8 to 15 indicate the type of the block cipher algorithm bit by bit. For example:
+
+SGD_SM1_ECB:0000 0000 0000 0000 0000 0001 0000 0001 (0x 00 00 01 01)
+
+SGD_SM4_GCM:0000 0010 0000 0000 0000 0100 0000 0000 (0x 02 00 04 00)
+
+When multiple block cipher algorithms exist simultaneously, they may be expressed in the form of "OR".
+
+The identifiers of block cipher algorithms are shown in Table 1.
+
+.Table 1  Identifiers of block cipher algorithms
+|===
+|Tag|Identifier|Definition
+|SGD_SM1_ECB|0x00000101|SM1 algorithm ECB encryption mode, key length 128 bits
+|SGD_SM1_CBC|0x00000102|SM1 algorithm CBC encryption mode, key length 128 bits
+|SGD_SM1_CFB|0x00000104|SM1 algorithm CFB encryption mode, key length 128 bits
+|SGD_SM1_OFB|0x00000108|SM1 algorithm OFB encryption mode, key length 128 bits
+|SGD_SM1_MAC|0x00000110|SM1 algorithm MAC operation, key length 128 bits
+|SGD_SM4_ECB|0x00000401|SM4 algorithm ECB encryption mode, key length 128 bits
+|SGD_SM4_CBC|0x00000402|SM4 algorithm CBC encryption mode, key length 128 bits
+|SGD_SM4_CFB|0x00000404|SM4 algorithm CFB encryption mode, key length 128 bits
+|SGD_SM4_OFB|0x00000408|SM4 algorithm OFB encryption mode, key length 128 bits
+|SGD_SM4_MAC|0x00000410|SM4 algorithm MAC operation, key length 128 bits
+|SGD_SM4_CTR|0x00000420|SM4 algorithm CTR encryption mode, key length 128 bits
+|SGD_SM4_BC|0x00000440|SM4 algorithm BC encryption mode, key length 128 bits
+|SGD_SM4_OFBNLF|0x00000480|SM4 algorithm OFBNLF encryption mode, key length 128 bits
+|SGD_SM4_XTS|0x01000400|SM4 algorithm XTS encryption mode, key length 128 bits
+|SGD_SM4_GCM|0x02000400|SM4 algorithm GCM encryption mode, key length 128 bits
+|SGD_SM4_CCM|0x04000400|SM4 algorithm CCM encryption mode, key length 128 bits
+|SGD_SM4_EAX|0x08000400|SM4 algorithm EAX encryption mode, key length 128 bits
+|SGD_SM4_HCTR|0x10000400|SM4 algorithm HCTR encryption mode, key length 128 bits
+|SGD_ZUC_EEA3|0x00000801|ZUC (Zu Chongzhi) confidentiality algorithm 128-EEA3
+|SGD_ZUC_EIA3|0x00000802|ZUC (Zu Chongzhi) integrity algorithm 128-EIA3
+|SGD_SM7_ECB|0x00001001|SM7 algorithm ECB encryption mode, key length 128 bits
+|SGD_SM7_CBC|0x00001002|SM7 algorithm CBC encryption mode, key length 128 bits
+|SGD_SM7_CFB|0x00001004|SM7 algorithm CFB encryption mode, key length 128 bits
+|SGD_SM7_OFB|0x00001008|SM7 algorithm OFB encryption mode, key length 128 bits
+|SGD_SM7_MAC|0x00001010|SM7 algorithm MAC operation, key length 128 bits
+|0x20000000～0x800000FF^a^|0x20000000～0x800000FF^a^|Reserved for other block cipher algorithms
+|===
+
+^a^ Identifiers reserved for other block cipher algorithms; the reserved tags may be user-defined.
+
+==== Asymmetric cryptographic algorithm identifiers
+
+The encoding rule of asymmetric cryptographic algorithm identifiers is as follows: from low bit to high bit, bits 0 to 7 are 0, bits 8 to 15 indicate the algorithm protocol of the asymmetric cryptographic algorithm bit by bit (if the asymmetric algorithm has no corresponding algorithm protocol, these bits are 0), and bits 16 to 31 indicate the type of the asymmetric cryptographic algorithm bit by bit. For example:
+
+SGD_SM2_1:0000 0000 0000 0010 0000 0010 0000 0000 (0x 00 02 02 00)
+
+When multiple asymmetric cryptographic algorithms exist simultaneously, they may be expressed in the form of "OR".
+
+The identifiers of asymmetric cryptographic algorithms are shown in Table 2.
+
+.Table 2  Identifiers of asymmetric cryptographic algorithms
+|===
+|Tag|Identifier|Definition
+|SGD_RSA|0x00010000|RSA algorithm
+|SGD_SM2|0x00020100|SM2 elliptic curve cryptographic algorithm
+|SGD_SM2_1|0x00020200|SM2 elliptic curve signature algorithm, key length 256 bits
+|SGD_SM2_2|0x00020400|SM2 elliptic curve key exchange protocol, key length 256 bits
+|SGD_SM2_3|0x00020800|SM2 elliptic curve encryption algorithm, key length 256 bits
+|SGD_SM9|0x00040100|SM9 cryptographic algorithm
+|SGD_SM9_1|0x00040200|SM9 signature algorithm
+|SGD_SM9_2|0x00040400|SM9 key exchange protocol
+|SGD_SM9_3|0x00040800|SM9 encryption algorithm
+|SGD_SM9_4|0x00041000|SM9 key encapsulation mechanism
+|0x00080000～0x80000000^a^|0x00080000～0x80000000^a^|Reserved for other asymmetric cryptographic algorithms
+|===
+
+^a^ Identifiers reserved for other asymmetric cryptographic algorithms; the reserved tags may be user-defined.
+
+==== Cryptographic hash algorithm identifiers
+
+Cryptographic hash algorithm identifiers may be used when performing hash operations or computing HMAC, and may also be used after an "OR" operation with asymmetric cryptographic algorithm identifiers to indicate the type of algorithm used to hash data before signature operations.
+
+The encoding rule of cryptographic hash algorithm identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the cryptographic hash algorithm, and bits 8 to 31 are 0. For example:
+
+SGD_SM3:0000 0000 0000 0000 0000 0000 0000 0001 (0x 00 00 00 01)
+
+When multiple cryptographic hash algorithms exist simultaneously, they may be expressed in the form of "OR".
+
+The identifiers of cryptographic hash algorithms are shown in Table 3.
+
+.Table 3  Identifiers of cryptographic hash algorithms
+|===
+|Tag|Identifier|Definition
+|SGD_SM3|0x00000001|SM3 cryptographic hash algorithm, output length 256 bits
+|SGD_SHA256|0x00000004|SHA_256 hash algorithm
+|SGD_SM3_HMAC|0x00000008|SM3_HMAC algorithm, output length 256 bits
+|SGD_SHA256_HMAC|0x00000010|SHA256_HMAC algorithm
+|0x00000020～0x000000FF^a^|0x00000020～0x000000FF^a^|Reserved for other cryptographic hash algorithms
+|===
+
+^a^ Identifiers reserved for other cryptographic hash algorithms; the reserved tags may be user-defined.
+
+==== Signature algorithm identifiers
+
+Signature algorithm identifiers are used when performing digital signatures.
+
+The encoding rule of signature algorithm identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the cryptographic hash algorithm, and bits 8 to 31 indicate the asymmetric cryptographic algorithm. For example:
+
+SGD_SM3_SM2:0000 0000 0000 0010 0000 0010 0000 0001 (0x 00 02 02 01)
+
+The identifiers of signature algorithms are shown in Table 4.
+
+.Table 4  Identifiers of signature algorithms
+|===
+|Tag|Identifier|Definition
+|SGD_SM3_RSA|0x00010001|Signature based on the SM3 algorithm and the RSA algorithm; SM3 hash algorithm output length 256 bits
+|SGD_SHA256_RSA|0x00010004|Signature based on the SHA_256 algorithm and the RSA algorithm
+|SGD_SM3_SM2|0x00020201|Signature based on the SM3 algorithm and the SM2 algorithm; SM3 hash algorithm output length 256 bits
+|SGD_SM3_SM9|0x00040201|Signature based on the SM3 algorithm and the SM9 algorithm; SM3 hash algorithm output length 256 bits
+|0x00080000～0x800000FF^a^|0x00080000～0x800000FF^a^|Reserved for other cryptographic signature algorithms
+|===
+
+^a^ Identifiers reserved for other cryptographic signature algorithms; the reserved tags may be user-defined.
+
+=== Data identifiers
+
+==== Data types
+
+Data types define the data type tags used in cryptographic applications.
+
+The definitions of data type tags are shown in Table 5.
+
+.Table 5  Data type tags
+|===
+|Tag|Definition
+|SGD_CHAR|8 bits, signed character
+|SGD_INT8|8 bits, signed integer
+|SGD_INT16|16 bits, signed integer
+|SGD_INT32|32 bits, signed integer
+|SGD_INT64|64 bits, signed integer
+|SGD_UCHAR|8 bits, unsigned character
+|SGD_UINT8|8 bits, unsigned integer
+|SGD_UINT16|16 bits, unsigned integer
+|SGD_UINT32|32 bits, unsigned integer
+|SGD_UINT64|64 bits, unsigned integer
+|SGD_RV|32 bits, unsigned integer, representing a function return value
+|SGD_OBJ|unsigned pointer type, representing an object handle
+|SGD_BOOL|32 bits, signed integer, representing a Boolean type
+|===
+
+==== Data constant identifiers
+
+Data constant identifiers define the tags and values of constants used in cryptographic applications.
+
+The definitions of data constant identifiers are shown in Table 6.
+
+.Table 6  Data constant identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_TRUE|0x00000001|Boolean value true
+|SGD_FALSE|0x00000000|Boolean value false
+|===
+
+==== Generic data object identifiers
+
+In the storage or transmission of data, the particular nature of certain data shall be explicitly identified to ensure that the target system can correctly process the received data.
+
+The encoding rule of generic data object identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the attribute of the data object, bit 8 is 1, and bits 9 to 31 are 0. For example:
+
+SGD_USER_DATA:0000 0000 0000 0000 0000 0001 0001 0111 (0x 00 00 01 17)
+
+The definitions of generic data object identifiers are shown in Table 7.
+
+.Table 7  Generic data object identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_KEY_INDEX|0x00000101|Key index
+|SGD_SECRET_KEY|0x00000102|Symmetric key
+|SGD_PUBLIC_KEY_SIGN|0x00000103|Signature public key
+|SGD_PUBLIC_KEY_ENCRYPT|0x00000104|Encryption public key
+|SGD_PRIVATE_KEY_SIGN|0x00000105|Signature private key
+|SGD_PRIVATE_KEY_ENCRYPT|0x00000106|Encryption private key
+|SGD_KEY_COMPONENT|0x00000107|Key component
+|SGD_PASSWORD|0x00000108|Password
+|SGD_PUBLIC_KEY_CERT|0x00000109|Public key certificate
+|SGD_ATTRIBUTE_CERT|0x0000010A|Attribute certificate
+|SGD_SIGNATURE_DATA|0x00000111|Digital signature
+|SGD_ENVELOPE_DATA|0x00000112|Digital envelope
+|SGD_RANDOM_DATA|0x00000113|Random number
+|SGD_PLAIN_DATA|0x00000114|Plaintext data
+|SGD_CIPHER_DATA|0x00000115|Ciphertext data
+|SGD_DIGEST_DATA|0x00000116|Digest data
+|SGD_USER_DATA|0x00000117|User data
+|0x00000118～0x000001FF^a^|0x00000118～0x000001FF^a^|Reserved for other data objects
+|===
+
+^a^ Identifiers reserved for other data objects; the reserved tags may be user-defined.
+
+==== Certificate parsing item identifiers
+
+When implementing security mechanisms for identity authentication, authorization management and access control, public key certificate information may be obtained by parsing certificate items; in this case, the content of the certificate item shall be specified by an identifier.
+
+The encoding rule of certificate parsing item identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the content of the certificate parsing item, and bits 8 to 31 are 0. For example:
+
+SGD_EXT_KEYUSAGE_INFO:0000 0000 0000 0000 0000 0000 0001 0011 (0x 00 00 00 13)
+
+The definitions of certificate parsing item identifiers are shown in Table 8.
+
+.Table 8  Certificate parsing item identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_CERT_VERSION|0x00000001|Certificate version
+|SGD_CERT_SERIAL|0x00000002|Certificate serial number
+|SGD_CERT_SIGNATURE_ALGORITHM|0x00000003|Certificate signature algorithm
+|SGD_CERT_PUBLIC_KEY_PARAMETERS|0x00000004|Certificate public key parameters
+|SGD_CERT_ISSUER|0x00000005|Certificate issuer information
+|SGD_CERT_VALID_TIME|0x00000006|Certificate validity period
+|SGD_CERT_SUBJECT|0x00000007|Certificate holder information
+|SGD_CERT_DER_PUBLIC_KEY|0x00000008|Certificate public key information
+|SGD_CERT_DER_EXTENSIONS|0x00000009|Certificate extension information
+|SGD_EXT_AUTHORITYKEYIDENTIFIER_INFO|0x00000011|Authority key identifier
+|SGD_EXT_SUBJECTKEYIDENTIFIER_INFO|0x00000012|Subject key identifier
+|SGD_EXT_KEYUSAGE_INFO|0x00000013|Key usage
+|SGD_EXT_PRIVATEKEYUSAGEPERIOD_INFO|0x00000014|Private key usage period
+|SGD_EXT_CERTIFICATEPOLICIES_INFO|0x00000015|Certificate policies
+|SGD_EXT_POLICYMAPPINGS_INFO|0x00000016|Policy mappings
+|SGD_EXT_BASICCONSTRAINTS_INFO|0x00000017|Basic constraints
+|SGD_EXT_POLICYCONSTRAINTS_INFO|0x00000018|Policy constraints
+|SGD_EXT_EXTKEYUSAGE_INFO|0x00000019|Extended key usage
+|SGD_EXT_CRLDISTRIBUTIONPOINTS_INFO|0x0000001A|CRL distribution points
+|SGD_EXT_NETSCAPE_CERT_TYPE_INFO|0x0000001B|Netscape attribute
+|SGD_EXT_SELFDEFINED_EXTENSION_INFO|0x0000001C|Private custom extension
+|SGD_EXT_SUBJECT_ALT_NAME|0x0000001D|Subject alternative name
+|SGD_EXT_ISSUER_ALT_NAME|0x0000001E|Issuer alternative name
+|SGD_EXT_FRESHEST_CRL|0x0000001F|Freshest certificate revocation list
+|SGD_CERT_ISSUER_CN|0x00000021|Certificate issuer common name
+|SGD_CERT_ISSUER_O|0x00000022|Certificate issuer organization
+|SGD_CERT_ISSUER_OU|0x00000023|Certificate issuer organizational unit
+|SGD_CERT_SUBJECT_CN|0x00000031|Certificate holder common name
+|SGD_CERT_SUBJECT_O|0x00000032|Certificate holder organization
+|SGD_CERT_SUBJECT_OU|0x00000033|Certificate holder organizational unit
+|===
+
+.Table 8  Certificate parsing item identifiers (continued)
+|===
+|Tag|Identifier|Definition
+|SGD_CERT_SUBJECT_EMAIL|0x00000034|Certificate owner email address
+|SGD_CERT_NOTBEFORE_TIME|0x00000035|Certificate start date
+|SGD_CERT_NOTAFTER_TIME|0x00000036|Certificate end date
+|SGD_EXT_IDENTIFY_CODE|0x00000037|Personal identity code
+|SGD_EXT_INSURANCE_NUMBER|0x00000038|Personal social insurance number
+|SGD_EXT_UNIFORM_SOCIAL_CREDIT_IDENTIFIER|0x00000039|Unified social credit code
+|SGD_EXT_AUTHORITY_INFO_ACCESS|0x0000003A|Authority information access
+|SGD_EXT_SUBJECT_INFORMATION_ACCESS|0x0000003B|Subject information access
+|0x0000003C～0x000000FF*||Reserved for other certificate parsing items
+3+|* Identifiers reserved for other certificate parsing items; the reserved tags may be user-defined.
+|===
+
+==== Timestamp information item identifiers
+
+During the implementation of a timestamp system and the application of timestamps, the content of the timestamp information item shall be specified by an identifier when parsing timestamp information.
+
+The encoding rule of timestamp information item identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the content of the timestamp information item, bit 8 and bits 10 to 31 are 0, and bit 9 is 1. For example:
+
+SGD_SOURCE_OF_TIME:0000 0000 0000 0000 0000 0010 0000 0110（0x 00 00 02 06）
+
+The definitions of timestamp information item identifiers are shown in Table 9.
+
+.Table 9  Timestamp information item identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_TIME_OF_STAMP|0x00000201|Issuance time
+|SGD_CN_OF_TSSIGNER|0x00000202|Common name of the signer
+|SGD_ORINGINAL_DATA|0x00000203|Original information of the timestamp request
+|SGD_CERT_OF_TSSERVER|0x00000204|Certificate of the timestamp server
+|SGD_CERTCHAIN_OF_TSSERVER|0x00000205|Certificate chain of the timestamp server
+|SGD_SOURCE_OF_TIME|0x00000206|Source of the time source
+|SGD_TIME_PRECISION|0x00000207|Time precision
+|SGD_RESPONSE_TYPE|0x00000208|Response type
+|SGD_SUBJECT_COUNTRY_OF_TSSIGNER|0x00000209|Country of the signer
+|SGD_SUBJECT_ORGANIZATION_OF_TSSIGNER|0x0000020A|Organization of the signer
+|SGD_SUBJECT_CITY_OF_TSSIGNER|0x0000020B|City of the signer
+|SGD_SUBJECT_EMAIL_OF_TSSIGNER|0x0000020C|Email address of the signer
+|0x0000020D～0x000002FF*||Reserved for other timestamp information items
+3+|* Identifiers reserved for other timestamp information items; the reserved tags may be user-defined.
+|===
+
+==== Single sign-on identifiers
+
+In a single sign-on system, some data identifiers are used to uniquely represent a user or a service provider.
+
+The encoding rule of single sign-on identifier items is as follows: from low bit to high bit, bits 0 to 7 indicate the content of the single sign-on identifier item, and bits 8 to 31 are 0. For example:
+
+SGD_SP_ID:0000 0000 0000 0000 0000 0000 0000 0001（0x 00 00 00 01）
+
+The definitions of single sign-on identifiers are shown in Table 10.
+
+.Table 10  Single sign-on identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_SP_ID|0x00000001|Unique identifier data of the service provider
+|SGD_SP_USER_ID|0x00000002|User identifier data of the service provider, unique within the service provider
+|SGD_IDP_ID|0x00000003|Unique identifier data of the identity authentication provider
+|SGD_IDP_USER_ID|0x00000004|User identifier data of the identity authentication provider, unique within the identity authentication provider
+|0x00000005～0x000000FF*||Reserved for other single sign-on items
+3+|* Identifiers reserved for other single sign-on items; the reserved tags may be user-defined.
+|===
+
+==== Data encoding format identifiers
+
+Data shall be encoded in the agreed format during storage or transmission to ensure interconnection and interoperability between different applications or application systems. A data encoding format identifier shall be used after an "OR" operation with a generic data object identifier or a certificate parsing item identifier, as an additional attribute of the data, to indicate that the data object conforms to the specified encoding format.
+
+The encoding rule of data encoding format identifiers is as follows: from low bit to high bit, bits 0 to 23 are 0, and bits 24 to 31 indicate the data encoding format. For example:
+
+SGD_ENCODING_DER:0000 0001 0000 0000 0000 0000 0000 0000（0x 01 00 00 00）
+
+The definitions of data encoding format identifiers are shown in Table 11.
+
+.Table 11  Data encoding format identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_ENCODING_RAW|0x00000000|No encoding
+|SGD_ENCODING_DER|0x01000000|DER encoding
+|SGD_ENCODING_BASE64|0x02000000|Base64 encoding
+|SGD_ENCODING_PEM|0x03000000|PEM encoding
+|SGD_ENCODING_TXT|0x04000000|Character string representing hexadecimal data using 0 to 9 and A to F
+|SGD_ENCODING_URLBASE64|0x05000000|URLBase64 encoding
+|0x10000000～0xFF000000*||Reserved for custom encoding formats
+3+|* Identifiers reserved for custom encoding formats; the reserved tags may be user-defined.
+|===
+
+=== Protocol identifiers
+
+==== Interface description identifiers
+
+In security application systems, interface description identifiers may be used to distinguish the protocols or specifications adopted by cryptographic service providers.
+
+The encoding rule of interface description identifier items is as follows: from low bit to high bit, bits 0 to 7 indicate the content of the interface description identifier item, and bits 8 to 31 are 0. For example:
+
+SGD_PROTOCOL_CSP:0000 0000 0000 0000 0000 0000 0000 0001（0x 00 00 00 01）
+
+The definitions of interface description identifiers are shown in Table 12.
+
+.Table 12  Interface description identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_PROTOCOL_CSP|0x00000001|Cryptographic Service Provider interface
+|SGD_PROTOCOL_PKCS11|0x00000002|PKCS #11 interface
+|SGD_PROTOCOL_SDS|0x00000003|Cryptographic device application interface
+|SGD_PROTOCOL_UKEY|0x00000004|Smart token cryptographic application interface
+|SGD_PROTOCOL_CNG|0x00000005|Cryptographic Next Generation interface
+|SGD_PROTOCOL_GCS|0x00000006|General cryptographic service interface
+|SGD_PROTOCOL_SMF|0x00000007|Cryptographic device management interface
+|SGD_PROTOCOL_SCF|0x00000008|Certificate collection and management interface
+|SGD_PROTOCOL_SIF|0x00000009|Identity authentication interface based on digital certificates
+|SGD_PROTOCOL_SPF|0x0000000A|Authorization management and access control interface
+|SGD_PROTOCOL_SOF|0x0000000B|Comprehensive certificate application service interface
+|SGD_PROTOCOL_STF|0x0000000C|Timestamp interface
+|SGD_PROTOCOL_SEF|0x0000000D|Electronic seal service interface
+|0x0000000E～0x000000FF*||Reserved for other interface description items
+3+|* Identifiers reserved for other interface description items; the reserved tags may be user-defined.
+|===
+
+==== Certificate verification mode identifiers
+
+When verifying the validity of a certificate, in addition to checking the validity period of the certificate and whether the certificate signature is valid, the abnormal status of the certificate shall also be checked through CRL or OCSP.
+
+Certificate verification mode identifiers are represented by a 32-bit unsigned integer, and their definitions are shown in Table 13.
+
+.Table 13  Certificate verification mode identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_CRL_VERIFY|1|CRL verification mode
+|SGD_OCSP_VERIFY|2|OCSP verification mode
+|===
+
+== Security management class identifiers
+
+=== Overview
+
+The security management class identifiers define the representation phrases and data for role management, key management, system management and device management involved in cryptographic service devices or cryptographic service interfaces. Such data identifiers may be used in the calling process of security management interfaces, and may also be used in the collection and processing of log information for security system or device management.
+
+=== Role management identifiers
+
+==== Role identifiers
+
+A role is the subject of management operations and the executor of management activities, and is also the object being managed in role management operations.
+
+The encoding rule of role identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the role, and bits 8 to 31 are 0. For example:
+
+SGD_ROLE_OPERATOR:0000 0000 0000 0000 0000 0000 0000 0101（0x 00 00 00 05）
+
+The definitions of role identifiers are shown in Table 14.
+
+.Table 14  Role identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_ROLE_SUPER_MANAGER|0x00000001|Super administrator
+|SGD_ROLE_MANAGER|0x00000002|Business administrator
+|SGD_ROLE_AUDIT_MANAGER|0x00000003|Audit administrator
+|SGD_ROLE_AUDITOR|0x00000004|Audit operator
+|SGD_ROLE_OPERATOR|0x00000005|Business operator
+|SGD_ROLE_USER|0x00000006|User
+|0x00000007～0x000000FF*||Reserved for custom roles
+3+|* Identifiers reserved for custom roles; the reserved tags may be user-defined.
+|===
+
+==== Role operation identifiers
+
+Role operation identifiers include the behaviors of the role itself (sign-in, sign-out, password change) and management behaviors for other roles (create role, delete role, modify role, authorize role).
+
+The encoding rule of role operation identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the role management operation, and bits 8 to 31 are 0. For example:
+
+SGD_OPERATION_SIGNIN:0000 0000 0000 0000 0000 0000 0000 0001（0x 00 00 00 01）
+
+The definitions of role operation identifiers are shown in Table 15.
+
+.Table 15  Role operation identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_OPERATION_SIGNIN|0x00000001|Sign in
+|SGD_OPERATION_SIGNOUT|0x00000002|Sign out
+|SGD_OPERATION_CREATE|0x00000003|Create
+|SGD_OPERATION_DELETE|0x00000004|Delete
+|===
+
+.Table 15  Role operation identifiers (continued)
+|===
+|Tag|Identifier|Definition
+|SGD_OPERATION_MODIFY|0x00000005|Modify
+|SGD_OPERATION_CHG_PWD|0x00000006|Change password
+|SGD_OPERATION_AUTHORIZATION|0x00000007|Authorize
+|0x00000008～0x000000FF*||Reserved for other role operation items
+3+|* Identifiers reserved for other role operation items; the reserved tags may be user-defined.
+|===
+
+==== Operation result identifiers
+
+Operation result identifiers indicate the ending state of a management activity, which is either success or failure.
+
+The definitions of operation result identifiers are shown in Table 16.
+
+.Table 16  Operation result identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_OPERATION_SUCCESS|0x00000000|Success
+|0x00000001～0xFFFFFFFF*||Failure, indicating an error code
+3+|* Identifiers reserved for error codes; the reserved tags may be user-defined.
+|===
+
+=== Key management identifiers
+
+==== Key type identifiers
+
+Key type identifiers define the attribute information of keys and belong to the objects being managed.
+
+The encoding rule of key type identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the key object, bit 8 is 1 indicating a key management class identifier, and bits 9 to 31 are 0. For example:
+
+SGD_PRIKEY_PASSWD:0000 0000 0000 0000 0000 0001 0000 0110(0x 00 00 01 06)
+
+The definitions of key type identifiers are shown in Table 17.
+
+.Table 17  Key type identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_MAIN_KEY|0x00000101|Master key
+|SGD_DEVICE_KEYS|0x00000102|Device key
+|SGD_USER_KEYS|0x00000103|User key
+|SGD_KEK|0x00000104|Key encryption key
+|SGD_SESSION_KEY|0x00000105|Session key
+|SGD_PRIKEY_PASSWD|0x00000106|Private key access control code
+|SGD_COMPARTITION_KEY|0x00000107|Compartmented key (knowledge splitting)
+|0x00000108～0x000001FF*||Reserved for custom key types
+3+|* Identifiers reserved for custom key types; the reserved tags may be user-defined.
+|===
+
+==== Key operation identifiers
+
+Key operation identifiers define the content of operations on keys.
+
+The encoding rule of key operation identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the key operation identifier, bit 8 is 1 indicating a key management class identifier, and bits 9 to 31 are 0. For example:
+
+SGD_KEY_DESTROY:0000 0000 0000 0000 0000 0001 0000 1010(0x 00 00 01 0A)
+
+The definitions of key operation identifiers are shown in Table 18.
+
+.Table 18  Key operation identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_KEY_GENERATION|0x00000101|Key generation
+|SGD_KEY_DISPENSE|0x00000102|Key distribution
+|SGD_KEY_IMPORT|0x00000103|Key import
+|SGD_KEY_EXPORT|0x00000104|Key export
+|SGD_KEY_DIVISION|0x00000105|Key splitting
+|SGD_KEY_COMPOSE|0x00000106|Key composition
+|SGD_KEY_RENEWAL|0x00000107|Key renewal
+|SGD_KEY_BACKUP|0x00000108|Key backup
+|SGD_KEY_RESTORE|0x00000109|Key restoration
+|SGD_KEY_DESTROY|0x0000010A|Key destruction
+|0x0000010B～0x000001FF*||Reserved for other key operation items
+3+|* Identifiers reserved for other key operation items; the reserved tags may be user-defined.
+|===
+
+=== System management identifiers
+
+System management identifiers define the representation phrases and data for roles, operations, objects and results in management operations on security systems.
+
+The encoding rule of system management identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the system management operation, bit 8 and bits 10 to 31 are 0, and bit 9 is 1 indicating a system or device management class identifier. For example:
+
+SGD_SYSTEM_SHUT:0000 0000 0000 0000 0000 0010 0000 0011(0x 00 00 02 03)
+
+The definitions of system management identifiers are shown in Table 19.
+
+.Table 19  System management identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_SYSTEM_INIT|0x00000201|System installation and initialization operation
+|SGD_SYSTEM_START|0x00000202|Start system
+|SGD_SYSTEM_SHUT|0x00000203|Shut down system
+|SGD_SYSTEM_RESTART|0x00000204|Restart system
+|SGD_SYSTEM_QUERY|0x00000205|Status query
+|SGD_SYSTEM_BACKUP|0x00000206|Data backup
+|SGD_SYSTEM_RESTORE|0x00000207|Data restoration
+|0x00000208～0x000002FF*||Reserved for other system management items
+3+|* Identifiers reserved for other system management items; the reserved tags may be user-defined.
+|===
+
+=== Device management identifiers
+
+==== Device basic information identifiers
+
+Device basic information identifiers may be specified when obtaining device model and device number information from a cryptographic device.
+
+The encoding rule of device basic information identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the device information identifier, bit 8 and bits 10 to 31 are 0, and bit 9 is 1 indicating a system or device management class identifier. For example:
+
+SGD_DEVICE_DESCRIPTION:0000 0000 0000 0000 0000 0010 0001 0001(0x 00 00 02 11)
+
+The definitions of device basic information identifiers are shown in Table 20.
+
+.Table 20  Device basic information identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_DEVICE_SORT|0x00000201|Device category, such as cryptographic machine, cryptographic card and smart cryptographic terminal
+|SGD_DEVICE_TYPE|0x00000202|Device model
+|SGD_DEVICE_NAME|0x00000203|Device name
+|SGD_DEVICE_MANUFACTURER|0x00000204|Manufacturer
+|SGD_DEVICE_HARDWARE_VERSION|0x00000205|Hardware version
+|SGD_DEVICE_SOFTWARE_VERSION|0x00000206|Software version
+|SGD_DEVICE_STANDARD_VERSION|0x00000207|Compliant standard version
+|SGD_DEVICE_SERIAL_NUMBER|0x00000208|Device serial number
+|SGD_DEVICE_SUPPORT_ASYM_ALG|0x00000209|Asymmetric cryptographic algorithms supported by the device
+|SGD_DEVICE_SUPPORT_SYMM_ALG|0x0000020A|Symmetric cryptographic algorithms supported by the device
+|SGD_DEVICE_SUPPORT_HASH_ALG|0x0000020B|Cryptographic hash algorithms supported by the device
+|SGD_DEVICE_SUPPORT_STORAGE_SPACE|0x0000020C|Maximum file storage space of the device
+|SGD_DEVICE_SUPPORT_FREE_SPACE|0x0000020D|Free file storage space of the cryptographic device
+|SGD_DEVICE_RUNTIME|0x0000020E|Running time
+|SGD_DEVICE_USED_TIMES|0x0000020F|Number of times the device is called
+|SGD_DEVICE_LOCATION|0x00000210|Physical location of the device
+|SGD_DEVICE_DESCRIPTION|0x00000211|Device description
+|SGD_DEVICE_MANAGER_INFO|0x00000212|Device manager description information
+|SGD_DEVICE_MAX_DATA_SIZE|0x00000213|Data capacity that can be processed at one time
+|0x00000214～0x000002FF*||Reserved for other device basic information items
+3+|* Identifiers reserved for other device basic information items; the reserved tags may be user-defined.
+|===
+
+=== Device category identifiers
+
+==== Device category identifier format
+
+Device category identifiers include the device form identifier and the device function identifier, and are composed of the device form identifier and the device function identifier through an "OR" operation.
+
+===== 7.5.2.2 Device form identifier
+
+The encoding rule of the device form identifier is as follows: from low bit to high bit, bits 0 to 23 are 0, and bits 24 to 31 indicate the form of the cryptographic device. For example:
+
+SGD_DEVICE_SORT_SK: 0000 0010 0000 0000 0000 0000 0000 0000（0x 02 00 00 00）
+
+The definitions of device form identifiers are shown in Table 21.
+
+.Table 21  Device form identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_DEVICE_SORT_SI|0x01000000|Cryptographic device providing services over a network
+|SGD_DEVICE_SORT_SK|0x02000000|Cryptographic device that does not support hot swapping, such as a PCI cryptographic card
+|SGD_DEVICE_SORT_SM|0x04000000|Hot-pluggable cryptographic device such as a smart token or smart card
+|0x08000000～0x80000000*||Reserved for other device forms
+3+|* Identifiers reserved for other device forms; the reserved tags may be user-defined.
+|===
+
+===== 7.5.2.3 Device function identifier
+
+The encoding rule of the device function identifier is as follows: from low bit to high bit, bits 0 to 7 are 0, bits 8 to 23 indicate the main functions of the cryptographic device bit by bit, and bits 24 to 31 are 0. For example:
+
+SGD_DEVICE_SORT_FE:0000 0000 0000 0000 0000 0001 0000 0000（0x 00 00 01 00）
+
+The definitions of device function identifiers are shown in Table 22.
+
+.Table 22  Device function identifiers
+|===
+|Tag|Identifier|Definition
+|SGD_DEVICE_SORT_FE|0x00000100|Encryption and decryption cryptographic device
+|SGD_DEVICE_SORT_FA|0x00000200|Data authentication cryptographic device
+|SGD_DEVICE_SORT_FM|0x00000400|Key management cryptographic device
+|0x00000800～0x00800000*||Reserved for other device functions
+3+|* Identifiers reserved for other device functions; the reserved tags may be user-defined.
+|===
+
+==== Device operation identifiers
+
+Management operations on roles within a device are specified in 7.2.
+
+Management operations on keys within a device are specified in 7.3.
+
+Management operations on the device as a whole are specified in 7.4.
+
+==== Device status identifiers
+
+Device status identifiers may identify the current working status of a cryptographic device.
+
+The encoding rule of device status identifiers is as follows: from low bit to high bit, bits 0 to 7 indicate the device status identifier, bit 8 and bits 10 to 31 are 0, and bit 9 is 1 indicating a system or device management class identifier. For example:
+
+SGD_STATUS_READY:0000 0000 0000 0000 0000 0010 0000 0010(0x 00 00 02 02)
+
+The definitions of device status identifiers are shown in Table 23.
+
+.Table 23  Device status identifiers
+|===
+|Tag|Identifier|Description
+|SGD_STATUS_INIT|0x00000201|Initial state: no key is installed in the cryptographic device and no service can be provided
+|SGD_STATUS_READY|0x00000202|Ready state: keys have been installed and cryptographic services can be provided
+|SGD_STATUS_EXCEPTION|0x00000203|Exception state: keys have been installed, but cryptographic services cannot be provided normally
+|0x00000204～0x000002FF*||Reserved for other device statuses
+3+|* Identifiers reserved for other device statuses; the reserved tags may be user-defined.
+|===
+
+==== Device number
+
+The device number may be used in combination with the device model to uniquely identify a cryptographic device. For the same device model, the device number is unique and shall not be repeated.
+
+Device number format: ×××××××××××××××× (production date-batch number-serial number)
+
+a) Production date: 8 digits indicating the production date of the cryptographic device; from left to right, 4 digits for the year, 2 digits for the month and 2 digits for the day, e.g. 20080229;
+
+b) Batch number: 3 digits indicating the production batch of cryptographic devices of the same model; if fewer than 3 digits, pad with 0 on the left to 3 digits, e.g. 001;
+
+c) Serial number: 5 digits, the serial number of a product of a certain model and batch; if fewer than 5 digits, pad with 0 on the left to 5 digits, e.g. 00123.
+
+According to the above description, an example device number is: 20080229-001-00123.
+
+The encoding rule of the device number is as follows: two consecutive 32-bit integers are used for identification; each 4 bits represent one digit of the device number; from low bit to high bit, bits 0 to 19 indicate the serial number, bits 20 to 31 indicate the batch number, and bits 32 to 63 indicate the production date. For example:
+
+20080229-001-00123 is represented as: 0x 01 32 66 65 00 10 00 7B
+
+== Object identifiers
+
+The OIDs in the commercial cryptography field define identifiers for various types of objects; the specific definitions are shown in Table 24.
+
+.Table 24  Definitions of relevant OIDs in the commercial cryptography field
+|===
+|Category|OID|Definition
+|General object identifier|1.2|International Organization for Standardization member identifier
+|General object identifier|1.2.156|China
+|General object identifier|1.2.156.197|State Cryptography Administration
+|General object identifier|1.2.156.10197|National Cryptographic Industry Standardization Technical Committee
+|General object identifier|1.2.156.10197.1|Cryptographic algorithms
+|General object identifier|1.2.156.10260|National Information Security Standardization Technical Committee
+|===
+
+.Table 24  Definitions of relevant OIDs in the commercial cryptography field (continued)
+|===
+|Category|OID|Definition
+|Block cipher algorithm object identifier|1.2.156.10197.1.100|Block cipher algorithm
+|Block cipher algorithm object identifier|1.2.156.10197.1.102|SM1 block cipher algorithm
+|Block cipher algorithm object identifier|1.2.156.10197.1.102.1|SM1-ECB
+|Block cipher algorithm object identifier|1.2.156.10197.1.102.2|SM1-CBC
+|Block cipher algorithm object identifier|1.2.156.10197.1.102.3|SM1-CFB
+|Block cipher algorithm object identifier|1.2.156.10197.1.102.4|SM1-OFB
+|Block cipher algorithm object identifier|1.2.156.10197.1.102.5|SM1-MAC
+|Block cipher algorithm object identifier|1.2.156.10197.1.104|SM4 block cipher algorithm
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.1|SM4_ECB
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.2|SM4_CBC
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.3|SM4_CFB
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.4|SM4_OFB
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.5|SM4_MAC
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.6|SM4_CTR
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.7|SM4_BC
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.8|SM4_OFBNLF
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.9|SM4_XTS
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.10|SM4_GCM
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.11|SM4_CCM
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.12|SM4_EAX
+|Block cipher algorithm object identifier|1.2.156.10197.1.104.13|SM4_HCTR
+|Block cipher algorithm object identifier|1.2.156.10197.1.105|SM7 block cipher algorithm
+|Block cipher algorithm object identifier|1.2.156.10197.1.105.1|SM7-ECB
+|Block cipher algorithm object identifier|1.2.156.10197.1.105.2|SM7-CBC
+|Block cipher algorithm object identifier|1.2.156.10197.1.105.3|SM7-CFB
+|Block cipher algorithm object identifier|1.2.156.10197.1.105.4|SM7-OFB
+|Block cipher algorithm object identifier|1.2.156.10197.1.105.5|SM7-MAC
+|Stream cipher algorithm object identifier|1.2.156.10197.1.200|Stream cipher algorithm
+|Stream cipher algorithm object identifier|1.2.156.10197.1.201|ZUC (Zu Chongzhi) stream cipher algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.300|Public key cryptographic algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301|SM2 elliptic curve public key cryptographic algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.1|SM2-1 digital signature algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.2|SM2-2 key exchange protocol
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.3|SM2-3 public key encryption algorithm
+|===
+
+.Table 24  Definitions of relevant OIDs in the commercial cryptography field (continued)
+|===
+|Category|OID|Definition
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.4|Certificateless mechanism based on the SM2 algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.4.1|Signature mechanism of the certificateless mechanism based on the SM2 algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.4.2|Encryption mechanism of the certificateless mechanism based on the SM2 algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.5|Implicit certificate mechanism based on the SM2 algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.5.1|Signature mechanism of the implicit certificate mechanism based on the SM2 algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.5.2|Encryption mechanism of the implicit certificate mechanism based on the SM2 algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.6|Collaborative signature mechanism based on the SM2 algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.6.1|Signature of the collaborative signature mechanism based on the SM2 algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.301.6.2|Encryption of the collaborative signature mechanism based on the SM2 algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.302|SM9 IBC cryptographic algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.302.1|SM9 IBC signature algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.302.2|SM9 IBC key exchange protocol
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.302.3|SM9 IBC encryption algorithm
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.302.4|SM9 IBC key encapsulation mechanism
+|Public key cryptographic algorithm object identifier|1.2.156.10197.1.302.5|Collaborative signature mechanism based on the SM9 algorithm
+|Hash algorithm object identifier|1.2.156.10197.1.400|Hash algorithm
+|Hash algorithm object identifier|1.2.156.10197.1.401|SM3 cryptographic hash algorithm
+|Hash algorithm object identifier|1.2.156.10197.1.401.1|SM3 algorithm, output length 256 bits
+|Hash algorithm object identifier|1.2.156.10197.1.401.2|SM3 HMAC algorithm, output length 256 bits
+|Combined operation algorithm object identifier|1.2.156.10197.1.500|Combined operation mechanism
+|Combined operation algorithm object identifier|1.2.156.10197.1.501|Signature based on the SM2 algorithm and the SM3 algorithm
+|Combined operation algorithm object identifier|1.2.156.10197.1.501.1|Signature based on the certificateless mechanism of the SM2 algorithm and the SM3 algorithm
+|Combined operation algorithm object identifier|1.2.156.10197.1.501.2|Signature based on the implicit certificate mechanism of the SM2 algorithm and the SM3 algorithm
+|Combined operation algorithm object identifier|1.2.156.10197.1.502|Signature based on the SM9 algorithm and the SM3 algorithm
+|Combined operation algorithm object identifier|1.2.156.10197.1.503|SM9 IBC encryption combined operation
+|Combined operation algorithm object identifier|1.2.156.10197.1.503.0|SM9 IBC encryption based on the SM9 sequence encryption mode
+|Combined operation algorithm object identifier|1.2.156.10197.1.503.1|SM9 IBC encryption based on the SM4_ECB encryption mode
+|Combined operation algorithm object identifier|1.2.156.10197.1.503.2|SM9 IBC encryption based on the SM4_CBC encryption mode
+|Combined operation algorithm object identifier|1.2.156.10197.1.503.3|SM9 IBC encryption based on the SM4_CFB encryption mode
+|Combined operation algorithm object identifier|1.2.156.10197.1.503.4|SM9 IBC encryption based on the SM4_OFB encryption mode
+|Combined operation algorithm object identifier|1.2.156.10197.1.504|Signature based on the RSA algorithm and the SM3 algorithm
+|Cryptographic mechanism object identifier|1.2.156.10197.1.600|Cryptographic mechanism
+|Cryptographic mechanism object identifier|1.2.156.10197.1.600.1|Secret sharing mechanism
+|Cryptographic service organization object identifier|1.2.156.10197.4.3|Cryptographic service organization
+|Cryptographic service organization object identifier|1.2.156.10197.4.3.1|Electronic certification service organization
+|Cryptographic service organization object identifier|1.2.156.10197.4.3.2|Identity key management organization
+|Cryptographic service organization object identifier|1.2.156.10197.4.3.3|E-government electronic certification service organization
+|===
+
+.Table 24  Definitions of relevant OIDs in the commercial cryptography field (continued)
+|===
+|Category|OID|Definition
+|Standard system object identifier|1.2.156.10197.6|Standard system
+|Standard system object identifier|1.2.156.10197.6.1|Basic category
+|Standard system object identifier|1.2.156.10197.6.1.1|Algorithm category
+|Standard system object identifier|1.2.156.10197.6.1.1.1|ZUC (Zu Chongzhi) stream cipher algorithm
+|Standard system object identifier|1.2.156.10197.6.1.1.2|SM4 block cipher algorithm
+|Standard system object identifier|1.2.156.10197.6.1.1.3|SM2 elliptic curve public key cryptographic algorithm
+|Standard system object identifier|1.2.156.10197.6.1.1.4|SM3 cryptographic hash algorithm
+|Standard system object identifier|1.2.156.10197.6.1.1.5|SM9 identity-based cryptographic algorithm
+|Standard system object identifier|1.2.156.10197.6.1.2|Identifier category
+|Standard system object identifier|1.2.156.10197.6.1.2.1|Cryptographic application identifier criterion specification
+|Standard system object identifier|1.2.156.10197.6.1.3|Working modes
+|Standard system object identifier|1.2.156.10197.6.1.3.1|Information security technology — Working modes of block cipher algorithms
+|Standard system object identifier|1.2.156.10197.6.1.3.2|Information technology — Security techniques — Authenticated encryption mechanism
+|Standard system object identifier|1.2.156.10197.6.1.4|Security mechanisms
+|Standard system object identifier|1.2.156.10197.6.1.4.1|SM2 cryptographic algorithm usage specification
+|Standard system object identifier|1.2.156.10197.6.1.4.1.5|Password-based key derivation specification
+|Standard system object identifier|1.2.156.10197.6.1.4.1.10|Certificate request syntax specification based on the SM2 algorithm
+|Standard system object identifier|1.2.156.10197.6.1.4.1.12|Certificate and key exchange format specification
+|Standard system object identifier|1.2.156.10197.6.1.4.2|SM2 cryptographic algorithm encrypted signature message syntax specification
+|Standard system object identifier|1.2.156.10197.6.1.4.3|SM9 cryptographic algorithm usage specification
+|Standard system object identifier|1.2.156.10197.6.1.4.4|SM9 cryptographic algorithm encrypted signature message syntax specification
+|Standard system object identifier|1.2.156.10197.6.2|Device category
+|Standard system object identifier|1.2.156.10197.6.3|Service category
+|Standard system object identifier|1.2.156.10197.6.4|Infrastructure
+|Standard system object identifier|1.2.156.10197.6.4.1|Information security technology — Public key infrastructure — Certificate management protocol
+|Standard system object identifier|1.2.156.10197.6.4.1.1|Certificate template identifier
+|Standard system object identifier|1.2.156.10197.6.5|Testing category
+|Standard system object identifier|1.2.156.10197.6.5.1|Randomness testing specification
+|Standard system object identifier|1.2.156.10197.6.6|Management category
+|Certificate application class code identifier|1.2.156.10260.4.1.1|Personal identity code
+|Certificate application class code identifier|1.2.156.10260.4.1.1.1|Identity card number
+|Certificate application class code identifier|1.2.156.10260.4.1.1.2|Passport number
+|Certificate application class code identifier|1.2.156.10260.4.1.2|Personal social insurance number
+|Certificate application class code identifier|1.2.156.10260.4.4|Unified social credit code
+|===
+
+== Bibliography
+
+[1]　PKCS #1:RSA Encryption Standard
+
+[2]　PKCS #5:Password-Based Cryptography Specification
+
+[3]　PKCS #10:Certification Request Syntax Standard
+
+[4]　PKCS #11:Cryptographic Token Interface Standard
+
+[5]　PKCS #12:Personal Information Exchange Syntax
+
+[6]　RFC 1421　Privacy Enhancement for Internet Electronic Mail; Part I: Message Encryption and Authentication Procedures
+
+[7]　X.208 CCITT. Recommendation X.208: Specification of Abstract Syntax Notation One (ASN.1)
