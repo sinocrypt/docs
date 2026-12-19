@@ -29,14 +29,31 @@ jobs:
         with:
           submodules: true
 
+      - name: Configure the document-model HTML stack bundle
+        run: |
+          {
+            echo "BUNDLE_GEMFILE=$PWD/Gemfile"
+            echo "BUNDLE_PATH=$PWD/vendor"
+            echo "MN_BUNDLE_PATH=$PWD/vendor/ruby/$(ruby -e 'print RbConfig::CONFIG["ruby_version"]')"
+            echo "RUBYOPT="
+          } >> "$GITHUB_ENV"
+
+      - name: Cache gems
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: gems-${{ hashFiles('Gemfile.lock') }}
+
+      - name: Install gems
+        run: bundle install --jobs 4
+
       - name: Build all documents (GB flavor)
         shell: bash
         run: |
           set -euo pipefail
-          export RUBYOPT="-r$PWD/scripts/gb_formula_patch.rb -r$PWD/scripts/lutaml_type_resolution_patch.rb"
           find sources -name "*.adoc" | sort | xargs -P "$(nproc)" -n 1 sh -c '
             echo "Building $1"
-            metanorma -t gb -x html --agree-to-terms --no-install-fonts "$1" || exit 255
+            bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts "$1" || exit 255
           ' _
 
       - name: Assemble site and post-process

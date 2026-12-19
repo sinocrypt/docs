@@ -59,20 +59,35 @@ standards platforms (see `catalog.yml`):
 
 == Building
 
-Requires the `metanorma` CLI (with the `metanorma-gb` flavor installed).
-
-[source,console]
-----
-metanorma site generate --agree-to-terms   # build all documents into _site/
-ruby scripts/merge_bilingual.rb _site/documents  # generate bilingual views first
-ruby scripts/inject_disclaimer.rb _site    # then add warning bars + official links
-----
+The document-model GB HTML engine is pinned in `Gemfile` / `Gemfile.lock`
+(metanorma-gb 1.5.30, metanorma 3.5.55, lutaml 0.12.20) and installed into
+`vendor/`. CI installs the bundle (cached) and runs `bundle exec metanorma`.
 
 Single document (HTML only):
 
 [source,console]
 ----
-metanorma -t gb -x html sources/gmt-0009-2012/gmt-0009-2012-zh.adoc
+bundle install
+bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts sources/gmt-0009-2012/gmt-0009-2012-zh.adoc
+----
+
+Assemble the site and post-process:
+
+[source,console]
+----
+ruby scripts/assemble_site.rb
+ruby scripts/merge_bilingual.rb _site/documents  # bilingual views first
+ruby scripts/inject_disclaimer.rb _site          # then warning bars + official links
+ruby scripts/inject_site_nav.rb _site
+ruby scripts/scrub_metanorma.rb _site
+ruby scripts/fix_gb_html.rb _site
+----
+
+All documents (runs the bundle inside the metanorma Docker image):
+
+[source,console]
+----
+bash scripts/build_all.sh
 ----
 
 == Transcription method
