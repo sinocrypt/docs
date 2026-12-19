@@ -1,7 +1,8 @@
 # Publication workflow: build every document with the Metanorma GB flavor,
-# assemble the site (index + bilingual views + disclaimer), and deploy to
-# GitHub Pages. Modelled on the mn-samples publication workflow; the build
-# steps are explicit so that post-processing runs before artifact upload.
+# assemble the site (index + bilingual views + disclaimer), and deploy the
+# built tree to the gh-pages branch (which the hub's sync_docs workflow
+# reads). The build steps are explicit so that post-processing runs before
+# the deploy.
 name: generate
 
 on:
@@ -11,8 +12,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
@@ -65,16 +64,9 @@ jobs:
           ruby scripts/scrub_metanorma.rb _site
           ruby scripts/inject_doc_theme.rb _site
 
-      - name: Upload pages artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Deploy site to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          path: _site
-
-  deploy:
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        uses: actions-mn/deploy-pages@v1
-        with:
+          folder: _site
+          branch: gh-pages
           token: ${{ secrets.GITHUB_TOKEN }}
