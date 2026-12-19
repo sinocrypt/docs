@@ -19,7 +19,6 @@ post:
 fixups:
 	ruby scripts/inject_site_nav.rb $(SITE_DIR)
 	ruby scripts/scrub_metanorma.rb $(SITE_DIR)
-	ruby scripts/fix_gb_html.rb $(SITE_DIR)
 
 clean:
 	rm -rf $(SITE_DIR)
