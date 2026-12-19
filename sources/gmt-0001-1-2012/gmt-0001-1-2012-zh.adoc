@@ -18,12 +18,6 @@
 :stem:
 
 
-[NOTE]
-====
-本文档为机器转录草稿，未经人工校对，仅供参考。
-This document is a machine-transcribed draft, not yet proofread; for reference only.
-====
-
 // 封面信息
 // 中华人民共和国密码行业标准
 // ICS 35.040
@@ -104,7 +98,7 @@ GM/T 0001 的本部分描述了祖冲之序列密码算法，可用于指导祖�
 +        算术加法运算
 mod      整数取余运算
 ⊕        按比特位逐位异或运算
-⊞        模 2^31 加法运算（原文为方框内的双竖线符号）
+⊞        模 2^32 加法运算
 ||       字符串连接符
 ·H       取字的最高 16 比特
 ·L       取字的最低 16 比特
@@ -125,7 +119,7 @@ W                非线性函数 F 输出的 32 比特字
 Z                算法每拍输出的 32 比特密钥字
 k                初始种子密钥
 iv               初始向量
-D                用于算法初始化的字串常量
+D                用于算法初始化的字符串常量
 ----
 
 === 缩略语
@@ -157,7 +151,7 @@ LFSR 的运行模式有 2 种：初始化模式和工作模式。
 
 ==== 初始化模式
 
-在初始化模式下，LFSR 接收一个 31 比特字 stem:[u]，stem:[u] 是由非线性函数 stem:[F] 的 32 比特输出 stem:[W] 通过舍弃最低位比特得到，即 stem:[u = W >>> 1]。在初始化模式下，LFSR 计算过程如下：
+在初始化模式下，LFSR 接收一个 31 比特字 stem:[u]。stem:[u] 是由非线性函数 stem:[F] 的 32 比特输出 stem:[W] 通过舍弃最低位比特得到，即 stem:[u = W >> 1]。在初始化模式下，LFSR 计算过程如下：
 
 ----
 LFSRWithInitialisationMode(u)
@@ -213,10 +207,10 @@ F(X0,X1,X2)
 }
 ----
 
-其中 stem:[S] 为 32 比特的 S 盒变换，定义在附录 A 中给出，stem:[L_1] 和 stem:[L_2] 为 32 比特线性变换，定义如下：
+其中 stem:[S] 为 32 比特的 S 盒变换，定义在附录 A 中给出；stem:[L_1] 和 stem:[L_2] 为 32 比特线性变换，定义如下：
 
 ----
-L1(X)＝X⊕(X<<<2)⊕(X<<<10)⊕(X<<<18)⊕(X<<<24)；
+L1(X)＝X⊕(X<<<2)⊕(X<<<10)⊕(X<<<18)⊕(X<<<24)，
 L2(X)＝X⊕(X<<<8)⊕(X<<<14)⊕(X<<<22)⊕(X<<<30)。
 ----
 
@@ -274,7 +268,7 @@ d15 ＝100011110101100₂。
 ----
 (1) BitReconstruction()；
 (2) W＝F(X0,X1,X2)；
-(3) LFSRWithInitialisationMode(W>>>1)。
+(3) LFSRWithInitialisationMode(W>>1)。
 ----
 
 ==== 工作阶段
@@ -298,7 +292,7 @@ d15 ＝100011110101100₂。
 [appendix,obligation=normative]
 == S 盒
 
-32 比特 S 盒 stem:[S] 由 4 个小的 stem:[8×8] 的 S 盒并置而成，即 stem:[S = (S_0, S_1, S_2, S_3)]，其中 stem:[S_0 = S_2]，stem:[S_1 = S_3]。stem:[S_0] 和 stem:[S_1] 的定义分别见表 1 和表 2。设 stem:[S_0]（或 stem:[S_1]）的 8 比特输入为 stem:[x]。将 stem:[x] 视作两个 16 进制数的连接，即 stem:[x = h || l]，则表 1（或表 2）中第 stem:[h] 行和第 stem:[l] 列交叉的元素即为 stem:[S_0(x)]（或 stem:[S_1(x)]）。
+32 比特 S 盒 stem:[S] 由 4 个小的 stem:[8×8] 的 S 盒并置而成，即 stem:[S = (S_0, S_1, S_2, S_3)]，其中 stem:[S_0 = S_2]，stem:[S_1 = S_3]。stem:[S_0] 和 stem:[S_1] 的定义分别见表 1 和表 2。设 stem:[S_0]（或 stem:[S_1]）的 8 比特输入为 stem:[x]。将 stem:[x] 视作两个 16 进制数的连接，即 stem:[x = h || l]，则表 1（或表 2）中第 stem:[h] 行和第 stem:[l] 列交叉的元素即为 stem:[S_0]（或 stem:[S_1]）的输出 stem:[S_0(x)]（或 stem:[S_1(x)]）。
 
 设 S 盒 stem:[S] 的 32 比特输入 stem:[X] 和 32 比特输出 stem:[Y] 分别为：
 
@@ -365,7 +359,7 @@ h| |0 |1 |2 |3 |4 |5 |6 |7 |8 |9 |A |B |C |D |E |F
 两个 31 比特字模 stem:[2^31 - 1] 乘法可以快速实现。特别地，当其中一个字具有较低的汉明重量时，可以通过 31 比特的循环移位运算和模 stem:[2^31 - 1] 加法运算实现。例如，计算 stem:[ab mod(2^31 - 1)]，其中 stem:[b = 2^i + 2^j + 2^k]，则
 
 ----
-ab mod(2^31－1)＝(a<<<₃₁i)＋(a<<<₃₁j)＋(a<<<₃₁k) mod(2^31－1)。
+ab mod(2^31－1)＝(a<<<₃₁i)＋(a<<<₃₁j)＋(a<<<₃₁k) mod(2^31－1)，
 ----
 
 其中 stem:[<<<_(31)] 表示 31 比特左循环移位运算。
@@ -376,7 +370,7 @@ ab mod(2^31－1)＝(a<<<₃₁i)＋(a<<<₃₁j)＋(a<<<₃₁k) mod(2^31－1)�
 
 ----
 1) c＝a＋b；
-2) c＝(c&0x7FFFFFFF)＋(c>>>31)。
+2) c＝(c&0x7FFFFFFF)＋(c>>31)。
 ----
 
 [appendix,obligation=informative]
@@ -591,13 +585,13 @@ h| |stem:[X_0] |stem:[X_1] |stem:[X_2] |stem:[X_3] |stem:[R_1] |stem:[R_2] |stem
 
 == 参考文献
 
-[1] ETSI/SAGE TS 35.221, Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 1:128-EEA3 and 128-EIA3 Specification.
+[1] ETSI/SAGE TS 35.221. Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 1:128-EEA3 and 128-EIA3 Specification.
 
-[2] ETSI/SAGE TS 35.222, Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 2:ZUC Specification.
+[2] ETSI/SAGE TS 35.222. Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 2:ZUC Specification.
 
-[3] ETSI/SAGE TS 35.223, Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 3:Implementor's Test Data.
+[3] ETSI/SAGE TS 35.223. Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 3:Implementor's Test Data.
 
-[4] ETSI/SAGE TR 35.924, Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 4:Design and Evaluation Report.
+[4] ETSI/SAGE TR 35.924. Specification of the 3GPP Confidentiality and Integrity Algorithms 128-EEA3 & 128-EIA3. Document 4:Design and Evaluation Report.
 
 // 封底出版信息（中国标准出版社出版发行）
 // 开本 880×1230 1/16 印张 1.25 字数 23 千字
