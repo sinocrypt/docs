@@ -18,47 +18,52 @@ STYLE = <<~'CSS'
   <style id="sinocrypt-site-nav-style">
   #sinocrypt-site-nav {
     position: relative; z-index: 80;
-    background: var(--color-bg-light, #fafbff);
-    border-bottom: 1px solid var(--color-border, #e0e2ee);
-    font-family: var(--font-sans, "Noto Sans SC", sans-serif);
-    color: var(--color-text, #1a1a2e);
+    background: var(--sc-paper, #f4efe3);
+    border-bottom: 1px solid var(--sc-rule, rgba(20, 22, 27, 0.14));
+    font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+    color: var(--sc-ink, #14161b);
     font-size: .8rem;
   }
   #sinocrypt-site-nav .sn-inner {
-    max-width: 1440px; margin: 0 auto; padding: .5rem 1.1rem;
+    max-width: 1440px; margin: 0 auto; padding: .45rem 1.1rem;
     display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
   }
-  #sinocrypt-site-nav a { color: var(--color-text-light, #4a4a6a); text-decoration: none; }
-  #sinocrypt-site-nav a:hover { color: var(--color-text, #1a1a2e); text-decoration: underline; }
-  #sinocrypt-site-nav a:focus-visible { outline: 2px solid var(--color-text, #1a1a2e); outline-offset: 2px; border-radius: 3px; }
+  #sinocrypt-site-nav a { color: var(--sc-ink-2, #4a4f5b); text-decoration: none; }
+  #sinocrypt-site-nav a:hover { color: var(--sc-seal, #c8102e); }
+  #sinocrypt-site-nav a:focus-visible { outline: 2px solid var(--sc-seal, #c8102e); outline-offset: 2px; border-radius: 3px; }
   #sinocrypt-site-nav .sn-brand {
-    display: inline-flex; align-items: center; gap: .45rem; font-weight: 700;
-    color: var(--color-text, #1a1a2e); letter-spacing: .01em; font-size: .9rem;
+    display: inline-flex; align-items: center; gap: .5rem; font-weight: 700;
+    color: var(--sc-ink, #14161b); letter-spacing: -.01em; font-size: 1.05rem;
+    font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
   }
-  #sinocrypt-site-nav .sn-brand:hover { text-decoration: none; }
+  #sinocrypt-site-nav .sn-brand:hover { text-decoration: none; color: var(--sc-ink, #14161b); }
   #sinocrypt-site-nav .sn-seal {
-    display: inline-flex; width: 1.65rem; height: 1.65rem; align-items: center; justify-content: center;
-    background: var(--color-text, #111); color: var(--color-bg, #fff);
-    border-radius: 6px; font-family: serif; font-size: .9rem; font-weight: 600; line-height: 1;
+    display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem;
+    background: var(--sc-seal, #c8102e); color: #fff;
+    border-radius: 5px; font-family: "Noto Serif SC", serif; font-size: .8rem; font-weight: 900; line-height: 1;
+    transform: rotate(-3deg);
   }
-  #sinocrypt-site-nav .sn-crumbs { display: inline-flex; align-items: center; gap: .4rem; color: var(--color-text-muted, #8888a0); }
+  #sinocrypt-site-nav .sn-crumbs { display: inline-flex; align-items: center; gap: .4rem; color: var(--sc-ink-3, #767b87); }
   #sinocrypt-site-nav .sn-sep { opacity: .45; }
-  #sinocrypt-site-nav .sn-code { color: var(--color-text, #1a1a2e); font-weight: 600; white-space: nowrap; }
+  #sinocrypt-site-nav .sn-code {
+    color: var(--sc-ink, #14161b); font-weight: 500; white-space: nowrap;
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem;
+  }
   #sinocrypt-site-nav .sn-gap { flex: 1 1 0; }
   #sinocrypt-site-nav .sn-variants {
     display: inline-flex; gap: 2px; padding: 2px;
-    border: 1px solid var(--color-border, #e0e2ee); border-radius: 999px;
-    background: var(--color-bg, #fff);
+    border: 1px solid var(--sc-rule-strong, rgba(20, 22, 27, 0.3)); border-radius: 999px;
+    background: var(--sc-panel, #fcf9f1);
   }
-  #sinocrypt-site-nav .sn-variants a { padding: .22rem .7rem; border-radius: 999px; font-size: .74rem; white-space: nowrap; }
+  #sinocrypt-site-nav .sn-variants a { padding: .2rem .65rem; border-radius: 999px; font-size: .72rem; white-space: nowrap; }
   #sinocrypt-site-nav .sn-variants a[aria-current="page"] {
-    background: var(--color-text, #111); color: var(--color-bg, #fff);
+    background: var(--sc-ink, #14161b); color: var(--sc-paper, #f4efe3);
   }
-  #sinocrypt-site-nav .sn-variants a[aria-current="page"]:hover { text-decoration: none; }
+  #sinocrypt-site-nav .sn-variants a[aria-current="page"]:hover { text-decoration: none; color: var(--sc-paper, #f4efe3); }
   #sinocrypt-site-nav .sn-links { display: inline-flex; gap: .85rem; white-space: nowrap; }
   @media (max-width: 640px) {
     #sinocrypt-site-nav .sn-links { display: none; }
-    #sinocrypt-site-nav .sn-inner { gap: .5rem; padding: .45rem .8rem; }
+    #sinocrypt-site-nav .sn-inner { gap: .5rem; padding: .4rem .8rem; }
     #sinocrypt-site-nav .sn-crumbs .sn-sep,
     #sinocrypt-site-nav .sn-crumbs a:first-child { display: none; }
   }
