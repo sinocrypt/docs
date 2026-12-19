@@ -1,0 +1,4496 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>区块链密码检测规范</title>
+  
+  <style>
+:root {
+  --mn-primary: #000000;
+  --mn-accent: #000000;
+  --mn-gradient: linear-gradient(135deg, #000000, #000000);
+  --mn-primary-light: #eef0f8;
+  --mn-accent-light: #f5eef9;
+  --mn-primary-dark: #1c2660;
+  --color-text: #1a1a2e;
+  --color-text-light: #4a4a6a;
+  --color-text-muted: #8888a0;
+  --color-bg: #fff;
+  --color-bg-light: #fafbff;
+  --color-border: #e0e2ee;
+  --color-sidebar-bg: #f7f7fc;
+  --font-body: "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-sans: "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+  --content-max-width: 50em;
+  --sidebar-width: 260px;
+  --header-height: 52px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-sm: 0 1px 3px rgba(40,56,138,0.08);
+  --shadow-md: 0 4px 12px rgba(40,56,138,0.12);
+  --note-bg: var(--mn-accent-light);
+  --note-border: var(--mn-accent);
+  --note-color: var(--mn-accent);
+  --example-bg: rgba(232, 248, 245, 0.6);
+  --example-border: #0d9488;
+  --example-color: #0d9488;
+  --admonition-bg: rgba(255, 252, 245, 0.8);
+  --admonition-border: #e8a820;
+  --admonition-color: #b8860b;
+    --mn-header-bg: #000000;
+    --mn-cover-bg: #ffffff;
+    --mn-cover-separator: #000000;
+  }
+[data-theme="dark"] {
+  --color-text: #e2e6f0;
+  --color-text-light: #c0c8dc;
+  --color-text-muted: #96a0b8;
+  --color-bg: #0f1118;
+  --color-bg-light: #1a1d2a;
+  --color-border: #2e3248;
+  --color-sidebar-bg: #141620;
+  --mn-primary-light: #1e2140;
+  --mn-accent-light: #2a2040;
+}
+
+/* === Reset & Base === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-height) + 16px);
+}
+body {
+  font-family: var(--font-body);
+  margin: 0; padding: 0;
+  color: var(--color-text);
+  line-height: 1.8;
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Font size scaling — applied to doc-content only, not header/sidebar */
+.doc-content { font-size: calc(1em * var(--reader-font-scale)); }
+
+/* Serif/sans toggle — swaps font-body between serif and sans */
+.reader-sans {
+  --font-body: var(--font-sans);
+}
+
+/* Skip navigation link */
+.skip-nav {
+  position: absolute; top: -100%; left: 0;
+  background: var(--mn-primary); color: #fff;
+  padding: 0.5em 1em; z-index: 10000;
+  font-family: var(--font-sans); font-size: 0.9em;
+  text-decoration: none; border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-nav:focus { top: 0; }
+
+/* Non-theme custom properties */
+:root {
+  --radius-lg: 12px;
+  --shadow-lg: 0 8px 32px rgba(40,56,138,0.15);
+  --transition-fast: 0.15s ease;
+  --transition-smooth: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --reveal-duration: 0.6s;
+  --reveal-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --reader-font-scale: 1;
+  --spacing-xs: 0.25em;
+  --spacing-sm: 0.5em;
+  --spacing-md: 1em;
+  --spacing-lg: 1.5em;
+  --spacing-xl: 2.5em;
+  --spacing-2xl: 4em;
+}
+
+/* === Typography — editorial heading hierarchy === */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  margin: 2em 0 0.65em;
+  line-height: 1.3;
+  color: var(--mn-primary);
+  font-weight: 600;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+  position: relative;
+  letter-spacing: -0.01em;
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+h1 {
+  font-size: 2em; letter-spacing: -0.035em; margin-top: 1.8em;
+  padding-bottom: 0.55em;
+  border-bottom: 1px solid var(--color-border);
+}
+h1::after {
+  content: ""; position: absolute;
+  bottom: -1px; left: 0; width: 3.5em; height: 2px;
+  background: var(--mn-accent);
+  border-radius: 1px;
+  transition: width 0.3s ease;
+}
+h1:hover::after { width: 5em; }
+h2 { font-size: 1.5em; letter-spacing: -0.02em; }
+h3 { font-size: 1.2em; letter-spacing: -0.01em; }
+h4 { font-size: 1.05em; color: var(--color-text-light); font-weight: 600; }
+[id] { scroll-margin-top: calc(var(--header-height) + 16px); }
+
+p {
+  margin: 0 0 0.85em;
+  hanging-punctuation: first last;
+  orphans: 3; widows: 3;
+}
+
+a {
+  color: var(--mn-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(40,56,138,0.25);
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: auto;
+  text-decoration-thickness: 1px;
+  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+}
+a:hover { color: var(--mn-accent); text-decoration-color: rgba(156,96,193,0.5); }
+a:focus-visible { outline: 2px solid var(--mn-accent); outline-offset: 2px; border-radius: 2px; }
+img { max-width: 100%; height: auto; border-radius: var(--radius-sm); background: #fff; }
+ul, ol { margin: 0.75em 0; padding-left: 2em; }
+li { margin: 0.25em 0; }
+li::marker { color: var(--mn-accent); }
+dl { margin: 0.75em 0; }
+dt { font-weight: bold; margin-top: 0.75em; }
+dd { margin-left: 2em; }
+code {
+  font-family: var(--font-mono); font-size: 0.87em;
+  background: var(--mn-primary-light); padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+pre code { background: transparent; padding: 0; }
+blockquote {
+  border-left: 3px solid var(--mn-accent);
+  margin: 1.4em 0; padding-left: 1.2em;
+  color: var(--color-text-light); font-style: italic;
+}
+tt { font-family: var(--font-mono); font-size: 0.87em; }
+hr.cover-separator { border: none; }
+
+/* Caption labels — small-caps editorial */
+.caption-label, .fmt-caption-label {
+  font-variant: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  background: none;
+  color: var(--mn-primary);
+  padding: 0;
+  display: inline-block;
+  vertical-align: baseline;
+  margin-right: 0.15em;
+}
+.fmt-autonum-delim { font-weight: 400; }
+.fmt-element-name, .element-name { font-style: italic; color: var(--color-text-light); font-weight: 400; }
+.fmt-caption-delim, .caption-delim { opacity: 0.35; }
+.autonum-delim { font-weight: 400; }
+
+/* === Layout — CSS Grid === */
+.doc-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100vh - var(--header-height));
+}
+.toc-sidebar  { grid-column: 1; grid-row: 1 / 3; }
+.toc-overlay  { grid-column: 1; grid-row: 1 / 3; }
+.doc-content  { grid-column: 1; grid-row: 1; }
+.doc-footer   { grid-column: 1; grid-row: 3; }
+
+.doc-content {
+  padding: 1.4em;
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin: 0 auto;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .doc-content { padding: 1em 0.8em; }
+}
+
+/* Tablet+ */
+@media (min-width: 768px) {
+  .doc-layout {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+  }
+  .toc-sidebar {
+    grid-column: 1; grid-row: 1;
+    transform: none;
+    position: sticky;
+    top: var(--header-height);
+    width: var(--sidebar-width);
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+    box-shadow: none;
+    background: var(--color-sidebar-bg);
+    border-right: 1px solid var(--color-border);
+    overflow-y: auto;
+  }
+  .toc-sidebar.toc-open { transform: none; box-shadow: none; }
+  .toc-overlay { display: none !important; grid-column: 1; grid-row: 1; }
+  .doc-content {
+    grid-column: 2; grid-row: 1;
+    padding: 2.5em 3em;
+    max-width: var(--content-max-width);
+  }
+  .doc-footer { grid-column: 2; grid-row: 2; }
+}
+
+/* Desktop+ */
+@media (min-width: 1024px) {
+  :root { --sidebar-width: 280px; --content-max-width: 54em; }
+}
+
+/* Reading mode — distraction-free */
+.reading-mode .toc-sidebar,
+.reading-mode .toc-hamburger,
+.reading-mode .reading-progress,
+.reading-mode .back-to-top {
+  display: none !important;
+}
+.reading-mode .doc-header {
+  height: 40px !important;
+  padding: 0 1em;
+}
+.reading-mode .header-brand,
+.reading-mode .header-doc-id,
+.reading-mode .header-settings,
+.reading-mode .settings-dropdown {
+  display: none !important;
+}
+.reading-mode .header-doc-title {
+  opacity: 0.9; border-left: none; padding-left: 0; margin-left: 0;
+  font-weight: 600; flex: 1; text-align: center;
+}
+.reading-mode .header-actions { margin-left: 0; }
+.reading-mode .doc-layout {
+  grid-template-columns: 1fr !important;
+}
+.reading-mode .doc-content {
+  grid-column: 1 !important;
+  max-width: 38em;
+  padding: 2em 1em;
+  margin: 0 auto;
+}
+.reading-mode .title-section {
+  min-height: auto;
+  background: var(--mn-primary) !important;
+  padding: 2em 1em;
+}
+.reading-mode .title-section::before,
+.reading-mode .title-section::after {
+  display: none;
+}
+.reading-mode .cover-title {
+  font-size: 1.6em;
+  animation: none;
+}
+.reading-mode .cover-doc-id {
+  animation: none;
+  font-size: 0.9em;
+}
+.reading-mode .cover-stage {
+  animation: none;
+}
+.reading-mode .doc-footer {
+  grid-column: 1 !important;
+}
+
+
+/* === Transitions & Animations === */
+
+/* Cover animations */
+@keyframes coverFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes coverTitleIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Section arrival highlight */
+.section-arrival-highlight {
+  animation: arrival-highlight 1.5s ease-out;
+}
+@keyframes arrival-highlight {
+  0% { background: rgba(156,96,193,0.12); }
+  100% { background: transparent; }
+}
+
+/* Lightbox animations */
+@keyframes lightboxIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes lightboxImgIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Scroll reveal */
+.scroll-reveal-ready .doc-content > div[id],
+.scroll-reveal-ready .doc-content > div.section-sub,
+.scroll-reveal-ready .doc-content > div[id] > div[id],
+.scroll-reveal-ready .doc-content > .main-section > div[id],
+.scroll-reveal-ready .doc-content > p.doc-title {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--reveal-duration) var(--reveal-easing),
+              transform var(--reveal-duration) var(--reveal-easing);
+}
+.scroll-reveal-ready .doc-content > div[id].revealed,
+.scroll-reveal-ready .doc-content > div.section-sub.revealed,
+.scroll-reveal-ready .doc-content > div[id] > div[id].revealed,
+.scroll-reveal-ready .doc-content > .main-section > div[id].revealed,
+.scroll-reveal-ready .doc-content > p.doc-title.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Staggered delay */
+.scroll-reveal-ready .doc-content > div[id]:nth-child(2),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(2) { transition-delay: 0.05s; }
+.scroll-reveal-ready .doc-content > div[id]:nth-child(3),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(3) { transition-delay: 0.1s; }
+.scroll-reveal-ready .doc-content > div[id]:nth-child(4),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(4) { transition-delay: 0.15s; }
+.scroll-reveal-ready .doc-content > div[id]:nth-child(5),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(5) { transition-delay: 0.2s; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+  .toc-sidebar { transition: none; }
+  .toc-overlay { transition: none; }
+  .reading-progress { transition: none; }
+  .search-panel { transition: none; }
+  .back-to-top { transition: none; }
+  .scroll-reveal-ready .doc-content > div[id],
+  .scroll-reveal-ready .doc-content > div.section-sub,
+  .scroll-reveal-ready .doc-content > div[id] > div[id],
+  .scroll-reveal-ready .doc-content > .main-section > div[id],
+  .scroll-reveal-ready .doc-content > p.doc-title {
+    opacity: 1; transform: none; transition: none;
+  }
+}
+
+/* === Dark Mode — selector-specific overrides === */
+[data-theme="dark"] body { background: var(--color-bg); color: var(--color-text); }
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+[data-theme="dark"] h4, [data-theme="dark"] h5, [data-theme="dark"] h6 { color: #a8b4e0; }
+[data-theme="dark"] .toc-heading { color: #a8b4e0; }
+[data-theme="dark"] .toc-link { color: var(--color-text-light); }
+[data-theme="dark"] .toc-link:hover { background: var(--mn-primary-light); color: #c0c8e8; }
+[data-theme="dark"] .toc-link.toc-active { background: #1c2858; border-left-color: #6882d4; color: #d0d8f8; }
+[data-theme="dark"] .toc-level-1 > .toc-link { color: var(--color-text); }
+[data-theme="dark"] .doc-header {
+  background: linear-gradient(135deg, rgba(15,17,24,0.95) 0%, rgba(30,33,64,0.95) 50%, rgba(42,32,64,0.9) 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.03), 0 2px 16px rgba(0,0,0,0.5);
+}
+[data-theme="dark"] .toc-header { background: var(--mn-primary-light); border-color: var(--color-border); }
+[data-theme="dark"] .title-section {
+  background: linear-gradient(175deg, #080e1a 0%, #101830 35%, #182050 65%, #202868 100%);
+}
+[data-theme="dark"] .title-section::after { background: var(--color-bg); }
+[data-theme="dark"] .prefatory-section { border-top-color: transparent; color: var(--color-text-muted); }
+[data-theme="dark"] code { background: var(--mn-primary-light); color: #c8cee0; }
+[data-theme="dark"] blockquote { color: var(--color-text-light); }
+[data-theme="dark"] .doc-content table caption { background: var(--color-bg-light); border-color: var(--color-border); color: var(--color-text); }
+[data-theme="dark"] th { background: #1e2450; color: #e0e4f0; }
+[data-theme="dark"] td { border-color: var(--color-border); }
+[data-theme="dark"] tr:nth-child(even) td { background: var(--color-bg-light); }
+[data-theme="dark"] tr:hover td { background: var(--mn-primary-light); }
+[data-theme="dark"] .sourcecode pre { background: #0a0c16; border-color: #1a1e32; color: #c8cee0; }
+[data-theme="dark"] .doc-footer { background: var(--color-bg-light); border-top-color: var(--color-border); color: var(--color-text-muted); }
+[data-theme="dark"] .back-to-top { background: var(--color-bg-light); border-color: var(--color-border); color: var(--color-text-light); }
+[data-theme="dark"] .back-to-top:hover { background: var(--mn-primary); color: #fff; border-color: var(--mn-primary); }
+[data-theme="dark"] .search-panel { background: var(--color-bg-light); box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px var(--color-border); }
+[data-theme="dark"] .search-input { color: var(--color-text); }
+[data-theme="dark"] .search-btn { background: var(--mn-primary-light); border-color: var(--color-border); }
+[data-theme="dark"] mark.search-match { background: #2e1e50; box-shadow: 0 0 0 1px rgba(156,96,193,0.5); color: var(--color-text); }
+[data-theme="dark"] .cover-stage p { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); }
+[data-theme="dark"] .footer-mn-logo svg path { fill: var(--color-text-muted); }
+[data-theme="dark"] .code-copy-btn { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); }
+[data-theme="dark"] .table-scroll-wrapper { box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+[data-theme="dark"] .caption-label, [data-theme="dark"] .fmt-caption-label { color: #a8b4e0; }
+[data-theme="dark"] .TermNum { color: #a8b4e0; }
+[data-theme="dark"] .term-name { color: var(--color-text); }
+[data-theme="dark"] div[id^="term-"] { border-top-color: #4a5a9a; }
+[data-theme="dark"] .term-source { border-top-color: var(--color-border); }
+[data-theme="dark"] h1 { border-bottom-color: var(--color-border); }
+[data-theme="dark"] h1::after { background: #5a6abf; }
+[data-theme="dark"] .quote { background: var(--color-bg-light); }
+[data-theme="dark"] .reader-btn { background: transparent; }
+[data-theme="dark"] .reader-btn:hover { background: rgba(255,255,255,0.08); }
+[data-theme="dark"] img { background: #fff; }
+[data-theme="dark"] figcaption { color: var(--color-text-muted); }
+[data-theme="dark"] .biblio-entry { border-bottom-color: var(--color-border); }
+[data-theme="dark"] .doc-title { color: #a8b4e0; }
+[data-theme="dark"] .foreword-title, [data-theme="dark"] .intro-title { color: #a8b4e0; border-bottom-color: #4a5a9a; }
+[data-theme="dark"] .annex-title { color: #a8b4e0; }
+[data-theme="dark"] license-statement { background: var(--mn-primary-light); border-color: var(--color-border); }
+[data-theme="dark"] feedback-statement { border-top-color: var(--color-border); }
+[data-theme="dark"] dl { border-left-color: var(--color-border); }
+[data-theme="dark"] .formula { border-top-color: var(--color-border); border-bottom-color: var(--color-border); }
+[data-theme="dark"] .formula-number { color: #a8b4e0; }
+[data-theme="dark"] .header-doc-title { border-left-color: rgba(255,255,255,0.15); }
+
+/* === Sepia Theme === */
+[data-theme="sepia"] {
+  --color-text: #3e2c1a;
+  --color-text-light: #5c4830;
+  --color-text-muted: #8a7560;
+  --color-bg: #f4edd8;
+  --color-bg-light: #ebe3cc;
+  --color-border: #d4c9a8;
+  --color-sidebar-bg: #efe7d0;
+  --mn-primary-light: #e8dcc0;
+  --mn-accent-light: #e6d8b8;
+}
+[data-theme="sepia"] body { background: var(--color-bg); color: var(--color-text); }
+[data-theme="sepia"] h1, [data-theme="sepia"] h2, [data-theme="sepia"] h3,
+[data-theme="sepia"] h4 { color: #6b4423; }
+[data-theme="sepia"] .toc-heading { color: #6b4423; }
+[data-theme="sepia"] .toc-link:hover { background: var(--mn-primary-light); color: #6b4423; }
+[data-theme="sepia"] .toc-link.toc-active { background: #e0d4b0; border-left-color: #a67c20; color: #6b4423; }
+[data-theme="sepia"] .toc-header { background: #e8dcc0; border-color: var(--color-border); }
+[data-theme="sepia"] .title-section {
+  background: linear-gradient(175deg, #3a2510 0%, #5c3d18 40%, #7a5520 70%, #8B6914 100%);
+}
+[data-theme="sepia"] .title-section::after { background: var(--color-bg); }
+[data-theme="sepia"] code { background: #e0d4b0; color: #3e2c1a; }
+[data-theme="sepia"] blockquote { color: var(--color-text-light); }
+[data-theme="sepia"] th { background: #6b4423; color: #f4edd8; }
+[data-theme="sepia"] td { border-color: var(--color-border); }
+[data-theme="sepia"] tr:nth-child(even) td { background: #ebe3cc; }
+[data-theme="sepia"] tr:hover td { background: #e0d4b0; }
+[data-theme="sepia"] .sourcecode pre { background: #2a1e10; border-color: #4a3820; color: #d4c4a0; }
+[data-theme="sepia"] .doc-footer { background: #ebe3cc; border-top-color: var(--color-border); color: var(--color-text-muted); }
+[data-theme="sepia"] .back-to-top { background: #ebe3cc; border-color: var(--color-border); color: #5c4830; }
+[data-theme="sepia"] .back-to-top:hover { background: #6b4423; color: #f4edd8; border-color: #6b4423; }
+[data-theme="sepia"] .note-block { background: #f0e8d0; border-left-color: #a67c20; }
+[data-theme="sepia"] .example { background: #e8f0e0; border-left-color: #6a8a4a; }
+[data-theme="sepia"] .search-panel { background: #efe7d0; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+[data-theme="sepia"] .search-input { color: var(--color-text); }
+[data-theme="sepia"] mark.search-match { background: #e0d4a0; color: #3e2c1a; }
+[data-theme="sepia"] .cover-stage p { border-color: rgba(255,255,255,0.2); }
+[data-theme="sepia"] .code-copy-btn { background: rgba(0,0,0,0.15); border-color: rgba(255,255,255,0.1); }
+[data-theme="sepia"] .caption-label, [data-theme="sepia"] .fmt-caption-label { color: #6b4423; }
+[data-theme="sepia"] .TermNum { color: #6b4423; }
+[data-theme="sepia"] .term-name { color: #6b4423; }
+[data-theme="sepia"] div[id^="term-"] { border-top-color: #a67c20; }
+[data-theme="sepia"] h1 { border-bottom-color: var(--color-border); }
+[data-theme="sepia"] h1::after { background: #a67c20; }
+[data-theme="sepia"] .reader-btn { color: rgba(255,255,255,0.75); }
+[data-theme="sepia"] .reader-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+[data-theme="sepia"] figcaption { color: var(--color-text-muted); }
+[data-theme="sepia"] .biblio-entry { border-bottom-color: var(--color-border); }
+[data-theme="sepia"] .doc-title { color: #6b4423; }
+[data-theme="sepia"] .foreword-title, [data-theme="sepia"] .intro-title { color: #6b4423; border-bottom-color: #a67c20; }
+[data-theme="sepia"] .annex-title { color: #6b4423; }
+[data-theme="sepia"] license-statement { background: #e8dcc0; border-color: var(--color-border); }
+[data-theme="sepia"] feedback-statement { border-top-color: var(--color-border); }
+[data-theme="sepia"] .formula { border-top-color: var(--color-border); border-bottom-color: var(--color-border); }
+[data-theme="sepia"] .formula-number { color: #6b4423; }
+[data-theme="sepia"] .header-doc-title { border-left-color: rgba(255,255,255,0.2); }
+[data-theme="sepia"] .doc-content table caption { background: #ebe3cc; border-color: var(--color-border); color: var(--color-text); }
+
+/* === OLED Theme (pure black) === */
+[data-theme="oled"] {
+  --color-text: #e8e8e8;
+  --color-text-light: #b0b0b0;
+  --color-text-muted: #707070;
+  --color-bg: #000;
+  --color-bg-light: #0a0a0a;
+  --color-border: #1a1a1a;
+  --color-sidebar-bg: #050505;
+  --mn-primary-light: #0a0a0a;
+  --mn-accent-light: #0a0a08;
+}
+[data-theme="oled"] body { background: #000; color: #e8e8e8; }
+[data-theme="oled"] h1, [data-theme="oled"] h2, [data-theme="oled"] h3,
+[data-theme="oled"] h4 { color: #d0d0d0; }
+[data-theme="oled"] .toc-heading { color: #d0d0d0; }
+[data-theme="oled"] .toc-link:hover { background: #0a0a0a; color: #e0e0e0; }
+[data-theme="oled"] .toc-link.toc-active { background: #0a0a0a; border-left-color: #9C60C1; color: #f0f0f0; }
+[data-theme="oled"] .toc-header { background: #080808; border-color: #1a1a1a; }
+[data-theme="oled"] .title-section {
+  background: linear-gradient(175deg, #000 0%, #080808 40%, #0a0a10 70%, #0c0c18 100%);
+}
+[data-theme="oled"] .title-section::after { background: #000; }
+[data-theme="oled"] code { background: #0a0a0a; color: #d0d0d0; }
+[data-theme="oled"] blockquote { border-left-color: #333; color: #b0b0b0; }
+[data-theme="oled"] th { background: #111; color: #e0e0e0; }
+[data-theme="oled"] td { border-color: #1a1a1a; }
+[data-theme="oled"] tr:nth-child(even) td { background: #080808; }
+[data-theme="oled"] tr:hover td { background: #0c0c0c; }
+[data-theme="oled"] .sourcecode pre { background: #000; border-color: #111; color: #c0c0c0; }
+[data-theme="oled"] .doc-footer { background: #080808; border-top-color: #1a1a1a; color: #707070; }
+[data-theme="oled"] .back-to-top { background: #0a0a0a; border-color: #1a1a1a; color: #b0b0b0; }
+[data-theme="oled"] .back-to-top:hover { background: #9C60C1; color: #fff; border-color: #9C60C1; }
+[data-theme="oled"] .note-block { background: #080808; border-left-color: #333; }
+[data-theme="oled"] .example { background: #080808; border-left-color: #333; }
+[data-theme="oled"] .search-panel { background: #0a0a0a; box-shadow: 0 8px 32px rgba(0,0,0,0.8); border: 1px solid #1a1a1a; }
+[data-theme="oled"] mark.search-match { background: #1a1a2a; color: #e0e0e0; }
+[data-theme="oled"] .cover-stage p { border-color: #222; }
+[data-theme="oled"] .code-copy-btn { background: rgba(255,255,255,0.04); border-color: #1a1a1a; }
+[data-theme="oled"] .caption-label, [data-theme="oled"] .fmt-caption-label { color: #c0c0c0; }
+[data-theme="oled"] .TermNum { color: #c0c0c0; }
+[data-theme="oled"] .term-name { color: #d0d0d0; }
+[data-theme="oled"] div[id^="term-"] { border-top-color: #222; }
+[data-theme="oled"] h1 { border-bottom-color: #1a1a1a; }
+[data-theme="oled"] h1::after { background: #9C60C1; }
+[data-theme="oled"] .reader-btn { color: rgba(255,255,255,0.5); }
+[data-theme="oled"] .reader-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+[data-theme="oled"] figcaption { color: #707070; }
+[data-theme="oled"] .biblio-entry { border-bottom-color: #1a1a1a; }
+[data-theme="oled"] .doc-title { color: #c0c0c0; }
+[data-theme="oled"] .foreword-title, [data-theme="oled"] .intro-title { color: #c0c0c0; border-bottom-color: #222; }
+[data-theme="oled"] .annex-title { color: #c0c0c0; }
+[data-theme="oled"] license-statement { background: #080808; border-color: #1a1a1a; }
+[data-theme="oled"] feedback-statement { border-top-color: #1a1a1a; }
+[data-theme="oled"] .formula { border-top-color: #1a1a1a; border-bottom-color: #1a1a1a; }
+[data-theme="oled"] .formula-number { color: #c0c0c0; }
+[data-theme="oled"] .header-doc-title { border-left-color: #1a1a1a; }
+[data-theme="oled"] .doc-content table caption { background: #080808; border-color: #1a1a1a; color: #c0c0c0; }
+[data-theme="oled"] img { background: #080808; }
+[data-theme="oled"] .reading-progress { box-shadow: none; }
+
+/* Dark scroll reveal */
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id],
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div.section-sub,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id] > div[id],
+[data-theme="dark"] .scroll-reveal-ready .doc-content > .main-section > div[id],
+[data-theme="dark"] .scroll-reveal-ready .doc-content > p.doc-title { opacity: 0; }
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id].revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div.section-sub.revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id] > div[id].revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > .main-section > div[id].revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > p.doc-title.revealed { opacity: 1; }
+
+/* === Print === */
+@media print {
+  .toc-sidebar, .doc-header, .toc-hamburger, .toc-overlay,
+  .doc-footer, .reading-progress, .back-to-top, .search-panel,
+  .code-copy-btn, .toc-toggle, .toc-list-header, .toc-list-item { display: none !important; }
+  .doc-layout { display: block; }
+  .doc-content { max-width: 100%; padding: 0 2.5cm; }
+  .title-section {
+    background: none; color: #000; min-height: auto; padding: 1em 0;
+  }
+  .title-section::before, .title-section::after { display: none; }
+  .cover-doc-id, .cover-title, .cover-date { color: #000; text-shadow: none; }
+  .cover-stage p { background: none; color: #000; border: 1px solid #999; }
+  .cover-grid { display: block; }
+  .cover-meta { border-right: none; padding-right: 0; }
+  body { font-size: 11pt; color: #000; line-height: 1.6; }
+  a { color: #000; text-decoration: underline; }
+  .note-block, .example, .admonition { background: none; }
+  .note-block, .example { border-left-color: #999; }
+  .formula { background: none; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; }
+  .formula-number { color: #000; }
+  .sourcecode pre { background: #f5f5f5; color: #000; border-color: #ddd; max-width: none; }
+  table { max-width: none; }
+  th { background: #f0f0f0; color: #000; }
+  .prefatory-section { border-top-color: #ccc; }
+  h1, h2, h3, h4, h5, h6 { page-break-after: avoid; break-after: avoid; }
+  .note-block, .example, .admonition, .formula, figure, table { page-break-inside: avoid; break-inside: avoid; }
+  .caption-label, .fmt-caption-label { color: #000; padding: 0; }
+  .TermNum { color: #000; padding: 0; }
+  div[id^="term-"] { border-top: 2px solid #666; background: none; box-shadow: none; }
+  .formula-number { background: none; border: none; color: #000; padding: 0; }
+  .doc-title::after { display: none; }
+  h1 { border-bottom-color: #ccc; }
+  h1::after { display: none; }
+  .scroll-reveal-ready .doc-content > div[id],
+  .scroll-reveal-ready .doc-content > div.section-sub,
+  .scroll-reveal-ready .doc-content > div[id] > div[id],
+  .scroll-reveal-ready .doc-content > .main-section > div[id],
+  .scroll-reveal-ready .doc-content > p.doc-title {
+    opacity: 1; transform: none;
+  }
+  /* Index print */
+  .index-section { page-break-before: always; }
+  .index-letter { position: static; background: none; }
+  .index-quicknav { display: none; }
+}
+
+/* === Header Bar === */
+.doc-header {
+  display: flex; align-items: center; justify-content: flex-start;
+  height: var(--header-height);
+  padding: 0 1em;
+  background: var(--mn-header-bg, linear-gradient(135deg, rgba(40,56,138,0.95) 0%, rgba(58,75,160,0.95) 50%, rgba(156,96,193,0.92) 100%));
+  color: #fff;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+  contain: layout style;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              background 0.35s ease, box-shadow 0.35s ease;
+}
+.header-compact {
+  height: 40px !important;
+}
+.header-compact .brand-name { display: none; }
+.header-brand { display: flex; align-items: center; gap: 0.4em; min-width: 0; flex-shrink: 0; }
+.header-mn-logo { display: inline-flex; align-items: center; flex-shrink: 0; }
+.header-mn-logo svg path { fill: #fff; }
+.header-mn-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 6px;
+  background: rgba(255,255,255,0.2); font-weight: 700;
+  font-size: 0.9em; font-family: var(--font-sans);
+}
+.brand-name {
+  font-family: var(--font-sans); font-size: 1em; font-weight: 600;
+  letter-spacing: 0.01em; opacity: 0.95; white-space: nowrap;
+}
+.brand-logo {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; border-radius: var(--radius-sm); overflow: hidden;
+  margin-left: 0.3em; background: rgba(255,255,255,0.95);
+  padding: 0 0.3em; flex-shrink: 0;
+}
+.brand-logo svg { height: 22px; width: auto; max-width: 120px; }
+.brand-logo + .brand-logo { margin-left: 0.2em; }
+
+/* Style switching. Classes derive from the theme logo records' style
+   values (brand-logo-<style>); the color-light / color-dark pair toggles
+   by reader preference, every other style renders as-is. */
+.brand-logo-color-dark { display: none !important; }
+.brand-logo-color-light { display: inline-flex; }
+[data-theme="dark"] .brand-logo-color-light,
+[data-theme="oled"] .brand-logo-color-light { display: none !important; }
+[data-theme="dark"] .brand-logo-color-dark,
+[data-theme="oled"] .brand-logo-color-dark { display: inline-flex !important; }
+
+/* Cover logo: the pill behind it is always light
+   (rgba(255,255,255,0.92)), so the cover always uses the
+   for-light-background logo file regardless of page theme. */
+.cover-logo-color-dark { display: none !important; }
+.cover-logo-color-light { display: inline-flex; }
+.header-doc-id {
+  font-family: var(--font-sans); font-size: 0.82em; opacity: 0.85;
+  font-weight: 600; letter-spacing: 0.02em;
+  white-space: nowrap; flex-shrink: 0;
+  margin-left: 0.6em;
+}
+
+/* Header doc title — visible always, fades in more when cover scrolls away */
+.header-doc-title {
+  font-family: var(--font-sans); font-size: 0.82em;
+  font-weight: 500; opacity: 0.55;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-left: 0.6em; flex: 1 1 0; min-width: 0;
+  border-left: 1px solid rgba(255,255,255,0.2);
+  padding-left: 0.6em;
+  transition: opacity 0.35s ease;
+}
+.header-doc-title.visible {
+  opacity: 0.9;
+}
+.header-compact .header-doc-title { font-size: 0.78em; }
+
+/* Header actions */
+.header-actions {
+  display: flex; align-items: center; gap: 2px;
+  flex-shrink: 0; margin-left: auto;
+  padding-left: 0.5em;
+}
+.reader-btn {
+  background: transparent; border: none;
+  color: rgba(255,255,255,0.75); border-radius: 14px;
+  width: 28px; height: 28px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.reader-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.reader-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.reader-btn:active { transform: scale(0.9); }
+.reader-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.reader-btn.disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+.reader-btn.active { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Settings dropdown */
+.header-settings { position: relative; }
+.settings-toggle { width: 28px; height: 28px; }
+.settings-dropdown {
+  display: none; position: absolute; top: calc(100% + 6px); right: 0;
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+  padding: 0.3em; z-index: 200; min-width: 140px;
+}
+.settings-dropdown.open { display: flex; flex-direction: column; gap: 2px; }
+.settings-dropdown .reader-btn {
+  width: 100%; height: auto; padding: 0.35em 0.5em;
+  border-radius: var(--radius-sm); color: var(--color-text);
+  gap: 0.5em; justify-content: flex-start;
+}
+.settings-dropdown .reader-btn:hover { background: var(--color-bg-light); color: var(--mn-primary); }
+.settings-dropdown .reader-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.settings-label { font-family: var(--font-sans); font-size: 0.78em; font-weight: 500; white-space: nowrap; }
+.settings-divider { height: 1px; background: var(--color-border); margin: 0.2em 0.4em; }
+
+/* Theme toggle — 4 icons */
+.theme-toggle .icon-light,
+.theme-toggle .icon-sepia,
+.theme-toggle .icon-dark,
+.theme-toggle .icon-oled { display: none; }
+.theme-toggle.mode-light .icon-light,
+.theme-toggle.mode-sepia .icon-sepia,
+.theme-toggle.mode-dark .icon-dark,
+.theme-toggle.mode-oled .icon-oled { display: block; }
+
+/* Sepia header */
+[data-theme="sepia"] .doc-header {
+  background: linear-gradient(135deg, #8B6914 0%, #A67C20 50%, #C49530 100%);
+}
+/* OLED header */
+[data-theme="oled"] .doc-header {
+  background: #000;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+}
+[data-theme="oled"] .reader-btn { color: rgba(255,255,255,0.6); }
+[data-theme="oled"] .reader-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+[data-theme="oled"] .settings-dropdown { background: #111; border-color: #333; }
+
+/* Header auto-hide */
+.header-hidden { transform: translateY(-100%); }
+
+/* Reading mode banner */
+.reading-mode-banner {
+  position: sticky; top: var(--header-height); z-index: 99;
+  background: var(--mn-primary-light); color: var(--mn-primary);
+  font-family: var(--font-sans); font-size: 0.82em; font-weight: 500;
+  padding: 0.3em 1em; text-align: center;
+  border-bottom: 1px solid var(--color-border);
+}
+.reading-mode-banner kbd {
+  font-family: var(--font-mono); font-size: 0.9em;
+  background: var(--color-bg-light); border: 1px solid var(--color-border);
+  border-radius: 3px; padding: 0 0.3em;
+}
+.exit-reading-btn {
+  background: none; border: 1px solid var(--mn-primary); color: var(--mn-primary);
+  border-radius: 3px; font-size: 0.95em; font-weight: 600; cursor: pointer;
+  padding: 0.1em 0.6em; margin-left: 0.3em;
+  font-family: var(--font-sans);
+}
+.exit-reading-btn:hover { background: var(--mn-primary); color: #fff; }
+
+.header-doc-sep { opacity: 0.6; margin: 0 0.15em; }
+
+/* === Cover Page — editorial grid === */
+.title-section {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  padding: 5vh 6vw;
+  background: var(--mn-cover-bg, var(--mn-gradient));
+  color: #fff;
+  margin-bottom: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Atmospheric layer — grid + ambient light */
+.title-section::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px),
+    radial-gradient(ellipse at 20% 25%, rgba(156,96,193,0.15) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(40,56,138,0.18) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.015) 0%, transparent 60%);
+  background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%, 100% 100%;
+  pointer-events: none;
+}
+
+/* Curved bottom edge */
+.title-section::after {
+  content: ""; position: absolute;
+  bottom: -1px; left: 0; right: 0; height: 60px;
+  background: var(--color-bg);
+  clip-path: ellipse(55% 100% at 50% 100%);
+  transition: background-color 0.35s ease;
+}
+
+/* Editorial grid layout */
+.cover-grid {
+  width: 100%;
+  max-width: 48em;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2em;
+  position: relative;
+  z-index: 1;
+}
+.cover-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  padding-right: 3em;
+  border-right: 1px solid rgba(255,255,255,0.15);
+}
+.cover-publishers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+.cover-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.92);
+  border-radius: var(--radius-sm);
+  padding: 0.2em 0.4em;
+}
+.cover-logo svg { height: 40px; width: auto; max-width: 120px; }
+.cover-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+/* Cover elements */
+.cover-doc-id {
+  font-family: var(--font-sans); font-weight: 700;
+  font-size: 1.1em;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.98);
+  position: relative; z-index: 1;
+  animation: coverFadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.15s;
+}
+.cover-date {
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  font-weight: 400;
+  opacity: 0.7;
+  letter-spacing: 0.06em;
+  position: relative; z-index: 1;
+}
+.cover-title {
+  font-family: var(--font-sans); font-size: 3em;
+  font-weight: 300;
+  color: #fff; line-height: 1.15;
+  overflow-wrap: break-word;
+  position: relative; z-index: 1;
+  letter-spacing: -0.03em;
+  animation: coverTitleIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.35s;
+}
+.cover-title .subtitle { color: #fff; }
+.cover-doctype {
+  font-family: var(--font-sans);
+  font-size: 0.72em; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.6); margin-bottom: 0.8em;
+  position: relative; z-index: 1;
+}
+.cover-stage {
+  margin-top: 1.5em; position: relative; z-index: 1;
+  animation: coverFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.55s;
+}
+.cover-stage p {
+  font-family: var(--font-sans);
+  background: transparent; color: rgba(255,255,255,0.85);
+  display: inline-block; padding: 0.5em 2em;
+  border-radius: 3px; font-size: 0.72em; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.2em;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.cover-separator {
+  border: none; height: 1px;
+  background: var(--mn-cover-separator, rgba(255,255,255,0.15));
+  margin: 0; width: 100%;
+}
+
+/* Legacy centered cover (for non-grid cover pages) */
+.title-section > .cover-doc-id:first-child { margin-top: 0; }
+.title-section:not(:has(.cover-grid)) {
+  text-align: center;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 10vh 2em 8vh;
+}
+.title-section:not(:has(.cover-grid)) .cover-doc-id {
+  font-size: 1.4em;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.title-section:not(:has(.cover-grid)) .cover-doc-id:first-child::before {
+  content: ""; display: block;
+  width: 6em; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  margin: 0 auto 1.8em;
+}
+.title-section:not(:has(.cover-grid)) .cover-title {
+  max-width: 24em;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+
+/* Document title line */
+.doc-title {
+  text-align: center; font-family: var(--font-sans);
+  font-weight: 700; font-size: 1.3em;
+  margin: 3em 0 1.8em; color: var(--mn-primary);
+  letter-spacing: -0.015em;
+  position: relative;
+  padding-bottom: 0.9em;
+}
+.doc-title::after {
+  content: ""; position: absolute;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 4em; height: 2.5px;
+  background: var(--mn-accent);
+  border-radius: 1px;
+}
+
+/* Prefatory section */
+.prefatory-section {
+  font-size: 0.92em; color: var(--color-text-light);
+  padding: 2.5em 1em 1.5em;
+  border-top: none;
+  max-width: 42em;
+  margin-left: auto; margin-right: auto;
+}
+.boilerplate-copyright { font-size: 0.9em; margin-bottom: 1em; line-height: 1.7; }
+license-statement, feedback-statement {
+  display: block; margin: 1em 0;
+  font-size: 0.92em; line-height: 1.7;
+}
+license-statement {
+  padding: 0.8em 1em;
+  background: var(--color-bg-light);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+feedback-statement {
+  padding-top: 0.8em;
+  border-top: 1px dashed var(--color-border);
+  address { font-style: normal; white-space: pre-line; }
+}
+
+/* Mobile cover */
+@media (max-width: 767px) {
+  .cover-grid { grid-template-columns: 1fr; gap: 1.5em; }
+  .cover-meta { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.15); padding-right: 0; padding-bottom: 1em; flex-direction: row; flex-wrap: wrap; }
+  .cover-title { font-size: 2em; }
+  .cover-doc-id { font-size: 1em; }
+  .title-section { padding: 4vh 1.2em 4vh; min-height: 50vh; }
+  .title-section:not(:has(.cover-grid)) { padding: 6vh 1.2em 5vh; }
+  .title-section:not(:has(.cover-grid)) .cover-doc-id { font-size: 1.1em; }
+  .title-section:not(:has(.cover-grid)) .cover-title { font-size: 1.6em; }
+  .doc-title { font-size: 1.15em; margin: 2em 0 1.2em; }
+}
+
+/* Keep draft identifiers (e.g. "(DRAFT 2016-05-01)") on one line. */
+.cover-doc-id .nowrap { white-space: nowrap; }
+
+/* === ToC Sidebar === */
+.toc-sidebar {
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-sidebar-bg);
+  border-right: 1px solid var(--color-border);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+/* Mobile: off-canvas drawer */
+@media (max-width: 767px) {
+  .toc-sidebar {
+    position: fixed; top: 0; left: 0;
+    width: min(300px, 85vw);
+    height: 100vh; height: 100dvh;
+    background: var(--color-bg);
+    z-index: 1000;
+    box-shadow: var(--shadow-md);
+    transform: translateX(-100%);
+    transition: transform var(--transition-smooth), background-color 0.35s ease;
+    will-change: transform;
+  }
+  .toc-sidebar.toc-open {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(40,56,138,0.15);
+  }
+}
+.toc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1em 1.2em;
+  background: var(--mn-primary-light);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky; top: 0; z-index: 1;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+.toc-heading {
+  font-family: var(--font-sans); font-size: 0.8em; margin: 0;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--mn-primary); font-weight: 700;
+  display: flex; align-items: center; gap: 0.6em;
+}
+.reading-time {
+  font-size: 0.85em; font-weight: 400;
+  text-transform: none; letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+  background: var(--color-bg-light);
+  padding: 0.15em 0.5em; border-radius: 3px;
+}
+.toc-close-btn {
+  background: none; border: none; font-size: 1.3em; cursor: pointer;
+  color: var(--color-text-muted); padding: 0 0.2em; line-height: 1;
+  transition: color var(--transition-fast);
+}
+.toc-close-btn:hover { color: var(--mn-primary); }
+.toc-nav { flex: 1; overflow-y: auto; padding: 0.5em 0; }
+.toc-list { list-style: none; padding: 0; margin: 0; }
+.toc-list li { margin: 0; }
+.toc-link {
+  display: block; padding: 0.4em 1.2em;
+  color: var(--color-text-light); font-size: 0.88em;
+  font-family: var(--font-sans);
+  border-left: 3px solid transparent;
+  text-decoration: none; transition: all var(--transition-fast);
+  line-height: 1.4;
+}
+.toc-link:hover {
+  background: var(--mn-primary-light);
+  border-left-color: var(--mn-accent);
+  color: var(--mn-primary);
+  text-decoration: none;
+}
+.toc-link.toc-active {
+  background: rgba(156, 96, 193, 0.12);
+  border-left-color: var(--mn-accent);
+  color: var(--mn-primary);
+  font-weight: 500;
+}
+.toc-level-1 > .toc-link { font-weight: 600; color: var(--color-text); font-size: 0.9em; }
+.toc-level-2 > .toc-link { padding-left: 1.8em; }
+.toc-level-3 > .toc-link { padding-left: 2.6em; font-size: 0.84em; }
+.toc-level-4 > .toc-link { padding-left: 3.4em; font-size: 0.84em; }
+.toc-empty { color: var(--color-text-muted); font-style: italic; padding: 0.8em 1.2em; font-size: 0.9em; }
+
+/* ToC section indicator dots */
+.toc-level-1 > .toc-link::before {
+  content: ""; display: inline-block;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--mn-accent); margin-right: 0.5em;
+  vertical-align: middle;
+}
+
+/* ToC collapsible toggle */
+.toc-toggle {
+  background: none; border: none; cursor: pointer;
+  font-size: 0.75em; padding: 0.2em 0.4em; margin-right: 0.3em;
+  color: var(--color-text-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+  display: inline-block;
+  vertical-align: middle;
+}
+.toc-toggle:hover { color: var(--mn-primary); }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-list-header { padding: 0.3em 0; }
+.toc-list-header + .toc-list-header { margin-top: 0.2em; }
+.toc-list-header:not(:last-of-type) + .toc-list-item:last-of-type { margin-bottom: 0.6em; padding-bottom: 0.6em; border-bottom: 1px solid var(--color-border); }
+.toc-list-toggle {
+  background: none; border: none; cursor: pointer; padding: 0.35em 1.2em;
+  font-family: var(--font-sans); font-size: 0.78em; font-weight: 500;
+  color: var(--color-text-muted); letter-spacing: 0.03em;
+  text-transform: uppercase; width: 100%; text-align: left;
+  border-radius: 4px; display: flex; align-items: center; gap: 0.4em;
+  transition: background 0.15s, color 0.15s;
+}
+.toc-list-toggle:hover { background: var(--color-bg-light); color: var(--mn-primary); }
+.toc-list-toggle svg { flex-shrink: 0; opacity: 0.7; }
+.toc-list-toggle:hover svg { opacity: 1; }
+.toc-list-count { font-weight: 400; opacity: 0.6; font-size: 0.9em; }
+.toc-list-item .toc-link { font-size: 0.84em; padding-left: 2em; }
+.toc-list-item { }
+.toc-divider { height: 1px; background: var(--color-border); margin: 0.5em 0; }
+
+/* Hamburger FAB */
+.toc-hamburger {
+  display: none;
+}
+@media (max-width: 767px) {
+  .toc-hamburger {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; bottom: 1.2em; right: 1.2em;
+    width: 52px; height: 52px;
+    background: var(--mn-gradient); color: #fff;
+    border: none; border-radius: 16px; font-size: 1.3em; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(40,56,138,0.35);
+    z-index: 90;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .toc-hamburger:hover { transform: scale(1.05) translateY(-1px); box-shadow: 0 6px 24px rgba(40,56,138,0.45); }
+  .toc-hamburger:active { transform: scale(0.97); }
+}
+
+/* Overlay */
+.toc-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,26,46,0.35);
+  z-index: 999; opacity: 0; pointer-events: none;
+  transition: opacity var(--transition-smooth);
+}
+.toc-overlay-active { opacity: 1; pointer-events: auto; }
+@media (min-width: 768px) {
+  .toc-overlay { display: none !important; }
+}
+
+/* Desktop ToC adjustments */
+@media (min-width: 768px) {
+  .toc-header {
+    background: var(--color-sidebar-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .toc-close-btn { display: none; }
+  .toc-link { font-size: 0.9em; }
+}
+
+/* === Search Panel === */
+.search-panel {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  width: min(560px, 92vw);
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 48px rgba(0,0,0,0.2), 0 0 0 1px var(--color-border);
+  z-index: 2000;
+  display: flex; align-items: center;
+  padding: 0.5em 0.7em; gap: 0.4em;
+  opacity: 0; pointer-events: none;
+  transform: translateX(-50%) translateY(-20px) scale(0.97);
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+}
+.search-panel.search-active {
+  opacity: 1; pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.search-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.5; }
+.search-input {
+  flex: 1; border: none; outline: none;
+  font-family: var(--font-sans); font-size: 0.95em;
+  color: var(--color-text); background: transparent;
+  padding: 0.3em 0;
+}
+.search-input::placeholder { color: var(--color-text-muted); }
+.search-counter { font-family: var(--font-sans); font-size: 0.82em; color: var(--color-text-muted); white-space: nowrap; }
+.search-btn {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border); background: var(--color-bg-light);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.search-btn:hover { background: var(--mn-primary-light); border-color: var(--mn-primary); }
+.search-btn svg { width: 12px; height: 12px; }
+.search-close { font-size: 1.1em; color: var(--color-text-muted); }
+mark.search-match {
+  background: var(--mn-accent-light); border-radius: 2px;
+  padding: 0.05em 0.15em;
+  box-shadow: 0 0 0 1px rgba(156,96,193,0.3);
+}
+mark.search-match.search-current {
+  background: var(--mn-accent); color: #fff;
+  box-shadow: 0 0 0 2px var(--mn-accent);
+}
+
+/* === Section Headings === */
+.foreword-title, .intro-title {
+  font-family: var(--font-sans); font-size: 1.4em; font-weight: 600;
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid var(--mn-accent);
+  color: var(--mn-primary);
+  margin-bottom: 0.8em;
+}
+.annex-title {
+  font-family: var(--font-sans); font-weight: 600;
+  font-size: 1.2em; line-height: 1.4; color: var(--mn-primary);
+  margin-bottom: 0.6em;
+}
+.section-sub { margin-top: 2em; }
+
+h1[id]:hover .heading-anchor,
+h2[id]:hover .heading-anchor,
+h3[id]:hover .heading-anchor { opacity: 1; }
+.heading-anchor {
+  opacity: 0;
+  font-size: 0.6em;
+  vertical-align: middle;
+  margin-left: 0.4em;
+  color: var(--mn-accent);
+  transition: opacity var(--transition-fast);
+}
+
+/* === Notes — theme variable driven === */
+.note-block {
+  background: var(--note-bg);
+  border-left: 3px solid var(--note-border);
+  padding: 0.8em 1em 0.8em 2.6em;
+  margin: 1.2em 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  position: relative;
+  font-size: 0.93em;
+}
+.note-block::before {
+  content: "";
+  position: absolute; left: 0.8em; top: 1em;
+  width: 16px; height: 16px;
+  background: var(--note-border);
+  opacity: 0.6;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8 1a7 7 0 100 14A7 7 0 008 1zm.75 10.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM8 3.5c.69 0 1.25.56 1.25 1.25v3.5a1.25 1.25 0 01-2.5 0v-3.5C6.75 4.06 7.31 3.5 8 3.5z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8 1a7 7 0 100 14A7 7 0 008 1zm.75 10.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM8 3.5c.69 0 1.25.56 1.25 1.25v3.5a1.25 1.25 0 01-2.5 0v-3.5C6.75 4.06 7.31 3.5 8 3.5z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.note-label, .term-note-label {
+  font-weight: 600;
+  color: var(--note-color);
+  font-family: var(--font-sans);
+}
+
+/* === Examples — theme variable driven === */
+.example {
+  background: var(--example-bg);
+  border-left: 3px solid var(--example-border);
+  padding: 0.8em 1em 0.8em 2.6em;
+  margin: 1.2em 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  position: relative;
+  font-size: 0.93em;
+}
+.example::before {
+  content: "";
+  position: absolute; left: 0.8em; top: 1em;
+  width: 16px; height: 16px;
+  background: var(--example-border);
+  opacity: 0.6;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M6 2a2 2 0 00-2 2v8a2 2 0 002 2h4a2 2 0 002-2V4a2 2 0 00-2-2H6zm0 1h4a1 1 0 011 1v8a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M6 2a2 2 0 00-2 2v8a2 2 0 002 2h4a2 2 0 002-2V4a2 2 0 00-2-2H6zm0 1h4a1 1 0 011 1v8a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.example-label { font-weight: 600; color: var(--example-color); font-family: var(--font-sans); }
+
+/* === Sourcecode — terminal aesthetic === */
+.sourcecode { margin: 1.4em 0; max-width: 100%; overflow: hidden; position: relative; }
+
+/* Code reads left-aligned; the blanket figure centering must not
+   reach the code. */
+figure.sourcecode { text-align: left; }
+figure.sourcecode pre { text-align: left; }
+
+/* Syntax tokens (XmlHighlighter emits nt / na / s / c) */
+.sourcecode pre .nt { color: #7ee787; }
+.sourcecode pre .na { color: #79c0ff; }
+.sourcecode pre .s { color: #a5d6ff; }
+.sourcecode pre .c { color: #8b949e; font-style: italic; }
+
+.sourcecode pre {
+  background: #151528; color: #d4d4e8;
+  border: 1px solid #2a2a48; border-radius: var(--radius-md);
+  padding: 1.2em 1.4em; overflow-x: auto;
+  font-size: 0.87em; line-height: 1.65;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  tab-size: 2;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.sourcecode-name, .code-name {
+  font-weight: 600; margin-bottom: 0.5em;
+  font-family: var(--font-sans); font-size: 0.9em;
+}
+
+.code-copy-btn {
+  position: absolute; top: 0.5em; right: 0.5em;
+  background: rgba(255,255,255,0.08); color: #888;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm);
+  padding: 0.3em 0.5em; font-size: 0.75em;
+  font-family: var(--font-sans);
+  cursor: pointer; opacity: 0.5;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+}
+.sourcecode:hover .code-copy-btn { opacity: 1; }
+.code-copy-btn:hover { background: rgba(255,255,255,0.15); color: #bbb; }
+.code-copy-btn.copied { color: #4ade80; opacity: 1; }
+
+/* === Formulas — rules instead of boxes === */
+.formula {
+  margin: 1.5em 0;
+  padding: 1.2em 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  box-shadow: none;
+  display: block;
+  text-align: center;
+}
+.formula-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+}
+.formula-main > math,
+.formula-main > .math-container {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0.2em 0;
+}
+.formula .stem { font-style: italic; font-size: 1.05em; }
+.formula-number {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.92em;
+  color: var(--mn-primary);
+  white-space: nowrap;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* where clause: "where" label + definition table */
+.formula .formula-where {
+  text-align: left;
+  font-size: 0.95em;
+  margin: 0.5em 0 0;
+}
+.formula dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1em;
+  row-gap: 0.2em;
+  text-align: left;
+  margin: 0.5em 0 0;
+  padding: 0;
+  border: none;
+}
+.formula dl dt {
+  padding: 0.15em 0;
+  color: inherit;
+  font-weight: inherit;
+  margin: 0;
+  white-space: nowrap;
+}
+.formula dl dd {
+  margin: 0;
+  padding: 0.15em 0;
+  border: none;
+}
+.formula dl dd > p:first-child { margin-top: 0; }
+.formula dl dd > p:last-child { margin-bottom: 0; }
+.formula dl dd + dt { margin-top: 0; }
+
+/* Paragraph "where" content inside formulas (no dl) */
+.formula > p:not(.formula-where):not(.formula-number) {
+  text-align: left;
+  font-size: 0.92em;
+  margin: 0.3em 0 0;
+  padding-left: 1em;
+}
+
+@media (max-width: 767px) {
+  .formula-main { flex-direction: column; }
+  .formula .formula-number { margin: 0.5em 0 0; text-align: center; }
+}
+
+/* === Admonitions — theme variable driven === */
+.admonition {
+  background: var(--admonition-bg);
+  border-left: 4px solid var(--admonition-border);
+  padding: 0.9em 1.2em 0.9em 2.8em; margin: 1.2em 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  position: relative;
+  font-size: 0.95em;
+}
+.admonition::before {
+  content: "";
+  position: absolute; left: 0.8em; top: 1em;
+  width: 16px; height: 16px;
+  background: var(--admonition-border);
+  opacity: 0.7;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 000 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 00.01-1.002L8.893 1.5zm.133 11.497H6.984v-2.003h2.042v2.003zm0-3.004H6.984V5.99h2.042v3.997z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 000 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 00.01-1.002L8.893 1.5zm.133 11.497H6.984v-2.003h2.042v2.003zm0-3.004H6.984V5.99h2.042v3.997z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.admonition-title { font-weight: 600; margin-bottom: 0.5em; color: var(--admonition-color); font-family: var(--font-sans); }
+
+/* === Tables === */
+.doc-content table {
+  border-collapse: collapse;
+  margin: 1.4em 0;
+  font-size: 0.92em;
+  width: 100%;
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.doc-content table caption {
+  display: table-caption; width: 100%;
+  text-align: left; padding: 0.7em 1em;
+  font-weight: 600; font-size: 0.92em;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+th, td {
+  border: 1px solid var(--color-border);
+  padding: 0.65em 0.9em; text-align: left;
+  transition: background 0.12s;
+}
+th {
+  background: var(--mn-primary); color: #fff;
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.9em;
+  letter-spacing: 0.01em;
+  position: sticky; top: 0; z-index: 1;
+}
+th[rowspan], th[colspan] { vertical-align: middle; }
+tr:nth-child(even) td { background: var(--color-bg-light); }
+tr:hover td { background: var(--mn-primary-light); }
+
+.table-scroll-wrapper {
+  margin: 1.4em 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  max-height: 70vh;
+}
+.table-caption {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-bg-light);
+  padding: 0.7em 1em;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 0.92em;
+  text-align: left;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+.table-scroll-wrapper table { margin: 0; box-shadow: none; }
+.table-scroll-wrapper::after {
+  content: "";
+  position: sticky; right: 0; top: 0;
+  width: 24px; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,0.04));
+  pointer-events: none;
+  display: none;
+}
+.table-scroll-wrapper:has(table:not([style*="width: 100%"]))::after { display: block; }
+.table-notes { border: none; padding: 0.4em 0.9em; background: none; }
+.table-notes .note-block { background: none; border-left: none; padding: 0.3em 0 0.3em 2.2em; font-size: 0.9em; }
+
+/* Table summary: read by screen readers, not shown. */
+.table-scroll-wrapper caption.table-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Labeled lists: the item markers (bullets, numbers) come from the
+   presentation XML (fmt-name / autonum), so the browser's own
+   list-style markers are suppressed to avoid double markers. */
+
+.mn-labeled-list {
+  list-style: none;
+  padding-left: 2.25em;
+}
+
+.mn-labeled-list .li-label {
+  display: inline-block;
+  width: 2.25em;
+  margin-left: -2.25em;
+}
+
+/* Keep the label on the same line as the first paragraph of the item
+   (hanging layout): block paragraphs would otherwise drop below it. */
+.mn-labeled-list > li > .li-label + p {
+  display: inline;
+}
+
+/* === Footnotes === */
+a.fn-link {
+  color: inherit;
+  text-decoration: none;
+}
+a.fn-link:hover {
+  color: var(--mn-primary);
+}
+.fn-marker {
+  position: relative;
+  cursor: pointer;
+}
+.fn-marker .fn-link {
+  vertical-align: inherit;
+  font-size: inherit;
+}
+.fn-marker .fn-popup {
+  display: none;
+}
+.footnotes-section {
+  margin-top: 3em;
+  padding-top: 1.5em;
+  border-top: 1px solid var(--color-border);
+}
+.footnotes-title {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--color-text-light);
+  margin: 0 0 0.75em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.footnotes {
+  font-size: 0.88em;
+  color: var(--color-text-light);
+}
+.footnotes .footnote {
+  margin: 0.4em 0;
+}
+.footnote-label {
+  font-weight: 600;
+  color: var(--mn-primary);
+  font-family: var(--font-sans);
+  margin-right: 0.3em;
+}
+a.footnote-backref {
+  text-decoration: none;
+  color: var(--mn-primary);
+  font-weight: 600;
+  margin-right: 0.3em;
+}
+.footnote-arrival {
+  background: var(--mn-primary-light);
+  border-radius: var(--radius-sm);
+  transition: background 0.3s;
+}
+.formula-where {
+  font-style: italic;
+  font-size: 0.95em;
+  margin: 0.5em 0 0;
+}
+
+/* === Slide-up annotation pane === */
+.fn-annotation-pane {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: var(--color-bg);
+  border-top: 2px solid var(--mn-primary);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+  max-height: 40vh;
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+.fn-annotation-pane.visible {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.fn-annotation-header {
+  padding: 0.5em 1em;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+}
+.fn-annotation-label {
+  font-weight: 600;
+  color: var(--mn-primary);
+  font-size: 0.85em;
+}
+.fn-annotation-body {
+  padding: 0.6em 1em 1em;
+  overflow-y: auto;
+  max-height: calc(40vh - 2.5em);
+}
+
+/* Delimit consecutive references without rewriting rendered HTML. */
+.fn-marker + .fn-marker::before { content: ", "; }
+
+/* === Figures === */
+figure { margin: 1.4em 0; max-width: 100%; text-align: center; }
+figure img { display: block; margin: 0 auto; }
+figcaption {
+  font-style: italic; font-size: 0.9em;
+  margin-top: 0.5em; color: var(--color-text-light);
+  font-family: var(--font-sans);
+  transition: color 0.35s ease;
+}
+figcaption .caption-label { vertical-align: middle; }
+
+/* Figure Lightbox */
+.lightbox-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10, 10, 20, 0.92);
+  z-index: 3000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: zoom-out;
+  animation: lightboxIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lightbox-inner {
+  display: flex; flex-direction: column;
+  align-items: center; max-width: 90vw; max-height: 90vh;
+}
+.lightbox-overlay img {
+  max-width: 90vw; max-height: 75vh;
+  object-fit: contain; border-radius: var(--radius-md);
+  box-shadow: 0 12px 56px rgba(0,0,0,0.6);
+  animation: lightboxImgIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lightbox-caption {
+  margin-top: 1em;
+  font-style: italic; font-size: 0.9em;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--font-sans);
+  text-align: center;
+  max-width: 600px;
+}
+
+.doc-content figure img { cursor: zoom-in; transition: transform var(--transition-fast), box-shadow var(--transition-fast); }
+.doc-content figure img:hover { transform: scale(1.01); box-shadow: var(--shadow-md); }
+
+/* === Terms — top-border editorial === */
+div[id^="term-"] {
+  margin: 2em 0;
+  padding: 1em 0;
+  border-top: 2px solid var(--mn-primary);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+div[id^="term-"] + div[id^="term-"] { margin-top: 0; }
+
+/* TermNum is a heading (h2/h3 by nesting depth, per isodoc term_header) */
+.TermNum {
+  font-variant: small-caps;
+  font-weight: 600;
+  color: var(--mn-primary);
+  background: none;
+  padding: 0;
+  margin: 0 0 0.4em;
+  font-size: 0.95em;
+}
+.term-name { font-size: 1.1em; color: var(--mn-primary); font-weight: 500; }
+.term-name dfn { font-style: normal; }
+.term-deprecated { text-decoration: line-through; color: var(--color-text-muted); }
+.term-domain { font-style: italic; color: var(--mn-accent); font-size: 0.92em; margin-top: 0.3em; }
+.term-source {
+  font-size: 0.85em;
+  color: var(--color-text-muted);
+  margin-top: 0.8em;
+  border-top: none;
+  line-height: 1.6;
+}
+div[id^="term-"] .note-block {
+  margin-top: 0.8em;
+  margin-bottom: 0.4em;
+  font-size: 0.92em;
+}
+div[id^="term-"] .example {
+  margin-top: 0.8em;
+  margin-bottom: 0.4em;
+  font-size: 0.92em;
+}
+
+@media (max-width: 767px) {
+  div[id^="term-"] { padding: 0.8em 0; }
+}
+
+/* === Bibliography — structured references === */
+.biblio-entry {
+  padding: 0.5em 0 0.5em 2.5em;
+  text-indent: -2.5em;
+  font-size: 0.93em; line-height: 1.7;
+  border-bottom: 1px solid var(--color-border);
+}
+.biblio-entry:last-child { border-bottom-color: transparent; }
+.norm-ref-entry {
+  padding: 0.5em 0;
+  font-size: 0.93em; line-height: 1.7;
+  border-bottom: 1px solid var(--color-border);
+}
+.norm-ref-entry:last-child { border-bottom-color: transparent; }
+.biblio-ordinal { font-weight: 600; font-family: var(--font-sans); }
+.ref-pubid { font-weight: 500; color: var(--mn-primary); font-family: var(--font-sans); }
+.biblio-link { color: inherit; text-decoration: none; }
+.biblio-link:hover .ref-pubid { text-decoration: underline; }
+
+/* === Inline Elements === */
+.fn-marker { vertical-align: super; font-size: 0.78em; color: var(--mn-primary); font-family: var(--font-sans); }
+.small-caps { font-variant: small-caps; letter-spacing: 0.03em; }
+.obligation-text { font-style: italic; color: var(--color-text-light); }
+.title-text { font-weight: 700; }
+
+/* Math container — hover dropdown for source formats */
+.math-container { position: relative; display: inline; }
+.math-container math { font-style: normal; }
+.stem-dropdown {
+  display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+  padding: 0.4em 0; z-index: 100; min-width: 180px;
+  font-size: 0.82em; white-space: nowrap;
+}
+.math-container:hover .stem-dropdown { display: block; }
+.stem-dropdown-label {
+  padding: 0.15em 0.7em; font-family: var(--font-sans); font-size: 0.9em;
+  color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.stem-dropdown-row {
+  display: flex; align-items: center; gap: 0.5em; padding: 0.2em 0.7em;
+  font-family: var(--font-mono); color: var(--color-text);
+}
+.stem-dropdown-row:hover { background: var(--color-bg-light); }
+.stem-copy-btn {
+  background: none; border: none; cursor: pointer; font-size: 0.85em;
+  color: var(--color-text-muted); padding: 0.1em 0.3em;
+  border-radius: 2px; transition: background 0.15s, color 0.15s;
+}
+.stem-copy-btn:hover { background: var(--mn-primary-light); color: var(--mn-primary); }
+.subtitle-text { font-weight: 400; }
+
+.xref-section, .xref-fig, .xref-table, .xref-app {
+  color: var(--mn-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(40,56,138,0.2);
+  cursor: pointer;
+}
+.xref-section:hover, .xref-fig:hover, .xref-table:hover, .xref-app:hover {
+  color: var(--mn-accent);
+}
+
+.ref-part-number { font-weight: 500; }
+.ref-title { font-style: italic; }
+.ref-publisher, .ref-publisher-name { font-weight: 500; }
+.ref-doc-number { font-weight: 500; }
+.ref-year { font-weight: 500; }
+.xref-label { font-weight: 600; }
+a.xref { color: var(--mn-primary); text-decoration: none; border-bottom: 1px solid var(--mn-primary-light); }
+a.xref:hover { border-bottom-color: var(--mn-primary); }
+.doc-content a.xref .element-label { font-style: italic; }
+
+.kbd-hint {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.75em;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 0.1em 0.4em;
+  color: var(--color-text-muted);
+  vertical-align: middle;
+}
+
+/* Quote */
+.quote {
+  margin: 1.4em 0; padding: 0.8em 1.4em;
+  border-left: 3px solid var(--mn-accent);
+  color: var(--color-text-light);
+  background: var(--color-bg-light);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* Definition lists */
+dd > p:first-child { margin-top: 0.2em; }
+dd > p:last-child { margin-bottom: 0; }
+dt { color: var(--mn-primary); padding: 0.3em 0; }
+dd { margin-left: 2em; padding-bottom: 0.4em; border-bottom: 1px solid transparent; }
+dd + dt { margin-top: 1em; }
+dl { border-left: 2px solid var(--color-border); padding-left: 1em; margin: 1em 0 1.5em; }
+
+@media (max-width: 767px) {
+  dl { padding-left: 0.5em; }
+  dd { margin-left: 1em; }
+}
+
+/* === Footer === */
+.doc-footer {
+  text-align: center; padding: 2.5em 1.2em;
+  font-size: 0.82em; color: var(--color-text-muted);
+  border-top: 2px solid var(--mn-footer-border, var(--color-border));
+  margin-top: 4em; background: var(--color-bg-light);
+  font-family: var(--font-sans);
+  position: relative;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+.doc-footer::before {
+  content: ""; position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 4em; height: 2px;
+  background: var(--mn-accent); opacity: 0.4;
+  border-radius: 1px;
+}
+.footer-brand {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.5em; flex-wrap: wrap;
+}
+.footer-mn-logo svg path { fill: var(--color-text-muted); }
+.footer-text { font-family: var(--font-sans); }
+.doc-footer p { margin: 0.3em 0; }
+
+/* === Reading Progress Bar === */
+.reading-progress {
+  position: fixed; top: var(--header-height); left: 0;
+  margin-top: -3px;
+  width: 0%; height: 3px;
+  background: var(--mn-progress-color, var(--mn-gradient));
+  z-index: 200;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px rgba(156, 96, 193, 0.25);
+  contain: layout style;
+}
+
+/* === Back-to-Top Button === */
+.back-to-top {
+  position: fixed; bottom: 1.4em; right: 1.4em;
+  width: 40px; height: 40px;
+  background: var(--color-bg);
+  color: var(--mn-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-md);
+  z-index: 80;
+  opacity: 0; pointer-events: none;
+  transform: translateY(16px);
+  transition: opacity var(--transition-smooth), transform var(--transition-smooth),
+              background var(--transition-fast), border-color var(--transition-fast);
+}
+.back-to-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.back-to-top:hover { background: var(--mn-primary); color: #fff; border-color: var(--mn-primary); }
+.back-to-top svg { width: 18px; height: 18px; }
+
+@media (max-width: 767px) {
+  .toc-hamburger { bottom: 0.8em; right: 0.8em; width: 46px; height: 46px; font-size: 1.2em; }
+  .back-to-top { bottom: 0.8em; right: 0.8em; width: 36px; height: 36px; }
+  .note-block, .example { padding-left: 1.8em; }
+  .note-block::before, .example::before { left: 0.5em; }
+  .sourcecode pre { font-size: 0.8em; padding: 0.9em; }
+}
+
+/* === Index Section === */
+.index-section {
+  margin-top: 3em;
+  padding-top: 2em;
+  border-top: 2px solid var(--mn-primary);
+}
+
+.index-section h2 {
+  font-family: var(--font-sans);
+  font-size: 1.5em;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--mn-primary);
+  margin-bottom: 1em;
+}
+
+.index-letter-group {
+  margin-bottom: 1.5em;
+}
+
+.index-letter {
+  font-family: var(--font-sans);
+  font-size: 1.2em;
+  font-weight: 700;
+  color: var(--mn-primary);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.3em;
+  margin-bottom: 0.5em;
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  background: var(--color-bg);
+  z-index: 1;
+}
+
+.index-entry {
+  padding-left: 0;
+  margin: 0.3em 0;
+  line-height: 1.6;
+}
+
+.index-entry--secondary {
+  padding-left: 1.5em;
+}
+
+.index-entry--tertiary {
+  padding-left: 3em;
+}
+
+.index-term {
+  color: var(--color-text);
+}
+
+.index-locator {
+  margin-left: 0.5em;
+}
+
+.index-locator a {
+  color: var(--mn-primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--mn-primary-light);
+  transition: border-color 0.15s;
+}
+
+.index-locator a:hover {
+  border-bottom-color: var(--mn-primary);
+}
+
+.index-see,
+.index-see-also {
+  font-size: 0.9em;
+  color: var(--color-text-muted);
+  font-style: italic;
+  padding-left: 1.5em;
+}
+
+.index-see em,
+.index-see-also em {
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* Index quick-nav (letter bar at top) */
+.index-quicknav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  margin-bottom: 1.5em;
+  padding: 0.5em;
+  background: var(--color-bg-light);
+  border-radius: var(--radius-md);
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  z-index: 2;
+}
+
+.index-quicknav a {
+  display: inline-flex;
+  width: 2em;
+  height: 2em;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.85em;
+  color: var(--mn-primary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s;
+}
+
+.index-quicknav a:hover {
+  background: var(--mn-primary-light);
+}
+
+.index-quicknav a.active {
+  background: var(--mn-primary);
+  color: #fff;
+}
+
+/* === Keyboard Shortcuts Panel === */
+.shortcuts-panel {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  justify-content: center;
+  align-items: center;
+  padding: 1em;
+  outline: none;
+}
+
+.shortcuts-panel.shortcuts-visible {
+  display: flex;
+}
+
+.shortcuts-panel > * {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.5em 2em;
+  max-width: 26em;
+  width: 100%;
+  box-shadow: var(--shadow-lg, 0 8px 32px rgba(40,56,138,0.15));
+}
+
+.shortcuts-title {
+  font-family: var(--font-sans);
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 1em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.shortcuts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.2em 0;
+}
+
+kbd {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--color-text);
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 0.1em 0.45em;
+  min-width: 1.6em;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.shortcuts-desc {
+  font-size: 0.88em;
+  color: var(--color-text-muted);
+}
+
+/* === Glossary Panel === */
+.glossary-panel {
+  position: fixed; inset: 0;
+  background: rgba(26, 26, 46, 0.35);
+  z-index: 1000; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 12vh;
+  backdrop-filter: blur(4px);
+}
+.glossary-panel.glossary-visible { opacity: 1; pointer-events: auto; }
+.glossary-inner {
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+  width: min(480px, 90vw); max-height: 70vh;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.glossary-header {
+  display: flex; align-items: center; gap: 0.6em;
+  padding: 0.7em 1em; border-bottom: 1px solid var(--color-border);
+  background: var(--mn-primary-light);
+}
+.glossary-title {
+  font-family: var(--font-sans); font-size: 0.85em;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--mn-primary);
+}
+.glossary-count {
+  font-family: var(--font-sans); font-size: 0.75em;
+  color: var(--color-text-muted); margin-left: auto;
+}
+.glossary-close {
+  background: none; border: none; font-size: 1.2em;
+  cursor: pointer; color: var(--color-text-muted); padding: 0; line-height: 1;
+}
+.glossary-close:hover { color: var(--mn-primary); }
+.glossary-search {
+  margin: 0.6em 1em; padding: 0.4em 0.7em;
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  font-size: 0.88em; font-family: var(--font-sans);
+  background: var(--color-bg-light); color: var(--color-text);
+  outline: none;
+}
+.glossary-search:focus { border-color: var(--mn-primary); }
+.glossary-list {
+  overflow-y: auto; padding: 0.4em 0; flex: 1;
+}
+.glossary-entry {
+  padding: 0.4em 1em; border-bottom: 1px solid var(--color-border);
+}
+.glossary-entry:last-child { border-bottom: none; }
+.glossary-term {
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.9em;
+  color: var(--mn-primary); text-decoration: none;
+}
+.glossary-term:hover { text-decoration: underline; }
+.glossary-def {
+  font-size: 0.82em; color: var(--color-text-light); margin: 0.2em 0 0;
+  line-height: 1.5;
+}
+
+.sourcecode pre table td { padding: 5px; }
+.sourcecode pre table pre { margin: 0; }
+.sourcecode pre, .sourcecode pre .w {
+  color: #444444;
+}
+.sourcecode pre .cp {
+  color: #CC00A3;
+}
+.sourcecode pre .cs {
+  color: #CC00A3;
+}
+.sourcecode pre .c, .sourcecode pre .ch, .sourcecode pre .cd, .sourcecode pre .cm, .sourcecode pre .cpf, .sourcecode pre .c1 {
+  color: #FF0000;
+}
+.sourcecode pre .kc {
+  color: #C34E00;
+}
+.sourcecode pre .kd {
+  color: #0000FF;
+}
+.sourcecode pre .kr {
+  color: #007575;
+}
+.sourcecode pre .k, .sourcecode pre .kn, .sourcecode pre .kp, .sourcecode pre .kt, .sourcecode pre .kv {
+  color: #0000FF;
+}
+.sourcecode pre .s, .sourcecode pre .sb, .sourcecode pre .sc, .sourcecode pre .ld, .sourcecode pre .sd, .sourcecode pre .s2, .sourcecode pre .se, .sourcecode pre .sh, .sourcecode pre .si, .sourcecode pre .sx, .sourcecode pre .sr, .sourcecode pre .s1, .sourcecode pre .ss {
+  color: #009C00;
+}
+.sourcecode pre .sa {
+  color: #0000FF;
+}
+.sourcecode pre .nb, .sourcecode pre .bp {
+  color: #C34E00;
+}
+.sourcecode pre .nt {
+  color: #0000FF;
+}
+/* Rouge 5 lexer token classes beyond the original Rouge 4-era set.
+   Grouped as in the reference theme at https://rouge.jneen.ca/css/theme.css;
+   colors reuse the palette above. Only color, font-style, font-weight and
+   background-color are used, as those are the properties the PDF stylesheet
+   maps to XSL-FO (base.standard.xsl, mode="css" allow-list). */
+.sourcecode pre .err {
+  color: #FEFEEC;
+  background-color: #CC0000;
+}
+.sourcecode pre .esc {
+  color: #009C00;
+}
+.sourcecode pre .m, .sourcecode pre .mb, .sourcecode pre .mf, .sourcecode pre .mh, .sourcecode pre .mi, .sourcecode pre .il, .sourcecode pre .mo, .sourcecode pre .mx, .sourcecode pre .l {
+  color: #C34E00;
+}
+.sourcecode pre .dl {
+  color: #009C00;
+}
+.sourcecode pre .n, .sourcecode pre .na, .sourcecode pre .nc, .sourcecode pre .nd, .sourcecode pre .ne, .sourcecode pre .nf, .sourcecode pre .fm, .sourcecode pre .ni, .sourcecode pre .nl, .sourcecode pre .nn, .sourcecode pre .no, .sourcecode pre .nx, .sourcecode pre .py, .sourcecode pre .nv, .sourcecode pre .vc, .sourcecode pre .vg, .sourcecode pre .vi, .sourcecode pre .vm {
+  color: #007575;
+}
+.sourcecode pre .o, .sourcecode pre .ow {
+  font-weight: bold;
+}
+.sourcecode pre .p, .sourcecode pre .pi, .sourcecode pre .g, .sourcecode pre .x {
+  color: #444444;
+}
+.sourcecode pre .ge {
+  font-style: italic;
+}
+.sourcecode pre .ges {
+  font-weight: bold;
+  font-style: italic;
+}
+.sourcecode pre .gs {
+  font-weight: bold;
+}
+.sourcecode pre .gh, .sourcecode pre .gu, .sourcecode pre .gp {
+  font-weight: bold;
+  color: #C34E00;
+}
+.sourcecode pre .gd {
+  color: #FF0000;
+}
+.sourcecode pre .gi {
+  color: #009C00;
+}
+.sourcecode pre .gl, .sourcecode pre .go, .sourcecode pre .gt {
+  color: #808080;
+}
+.sourcecode pre .gr {
+  font-weight: bold;
+  font-style: italic;
+  color: #FF0000;
+}
+
+
+
+/* The GB cover: the first page of a SAC standard — white, black type,
+   centred, none of the reader theme's cover band. */
+
+.title-section.title-section.gb-cover {
+  background: #ffffff;
+  color: #000000;
+  display: block;
+  min-height: 92vh;
+  padding: 5vh 9vw 6vh;
+  text-align: center;
+}
+
+.title-section.gb-cover::before,
+.title-section.gb-cover::after {
+  content: none;
+}
+
+.gb-cover-library {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  font-size: 0.85em;
+}
+
+.gb-cover-security {
+  margin-left: 1.5em;
+  font-weight: 700;
+}
+
+.gb-cover-class {
+  margin: 4.5vh 0 3vh;
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.gb-cover-docid {
+  margin: 0;
+  font-size: 1.3em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.gb-cover-supersedes {
+  margin: 0.4em 0 0;
+  font-size: 0.95em;
+}
+
+.gb-cover-titles {
+  margin: 11vh 0 7vh;
+}
+
+h1.gb-cover-title {
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+  text-shadow: none;
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+h1.gb-cover-title::after {
+  content: none;
+}
+
+.gb-cover-title-other {
+  margin: 0.9em 0 0;
+  font-size: 1.15em;
+  line-height: 1.4;
+}
+
+.gb-cover-relation,
+.gb-cover-draft,
+.gb-cover-completion {
+  margin: 0.5em 0;
+  font-size: 0.95em;
+}
+
+.gb-cover-dates {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 12vh;
+  font-size: 0.95em;
+}
+
+.gb-cover-issuer {
+  margin: 2.5vh 0 0;
+}
+
+.gb-print-header {
+  display: none;
+}
+
+@media print {
+  .gb-print-header {
+    display: block;
+    position: running(gb-document-number);
+    font-weight: 700;
+  }
+
+  @page {
+    @top-right {
+      content: element(gb-document-number);
+    }
+  }
+
+  @page :first {
+    @top-right {
+      content: none;
+    }
+  }
+
+  .title-section.gb-cover {
+    min-height: 100%;
+    page-break-after: always;
+  }
+}
+
+  </style>
+<style id="sinocrypt-site-nav-style">
+#sinocrypt-site-nav {
+  position: relative; z-index: 80;
+  background: var(--sc-paper, #f4efe3);
+  border-bottom: 1px solid var(--sc-rule, rgba(20, 22, 27, 0.14));
+  font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+  color: var(--sc-ink, #14161b);
+  font-size: .8rem;
+}
+#sinocrypt-site-nav .sn-inner {
+  max-width: 1440px; margin: 0 auto; padding: .45rem 1.1rem;
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+}
+#sinocrypt-site-nav a { color: var(--sc-ink-2, #4a4f5b); text-decoration: none; }
+#sinocrypt-site-nav a:hover { color: var(--sc-seal, #c8102e); }
+#sinocrypt-site-nav a:focus-visible { outline: 2px solid var(--sc-seal, #c8102e); outline-offset: 2px; border-radius: 3px; }
+#sinocrypt-site-nav .sn-brand {
+  display: inline-flex; align-items: center; gap: .5rem; font-weight: 700;
+  color: var(--sc-ink, #14161b); letter-spacing: -.01em; font-size: 1.05rem;
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+}
+#sinocrypt-site-nav .sn-brand:hover { text-decoration: none; color: var(--sc-ink, #14161b); }
+#sinocrypt-site-nav .sn-seal {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem;
+  background: var(--sc-seal, #c8102e); color: #fff;
+  border-radius: 5px; font-family: "Noto Serif SC", serif; font-size: .8rem; font-weight: 900; line-height: 1;
+  transform: rotate(-3deg);
+}
+#sinocrypt-site-nav .sn-crumbs { display: inline-flex; align-items: center; gap: .4rem; color: var(--sc-ink-3, #767b87); }
+#sinocrypt-site-nav .sn-sep { opacity: .45; }
+#sinocrypt-site-nav .sn-code {
+  color: var(--sc-ink, #14161b); font-weight: 500; white-space: nowrap;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem;
+}
+#sinocrypt-site-nav .sn-gap { flex: 1 1 0; }
+#sinocrypt-site-nav .sn-variants {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--sc-rule-strong, rgba(20, 22, 27, 0.3)); border-radius: 999px;
+  background: var(--sc-panel, #fcf9f1);
+}
+#sinocrypt-site-nav .sn-variants a { padding: .2rem .65rem; border-radius: 999px; font-size: .72rem; white-space: nowrap; }
+#sinocrypt-site-nav .sn-variants a[aria-current="page"] {
+  background: var(--sc-ink, #14161b); color: var(--sc-paper, #f4efe3);
+}
+#sinocrypt-site-nav .sn-variants a[aria-current="page"]:hover { text-decoration: none; color: var(--sc-paper, #f4efe3); }
+#sinocrypt-site-nav .sn-links { display: inline-flex; gap: .85rem; white-space: nowrap; }
+@media (max-width: 640px) {
+  #sinocrypt-site-nav .sn-links { display: none; }
+  #sinocrypt-site-nav .sn-inner { gap: .5rem; padding: .4rem .8rem; }
+  #sinocrypt-site-nav .sn-crumbs .sn-sep,
+  #sinocrypt-site-nav .sn-crumbs a:first-child { display: none; }
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style id="sinocrypt-doc-theme">
+/* SinoCrypt — Cipher Folio reader theme (paper, ink, seal vermilion). */
+:root {
+  --sc-ink: #14161b;
+  --sc-ink-2: #4a4f5b;
+  --sc-ink-3: #767b87;
+  --sc-paper: #f4efe3;
+  --sc-paper-2: #ece5d6;
+  --sc-panel: #fcf9f1;
+  --sc-rule: rgba(20, 22, 27, 0.14);
+  --sc-rule-strong: rgba(20, 22, 27, 0.3);
+  --sc-seal: #c8102e;
+  --sc-seal-soft: rgba(200, 16, 46, 0.08);
+  --sc-jade: #0e6a4c;
+  --sc-jade-bg: #e2f0e9;
+  --sc-amber: #7a5a00;
+  --sc-amber-bg: #fbf0c9;
+  --sc-amber-rule: #c99600;
+
+  --mn-primary: var(--sc-ink);
+  --mn-accent: var(--sc-seal);
+  --mn-primary-light: #eae3d4;
+  --mn-accent-light: #f3e2de;
+  --mn-primary-dark: #14161b;
+  --mn-header-bg: #14161b;
+  --mn-cover-bg: #ffffff;
+  --mn-cover-separator: #14161b;
+
+  --color-text: var(--sc-ink);
+  --color-text-light: var(--sc-ink-2);
+  --color-text-muted: var(--sc-ink-3);
+  --color-bg: var(--sc-paper);
+  --color-bg-light: var(--sc-paper-2);
+  --color-border: var(--sc-rule);
+  --color-sidebar-bg: #efe9db;
+
+  --note-bg: #f3e2de;
+  --note-border: var(--sc-seal);
+  --note-color: var(--sc-seal);
+  --example-bg: rgba(14, 106, 76, 0.07);
+  --example-border: var(--sc-jade);
+  --example-color: var(--sc-jade);
+  --admonition-bg: #fbf0c9;
+  --admonition-border: var(--sc-amber-rule);
+  --admonition-color: var(--sc-amber);
+
+  --font-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  --sc-ink: #ece7da;
+  --sc-ink-2: #bab7ac;
+  --sc-ink-3: #8b887f;
+  --sc-paper: #0c0e12;
+  --sc-paper-2: #12151b;
+  --sc-panel: #141820;
+  --sc-rule: rgba(236, 231, 218, 0.14);
+  --sc-rule-strong: rgba(236, 231, 218, 0.32);
+  --sc-seal: #ff6470;
+  --sc-seal-soft: rgba(255, 100, 112, 0.12);
+  --sc-jade: #6fd3a8;
+  --sc-jade-bg: rgba(44, 160, 120, 0.14);
+  --sc-amber: #e8bd55;
+  --sc-amber-bg: rgba(210, 160, 30, 0.14);
+  --sc-amber-rule: rgba(232, 189, 85, 0.5);
+
+  --mn-primary: var(--sc-ink);
+  --mn-accent: var(--sc-seal);
+  --mn-primary-light: #1a1f29;
+  --mn-accent-light: rgba(255, 100, 112, 0.14);
+  --mn-primary-dark: #0c0e12;
+  --mn-header-bg: #0c0e12;
+
+  --color-text: var(--sc-ink);
+  --color-text-light: var(--sc-ink-2);
+  --color-text-muted: var(--sc-ink-3);
+  --color-bg: var(--sc-paper);
+  --color-bg-light: var(--sc-paper-2);
+  --color-border: var(--sc-rule);
+  --color-sidebar-bg: #10131a;
+
+  --note-bg: rgba(255, 100, 112, 0.12);
+  --note-border: var(--sc-seal);
+  --note-color: var(--sc-seal);
+  --example-bg: rgba(44, 160, 120, 0.1);
+  --example-border: var(--sc-jade);
+  --example-color: var(--sc-jade);
+  --admonition-bg: rgba(210, 160, 30, 0.12);
+  --admonition-border: var(--sc-amber-rule);
+  --admonition-color: var(--sc-amber);
+}
+
+/* Display typography */
+h1, h2, h3, h4, h5, h6,
+.toc-heading, .toc-heading *,
+.gb-cover-class, .gb-cover-docid, .gb-cover-title, .gb-cover-title-other {
+  font-family: "Fraunces", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif !important;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+h1, h2 { text-wrap: balance; }
+
+.doc-content a {
+  color: var(--sc-seal);
+  text-decoration-color: color-mix(in srgb, var(--sc-seal) 40%, transparent);
+  text-underline-offset: 3px;
+}
+.doc-content a:hover { color: var(--sc-seal); }
+
+.doc-header {
+  background: var(--sc-ink) !important;
+  color: var(--sc-paper);
+}
+html[data-theme="dark"] .doc-header { background: #0c0e12 !important; }
+
+.toc-sidebar { border-right-color: var(--sc-rule); }
+.toc-link.toc-active, [data-theme="dark"] .toc-link.toc-active {
+  background: var(--sc-seal-soft) !important;
+  border-left-color: var(--sc-seal) !important;
+  color: var(--sc-seal) !important;
+}
+[data-theme="dark"] .toc-link:hover { background: var(--mn-primary-light); color: var(--sc-ink); }
+[data-theme="dark"] .toc-link.toc-active { background: var(--sc-seal-soft) !important; color: var(--sc-seal) !important; }
+[data-theme="dark"] .toc-level-1 > .toc-link { color: var(--sc-ink); }
+[data-theme="dark"] .toc-heading { color: var(--sc-ink); }
+[data-theme="dark"] .toc-header { background: var(--mn-primary-light); border-color: var(--sc-rule); }
+
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+[data-theme="dark"] h4, [data-theme="dark"] h5, [data-theme="dark"] h6 { color: var(--sc-ink); }
+[data-theme="dark"] code { background: var(--mn-primary-light); color: #ece7da; }
+[data-theme="dark"] blockquote { color: var(--sc-ink-2); }
+[data-theme="dark"] .doc-content table caption { background: var(--sc-paper-2); border-color: var(--sc-rule); color: var(--sc-ink); }
+[data-theme="dark"] th { background: var(--mn-primary-light); color: var(--sc-ink); }
+[data-theme="dark"] td { border-color: var(--sc-rule); }
+[data-theme="dark"] tr:nth-child(even) td { background: var(--sc-paper-2); }
+[data-theme="dark"] tr:hover td { background: var(--mn-primary-light); }
+[data-theme="dark"] .sourcecode pre { background: #10131a; border-color: var(--sc-rule); color: #ece7da; }
+[data-theme="dark"] .doc-footer { background: var(--sc-paper-2); border-top-color: var(--sc-rule); color: var(--sc-ink-2); }
+[data-theme="dark"] .back-to-top { background: var(--sc-paper-2); border-color: var(--sc-rule); color: var(--sc-ink-2); }
+[data-theme="dark"] .back-to-top:hover { background: var(--sc-seal); color: #1a0a0d; border-color: var(--sc-seal); }
+[data-theme="dark"] .search-panel { background: var(--sc-paper-2); }
+[data-theme="dark"] .search-btn { background: var(--mn-primary-light); border-color: var(--sc-rule); }
+[data-theme="dark"] mark.search-match { background: rgba(255, 100, 112, 0.25); box-shadow: 0 0 0 1px rgba(255, 100, 112, 0.5); color: var(--sc-ink); }
+[data-theme="dark"] .theme-intro { background: var(--sc-paper-2); border-color: var(--sc-rule); }
+
+/* The GB cover is a facsimile of the printed page: keep ink-on-paper in
+   every reader theme, including dark. */
+html[data-theme="dark"] .gb-cover, html[data-theme="dark"] .gb-cover * { color: #000; }
+html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
+
+/* Disclaimer banner */
+#sinocrypt-disclaimer {
+  font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+  padding: 0.7rem 1.25rem;
+  text-align: center;
+  line-height: 1.55;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--sc-amber-rule);
+}
+#sinocrypt-disclaimer.sc-disclaimer-caution {
+  background: var(--sc-amber-bg);
+  border-color: var(--sc-amber-rule);
+  color: var(--sc-amber);
+}
+#sinocrypt-disclaimer.sc-disclaimer-official {
+  background: var(--sc-jade-bg);
+  border-color: var(--sc-jade);
+  color: var(--sc-jade);
+}
+#sinocrypt-disclaimer p { margin: 0; }
+#sinocrypt-disclaimer p + p { margin-top: 0.25rem; }
+#sinocrypt-disclaimer .sc-d-strong { font-weight: 600; }
+#sinocrypt-disclaimer .sc-d-note { font-size: 0.92em; opacity: 0.9; }
+#sinocrypt-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>
+
+</head>
+<body lang="zh" data-read-time-template="{{ minutes }} min read">
+<div id="sinocrypt-site-nav" role="navigation" aria-label="SinoCrypt site">
+  <div class="sn-inner">
+    <a class="sn-brand" href="https://www.sinocrypt.org/"><span class="sn-seal" aria-hidden="true">密</span><span>SinoCrypt</span></a>
+    <nav class="sn-crumbs" aria-label="Breadcrumb">
+      <a href="https://www.sinocrypt.org/standards/">Standards</a>
+      <span class="sn-sep" aria-hidden="true">/</span>
+      <a class="sn-code" href="https://www.sinocrypt.org/standards/gmt-0122-2022/" title="Standard record page">GM/T 0122—2022</a>
+    </nav>
+    <span class="sn-gap"></span>
+    
+    <nav class="sn-links" aria-label="Site links">
+      <a href="https://www.sinocrypt.org/about/">About</a>
+      <a href="https://github.com/sinocrypt">GitHub</a>
+    </nav>
+  </div>
+</div>
+
+<div id="sinocrypt-disclaimer" class="sc-disclaimer sc-disclaimer-caution" role="alert">
+<p class="sc-d-strong">⚠ Unofficial translation — unofficially published for reference purposes only. SinoCrypt assumes no responsibility for inaccuracies; this document is not a substitute for the official standard, and in case of doubt the official Chinese text prevails.</p>
+<p class="sc-d-strong">⚠ 非官方翻译，非官方发布，仅供参考。本站对翻译不准确之处不承担任何责任；不能替代官方标准，如有疑义，以中文正式标准文本为准。</p>
+<p class="sc-d-note">Official source (官方标准来源): <a href="https://hbba.sacinfo.org.cn/stdDetail/e99f8d17284a5e920923b11911b2f0b1c37357fe38273058c518b4fb6d33cc65">全国标准信息公共服务平台 (hbba.sacinfo.org.cn) — GM/T 0122-2022</a></p></div>
+
+
+<a href="#doc-content" class="skip-nav">Skip to content</a>
+<header class="doc-header">
+  <div class="header-brand">
+    
+  </div>
+  
+  <div class="header-doc-id"><span class="header-doc-num">中华人民共和国密码行业标准 GM/T 0122—2022</span></div>
+  
+  <span class="header-doc-title" id="header-doc-title">区块链密码检测规范</span>
+  <div class="header-actions">
+    <button class="reader-btn search-trigger" id="search-trigger" aria-label="Search document" title="Search (/)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="5"/><line x1="10.2" y1="10.2" x2="14.5" y2="14.5"/></svg>
+    </button>
+    <div class="header-settings">
+      <button class="reader-btn settings-toggle" id="settings-toggle" aria-label="Reader settings" title="Settings">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.84 1.804A1 1 0 0 1 8.82 1h2.36a1 1 0 0 1 .98.804l.331 1.652a6.994 6.994 0 0 1 1.929 1.115l1.598-.54a1 1 0 0 1 1.186.447l1.18 2.044a1 1 0 0 1-.205 1.251l-1.267 1.113a7.047 7.047 0 0 1 0 2.228l1.267 1.113a1 1 0 0 1 .206 1.25l-1.18 2.045a1 1 0 0 1-1.187.447l-1.598-.54a6.994 6.994 0 0 1-1.929 1.115l-.33 1.652a1 1 0 0 1-.98.804H8.82a1 1 0 0 1-.98-.804l-.331-1.652a6.994 6.994 0 0 1-1.929-1.115l-1.598.54a1 1 0 0 1-1.186-.447l-1.18-2.044a1 1 0 0 1 .205-1.251l1.267-1.114a7.05 7.05 0 0 1 0-2.227L1.821 7.773a1 1 0 0 1-.206-1.25l1.18-2.045a1 1 0 0 1 1.187-.447l1.598.54A6.994 6.994 0 0 1 7.51 3.456l.33-1.652ZM10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clip-rule="evenodd"/></svg>
+      </button>
+      <div class="settings-dropdown" id="settings-dropdown">
+        <button class="reader-btn font-decrease" id="font-decrease" aria-label="Decrease font size" title="Smaller text">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 12h12"/><path d="M6 4h4"/></svg>
+          <span class="settings-label">Smaller</span>
+        </button>
+        <button class="reader-btn font-increase" id="font-increase" aria-label="Increase font size" title="Larger text">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 12h12"/><path d="M6 4h4"/><path d="M8 1v3"/><path d="M8 12v3"/></svg>
+          <span class="settings-label">Larger</span>
+        </button>
+        <button class="reader-btn serif-toggle" id="serif-toggle" aria-label="Toggle serif" title="Toggle serif">
+          <svg viewBox="0 0 16 16" fill="currentColor"><text x="2" y="13" font-size="13" font-family="serif" font-weight="700">T</text></svg>
+          <span class="settings-label">Serif</span>
+        </button>
+        <button class="reader-btn theme-toggle" id="theme-toggle" aria-label="Cycle theme" title="Theme">
+          <svg class="icon-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="8" cy="8" r="3"/><line x1="8" y1="1" x2="8" y2="3"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="1" y1="8" x2="3" y2="8"/><line x1="13" y1="8" x2="15" y2="8"/><line x1="3.05" y1="3.05" x2="4.46" y2="4.46"/><line x1="11.54" y1="11.54" x2="12.95" y2="12.95"/><line x1="3.05" y1="12.95" x2="4.46" y2="11.54"/><line x1="11.54" y1="4.46" x2="12.95" y2="3.05"/>
+          </svg>
+          <svg class="icon-sepia" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="8" cy="8" r="3"/><line x1="8" y1="1" x2="8" y2="3"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="1" y1="8" x2="3" y2="8"/><line x1="13" y1="8" x2="15" y2="8"/>
+          </svg>
+          <svg class="icon-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M13.5 9.5A6 6 0 0 1 6.5 2.5 6 6 0 1 0 13.5 9.5z"/>
+          </svg>
+          <svg class="icon-oled" viewBox="0 0 16 16" fill="currentColor">
+            <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="8" cy="8" r="2"/>
+          </svg>
+          <span class="settings-label">Theme</span>
+        </button>
+        <button class="reader-btn reading-mode-btn" id="reading-mode-btn" aria-label="Reading mode" title="Reading mode (r)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="1" width="12" height="14" rx="1.5"/><line x1="5" y1="5" x2="11" y2="5"/><line x1="5" y1="8" x2="9" y2="8"/></svg>
+          <span class="settings-label">Reading</span>
+        </button>
+        <button class="reader-btn glossary-btn" id="glossary-btn" aria-label="Glossary" title="Glossary (g)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="1" width="8" height="14" rx="1"/><path d="M10 3h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3"/><line x1="4" y1="5" x2="8" y2="5"/><line x1="4" y1="8" x2="8" y2="8"/></svg>
+          <span class="settings-label">Glossary</span>
+        </button>
+        <div class="settings-divider"></div>
+        <button class="reader-btn shortcuts-btn" id="shortcuts-btn" aria-label="Keyboard shortcuts" title="Shortcuts (?)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="14" height="8" rx="2"/><line x1="4" y1="8" x2="4" y2="8"/><line x1="7" y1="8" x2="7" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="13" y1="8" x2="13" y2="8"/></svg>
+          <span class="settings-label">Shortcuts</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="reading-mode-banner" id="reading-mode-banner" style="display:none">
+  Reader mode — press <kbd>R</kbd> or click <button class="exit-reading-btn" id="exit-reading-btn">Exit</button>
+</div>
+
+<div class="reading-progress" id="reading-progress"></div>
+<div class="doc-layout">
+  <aside class="toc-sidebar" id="toc-sidebar" role="navigation" aria-label="Table of contents">
+    <div class="toc-header">
+      <h2 class="toc-heading">Table of contents</h2>
+      <button class="toc-close-btn" id="toc-close-btn" aria-label="Close menu">&times;</button>
+    </div>
+    <nav class="toc-nav">
+      <ul class="toc-list">
+
+
+
+
+
+
+
+
+
+
+<li class="toc-level-1"><a href="#_15320543-d29d-18ff-9444-c0542ed52c3e" class="toc-link" data-target="_15320543-d29d-18ff-9444-c0542ed52c3e">前　言</a></li>
+
+<li class="toc-level-1"><a href="#_d69d6f96-9788-18b5-bda0-ca1374572f0b" class="toc-link" data-target="_d69d6f96-9788-18b5-bda0-ca1374572f0b">目　次</a></li>
+
+<li class="toc-level-1"><a href="#_4566b66a-eac8-539d-27d8-2c6fa27a82c7" class="toc-link" data-target="_4566b66a-eac8-539d-27d8-2c6fa27a82c7">1 范　围</a></li>
+
+<li class="toc-level-1"><a href="#_0ad50ce9-bb48-dc36-49cf-207b7ff99105" class="toc-link" data-target="_0ad50ce9-bb48-dc36-49cf-207b7ff99105">2 规范性引用文件</a></li>
+
+<li class="toc-level-1"><a href="#_3cd9e938-713e-0866-2dfd-b355c1e37b02" class="toc-link" data-target="_3cd9e938-713e-0866-2dfd-b355c1e37b02">3 目　次</a></li>
+
+<li class="toc-level-1"><a href="#_22dc691c-fe21-b352-1653-521243ee3dc0" class="toc-link" data-target="_22dc691c-fe21-b352-1653-521243ee3dc0">4 前　言</a></li>
+
+<li class="toc-level-1"><a href="#_a3e3d188-7478-f0a9-f8e3-5f4585b51604" class="toc-link" data-target="_a3e3d188-7478-f0a9-f8e3-5f4585b51604">5 术语和定义</a></li>
+
+<li class="toc-level-1"><a href="#_cf338f2d-bc66-e3bf-34f1-bddc3ecae3d1" class="toc-link" data-target="_cf338f2d-bc66-e3bf-34f1-bddc3ecae3d1">6 缩略语</a></li>
+
+<li class="toc-level-1"><a href="#_55feca69-8adf-995f-d1bf-f4a7570942e2" class="toc-link" data-target="_55feca69-8adf-995f-d1bf-f4a7570942e2">7 区块链密码应用技术架构</a></li>
+
+<li class="toc-level-1"><a href="#_61a7f17c-275e-d4d2-f0a8-71dde90555ba" class="toc-link" data-target="_61a7f17c-275e-d4d2-f0a8-71dde90555ba">8 区块链密码总体检测要求</a></li>
+
+<li class="toc-level-2"><a href="#_65d7de5f-96a2-299c-ccf4-ed09af8e24b3" class="toc-link" data-target="_65d7de5f-96a2-299c-ccf4-ed09af8e24b3">8.1 密码算法</a></li>
+
+<li class="toc-level-3"><a href="#_c954cad6-fd3a-1e6d-58fb-d2a410060e6c" class="toc-link" data-target="_c954cad6-fd3a-1e6d-58fb-d2a410060e6c">8.1.1 基本要求</a></li>
+
+<li class="toc-level-3"><a href="#_d405c778-fcfd-685e-21cb-f95ff7e7017e" class="toc-link" data-target="_d405c778-fcfd-685e-21cb-f95ff7e7017e">8.1.2 对称密码算法加密解密实现正确性测试</a></li>
+
+<li class="toc-level-3"><a href="#_428180a3-abde-b8a5-1600-e3f305913365" class="toc-link" data-target="_428180a3-abde-b8a5-1600-e3f305913365">8.1.3 杂凑密码算法实现正确性测试</a></li>
+
+<li class="toc-level-3"><a href="#_af331e0a-500c-e674-c532-b99611181d2b" class="toc-link" data-target="_af331e0a-500c-e674-c532-b99611181d2b">8.1.4 非对称密码算法加密解密实现正确性测试</a></li>
+
+<li class="toc-level-3"><a href="#_821c3a98-c1c2-1079-7217-7a4e82c3e9b9" class="toc-link" data-target="_821c3a98-c1c2-1079-7217-7a4e82c3e9b9">8.1.5 非对称密码算法数字签名及签名验证实现正确性测试</a></li>
+
+<li class="toc-level-3"><a href="#_6916fbe9-0900-0ae8-cc57-2c3c36d8fa0d" class="toc-link" data-target="_6916fbe9-0900-0ae8-cc57-2c3c36d8fa0d">8.1.6 非对称密钥对配对一致性测试</a></li>
+
+<li class="toc-level-2"><a href="#_da28916b-edbc-dc84-d761-2b5ee959b4d3" class="toc-link" data-target="_da28916b-edbc-dc84-d761-2b5ee959b4d3">8.2 随机数检测</a></li>
+
+<li class="toc-level-2"><a href="#_c19b7c8b-922c-026f-2d38-0f118c8c7647" class="toc-link" data-target="_c19b7c8b-922c-026f-2d38-0f118c8c7647">8.3 密码协议</a></li>
+
+<li class="toc-level-2"><a href="#_3271fe1a-55b4-7f65-57e2-4baa441c66fb" class="toc-link" data-target="_3271fe1a-55b4-7f65-57e2-4baa441c66fb">8.4 密钥管理</a></li>
+
+<li class="toc-level-2"><a href="#_04611099-33cd-b3cd-a6db-a61a993eab73" class="toc-link" data-target="_04611099-33cd-b3cd-a6db-a61a993eab73">8.5 证书管理</a></li>
+
+<li class="toc-level-2"><a href="#_433435d5-a7c5-b03e-26f7-40fc6446f0a6" class="toc-link" data-target="_433435d5-a7c5-b03e-26f7-40fc6446f0a6">8.6 密码设备</a></li>
+
+<li class="toc-level-1"><a href="#_7f02c38f-9f1d-47fd-1f27-5fc026fc5d32" class="toc-link" data-target="_7f02c38f-9f1d-47fd-1f27-5fc026fc5d32">9 区块链密码模块密码检测要求</a></li>
+
+<li class="toc-level-2"><a href="#_80effaa8-cbc5-7ccf-7592-ce929b4d7fc5" class="toc-link" data-target="_80effaa8-cbc5-7ccf-7592-ce929b4d7fc5">9.1 身份管理</a></li>
+
+<li class="toc-level-3"><a href="#_3c93c901-780a-9f7b-6242-d89f417b3998" class="toc-link" data-target="_3c93c901-780a-9f7b-6242-d89f417b3998">9.1.1 账户创建</a></li>
+
+<li class="toc-level-3"><a href="#_44c4bef8-0d20-1a8f-cc48-13000ed6195a" class="toc-link" data-target="_44c4bef8-0d20-1a8f-cc48-13000ed6195a">9.1.2 实名认证</a></li>
+
+<li class="toc-level-3"><a href="#_58411240-7e79-9e0c-a7e0-c8e5e4b65783" class="toc-link" data-target="_58411240-7e79-9e0c-a7e0-c8e5e4b65783">9.1.3 鉴别与授权</a></li>
+
+<li class="toc-level-2"><a href="#_74cf345c-9e83-f5dc-ad9c-bc764866b9bb" class="toc-link" data-target="_74cf345c-9e83-f5dc-ad9c-bc764866b9bb">9.2 链上交易</a></li>
+
+<li class="toc-level-3"><a href="#_2b25988d-0563-ca79-88a6-f741297abc09" class="toc-link" data-target="_2b25988d-0563-ca79-88a6-f741297abc09">9.2.1 交易创建</a></li>
+
+<li class="toc-level-3"><a href="#_a6c2fbef-a895-a41a-021e-ac9396f00751" class="toc-link" data-target="_a6c2fbef-a895-a41a-021e-ac9396f00751">9.2.2 交易验证</a></li>
+
+<li class="toc-level-2"><a href="#_610d81f5-b70a-cb67-0baa-07560de11fb0" class="toc-link" data-target="_610d81f5-b70a-cb67-0baa-07560de11fb0">9.3 链下交易</a></li>
+
+<li class="toc-level-2"><a href="#_b8929623-6456-8ed3-94ff-71a2885840cf" class="toc-link" data-target="_b8929623-6456-8ed3-94ff-71a2885840cf">9.4 账本存储</a></li>
+
+<li class="toc-level-2"><a href="#_6cb22b5d-a44b-702a-69ba-692f0a4dd241" class="toc-link" data-target="_6cb22b5d-a44b-702a-69ba-692f0a4dd241">9.5 通信安全</a></li>
+
+<li class="toc-level-2"><a href="#_c25ef8e1-037d-18b2-6617-6ffeb09e6572" class="toc-link" data-target="_c25ef8e1-037d-18b2-6617-6ffeb09e6572">9.6 共识机制</a></li>
+
+<li class="toc-level-2"><a href="#_9414b52d-a1e3-f5e1-e131-5d2617275d93" class="toc-link" data-target="_9414b52d-a1e3-f5e1-e131-5d2617275d93">9.7 智能合约</a></li>
+
+<li class="toc-level-2"><a href="#_bd66654c-b45a-f444-3913-4aed48936813" class="toc-link" data-target="_bd66654c-b45a-f444-3913-4aed48936813">9.8 隐私保护</a></li>
+
+<li class="toc-level-2"><a href="#_58cc2ce3-0e78-0e29-d50e-e6aff7a7d811" class="toc-link" data-target="_58cc2ce3-0e78-0e29-d50e-e6aff7a7d811">9.9 交易监管</a></li>
+
+<li class="toc-level-2"><a href="#_2a9f86d8-a910-709e-cf85-1c0f3914bc81" class="toc-link" data-target="_2a9f86d8-a910-709e-cf85-1c0f3914bc81">9.10 性能测试</a></li>
+
+<li class="toc-level-3"><a href="#_13f454c4-cc74-acfd-149a-b9e220b2a8b3" class="toc-link" data-target="_13f454c4-cc74-acfd-149a-b9e220b2a8b3">9.10.1 测试场景</a></li>
+
+<li class="toc-level-3"><a href="#_3af01d16-e1b9-bc31-efc5-4a38c8504076" class="toc-link" data-target="_3af01d16-e1b9-bc31-efc5-4a38c8504076">9.10.2 系统性能</a></li>
+
+<li class="toc-level-1"><a href="#_0a44401e-4f28-396c-e9da-6fa2ef40067f" class="toc-link" data-target="_0a44401e-4f28-396c-e9da-6fa2ef40067f">10 送检技术文档要求</a></li>
+
+<li class="toc-level-1"><a href="#_261d9de4-5b85-54ad-d2d8-436034c106c6" class="toc-link" data-target="_261d9de4-5b85-54ad-d2d8-436034c106c6">11 合格判定准则</a></li>
+
+
+
+      </ul>
+    </nav>
+  </aside>
+  <div class="toc-overlay" id="toc-overlay"></div>
+  <main class="doc-content" id="doc-content" role="main">
+<main class="main-section">
+<div class="gb-print-header" aria-hidden="true">GM/T 0122—2022</div>
+<section class="title-section gb-cover" aria-label="Cover">
+  <div class="gb-cover-library">
+    <span class="gb-cover-ics">ICS 35.040</span>
+    <span class="gb-cover-ccs">CCS L80</span>
+    
+  </div>
+  <p class="gb-cover-class">中华人民共和国密码行业标准</p>
+  <p class="gb-cover-docid">GM/T 0122—2022</p>
+  
+  <div class="gb-cover-titles">
+    <h1 class="gb-cover-title">区块链密码检测规范</h1>
+    <p class="gb-cover-title-other">gmt-0122-2022</p>
+  </div>
+  
+  
+  
+  <div class="gb-cover-dates">
+    
+    
+  </div>
+  <p class="gb-cover-issuer">国家密码管理局</p>
+</section>
+<hr class="cover-separator" />
+<section class="theme-intro" aria-label="Publication notices">
+  <div class="prefatory-section"><div class="boilerplate-copyright"></div></div><hr class="cover-separator" />
+</section>
+<div id="_15320543-d29d-18ff-9444-c0542ed52c3e"><h1 class="foreword-title">前　言</h1><div id="_a0355ace-3d00-d5bc-a283-bfb1ce9a757a" class="note-block">
+<p id="_fe350bb2-7ed4-c941-16be-f2b963e24868"><span class="note-label">注：</span>&nbsp;本文档为机器转录草稿，未经人工校对，仅供参考。 This document is a machine-transcribed draft, not yet proofread; for reference only.</p>
+
+</div>
+<p id="_b5ca56e8-f26b-49cb-c035-b273de4a4cf5">本文件由密码行业标准化技术委员会提出。</p>
+<p id="_a9362ca9-464b-28dd-4dc0-44cf4875a4d0">本文件由密码行业标准化技术委员会归口。</p>
+</div><div id="_d69d6f96-9788-18b5-bda0-ca1374572f0b"><h1>目　次</h1></div><p class="doc-title">
+<span class="title-text">区块链密码检测规范</span>
+</p>
+<div id="_4566b66a-eac8-539d-27d8-2c6fa27a82c7"><h1><span class="caption-label">1</span><span class="caption-delim">  </span>范　围</h1><p id="_e193daa0-6f9f-c006-e468-30761437758a">本文件规定了区块链密码模块中相关密码技术的检测内容、检测方法以及合格判定准则。</p>
+<p id="_8ae6a86a-7e99-bfaa-abfd-2d3d3626aedc">本文件适用于区块链密码模块的检测，可用于指导区块链密码模块的设计和使用密码技术。</p>
+</div><div id="_0ad50ce9-bb48-dc36-49cf-207b7ff99105"><h1 class="section-sub"><span class="caption-label">2</span><span class="caption-delim">  </span>规范性引用文件</h1><p id="_d1577b28-7642-4760-939d-60b95252306c">本文件并没有规范性引用文件。</p>
+<p id="_f34bee45-11cd-b6d3-ce0c-3678a28d1457">下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中，注日期的引用文件，仅该日期对应的版本适用于本文件；不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。</p>
+<p id="_da14838e-6e27-9f72-a146-b0189233ebe9">GB/T 15843.2　信息技术　安全技术　实体鉴别　第 2 部分：采用对称加密算法的机制</p>
+<p id="_49b767f2-5b73-6dc3-2716-1e6a868e7714">GB/T 15843.3　信息技术　安全技术　实体鉴别　第 3 部分：采用数字签名技术的机制</p>
+<p id="_fc502815-052c-2177-481e-1ed0f6987fd7">GB/T 15843.4　信息技术　安全技术　实体鉴别　第 4 部分：采用密码校验函数的机制</p>
+<p id="_96811424-f745-be0f-c0b8-b6554e95c208">GB/T 15843.5　信息技术　安全技术　实体鉴别　第 5 部分：使用零知识技术的机制</p>
+<p id="_25b297c6-43b1-dcca-0a75-85f0cf15643a">GB/T 15852.2　信息技术　安全技术　消息鉴别码　第 2 部分：采用专用杂凑函数的机制</p>
+<p id="_567485a4-a3e6-0767-f761-28484b86c86b">GB/T 20518　信息安全技术　公钥基础设施　数字证书格式</p>
+<p id="_3c33ad67-b8a8-963d-f937-8adc08954f93">GB/T 32905　信息安全技术　SM3 密码杂凑算法</p>
+<p id="_7e245d1d-e00a-9d76-e9d5-3d81718674e6">GB/T 32907　信息安全技术　SM4 分组密码算法</p>
+<p id="_0ef56bdd-6c09-ef7e-ce33-cb7e27da2fcb">GB/T 32918（所有部分）　信息安全技术　SM2 椭圆曲线公钥密码算法</p>
+<p id="_038a2a14-1bdf-16b7-644e-5028983f7b72">GB/T 35275　信息安全技术　SM2 密码算法加密签名消息语法规范</p>
+<p id="_aa442bba-d064-e021-c077-77895fefab07">GB/T 35276　信息安全技术　SM2 密码算法使用规范</p>
+<p id="_84f5c2f0-26e9-a621-5842-508107270953">GB/T 38635（所有部分）　信息安全技术　SM9 标识密码算法</p>
+<p id="_d35e4829-61e5-09b1-6eff-61a3261292fc">GB/T 38636　信息安全技术　传输层密码协议（TLCP）</p>
+<p id="_d167b7e9-b41c-c814-cf7b-765469d1f935">GM/T 0005　随机性检测规范</p>
+<p id="_779171d6-f5d3-12e5-94a9-3f9e111d5677">GM/T 0022　IPSec VPN 技术规范</p>
+<p id="_24d1b017-b89f-eda8-4f4e-59764d363590">GM/T 0028　密码模块安全要求</p>
+<p id="_87c585d7-2ca1-598a-b305-dd97b50e5414">GM/T 0033　时间戳接口规范</p>
+<p id="_37db64db-9421-30a8-8c00-f61e78962194">GM/T 0111　区块链密码应用技术要求</p>
+<p id="_1bacefff-939c-c879-7f95-0d0dace12c3c">GM/Z 4001　密码术语</p>
+</div><div id="_3cd9e938-713e-0866-2dfd-b355c1e37b02"><h1><span class="caption-label">3</span><span class="caption-delim">  </span>目　次</h1><p id="_3711a2cb-945f-7b01-822c-60cdaf887043">前言 …… I 1 范围 …… 1 2 规范性引用文件 …… 1 3 术语和定义 …… 1 4 缩略语 …… 3 5 区块链密码应用技术架构 …… 3 6 区块链密码总体检测要求 …… 4 6.1 密码算法 …… 4 6.2 随机数检测 …… 4 6.3 密码协议 …… 4 6.4 密钥管理 …… 5 6.5 证书管理 …… 5 6.6 密码设备 …… 5 7 区块链密码模块密码检测要求 …… 5 7.1 身份管理 …… 5 7.2 链上交易 …… 7 7.3 链下交易 …… 8 7.4 账本存储 …… 8 7.5 通信安全 …… 9 7.6 共识机制 …… 9 7.7 智能合约 …… 9 7.8 隐私保护 …… 10 7.9 交易监管 …… 10 7.10 性能测试 …… 10 8 送检技术文档要求 …… 11 9 合格判定准则 …… 11</p>
+</div><div id="_22dc691c-fe21-b352-1653-521243ee3dc0"><h1><span class="caption-label">4</span><span class="caption-delim">  </span>前　言</h1><p id="_a37e86b1-377b-d7e8-f1be-f7c7252dce7e">本文件按照 GB/T 1.1—2020《标准化工作导则　第 1 部分：标准化文件的结构和起草规则》的规定起草。</p>
+<p id="_f8a09d2d-ff5d-b2d5-7b47-b5c0b087ad28">请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别专利的责任。</p>
+<p id="_1cc301fc-5d26-e443-ad83-dab03d893bce">本文件由密码行业标准化技术委员会提出并归口。</p>
+<p id="_bf04d56b-f97d-9f18-37f4-ce6fdd5d0278">本文件起草单位：国家密码管理局商用密码检测中心、三未信安科技股份有限公司、北京信安世纪科技有限公司、兴唐通信科技有限公司、山东大学、浙江蚂蚁小微金融服务集团股份有限公司、鼎铉商用密码测评技术（深圳）有限公司、中国金融认证中心、中国信息通信研究院、卫士通信息产业股份有限公司、中国电子科技网络信息安全有限公司、杭州趣链科技有限公司、北京众享比特科技有限公司、鼎链数字科技（深圳）有限公司。</p>
+<p id="_52ab650e-5fa7-7e8c-bca7-5e77ab49aecf">本文件主要起草人：李国友、顾伟平、刘晓东、汪宗斌、陈妍、李冬、邓开勇、鹿淑煜、陈萧宇、陈磊、肖飞、姚长远、梁乐、童刚、王磊、刘立超、王昕、张大健、孔凡玉、廖思捷、张立廷、张珂杰、陈晓丰、吴飞鹏、刘晨、魏凯、庞伟伟、苏年乐、周辉。</p>
+</div><div id="_a3e3d188-7478-f0a9-f8e3-5f4585b51604"><h1><span class="caption-label">5</span><span class="caption-delim">  </span>术语和定义</h1><p id="_3021046e-c023-760c-284a-c7c1b3822fd1">下列术语和定义适用于本文件。</p>
+<p id="_ee70fcbf-54a2-46df-aa71-8763035c582f">GM/Z 4001 界定的以及下列术语和定义适用于本文件。</p>
+<div id="term-区块链-blockchain" data-term-name="区块链" data-term-definition="一种将数据区块顺序相连，并通过共识协议、数字签名、杂凑函数等密码学方式保证的抗篡改和不可伪造的分布式账本。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>1</span></h2>
+<p><strong>区块链</strong></p>
+<p><strong>blockchain</strong></p>
+<p id="_28927471-5fb8-516b-1f31-470e88f7ecd6">一种将数据区块顺序相连，并通过共识协议、数字签名、杂凑函数等密码学方式保证的抗篡改和不可伪造的分布式账本。</p>
+</div><div id="term-共识机制-consensus-mechanism" data-term-name="共识机制" data-term-definition="区块链系统中实现不同节点之间决策达成一致的算法。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>2</span></h2>
+<p><strong>共识机制</strong></p>
+<p><strong>consensus mechanism</strong></p>
+<p id="_71cff5f0-dfe6-5be6-2dc7-030c05e142e9">区块链系统中实现不同节点之间决策达成一致的算法。</p>
+</div><div id="term-智能合约-smart-contract" data-term-name="智能合约" data-term-definition="存储在分布式账本中的计算机程序，由区块链用户部署，其任何执行结果都记录在分布式账本中。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>3</span></h2>
+<p><strong>智能合约</strong></p>
+<p><strong>smart contract</strong></p>
+<p id="_37185cad-c47a-feb7-a0e2-cf28e8afa9d9">存储在分布式账本中的计算机程序，由区块链用户部署，其任何执行结果都记录在分布式账本中。</p>
+</div><div id="term-分布式账本-decentralized-ledger" data-term-name="分布式账本" data-term-definition="一个可以在多个节点、不同地理位置或者多个机构组成的网络中分享、同步的全序数据记录。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>4</span></h2>
+<p><strong>分布式账本</strong></p>
+<p><strong>decentralized ledger</strong></p>
+<p id="_d579dc20-4fac-c747-fdf3-b89b245f4657">一个可以在多个节点、不同地理位置或者多个机构组成的网络中分享、同步的全序数据记录。</p>
+</div><div id="term-交易记录-transaction-record" data-term-name="交易记录" data-term-definition="在区块链网络中广播和存储的一条消息。注：包含交易发起者、交易内容、交易接收者以及交易发起者的用户签名等信息。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>5</span></h2>
+<p><strong>交易记录</strong></p>
+<p><strong>transaction record</strong></p>
+<p id="_37d3c32e-c000-7c11-08c3-64d383882e2a">在区块链网络中广播和存储的一条消息。</p>
+<p id="_d0d0bf18-4444-fb43-2ef3-42b92e4aaa34">注：包含交易发起者、交易内容、交易接收者以及交易发起者的用户签名等信息。</p>
+</div><div id="term-数字资产-digital-assets" data-term-name="数字资产" data-term-definition="以电子数据形式存在，持有者可以出售或者交换的有价资产。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>6</span></h2>
+<p><strong>数字资产</strong></p>
+<p><strong>digital assets</strong></p>
+<p id="_705b846b-0485-166e-1d31-5fa030a163dc">以电子数据形式存在，持有者可以出售或者交换的有价资产。</p>
+</div><div id="term-交易-transaction" data-term-name="交易" data-term-definition="数字资产的一次转账或者对智能合约的一次调用。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>7</span></h2>
+<p><strong>交易</strong></p>
+<p><strong>transaction</strong></p>
+<p id="_1b8dc340-8f2c-8e9d-0687-3edfa720e54f">数字资产的一次转账或者对智能合约的一次调用。</p>
+</div><div id="term-默克尔树-merkle-tree" data-term-name="默克尔树" data-term-definition="一类基于哈希指针的二叉树，可以快速实现信息的完整性验证。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>8</span></h2>
+<p><strong>默克尔树</strong></p>
+<p><strong>merkle tree</strong></p>
+<p id="_c3e3ae10-5535-53ba-c01a-4d538f108d65">一类基于哈希指针的二叉树，可以快速实现信息的完整性验证。</p>
+</div><div id="term-节点-node" data-term-name="节点" data-term-definition="具有特定功能的区块链组件，可独立运行的单元。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>9</span></h2>
+<p><strong>节点</strong></p>
+<p><strong>node</strong></p>
+<p id="_31be69ed-9a0e-1357-b92c-579c32fe7b49">具有特定功能的区块链组件，可独立运行的单元。</p>
+</div><div id="term-共识节点-consensus-node" data-term-name="共识节点" data-term-definition="负责产生区块，并维护区块链数据的节点。节点保存着自己的一份或者部分账本，通过投票或者算力等方式来解决共识问题，通过无信任或弱信任的方式确保全体节点遵循的账本和自己的账本是一致的。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>10</span></h2>
+<p><strong>共识节点</strong></p>
+<p><strong>consensus node</strong></p>
+<p id="_02a5f7c1-21cb-4638-5b1f-570da9e00bbb">负责产生区块，并维护区块链数据的节点。节点保存着自己的一份或者部分账本，通过投票或者算力等方式来解决共识问题，通过无信任或弱信任的方式确保全体节点遵循的账本和自己的账本是一致的。</p>
+</div><div id="term-区块-block" data-term-name="区块" data-term-definition="一种区块链的基本组成单元，通常由一系列交易和一些关于区块的元信息组成。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>11</span></h2>
+<p><strong>区块</strong></p>
+<p><strong>block</strong></p>
+<p id="_40656b9d-35b8-2466-7ba6-3bd8dbf4f020">一种区块链的基本组成单元，通常由一系列交易和一些关于区块的元信息组成。</p>
+</div><div id="term-账户-account" data-term-name="账户" data-term-definition="区块链上能够区别数据记录归属的基本单位。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>12</span></h2>
+<p><strong>账户</strong></p>
+<p><strong>account</strong></p>
+<p id="_bbef83c3-aaaf-1912-06db-b6ed44c8ba1c">区块链上能够区别数据记录归属的基本单位。</p>
+</div><div id="term-隐私保护-privacy-protection" data-term-name="隐私保护" data-term-definition="为保护隐私而采取的措施。示例：对个人数据的收集、处理和使用加以限制。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>13</span></h2>
+<p><strong>隐私保护</strong></p>
+<p><strong>privacy protection</strong></p>
+<p id="_3454aa8b-ac65-08a0-f514-00e6aed3a72c">为保护隐私而采取的措施。</p>
+<p id="_de03ba20-2b30-0a0e-6f88-7ac0f8fe1de6">示例：对个人数据的收集、处理和使用加以限制。</p>
+</div><div id="term-区块链密码模块-blockchain-cryptographic-modules" data-term-name="区块链密码模块" data-term-definition="以区块链技术为核心，用于用户安全、共识安全、账本保护、对等网络安全、计算和存储安全、隐私保护、身份认证和管理等的软硬件密码模块。注：一个区块链密码模块即可作为一个节点。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>14</span></h2>
+<p><strong>区块链密码模块</strong></p>
+<p><strong>blockchain cryptographic modules</strong></p>
+<p id="_b8b1abe5-4674-4957-0430-e2f7c586864f">以区块链技术为核心，用于用户安全、共识安全、账本保护、对等网络安全、计算和存储安全、隐私保护、身份认证和管理等的软硬件密码模块。</p>
+<p id="_341652a7-2f16-5881-10f6-9721b0e79f71">注：一个区块链密码模块即可作为一个节点。</p>
+</div><div id="term-零知识证明-zero-knowledge-proof" data-term-name="零知识证明" data-term-definition="证明者与验证者一起执行的密码协议，使验证者确信某个论断的正确性，证明者却又不向验证者泄露除论断正确性以外的其他信息。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>15</span></h2>
+<p><strong>零知识证明</strong></p>
+<p><strong>zero knowledge proof</strong></p>
+<p id="_a1ffe6a5-36fb-5ebf-1bab-dc3b1fea7b5d">证明者与验证者一起执行的密码协议，使验证者确信某个论断的正确性，证明者却又不向验证者泄露除论断正确性以外的其他信息。</p>
+</div><div id="term-环签名-ring-signature" data-term-name="环签名" data-term-definition="签名者指定了一个可能签名者的集合（或环），并对某消息进行签名。验证者能够确信签名确实由环中的某个成员生成，但是无法指出真实签名人。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>16</span></h2>
+<p><strong>环签名</strong></p>
+<p><strong>ring signature</strong></p>
+<p id="_ae03a401-b3d9-7880-5ad7-34b6a8cdfc7d">签名者指定了一个可能签名者的集合（或环），并对某消息进行签名。验证者能够确信签名确实由环中的某个成员生成，但是无法指出真实签名人。</p>
+</div><div id="term-盲签名-blind-signature" data-term-name="盲签名" data-term-definition="一种特殊的数字签名，所签的信息对签名者是不可知的。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>17</span></h2>
+<p><strong>盲签名</strong></p>
+<p><strong>blind signature</strong></p>
+<p id="_51af9797-e60a-3d3c-5de9-19d0e13a0a4d">一种特殊的数字签名，所签的信息对签名者是不可知的。</p>
+</div><div id="term-群签名-group-signature" data-term-name="群签名" data-term-definition="一个群体中的任意一个成员可通过匿名的方式代表整个全体对消息进行签名。注：与其他数字签名一样，群签名是可公开验证的，而且可用群公钥进行验证。"><h2 class="TermNum"><span class="caption-label">5<span class="number-delim">.</span>18</span></h2>
+<p><strong>群签名</strong></p>
+<p><strong>group signature</strong></p>
+<p id="_f4ad6238-99de-2185-14f8-752ef7fea55e">一个群体中的任意一个成员可通过匿名的方式代表整个全体对消息进行签名。</p>
+<p id="_21725502-89d3-cbcc-e38b-e5407c888acc">注：与其他数字签名一样，群签名是可公开验证的，而且可用群公钥进行验证。</p>
+</div></div><div id="_cf338f2d-bc66-e3bf-34f1-bddc3ecae3d1"><h1><span class="caption-label">6</span><span class="caption-delim">  </span>缩略语</h1><p id="_907ea2fa-4b05-6e11-6c58-963e887b45e7">下列缩略语适用于本文件：</p>
+<p id="_ff70eb4b-e97f-7480-dc0d-d54afb4fb66e">CA：证书认证机构（Certification Authority）</p>
+<p id="_07ce63c1-c895-e576-d92f-984d974e23be">CRL：证书撤销列表（Certificate Revocation List）</p>
+<p id="_517462e9-6be5-3d0f-5d96-ca7b58ed816e">DoS：拒绝服务（Denial of Service）</p>
+<p id="_72cb570f-7c1f-6d42-0742-0471ffea7326">DPoS：委任权益证明（Delegated Proof of Stake）</p>
+<p id="_4633cf96-747c-87ad-a34e-d6179e67e008">HMAC：基于杂凑的消息鉴别码（Hash-Based Message Authentication Code）</p>
+<p id="_ef5ff63f-f712-f0fe-a303-ab785a18bfa7">IPSec：IP 安全协议（Internet Protocol Security）</p>
+<p id="_e8419b27-59f0-4ad7-162a-a149cf4d1c26">MAC：消息鉴别码（Message Authentication Code）</p>
+<p id="_99c3bd50-58dc-e400-5c02-8189039d1f8a">OCSP：在线证书状态查询协议（Online Certificate Status Protocol）</p>
+<p id="_38f83e3a-2516-c93d-e378-b45c5edf079a">BFT：拜占庭容错算法（Byzantine Fault Tolerance）</p>
+<p id="_10233c17-14f4-76a8-681a-c40509568563">PKI：公钥基础设施（Public Key Infrastructure）</p>
+<p id="_cab43d6e-c268-24bc-1035-66c225778fa4">PoS：权益证明（Proof of Stake）</p>
+<p id="_ac877a3c-2a7a-6967-9bb2-778c7c806c12">PoW：工作量证明（Proof of Work）</p>
+<p id="_3a3aa4f9-bd03-198e-3966-a2faf2edc778">P2P：点对点（Peer to Peer）</p>
+<p id="_317da5aa-e6f8-579d-bdee-64b716727637">TLCP：传输层密码协议（Transport Layer Cryptographic Protocol）</p>
+<p id="_74695612-b5d9-7f8d-a31c-5d11958fb308">VPN：虚拟专用网（Virtual Private Network）</p>
+</div><div id="_55feca69-8adf-995f-d1bf-f4a7570942e2"><h1><span class="caption-label">7</span><span class="caption-delim">  </span>区块链密码应用技术架构</h1><p id="_74303917-f9f7-7afc-01ae-a6feee2c3ba7">区块链技术是一种采用分布式数据存储、点对点传输、共识机制、密码算法、智能合约等技术的新型应用模式和融合技术。其技术架构可分为数据层、网络层、共识层、激励层、智能合约层和应用层，区块链技术架构见 GM/T 0111。</p>
+</div><div id="_61a7f17c-275e-d4d2-f0a8-71dde90555ba"><h1><span class="caption-label">8</span><span class="caption-delim">  </span>区块链密码总体检测要求</h1><div id="_65d7de5f-96a2-299c-ccf4-ed09af8e24b3"><h2><span class="caption-label">8<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>密码算法</h2><div id="_c954cad6-fd3a-1e6d-58fb-d2a410060e6c"><h3><span class="caption-label">8<span class="number-delim">.</span>1<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>基本要求</h3><p id="_6c85c56e-6351-9c33-ccac-7419e42bd59c">区块链中配置和使用的密码算法符合密码国家标准、行业标准的相关要求：</p>
+<p id="_a14eb72a-b8dd-f5e5-d26b-76ad1d8a5bcb">a) 对称密码算法采用 SM4 密码算法，应符合 GB/T 32907；</p>
+<p id="_77a1e968-d746-09fa-db8e-e82c99cee1d1">b) 非对称密码算法采用 SM2、SM9 密码算法，应符合 GB/T 32918（所有部分）、GB/T 38635（所有部分）；</p>
+<p id="_aad20d55-0cf7-32a4-348f-5ee93cd7daff">c) 密码杂凑函数采用 SM3 密码杂凑算法，应符合 GB/T 32905。</p>
+</div><div id="_d405c778-fcfd-685e-21cb-f95ff7e7017e"><h3><span class="caption-label">8<span class="number-delim">.</span>1<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>对称密码算法加密解密实现正确性测试</h3><p id="_9fcb9206-fd7b-88cf-8ce0-e3f27631a162">对给定密钥和明文（密文），调用对称密码算法，测试其运算结果的正确性，包括：</p>
+<p id="_a4101ec9-5b44-f440-87f6-1018b757be1b">a) 对给定的密钥和明文按照指定的工作模式进行加密运算，结果和给定的密文完全相同；</p>
+<p id="_9813033c-b251-ca58-b679-573336da2ca4">b) 对给定的密钥和密文按照指定的工作模式进行解密运算，结果和给定的明文完全相同。</p>
+</div><div id="_428180a3-abde-b8a5-1600-e3f305913365"><h3><span class="caption-label">8<span class="number-delim">.</span>1<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>杂凑密码算法实现正确性测试</h3><p id="_6f58a165-3ba5-38b2-42c5-39da2372940d">对给定消息和参数，调用杂凑算法，测试其运算结果的正确性，包括：</p>
+<p id="_79e71905-cc5c-6728-fe16-4845f6083325">a) 对给定消息调用杂凑算法运算接口，计算杂凑值，结果和给定的杂凑值完全相同；</p>
+<p id="_90974eb3-3f52-6e13-92be-e2571d038f4c">b) 对给定消息和参数调用杂凑算法运算接口，计算杂凑值，结果和给定的杂凑值完全相同。</p>
+</div><div id="_af331e0a-500c-e674-c532-b99611181d2b"><h3><span class="caption-label">8<span class="number-delim">.</span>1<span class="number-delim">.</span>4</span><span class="caption-delim">  </span>非对称密码算法加密解密实现正确性测试</h3><p id="_078da6f7-1530-640a-1249-fced8c92cdd7">对给定密钥和明文（密文），调用非对称密码算法，测试其运算结果的正确性，包括：</p>
+<p id="_2813cc7e-8822-3062-ceb6-55e851451216">a) 对给定明文、密钥调用非对称密码算法加密运算接口进行加密运算，检测工具对密文进行解密运算，解密结果和给定明文完全相同；</p>
+<p id="_8aab843e-10f0-c09c-4333-9aebe48fc28d">b) 对给定密文、密钥调用非对称密码算法解密运算接口进行解密运算，解密结果和给定明文完全相同。</p>
+</div><div id="_821c3a98-c1c2-1079-7217-7a4e82c3e9b9"><h3><span class="caption-label">8<span class="number-delim">.</span>1<span class="number-delim">.</span>5</span><span class="caption-delim">  </span>非对称密码算法数字签名及签名验证实现正确性测试</h3><p id="_e6a02cef-c98b-f7fd-20ed-bc97f278ea4b">调用非对称密码算法对数据进行签名/验签运算，测试其运算结果的正确性，包括：</p>
+<p id="_bcc236a7-930c-719c-1a75-16f5e007147f">a) 对给定待签名消息、密钥调用非对称密码算法签名运算接口进行签名运算，检测工具对签名结果进行验签运算，应验签通过；</p>
+<p id="_9611658b-5a78-4a67-3f93-57a4f9ea1fd2">b) 对给定签名结果、待签名消息、密钥调用非对称密码算法验签运算接口进行验签运算，应验签通过。</p>
+</div><div id="_6916fbe9-0900-0ae8-cc57-2c3c36d8fa0d"><h3><span class="caption-label">8<span class="number-delim">.</span>1<span class="number-delim">.</span>6</span><span class="caption-delim">  </span>非对称密钥对配对一致性测试</h3><p id="_1db21c56-ce59-8f49-a363-69ef688ee456">对生成的公钥和私钥，调用非对称密码算法，测试其运算结果的正确性，包括：</p>
+<p id="_5957cbd1-d1bf-b113-7165-9b64f3271b7e">a) 使用公钥对明文进行加密，使用私钥解密所得的密文结果，解密的结果应与原明文相同；</p>
+<p id="_9b0adba7-0db7-f2c0-92b5-f26276afef05">b) 通过数字签名的计算和验证来进行非对称密钥对一致性测试，该数字签名应验证通过。</p>
+</div></div><div id="_da28916b-edbc-dc84-d761-2b5ee959b4d3"><h2><span class="caption-label">8<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>随机数检测</h2><p id="_e4c6195d-c491-1178-a3cd-c41a6b1cdaa3">随机数应采用通过密码检测认证的密码部件或模块生成，随机数质量应符合 GM/T 0005 的规定。</p>
+</div><div id="_c19b7c8b-922c-026f-2d38-0f118c8c7647"><h2><span class="caption-label">8<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>密码协议</h2><p id="_edff3557-7d36-a608-5c89-e92930ea9ac6">使用的密码协议符合密码国家标准、行业标准的相关要求：</p>
+<p id="_6d87f95e-ba26-b739-51b0-01595767f36c">a) 采用 TLCP 协议时，应符合 GB/T 38636；</p>
+<p id="_f943a43b-8175-e919-0b7d-e4b8b5c22e8f">b) 采用 IPSec 协议时，应符合 GM/T 0022；</p>
+<p id="_211085bf-a42e-2f11-64a9-5389b3bf9a64">c) 采用经国家密码主管部门审查鉴定的零知识证明、环签名、群签名、安全多方计算等，应采集协议交互数据验证正确性和一致性。</p>
+</div><div id="_3271fe1a-55b4-7f65-57e2-4baa441c66fb"><h2><span class="caption-label">8<span class="number-delim">.</span>4</span><span class="caption-delim">  </span>密钥管理</h2><p id="_491a9ae8-7f0e-ba0a-483e-4383f1a2dcef">密钥管理安全应符合以下要求：</p>
+<p id="_3e05b435-1d47-478f-36b1-0abb1f43ada8">a) 密钥的生成应在通过密码检测认证的密码部件或模块内部产生；私钥和对称密钥的生成及协商应使用符合 GM/T 0005 要求的随机数；</p>
+<p id="_82b55eb0-246d-9f55-1d72-4d70e9722bd8">b) 对称密钥和私钥应以安全形式或密文形式存储；</p>
+<p id="_391a1778-fed7-5c9a-6d32-31a068a1d6e2">c) 若涉及密钥分发过程，应具备身份鉴别等保证密钥真实性的安全措施；应采用数字签名、HMAC 等密码技术保证分发密钥的完整性，HMAC 应符合 GB/T 15852.2；应具备保证密钥的机密性的安全措施；</p>
+<p id="_0d8a32c4-8f2c-6903-808f-4fd74549cace">d) 密钥应采取加密或知识拆分等安全方式进行导入导出；</p>
+<p id="_49486dc8-c23e-83a2-2182-0e6c73189ea8">e) 密钥应具有明确用途；密钥使用过程中应有相应安全措施，防止被非授权访问、使用和篡改；</p>
+<p id="_287b06c5-58c0-b1ac-c980-1fbd78d05998">f) 对节点之间的通信数据加密的密钥应有明确的更换周期，到达一定的时间周期后进行更换；若对节点上存储数据进行本地加密，加密的密钥同样应有明确的更换周期，到达一定的时间周期后应进行更换；</p>
+<p id="_c6b2d7b2-2bf8-f9a0-6050-c013bd33845c">g) 若支持密钥备份与恢复，应以安全形式或密文形式备份到安全存储介质中，应支持以安全形式恢复备份的密钥；密钥备份或恢复应进行记录并生成审计信息；</p>
+<p id="_35d139b2-dae1-1233-675a-e8147b921730">h) 若涉及密钥归档过程，应使用有效的安全措施，保证归档密钥的安全性和正确性；归档密钥应只能用于解密该密钥加密的历史信息或验证该密钥签名的历史信息；密钥归档应进行记录并生成审计信息；归档密钥应进行数据备份，并使用有效的安全保护措施；</p>
+<ol id="_d0c25523-5289-03ca-1621-a4793822b4ef" class="mn-labeled-list">
+  <li id="_93ba6c1d-84f6-ba72-b896-b9f787621c0a"><span class="li-label">a)</span><p id="_4a822752-0ae0-946d-e12d-7f3167a3015f">在密钥生命周期结束、发生泄露或有泄露风险时应支持密钥销毁。</p>
+
+</li>
+
+</ol></div><div id="_04611099-33cd-b3cd-a6db-a61a993eab73"><h2><span class="caption-label">8<span class="number-delim">.</span>5</span><span class="caption-delim">  </span>证书管理</h2><p id="_b1fc4e90-f34f-2ab6-17b8-4a5766ab09bd">证书管理和验证功能检测时，数字证书应符合 GB/T 20518、GB/T 35276、GB/T 35275 的规定。</p>
+<p id="_2e01b26d-1311-01fb-62d4-85dc2abc24cb">a) 应检查数字证书以及 CRL 格式，包括证书有效期、证书链验证；</p>
+<p id="_27f308fc-59cc-e838-f4d0-2af24fcc426d">b) 应检查数字证书和 CRL 格式是否符合 GB/T 20518 要求；</p>
+<p id="_0e0b478a-2789-0f16-be47-bf97aeebdf01">c) 应检查证书有效期、证书链、证书是否通过 OCSP 协议验证或在 CRL 列表中。</p>
+<p id="_5b70a169-4e66-0577-469c-f505e30f862c">d) 证书使用前应具有证书验证机制，先进行证书正确性、有效性验证。</p>
+</div><div id="_433435d5-a7c5-b03e-26f7-40fc6446f0a6"><h2><span class="caption-label">8<span class="number-delim">.</span>6</span><span class="caption-delim">  </span>密码设备</h2><p id="_0608a2be-0cf1-6a9c-40f1-b7cbad6066e2">区块链应使用通过密码检测认证的密码部件或密码模块，如密码卡、服务器密码机、VPN、智能密码钥匙、时间戳服务器、签名验签服务器等。</p>
+</div></div><div id="_7f02c38f-9f1d-47fd-1f27-5fc026fc5d32"><h1><span class="caption-label">9</span><span class="caption-delim">  </span>区块链密码模块密码检测要求</h1><div id="_80effaa8-cbc5-7ccf-7592-ce929b4d7fc5"><h2><span class="caption-label">9<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>身份管理</h2><div id="_3c93c901-780a-9f7b-6242-d89f417b3998"><h3><span class="caption-label">9<span class="number-delim">.</span>1<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>账户创建</h3><p id="_2010b61b-23d1-10b7-11ac-dc5135aab024">检测要求：</p>
+<p id="_b817c46c-d4e3-07d4-e2b3-edaf30d8a5a9">在账户创建阶段，应生成可以标识用户的交易地址，并使用通过密码检测认证的密码部件或模块生成 SM2 算法的公私钥对。用户私钥应在密码模块内部安全地产生并存储，密码模块应满足 GM/T 0028 的相关要求。</p>
+<p id="_15ee91b4-f54f-7ee2-de6d-d16479b8185e">检测步骤：</p>
+<p id="_9217502b-d523-c802-3068-0d67b881fb7e">a) 模拟账户创建流程；</p>
+<p id="_6c0e856a-b724-b50c-cf5f-cf386641aeba">b) 核查账户创建过程中生成 SM2 算法的公私钥对机制，核查是否采用通过密码检测认证的密码部件或模块生成；</p>
+<p id="_a94ba0a3-ad67-b284-fddd-fb573a5ae8f0">c) 核查分析用户私钥产生及存储是否在通过密码检测认证的密码部件或模块中。</p>
+<p id="_5bceba4a-9371-ec02-a8d4-b2f41c75be94">结果判定：</p>
+<p id="_474073c2-2c10-0753-d68c-39fe99c02d92">若 a)～c) 结果为肯定，则该检测项为通过。</p>
+</div><div id="_44c4bef8-0d20-1a8f-cc48-13000ed6195a"><h3><span class="caption-label">9<span class="number-delim">.</span>1<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>实名认证</h3><p id="_b840fafd-4c94-684e-534b-140833e7f040">检测要求：</p>
+<p id="_690e2e33-b154-b41e-b5d8-ac4b6316d0a7">在需要进行实名交易时，应使用数字证书技术鉴别用户身份的合法性及有效性。</p>
+<p id="_a9598613-0279-9d33-a6ed-dbdd1d4d060d">检测步骤：</p>
+<p id="_0edb4eab-5741-dee2-5424-ce4446f22266">a) 模拟实名认证流程，核查是否能记录实名信息；</p>
+<p id="_1a563a5a-01d7-0dad-a578-e29c06862aa8">b) 核查是否使用数字证书技术鉴别用户身份。</p>
+<p id="_9e836a78-b01a-bae0-bfe0-fbc3adee9547">结果判定：</p>
+<p id="_dd211d67-321a-953c-9178-dd593bc3acca">若 a)、b) 结果为肯定，则该检测项为通过。</p>
+</div><div id="_58411240-7e79-9e0c-a7e0-c8e5e4b65783"><h3><span class="caption-label">9<span class="number-delim">.</span>1<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>鉴别与授权</h3><p id="_4eda0b1b-bdf1-6dff-d2fc-e32d91bc9944">检测要求：</p>
+<p id="_2b82b8f2-7c6a-9055-2080-93dcd4d8f6c6">在区块链中，应确保所有节点和用户身份在区块链密码模块间的可识别性与合法性。节点的准入或退出宜采用数字证书技术验证节点身份、授权节点权限，并生成审计日志。节点和用户身份的鉴别机制应符合 GB/T 15843.2、GB/T 15843.3、GB/T 15843.4、GB/T 15843.5 中的一种要求。</p>
+<p id="_b8427074-d1a8-d51e-a594-0c1bb826d512">检测步骤：</p>
+<p id="_6efc4512-24c8-6148-cfdf-a69ae4472cbf">a) 核查分析用户的身份鉴别机制是否采用基于密码技术的认证机制；</p>
+<p id="_555e2d92-12fc-9dc7-c9ca-7353ca3309d0">b) 模拟用户链上交易过程，对合法用户身份应成功鉴别，对非法用户身份应鉴别失败，无法通过安全通信接入区块链网络，或交易验证失败；</p>
+<p id="_011c604f-dbcc-efb3-ec80-1f94a7fbf9c6">c) 模拟节点准入过程，对合法节点身份应成功鉴别并准入，对非法用户身份应鉴别失败，不允许节点进入；</p>
+<p id="_8566e026-8886-f048-862a-add4d7f46e18">d) 模拟节点准入、链上交易的过程，使用合法节点进行授权权限操作，应允许节点操作；使用合法节点进行非授权权限操作，不允许节点操作；</p>
+<p id="_178b47ba-cea0-440e-c038-c0bd5648d68a">e) 核查是否生成审计日志，并验证审计日志的完整性；</p>
+<p id="_c775d4fd-7226-fbab-6675-4690dcd4b619">f) 若用户的身份鉴别机制使用数字证书技术，应通过 6.5 章节检测。</p>
+<p id="_ea42d687-5c9e-99da-0f89-cdeec40cb2fc">结果判定：</p>
+<p id="_10d47e94-e2f9-e063-070e-7fce3b4be39b">若 a)～e) 结果为肯定，则该检测项为通过。若涉及 f) 项，且结果为肯定，则该检测项为通过。</p>
+</div></div><div id="_74cf345c-9e83-f5dc-ad9c-bc764866b9bb"><h2><span class="caption-label">9<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>链上交易</h2><div id="_2b25988d-0563-ca79-88a6-f741297abc09"><h3><span class="caption-label">9<span class="number-delim">.</span>2<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>交易创建</h3><p id="_7f32dbdb-8e0e-22e7-ebdd-4574633e0384">检测要求：</p>
+<p id="_7184704f-efd8-2064-8c27-706c053f32b7">a) 交易发起者使用自己的私钥对本次交易进行数字签名；</p>
+<p id="_3e922e2a-fe47-4278-7f8c-064cd74a4b6c">b) 对交易中的敏感信息使用加密方式进行保护，保证交易传输、存储的安全；</p>
+<p id="_bd88799f-b894-96c3-8098-3747c789d7f8">c) 交易被打包进区块中，通过共识机制在节点间达成共识，区块的有效性验证应确保区块中记录的上一个区块杂凑值的有效性；</p>
+<p id="_881dc9f1-711b-d89a-989b-2d28cd3d2419">d) 在创建区块时，应使用 SM3 算法计算上一个区块杂凑值，并且在基于交易信息生成默克尔树的各层次的杂凑值时也应采用 SM3 算法；</p>
+<p id="_2a230db4-a0b2-56c2-468a-77608dea0763">e) 若有数据隐私需求，宜对交易信息或者区块信息采用密码技术进行处理；</p>
+<p id="_aa78a2b5-246e-8058-5010-b49ce4b0a45b">f) 若在区块中包含第三方可信时间戳，则时间戳应符合 GM/T 0033；</p>
+<p id="_17aecf2d-28f0-7c33-3f14-e8838668f043">g) 交易应具有唯一性，应添加 nonce 值计数等防重放攻击的措施；</p>
+<p id="_9d592c66-a2a8-b186-ec8b-fcf7ccfa29f3">h) 若采用经国家密码主管部门审查鉴定的盲签名、环签名、群签名等，应验证正确性和一致性。</p>
+<p id="_1dc3dda8-0d76-bbc1-3792-138db26a0967">检测步骤：</p>
+<p id="_08a61ff0-7fa3-04d3-4b44-967d4e5a087c">a) 模拟交易创建流程；</p>
+<p id="_f1130cf8-8437-4e93-b8ff-1531f8b74738">b) 使用发起者的公钥对交易数据中包含的数字签名进行验证，是否能验证成功；</p>
+<p id="_1e18335a-401b-0908-bf05-47d83c11ff0d">c) 核查分析交易过程中敏感信息的密码技术保护机制，是否正确、有效；</p>
+<p id="_b3bc3a85-a6b8-028a-aece-cae4018f2017">d) 检测有效交易是否能被打包进区块中，通过共识机制在节点间达成共识；</p>
+<p id="_1749c0d4-859d-d7ac-3fdc-03629cfb733d">e) 验证在创建区块、基于交易信息生成默克尔树时是否采用 SM3 算法；</p>
+<p id="_2f56be5a-6b92-5923-7875-4479271803bc">f) 若有数据隐私需求，核查交易信息或者区块信息是否采用密码技术进行处理；</p>
+<p id="_20a70259-b2c0-895d-df57-b2110d8f4b8f">g) 若在区块中包含第三方可信时间戳，核查分析交易创建过程中使用的时间戳是否符合 GM/T 0033；</p>
+<p id="_7ca0d60d-7e49-c092-6787-28a39c68bbb0">h) 核查验证交易是否添加 nonce 值计数等防重放攻击的措施；</p>
+<ol id="_40405146-c5c0-e616-49b1-f65d7a873fb9" class="mn-labeled-list">
+  <li id="_c11d416d-806e-90a2-55f6-c38082d72b75"><span class="li-label">a)</span><p id="_906e8438-37c4-52d6-68cf-ee8451392de3">若采用经国家密码主管部门审查鉴定的盲签名、环签名、群签名等，核查验证相关技术的实现正确性和一致性。</p>
+
+</li>
+
+</ol><p id="_c19971fd-91bc-d1dd-c1f0-58fe6d002473">结果判定：</p>
+<p id="_9b3ed503-86e7-f4c5-a7ba-037f96bf90b2">若检测步骤中 a)～e)、h) 结果为肯定，则该检测项为通过。若涉及检测步骤中 f)、g)、i) 项，且结果为肯定，则该检测项为通过。</p>
+</div><div id="_a6c2fbef-a895-a41a-021e-ac9396f00751"><h3><span class="caption-label">9<span class="number-delim">.</span>2<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>交易验证</h3><p id="_0f438bfc-970d-b229-75c0-544d0f67f33c">检测要求：</p>
+<p id="_3ed5162a-ab16-4b26-a2d2-0f4c29704cdb">交易创建后需要广播给区块链网络中的节点，然后由节点对交易进行验证，并打包成区块，运行共识协议，保证网络中的节点对所有合法交易达成共识。</p>
+<p id="_688b79c2-b15e-1525-424d-eaaa220553a2">区块链密码模块对交易达成共识过程中的密码要求应满足如下条件。</p>
+<p id="_8e49880f-e7bf-b12e-4c28-c58790059a7c">a) 若采用数字证书方式，应先进行数字证书的有效性验证，包括证书信任链验证、证书有效期验证、证书是否被吊销、使用策略是否正确等。</p>
+<p id="_1356ad6d-0418-e5e3-5930-555af1fd6f5a">b) 验证交易记录中的数字签名，确保交易发起者身份的真实性和交易记录的完整性。</p>
+<p id="_5ed30a9d-7adb-1d63-374f-9ce93bf8a8f5">c) 验证交易记录时间的有效性等。</p>
+<p id="_672c3b17-0008-6a06-fcc0-e0213473b124">d) 区块的有效性验证应确保区块中记录的上一个区块杂凑值的有效性。其他方面的验证与交易的验证类似。</p>
+<p id="_1210285c-0cb0-ac4d-db55-308a1f25f62f">e) 若在区块中包含第三方可信时间戳，则按照 GM/T 0033 检查时间戳数字签名的有效性，并检查时间戳签名证书是否连接到被信任根 CA。</p>
+<p id="_12f9d213-d798-91a3-bdae-6979be8cfbf5">检测步骤：</p>
+<p id="_dc6d37db-b3e2-2423-2fff-3d0a309d0294">a) 模拟交易验证流程；</p>
+<p id="_b371598c-d957-c00b-adf2-b56701123c0f">b) 若采用数字证书方式，是否能通过 6.5 章节检测；</p>
+<p id="_2b0f57c9-a3ad-0f5b-c252-4b9707c32df8">c) 核查交易记录是否有数字签名，数字签名是否能验证通过；</p>
+<p id="_a96da25e-f079-0be7-f708-2854b5fb94f8">d) 核查交易记录是否具有防重放攻击措施，修改交易签名时间或 nonce 值计数等信息，是否能够及时进行错误处理；</p>
+<p id="_8b802c5f-e7a3-22b5-c552-162e119758ee">e) 若在区块中包含第三方可信时间戳，核查是否符合 GM/T 0033，检查时间戳签名证书是否连接到被信任根 CA。</p>
+<p id="_0fc66e0d-6b17-1bb8-f754-192bd6c80538">结果判定：</p>
+<p id="_e037bd66-bbc4-21de-0359-6277a5a94721">若检测步骤 a)、c)、d) 结果为肯定，则该检测项为通过。若涉及检测步骤 b)、e) 项，且结果为肯定，则该检测项为通过。</p>
+</div></div><div id="_610d81f5-b70a-cb67-0baa-07560de11fb0"><h2><span class="caption-label">9<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>链下交易</h2><p id="_c4dba5f0-1c72-3976-a976-30647b97c13e">检测要求：</p>
+<p id="_edaf0abe-5d32-0258-99fb-b4d763495d92">区块链中链下交易宜采用数字签名来确认交易各方的真实身份，保存所有交易的审计记录，并采用密码技术保证审计记录的完整性、链外数据的完整性。</p>
+<p id="_847bcbd2-0e61-a719-c4dc-9a22dfe8953c">在链下交易系统执行周期性的上链操作时，区块链密码模块应检查所有未登记交易的有效性，并根据预先定义的业务规则检查交易清算的正确性。</p>
+<p id="_03b2fbff-b04b-f20a-b9cc-f037cfc85bba">检测步骤：</p>
+<p id="_fe59c9a2-21ab-8055-4cec-792c389823f6">a) 模拟链下交易流程；</p>
+<p id="_287472ba-37b6-12b4-99d5-c298500c06c0">b) 核查分析链下交易流程中交易各方的身份认证机制，验证身份认证机制是否正确有效；</p>
+<p id="_7ef30762-e500-6816-aeef-2a7b6986dd39">c) 核查分析链下交易流程中审计记录，验证是否采用 MAC、数字签名等密码技术保证审计记录的完整性；</p>
+<p id="_662d9f57-1e2f-0252-e782-a090962d196c">d) 核查分析是否采用 MAC、数字签名等密码技术保证链外数据的完整性；</p>
+<p id="_ba795fb3-6e4a-4240-fbe7-4b72279c019a">e) 模拟上链操作，核查分析区块链密码模块是否具有检查所有未登记交易的有效性机制；</p>
+<p id="_78b17fa7-6b2c-88de-9651-66e8f28441bd">f) 核查分析区块链密码模块是否具有检查交易清算机制；</p>
+<p id="_c10d34fd-31f7-f49a-0263-56b90fb80103">g) 若采用数字签名来确认交易各方的真实身份，核查数字签名是否验证通过。</p>
+<p id="_1156f852-67c1-6037-7b95-d645b2cb5024">结果判定：</p>
+<p id="_65d29f70-a1f5-8669-fdd8-e4610cdd1bd6">若支持链下交易，a)～f) 结果为肯定，则该检测项为通过，若涉及 g) 项，且结果为肯定，则该检测项为通过。</p>
+</div><div id="_b8929623-6456-8ed3-94ff-71a2885840cf"><h2><span class="caption-label">9<span class="number-delim">.</span>4</span><span class="caption-delim">  </span>账本存储</h2><p id="_dbc0da52-db67-49d9-53c9-b699967f52fd">检测要求：</p>
+<p id="_1693998b-ed0b-05f9-0ba6-379ae22a955c">a) 应通过区块头的杂凑值标识区块，用于链接相邻区块，保障区块数据的完整性；</p>
+<p id="_36d7f13f-5938-af1f-531c-a11fc5ecfe60">b) 应采用加密措施保证账本重要内容的机密性；</p>
+<p id="_6b29f9be-cc44-7de4-65ae-42a03fb68777">c) 应采用身份鉴别和访问控制措施保证账本数据的授权访问。</p>
+<p id="_f5fd9580-eb1c-baf6-ff17-eb45900dd4f1">检测步骤：</p>
+<p id="_4c1e8552-2f13-c606-f0cc-0e2a76d0d4cf">a) 模拟账本存储过程；</p>
+<p id="_653e6a1f-375a-f22f-c75e-1836c9e7477e">b) 核查验证区块头杂凑算法是否采用 SM3 算法；</p>
+<p id="_c0a42f40-ae38-c6fe-7f28-8acdbae002a4">c) 核查分析账本重要内容存储是否采用密码技术加密保护；</p>
+<p id="_8922e768-2995-6424-5804-7fa159a3ac2d">d) 核查分析是否采用身份鉴别和访问控制措施保证账本数据的授权访问，使用授权身份访问，是否能正确访问；使用非授权身份访问，是否能拒绝访问。</p>
+<p id="_40d3870c-adeb-b9dc-131f-d26ceb671a1d">结果判定：</p>
+<p id="_01b2c1b1-48a5-b659-5d5b-51931620e63b">若检测步骤中 a)～d) 结果为肯定，则该检测项为通过。</p>
+</div><div id="_6cb22b5d-a44b-702a-69ba-692f0a4dd241"><h2><span class="caption-label">9<span class="number-delim">.</span>5</span><span class="caption-delim">  </span>通信安全</h2><p id="_e63e39fe-c3b6-b2e8-041e-c8218ba26750">检测要求：</p>
+<p id="_3bc7dadb-6efe-6c03-48db-7eb64a082bde">区块链各个节点之间、应用端与节点之间通信可配置安全通道，以保证数据通信的安全。安全通道应使用符合密码国家标准、行业标准相关要求的密码算法和密码协议，保证传输数据的机密性和完整性。</p>
+<p id="_a0fcae91-0d63-90e0-4782-5ebe257fe5ca">检测步骤：</p>
+<p id="_c331a030-3026-8e62-72ea-6ed9937aed50">a) 模拟应用端与节点、节点与节点之间的通信过程，核查分析通信数据中的密码算法和密码协议是否符合密码国家标准、行业标准相关要求；</p>
+<p id="_05f28eaa-498c-55eb-a2ad-cd831a598cde">b) 核查验证通信数据的完整性和机密性保护机制是否正确、有效。</p>
+<p id="_6d4046d1-e965-8e81-c051-1468b4a95a4a">结果判定：</p>
+<p id="_8ad3f21e-50d8-3660-81d9-97ca3990c8b6">若 a)～b) 结果为肯定，则该检测项为通过。</p>
+</div><div id="_c25ef8e1-037d-18b2-6617-6ffeb09e6572"><h2><span class="caption-label">9<span class="number-delim">.</span>6</span><span class="caption-delim">  </span>共识机制</h2><p id="_92e7c334-1009-9dc0-4797-674d73f75aaa">检测要求：</p>
+<p id="_b3fb17dd-4bc2-70e1-fbec-396d70f92a3d">使用的共识机制应满足一致性、活性等基本安全需求，提供明确的密码学机制，参与共识机制协商各方应采用密码技术实现身份鉴别，共识机制执行过程中发送的敏感信息应采用密码技术保障机密性、完整性、不可否认性。</p>
+<p id="_140d972a-2e44-6c2e-99cd-d3e0b696d28c">检测步骤：</p>
+<p id="_d5eb95d6-1199-0c0f-9de6-d39a81394ceb">a) 模拟共识过程，核查分析共识机制的密码机制是否一致；</p>
+<p id="_c2be79ee-5006-e6d5-c3c5-30ce612e6d29">b) 模拟共识机制执行的过程，对合法共识用户身份是否能成功鉴别，对非法用户身份是否能鉴别失败，无法参与共识执行；</p>
+<p id="_91774dee-f58a-d361-95fa-c7ff70fcb12b">c) 模拟共识机制执行的过程，执行过程中发送的敏感信息是否被加密保护，是否具有完整性校验，是否具有不可否认性机制；</p>
+<p id="_cd00816d-cb49-e79f-eb24-078ec36bf75f">d) 审查厂商提供的设计文档和安全性自测试文档，审查文档是否包含保证共识协议执行的容错性、一致性和可用性的安全边界的说明；</p>
+<p id="_beb3bbcd-6a20-e340-fb0f-ec72fbe9c5e2">e) 审查厂商提供的设计文档和安全性自测试文档，审查文档是否包含所有诚实共识协商节点在约定时间内完成共识、记录内容相同、共识请求都应有处理回应、处理共识请求的顺序相同的说明；</p>
+<p id="_aa528e08-ca7f-c60a-975e-c6fc58fb359d">f) 审查厂商提供的设计文档和安全性自测试文档，审查文档是否包含对节点作恶的防范能力，对女巫攻击、抗 DoS、双花攻击的防御能力等说明。</p>
+<p id="_1accfbd0-0123-a406-0c02-0dedacdcf736">结果判定：</p>
+<p id="_9080f22a-d1c9-2927-53b2-800a29017f73">若 a)～f) 结果为肯定，则该检测项为通过。</p>
+</div><div id="_9414b52d-a1e3-f5e1-e131-5d2617275d93"><h2><span class="caption-label">9<span class="number-delim">.</span>7</span><span class="caption-delim">  </span>智能合约</h2><p id="_26799067-9a51-5d9a-b327-b825ab1ebc38">检测要求：</p>
+<p id="_9fce9ab1-80ff-effd-fddb-773dccfa3481">在部署智能合约时，应检查用户是否获得相应的权限，同时应采用密码技术来防止智能合约被篡改。在调用智能合约之前，应检查链上代码的完整性，并拒绝执行被篡改的智能合约。</p>
+<p id="_67491e9b-b8c0-0367-2a15-e9d15091e696">检测步骤：</p>
+<p id="_cd008ec4-c9be-51de-3f1e-2e0e348b2042">a) 模拟智能合约部署、更新等过程；</p>
+<p id="_89d73d22-7abf-5872-d5c3-48566f841035">b) 核查分析用户权限鉴别机制，具有权限的用户是否能正确部署智能合约，非授权用户部署智能合约，是否能拒绝部署；</p>
+<p id="_0a99b270-b816-357c-796f-1b2904008ea8">c) 在部署和更新过程中代码被篡改后，验证是否能够及时发现并做出合理响应；</p>
+<p id="_955aba98-fdaf-fa5c-1b72-1e963e115cbc">d) 核查分析智能合约代码保护机制，是否使用数字签名、HMAC 等密码技术防止非法篡改；未被篡改的代码，智能合约是否能部署成功；被篡改的代码，智能合约是否能部署失败。</p>
+<p id="_7230c098-cd5e-41b7-2541-3c3e6719f6ad">结果判定：</p>
+<p id="_7aed8f26-6a33-2984-f4f2-e93729a14831">若 a)～d) 结果为肯定，则该检测项为通过。</p>
+</div><div id="_bd66654c-b45a-f444-3913-4aed48936813"><h2><span class="caption-label">9<span class="number-delim">.</span>8</span><span class="caption-delim">  </span>隐私保护</h2><p id="_e206eaf0-54b2-ac9c-4cd5-10f0a3aa8c9f">检测要求：</p>
+<p id="_f1864a95-e949-2980-3592-81463e059ade">宜采用密码技术实现用户的匿名性和交易的隐私性，确保隐私信息的机密性和完整性，不被非授权的第三方获取，并保护交易双方的身份不被识别和冒用。</p>
+<p id="_c15682eb-da70-5921-842f-7aca580519c0">检测步骤：</p>
+<p id="_1b75ed8a-f7d4-e10d-9824-b72c213220ee">a) 核查分析隐私信息是否使用密码技术进行保护；</p>
+<p id="_15d28336-9c63-0cd4-3f81-939b5ceecf44">b) 核查分析隐私信息访问时是否使用密码技术进行有效的身份鉴别；</p>
+<p id="_90cda5a2-8e2b-d365-ac6d-ddc7ca2d8221">c) 若采用经国家密码主管部门审查鉴定的环签名、盲签名、群签名、零知识证明、安全多方计算等技术，核查分析相关技术的实现正确性和一致性。</p>
+<p id="_ff8d369b-a3f9-d4e7-c9d9-143f65608b08">结果判定：</p>
+<p id="_5e3456a9-8330-8038-a7b3-e927681265b2">若 a)～b) 结果为肯定，则该检测项为通过。若涉及 c) 项，且结果为肯定，则该检测项为通过。</p>
+</div><div id="_58cc2ce3-0e78-0e29-d50e-e6aff7a7d811"><h2><span class="caption-label">9<span class="number-delim">.</span>9</span><span class="caption-delim">  </span>交易监管</h2><p id="_5ef3509f-a5d4-cc52-0120-9f66f5e3cdb4">检测要求：</p>
+<p id="_4badb977-f2f1-29bd-7551-1a06c690845e">宜通过密码技术保证监管节点对于用户实体身份、交易信息等内容可查看，监管节点权限受控。</p>
+<p id="_74fefaec-ce14-0614-d6cb-8d6ed3743d10">检测步骤：</p>
+<p id="_10e205c4-f6a1-ee71-ed0b-23a448ad97c0">a) 若支持交易监管，核查分析是否采用密码技术保证监管节点对于用户实体身份、交易信息等内容可查看，核查密码技术有效性；</p>
+<p id="_a79e5747-43c0-12d3-6a3d-d90a764c456c">b) 若支持交易监管，核查监管节点权限控制，核查权限设置是否合理有效。</p>
+<p id="_529d3795-a9ba-474d-b1a8-ab991e3ea95b">结果判定：</p>
+<p id="_e9665d6b-e008-7a78-ca90-9afa71f5c606">若支持交易监管，a)～b) 结果为肯定，则该检测项为通过。</p>
+</div><div id="_2a9f86d8-a910-709e-cf85-1c0f3914bc81"><h2><span class="caption-label">9<span class="number-delim">.</span>10</span><span class="caption-delim">  </span>性能测试</h2><div id="_13f454c4-cc74-acfd-149a-b9e220b2a8b3"><h3><span class="caption-label">9<span class="number-delim">.</span>10<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>测试场景</h3><p id="_63500f55-846a-8c36-c12c-8e545809b5a9">测试场景设置要求如下：</p>
+<p id="_478d320a-9901-3317-c9a2-0f117f512bd3">a) 网络规模：宜设定 N 个（N 可选择 4、8、16 及以上）共识节点；</p>
+<p id="_c226abf2-285a-b6a7-23c2-f098d7fc90df">b) 交易类型：转账类交易、存证类交易、查询类交易以及其他类型；</p>
+<p id="_bc1792f5-23ca-26a2-5f16-d390e3886a4c">c) 系统资源消耗情况：记录 CPU、内存、网络、磁盘等资源消耗情况。</p>
+</div><div id="_3af01d16-e1b9-bc31-efc5-4a38c8504076"><h3><span class="caption-label">9<span class="number-delim">.</span>10<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>系统性能</h3><p id="_b8e2d9c9-a401-4367-b5f7-fba3afde6d68">系统性能设置要求如下：</p>
+<p id="_be4c1111-a314-5449-7d30-318d19fdb3a6">a) 交易延迟，在正常交易负载下，从应用端发起交易连续发送交易 T 秒（T 可选择 600、1 200、1 800），记录接收交易数 N，确认交易数 M，交易延迟时间 D，计算每笔交易延迟 TD（秒/笔）。</p>
+<p id="_778bc882-0a60-27d2-7219-b132906711f0">b) 吞吐量，从应用端发起交易连续发送交易 T 秒（T 可选择 600、1 200、1 800），记录接收交易数 N，确认交易数 M，计算每秒接收交易数 TPS（笔/秒），每秒确认交易数 CTPS（笔/秒）。</p>
+<p id="_ba5987b3-60ec-f965-995d-7272ecc24bbd">c) 多节点账本同步延时，统计区块链网络节点的账本同步延时。将其中一个节点暂停，每秒发送 N 笔交易，10 min 后停止发送新的交易事务，重启暂停节点，记录暂停期间发送的交易量、交易大小和同步时间，检查节点是否能在合理时间范围（交易同步时间不能超过交易暂停时间）内同步上；暂停 20 min，重复以上步骤。计算账本同步延时。</p>
+<p id="_a38cbc74-02e9-e46f-21b7-2fcea0549123">d) 账本同步时间，设定账本数据大小为 1 GB、5 GB、10 GB，记录账本同步时间。</p>
+</div></div></div><div id="_0a44401e-4f28-396c-e9da-6fa2ef40067f"><h1><span class="caption-label">10</span><span class="caption-delim">  </span>送检技术文档要求</h1><p id="_8b2f7187-0d2e-6349-c726-55e301fbd736">研制单位按照检测认证机构要求提交相关文档资料，作为送检产品的检测依据。</p>
+</div><div id="_261d9de4-5b85-54ad-d2d8-436034c106c6"><h1><span class="caption-label">11</span><span class="caption-delim">  </span>合格判定准则</h1><p id="_1a0c4c75-ed37-34d1-8272-954471765a44">本文件中 7.3、7.7、7.8、7.9 章节为可选检测项，如果未实现该项密码功能，则为不适用。</p>
+<p id="_a78ce954-8654-22ac-7778-03df6371e417">本文件中必选检测项和适用的可选检测项，任何一项检测结果不符合相应检测指标，即判定为产品不合格。</p>
+</div></main>
+
+  </main>
+<footer class="doc-footer">
+  <div class="footer-brand">
+    
+    <span class="footer-mn-logo"><svg height="20" class="header-logo" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 56 52" style="enable-background:new 0 0 56 52;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill-opacity:0;}
+</style>
+<rect y="0" class="st0" width="55.5" height="52"/>
+<path d="M48.2,47.1c1.5-1.8,3.2-3.9,6.5-3.9c0.4,0,0.7,0.3,0.7,0.8s-0.3,0.7-0.7,0.8c-2.6,0-3.9,1.6-5.3,3.4
+	c-1.5,1.8-3.2,3.9-6.5,3.9c-3.3,0-5-2.1-6.5-3.9l0,0l0,0L36.3,48c-0.3-0.3-0.6-0.7-0.8-1c-0.1-0.1-0.3-0.2-0.3-0.4
+	c-0.7-0.8-1.5-1.4-2.5-1.7c0,0-0.1,0-0.1,0l-0.1,0l0,0c-0.4-0.1-0.9-0.2-1.3-0.2c-2.6,0-3.9,1.6-5.3,3.4c-1.5,1.8-3.2,3.9-6.5,3.9
+	c-3.3,0-5-2.1-6.5-3.9l0,0c-1.5-1.8-2.7-3.4-5.3-3.4c-2.6,0-3.9,1.6-5.3,3.4L2,48.2l0,0l0,0c-0.2,0.3-0.4,0.5-0.7,0.8
+	c-0.3,0.3-0.7,0.3-1,0.1c-0.3-0.3-0.3-0.7-0.1-1c0.3-0.3,0.5-0.6,0.7-0.9c1.5-1.8,3.2-3.9,6.5-3.9c3.3,0,5,2.1,6.5,3.9l0,0
+	c0.6,0.8,1.2,1.5,1.9,2l1.5-13.6L18.5,25v0c0,0,0-0.1,0-0.1c0,0,0,0,0-0.1l0,0c0,0,0,0,0,0l0,0l0,0c0,0,0-0.1,0.1-0.1l0,0l0,0l0,0
+	l0,0l0.1,0l0,0l0,0l0,0c0,0,0,0,0.1,0l0,0c0,0,0.1,0,0.1,0h0.4v-14v-0.1v0c0-0.1,0.1-0.3,0.2-0.4l7.4-9.6C27.3,0.1,27.5,0,27.7,0
+	c0.2,0,0.4,0.1,0.6,0.3l7.4,9.6c0.1,0.1,0.1,0.2,0.2,0.4v0l0,0c0,0,0,0,0,0v14h0.5l0.1,0c0,0,0.1,0,0.1,0l0.1,0c0,0,0.1,0,0.1,0l0,0
+	c0,0,0.1,0,0.1,0.1l0,0c0,0,0.1,0,0.1,0.1l0,0c0,0,0,0.1,0.1,0.1l0,0c0,0,0,0.1,0,0.1c0,0,0,0,0,0.1l0,0.1l0,0v0l1.2,10.6l1.6,13.8
+	c0,0,0,0.1,0,0.1c0.9,0.7,2,1,3.1,1C45.5,50.5,46.8,48.9,48.2,47.1z M35.6,25.8h-0.3l0,0l0,0l-0.1,0l0,0h-0.8l-2.6,4.5l2.6,4.6h2.3
+	L35.6,25.8z M25.1,31.1h5.3l2.7,4.6l-2.6,4.5h-5.3l-2.6-4.6L25.1,31.1z M22.9,25.8l2.2,3.8h5.3l2.2-3.8H22.9z M27.7,2l5.8,7.6H21.9
+	L27.7,2z M34.4,11.1H21.1v13.2h13.3V11.1z M19.9,25.8h0.2c0.1,0,0.1,0,0.2,0h0.8l2.6,4.6L21.2,35h-2.3L19.9,25.8z M21.2,36.5h-2.4
+	l-1,9.1h3.5l2.6-4.6L21.2,36.5z M19.2,50.5c-0.7,0-1.4-0.1-2.1-0.4l0.3-3h3.7l1.3,2.3C21.6,50.1,20.4,50.5,19.2,50.5z M24.6,47.1
+	c1.5-1.8,3.2-3.9,6.5-3.9c0,0,0.1,0,0.1,0l0.1,0l0,0l0,0l-0.8-1.5h-5.3l-2.6,4.6l1.1,1.9C23.9,47.9,24.2,47.5,24.6,47.1L24.6,47.1z
+	 M36.2,45.6c-0.8-0.9-1.8-1.6-3-2L31.8,41l2.6-4.6h2.4l1,9.1H36.2z M37.5,47.1L37.5,47.1l0.2,0.3c0.1,0.1,0.2,0.3,0.3,0.4L38,47.1
+	H37.5z"/>
+<path d="M30.7,20.1h-5.8c-0.4,0-0.7,0.3-0.7,0.7c0,0.4,0.3,0.7,0.7,0.7h5.8c0.3,0,0.5-0.1,0.7-0.3c0.1-0.2,0.2-0.5,0-0.7
+	C31.2,20.2,30.9,20.1,30.7,20.1z"/>
+<path d="M30.7,16.9h-5.8c-0.4,0-0.7,0.3-0.7,0.7c0,0.4,0.3,0.7,0.7,0.7h5.8c0.4,0,0.8-0.3,0.8-0.7C31.4,17.2,31.1,16.9,30.7,16.9
+	L30.7,16.9z"/>
+<path d="M30.7,14.1h-5.8c-0.4,0-0.8,0.3-0.8,0.7c0,0.4,0.3,0.7,0.7,0.7h5.8c0.4,0,0.8-0.3,0.8-0.7C31.4,14.5,31.1,14.2,30.7,14.1z"
+	/>
+<path d="M41.1,19.9c-0.2,0.3-0.2,0.8,0.1,1l7.6,6.2c0.3,0.2,0.8,0.2,1-0.1c0.3-0.3,0.2-0.8-0.1-1.1l-7.6-6.2
+	c-0.2-0.1-0.4-0.2-0.6-0.1C41.4,19.7,41.2,19.8,41.1,19.9z"/>
+<path d="M41.7,14.6c0.2,0,0.3-0.1,0.5-0.2l7.6-6.2c0.3-0.3,0.3-0.7,0.1-1.1c-0.3-0.3-0.7-0.4-1-0.1l-7.6,6.2
+	c-0.3,0.2-0.3,0.6-0.2,0.9C41.1,14.4,41.3,14.6,41.7,14.6z"/>
+<path d="M42.7,16.6c0,0.4,0.3,0.7,0.7,0.7h9.8c0.4,0,0.8-0.3,0.8-0.7c0-0.4-0.3-0.7-0.7-0.7h-9.9C43.1,16,42.7,16.3,42.7,16.6z"/>
+<path d="M13.3,19.8L13.3,19.8L5.7,26c-0.2,0.2-0.3,0.5-0.3,0.7c0,0.3,0.2,0.5,0.5,0.6c0.3,0.1,0.5,0.1,0.8-0.1l7.6-6.2
+	c0.2-0.2,0.3-0.4,0.3-0.7c0-0.3-0.2-0.5-0.5-0.6C13.8,19.6,13.5,19.6,13.3,19.8z"/>
+<path d="M5.8,8.2l7.6,6.2c0.3,0.2,0.8,0.2,1-0.1c0.3-0.3,0.2-0.8-0.1-1.1L6.7,7C6.5,6.9,6.2,6.8,6,6.9C5.7,7,5.5,7.2,5.5,7.5
+	C5.4,7.8,5.5,8,5.8,8.2L5.8,8.2z"/>
+<path d="M2.1,17.3H12c0.4,0,0.7-0.3,0.7-0.7S12.4,16,12,16H2.1c-0.4,0-0.8,0.3-0.8,0.7C1.3,17,1.7,17.3,2.1,17.3z"/>
+</svg>
+</span>
+    
+    <span class="footer-text">Generated by <strong>SinoCrypt</strong> &mdash; 2026-12-19 18:25</span>
+  </div>
+</footer>
+
+</div>
+<button class="toc-hamburger" id="toc-hamburger" aria-label="Open table of contents">&#9776;</button>
+<button class="back-to-top" id="back-to-top" aria-label="Back to top"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,8 6,4 9,8"/></svg></button>
+<div class="fn-annotation-pane" id="fn-annotation-pane">
+  <div class="fn-annotation-header"><span class="fn-annotation-label" id="fn-annotation-label"></span></div>
+  <div class="fn-annotation-body" id="fn-annotation-content"></div>
+</div>
+<script>
+(function() {
+try {
+// DocReader — global namespace, event bus, settings
+window.DocReader = (function() {
+  var listeners = {};
+
+  function on(event, fn) {
+    if (!listeners[event]) listeners[event] = [];
+    listeners[event].push(fn);
+  }
+
+  function off(event, fn) {
+    if (!listeners[event]) return;
+    listeners[event] = listeners[event].filter(function(f) { return f !== fn; });
+  }
+
+  function emit(event, data) {
+    if (!listeners[event]) return;
+    listeners[event].forEach(function(fn) { try { fn(data); } catch(e) {} });
+  }
+
+  function getSetting(key, fallback) {
+    try {
+      var val = localStorage.getItem(key);
+      return val !== null ? val : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function setSetting(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  // Server-rendered i18n strings ride in data-* attributes (the
+  // document i18n table decides the language). `{{ var }}` tokens are
+  // interpolated here, so components never hardcode chrome text.
+  function i18nAttribute(el, name, fallback, vars) {
+    var tpl = (el && el.getAttribute(name)) || fallback;
+    return tpl.replace(/\{\{\s*(\w+)\s*\}\}/g, function(_, key) {
+      return vars && vars[key] !== undefined ? vars[key] : '';
+    });
+  }
+
+  return {
+    on: on,
+    off: off,
+    emit: emit,
+    getSetting: getSetting,
+    setSetting: setSetting,
+    i18nAttribute: i18nAttribute
+  };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-reader]', e); }
+})();
+
+(function() {
+try {
+// Theme: 4-mode cycle (light → sepia → dark → OLED), font size, serif toggle, reading mode
+(function() {
+  var R = window.DocReader;
+  var themeBtn = document.getElementById('theme-toggle');
+  var KEY = 'doc-theme';
+  var MODES = ['light', 'sepia', 'dark', 'oled'];
+
+  function apply(mode) {
+    document.documentElement.setAttribute('data-theme', mode);
+    if (themeBtn) {
+      themeBtn.className = 'reader-btn theme-toggle mode-' + mode;
+    }
+    R.emit('theme:change', { theme: mode });
+  }
+
+  function init() {
+    var stored = R.getSetting(KEY);
+    // Standards documents read like paper: light is the default regardless
+    // of the OS color scheme. Readers switch themes with the toggle, and a
+    // stored choice always wins.
+    apply(stored && MODES.indexOf(stored) >= 0 ? stored : 'light');
+  }
+
+  function nextMode() {
+    var current = document.documentElement.getAttribute('data-theme') || 'light';
+    var idx = MODES.indexOf(current);
+    return MODES[(idx + 1) % MODES.length];
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      var next = nextMode();
+      apply(next);
+      R.setSetting(KEY, next);
+    });
+  }
+
+  init();
+
+  // Font size
+  var FONT_KEY = 'doc-font-size';
+  var FONT_SIZES = [0.85, 0.925, 1.0, 1.075, 1.15, 1.25];
+  var DEFAULT_IDX = 2;
+  var fontDecrease = document.getElementById('font-decrease');
+  var fontIncrease = document.getElementById('font-increase');
+
+  function applyFontSize(idx) {
+    document.documentElement.style.setProperty('--reader-font-scale', FONT_SIZES[idx]);
+    if (fontDecrease) fontDecrease.classList.toggle('disabled', idx === 0);
+    if (fontIncrease) fontIncrease.classList.toggle('disabled', idx === FONT_SIZES.length - 1);
+  }
+
+  function getCurrentFontIdx() {
+    var stored = R.getSetting(FONT_KEY);
+    if (stored !== null) {
+      var idx = parseInt(stored, 10);
+      if (idx >= 0 && idx < FONT_SIZES.length) return idx;
+    }
+    return DEFAULT_IDX;
+  }
+
+  if (fontDecrease) fontDecrease.addEventListener('click', function() {
+    var idx = getCurrentFontIdx();
+    if (idx > 0) { idx--; R.setSetting(FONT_KEY, idx); applyFontSize(idx); }
+  });
+  if (fontIncrease) fontIncrease.addEventListener('click', function() {
+    var idx = getCurrentFontIdx();
+    if (idx < FONT_SIZES.length - 1) { idx++; R.setSetting(FONT_KEY, idx); applyFontSize(idx); }
+  });
+  applyFontSize(getCurrentFontIdx());
+
+  // Serif toggle — switches between serif (default) and sans-serif
+  var serifBtn = document.getElementById('serif-toggle');
+  var SERIF_KEY = 'doc-sans';
+
+  function applySansMode(useSans) {
+    document.documentElement.classList.toggle('reader-sans', useSans);
+    if (serifBtn) serifBtn.classList.toggle('active', useSans);
+  }
+
+  if (serifBtn) serifBtn.addEventListener('click', function() {
+    var isSans = document.documentElement.classList.contains('reader-sans');
+    applySansMode(!isSans);
+    R.setSetting(SERIF_KEY, (!isSans).toString());
+  });
+  applySansMode(R.getSetting(SERIF_KEY) === 'true');
+
+  // Reading mode button
+  var readingBtn = document.getElementById('reading-mode-btn');
+  if (readingBtn) {
+    readingBtn.addEventListener('click', function() {
+      if (R.navigation && R.navigation.toggleReadingMode) {
+        R.navigation.toggleReadingMode();
+      }
+    });
+  }
+
+  // Exit reading mode button
+  var exitBtn = document.getElementById('exit-reading-btn');
+  if (exitBtn) {
+    exitBtn.addEventListener('click', function() {
+      if (R.navigation && R.navigation.toggleReadingMode) {
+        R.navigation.toggleReadingMode();
+      }
+    });
+  }
+
+  // Settings dropdown toggle
+  var settingsToggle = document.getElementById('settings-toggle');
+  var settingsDropdown = document.getElementById('settings-dropdown');
+  if (settingsToggle && settingsDropdown) {
+    settingsToggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      settingsDropdown.classList.toggle('open');
+    });
+    document.addEventListener('click', function(e) {
+      if (!settingsDropdown.contains(e.target)) {
+        settingsDropdown.classList.remove('open');
+      }
+    });
+  }
+
+  // Cover title → header animation
+  var headerTitle = document.getElementById('header-doc-title');
+  var coverSection = document.querySelector('.title-section');
+  if (headerTitle && coverSection && 'IntersectionObserver' in window) {
+    var coverObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        headerTitle.classList.toggle('visible', !entry.isIntersecting);
+      });
+    }, { threshold: 0.1 });
+    coverObserver.observe(coverSection);
+  }
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-theme]', e); }
+})();
+
+(function() {
+try {
+// Scroll: progress bar, scroll memory, back-to-top, header auto-hide
+(function() {
+  var R = window.DocReader;
+  var progressBar = document.getElementById('reading-progress');
+  var backToTop = document.getElementById('back-to-top');
+  var header = document.querySelector('.doc-header');
+  var SCROLL_KEY = 'mn-scroll-' + location.pathname;
+  var ticking = false;
+  var lastScroll = 0;
+  var scrollThreshold = 10;
+  var FULL_HEIGHT = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 52;
+  var COMPACT_HEIGHT = 40;
+
+  function setHeaderHeight(h) {
+    document.documentElement.style.setProperty('--header-height', h + 'px');
+  }
+
+  function updateProgress() {
+    if (!progressBar) return;
+    var scrollTop = window.pageYOffset;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+    progressBar.style.width = pct + '%';
+  }
+
+  function updateBackToTop() {
+    if (!backToTop) return;
+    backToTop.classList.toggle('visible', window.pageYOffset > 600);
+  }
+
+  function updateHeader() {
+    if (!header) return;
+    var scroll = window.pageYOffset;
+    var delta = Math.abs(scroll - lastScroll);
+
+    if (delta < scrollThreshold) return;
+
+    // Scrolling down past 300px — hide header
+    if (scroll > 300 && scroll > lastScroll) {
+      header.classList.add('header-hidden');
+    } else {
+      header.classList.remove('header-hidden');
+    }
+
+    // Compact when not at top — also update CSS variable so sidebar/progress adjust
+    var compact = scroll > 150;
+    header.classList.toggle('header-compact', compact);
+    if (header.classList.contains('header-hidden')) {
+      setHeaderHeight(0);
+    } else {
+      setHeaderHeight(compact ? COMPACT_HEIGHT : FULL_HEIGHT);
+    }
+
+    lastScroll = scroll;
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      window.requestAnimationFrame(function() {
+        updateProgress();
+        updateBackToTop();
+        updateHeader();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }
+
+  // Restore scroll position
+  if (!location.hash) {
+    var saved = parseInt(R.getSetting(SCROLL_KEY), 10);
+    if (saved > 200) window.scrollTo(0, saved);
+  }
+  window.addEventListener('beforeunload', function() {
+    R.setSetting(SCROLL_KEY, window.pageYOffset.toString());
+  });
+
+  if (backToTop) {
+    backToTop.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  updateProgress();
+  updateBackToTop();
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-scroll]', e); }
+})();
+
+(function() {
+try {
+// Navigation: keyboard shortcuts, section jumping, reading mode
+(function() {
+  var R = window.DocReader;
+  var sectionTargets = [];
+
+  document.querySelectorAll('.doc-content div[id]').forEach(function(el) {
+    if (el.querySelector('h1, h2, h3, h4')) sectionTargets.push(el);
+  });
+
+  function getCurrentIndex() {
+    var scrollMid = window.pageYOffset + window.innerHeight * 0.3;
+    for (var i = 0; i < sectionTargets.length; i++) {
+      var top = sectionTargets[i].getBoundingClientRect().top + window.pageYOffset;
+      if (top > scrollMid) return Math.max(0, i - 1);
+    }
+    return sectionTargets.length - 1;
+  }
+
+  function scrollToSection(idx) {
+    if (idx < 0 || idx >= sectionTargets.length) return;
+    sectionTargets[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var heading = sectionTargets[idx].querySelector('h1, h2, h3, h4');
+    if (heading) {
+      heading.classList.add('section-arrival-highlight');
+      setTimeout(function() { heading.classList.remove('section-arrival-highlight'); }, 1500);
+    }
+    R.emit('navigation:section', { index: idx, element: sectionTargets[idx] });
+  }
+
+  // Reading mode — distraction-free, narrow content
+  var readingMode = false;
+  var banner = document.getElementById('reading-mode-banner');
+  function toggleReadingMode() {
+    readingMode = !readingMode;
+    document.body.classList.toggle('reading-mode', readingMode);
+    var btn = document.getElementById('reading-mode-btn');
+    if (btn) btn.classList.toggle('active', readingMode);
+    if (banner) banner.style.display = readingMode ? 'block' : 'none';
+    R.setSetting('reading-mode', readingMode.toString());
+    R.emit('reading-mode', { active: readingMode });
+  }
+
+  // Restore reading mode preference
+  if (R.getSetting('reading-mode') === 'true') {
+    readingMode = true;
+    document.body.classList.add('reading-mode');
+    if (banner) banner.style.display = 'block';
+    var btn = document.getElementById('reading-mode-btn');
+    if (btn) btn.classList.toggle('active', true);
+  }
+
+  function isEditing() {
+    var el = document.activeElement;
+    return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      var lightbox = document.querySelector('.lightbox-overlay');
+      if (lightbox) lightbox.remove();
+    }
+
+    if (isEditing()) return;
+
+    if ((e.key === 'j' || e.key === ']') && sectionTargets.length > 0) {
+      e.preventDefault();
+      scrollToSection(getCurrentIndex() + 1);
+    }
+    if ((e.key === 'k' || e.key === '[') && sectionTargets.length > 0) {
+      e.preventDefault();
+      scrollToSection(getCurrentIndex() - 1);
+    }
+    if (e.key === 'r') {
+      e.preventDefault();
+      toggleReadingMode();
+    }
+    if (e.key === 'Home') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    }
+    if (e.key === 'd') {
+      var btn = document.getElementById('theme-toggle');
+      if (btn) btn.click();
+    }
+  });
+
+  R.navigation = { scrollTo: scrollToSection, getCurrentIndex: getCurrentIndex, toggleReadingMode: toggleReadingMode };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-navigation]', e); }
+})();
+
+(function() {
+try {
+// Scroll reveal: fade-in sections as they enter viewport
+(function() {
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+  document.documentElement.classList.add('scroll-reveal-ready');
+
+  var targets = document.querySelectorAll(
+    '.doc-content > div[id], ' +
+    '.doc-content > div.section-sub, ' +
+    '.doc-content > div[id] > div[id], ' +
+    '.doc-content > .main-section > div[id], ' +
+    '.doc-content > p.doc-title'
+  );
+
+  function checkInitial() {
+    targets.forEach(function(el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add('revealed');
+      }
+    });
+  }
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+
+  targets.forEach(function(el) { observer.observe(el); });
+  checkInitial();
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-reveal]', e); }
+})();
+
+(function() {
+try {
+// ToC: sidebar drawer, active tracking, collapsible sections, list toggles
+(function() {
+  var R = window.DocReader;
+  var sidebar = document.getElementById('toc-sidebar');
+  var overlay = document.getElementById('toc-overlay');
+  var hamburger = document.getElementById('toc-hamburger');
+  var closeBtn = document.getElementById('toc-close-btn');
+  if (!sidebar) return;
+
+  // --- Drawer ---
+  function open() {
+    sidebar.classList.add('toc-open');
+    overlay.classList.add('toc-overlay-active');
+    document.body.style.overflow = 'hidden';
+    R.emit('toc:open');
+  }
+
+  function close() {
+    sidebar.classList.remove('toc-open');
+    overlay.classList.remove('toc-overlay-active');
+    document.body.style.overflow = '';
+    R.emit('toc:close');
+  }
+
+  if (hamburger) hamburger.addEventListener('click', open);
+  if (closeBtn) closeBtn.addEventListener('click', close);
+  if (overlay) overlay.addEventListener('click', close);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && sidebar.classList.contains('toc-open')) close();
+  });
+
+  // --- Active section tracking ---
+  var tocLinks = document.querySelectorAll('.toc-link');
+  var sections = [];
+  tocLinks.forEach(function(link) {
+    var target = document.getElementById(link.getAttribute('data-target'));
+    if (target) sections.push({ el: target, link: link });
+  });
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(function(l) { l.classList.remove('toc-active'); });
+          var match = sections.find(function(s) { return s.el === entry.target; });
+          if (match) {
+            match.link.classList.add('toc-active');
+            if (match.link.scrollIntoViewIfNeeded) {
+              match.link.scrollIntoViewIfNeeded(false);
+            }
+          }
+        }
+      });
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    sections.forEach(function(s) { observer.observe(s.el); });
+  }
+
+  // Close sidebar on ToC link click (mobile)
+  tocLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      if (window.innerWidth < 768) close();
+    });
+  });
+
+  // --- Section arrival highlight ---
+  tocLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      var targetId = link.getAttribute('data-target');
+      var target = document.getElementById(targetId);
+      if (!target) return;
+      var heading = target.querySelector('h1, h2, h3, h4');
+      if (heading) {
+        heading.classList.add('section-arrival-highlight');
+        setTimeout(function() { heading.classList.remove('section-arrival-highlight'); }, 1500);
+      }
+    });
+  });
+
+  // --- Collapsible ToC ---
+  function initCollapsibleToc() {
+    var tocItems = document.querySelectorAll('.toc-level-1 > li');
+    tocItems.forEach(function(li) {
+      var children = li.querySelectorAll('.toc-level-2, .toc-level-3');
+      if (children.length === 0) return;
+
+      var link = li.querySelector('.toc-link');
+      if (!link) return;
+
+      var toggle = document.createElement('button');
+      toggle.className = 'toc-toggle';
+      toggle.setAttribute('aria-label', 'Toggle subsections');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.innerHTML = '&#9656;';
+      link.insertBefore(toggle, link.firstChild);
+
+      if (tocItems.length > 10) {
+        children.forEach(function(c) { c.style.display = 'none'; });
+      } else {
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.innerHTML = '&#9662;';
+      }
+
+      toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        toggle.innerHTML = expanded ? '&#9656;' : '&#9662;';
+        children.forEach(function(c) { c.style.display = expanded ? 'none' : ''; });
+      });
+    });
+  }
+  initCollapsibleToc();
+
+  // --- List of Figures/Tables toggles ---
+  function initListToggles() {
+    document.querySelectorAll('.toc-list-toggle').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        var header = btn.parentElement;
+        var listType = header.getAttribute('data-list');
+        document.querySelectorAll('.toc-' + listType).forEach(function(item) {
+          item.style.display = expanded ? 'none' : '';
+        });
+      });
+    });
+  }
+  initListToggles();
+
+  // --- Mobile keyboard toggle ---
+  function isEditing() {
+    var el = document.activeElement;
+    return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  }
+  document.addEventListener('keydown', function(e) {
+    if (isEditing()) return;
+    if (e.key === 't' && window.innerWidth < 768) {
+      sidebar.classList.contains('toc-open') ? close() : open();
+    }
+  });
+
+  // --- Reading time estimate ---
+  var docContent = document.getElementById('doc-content');
+  if (docContent) {
+    var text = docContent.textContent || docContent.innerText || '';
+    var words = text.trim().split(/\s+/).length;
+    var minutes = Math.max(1, Math.round(words / 200));
+    var tocHeading = document.querySelector('.toc-heading');
+    if (tocHeading) {
+      var badge = document.createElement('span');
+      badge.className = 'reading-time';
+      badge.textContent = R.i18nAttribute(document.body, 'data-read-time-template',
+                                          '{{ minutes }} min read', { minutes: minutes });
+      tocHeading.appendChild(document.createTextNode(' '));
+      tocHeading.appendChild(badge);
+    }
+  }
+
+  // Public API
+  R.toc = { open: open, close: close };
+
+  // --- Touch swipe for ToC (mobile) ---
+  var touchStartX = 0;
+  var touchStartY = 0;
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+    if (dy > 50) return; // vertical scroll, ignore
+    if (touchStartX < 30 && dx > 80) {
+      open(); // swipe right from left edge
+    } else if (dx < -80 && sidebar.classList.contains('toc-open')) {
+      close(); // swipe left to close
+    }
+  }, { passive: true });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-toc]', e); }
+})();
+
+(function() {
+try {
+// Search: in-page text search with highlighting (unchanged from search.js)
+(function() {
+  var panel, input, counter, content;
+  var matches = [], currentIndex = -1;
+  var isOpen = false;
+
+  function init() {
+    content = document.getElementById('doc-content');
+    if (!content) return;
+    createPanel();
+    bindKeys();
+  }
+
+  function createPanel() {
+    panel = document.createElement('div');
+    panel.className = 'search-panel';
+    panel.id = 'search-panel';
+    panel.setAttribute('role', 'search');
+    panel.innerHTML =
+      '<svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      '<circle cx="6.5" cy="6.5" r="5"/><line x1="10.2" y1="10.2" x2="14.5" y2="14.5"/></svg>' +
+      '<input type="text" id="search-input" class="search-input" placeholder="Search\u2026" autocomplete="off" spellcheck="false" />' +
+      '<span class="search-counter" id="search-counter"></span>' +
+      '<button class="search-btn" id="search-prev" title="Previous (Shift+Enter)" aria-label="Previous match">' +
+      '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9,8 6,4 3,8"/></svg></button>' +
+      '<button class="search-btn" id="search-next" title="Next (Enter)" aria-label="Next match">' +
+      '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,4 6,8 9,4"/></svg></button>' +
+      '<button class="search-btn search-close" id="search-close" title="Close (Escape)" aria-label="Close search">&times;</button>';
+    document.body.appendChild(panel);
+
+    input = document.getElementById('search-input');
+    counter = document.getElementById('search-counter');
+
+    input.addEventListener('input', debounce(function() {
+      performSearch(input.value);
+    }, 180));
+
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        navigate(e.shiftKey ? -1 : 1);
+      }
+    });
+
+    document.getElementById('search-prev').addEventListener('click', function() { navigate(-1); });
+    document.getElementById('search-next').addEventListener('click', function() { navigate(1); });
+    document.getElementById('search-close').addEventListener('click', close);
+  }
+
+  function debounce(fn, ms) {
+    var timer;
+    return function() {
+      clearTimeout(timer);
+      timer = setTimeout(fn, ms);
+    };
+  }
+
+  function bindKeys() {
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey && e.shiftKey && (e.key === 'F' || e.key === 'f')) ||
+          (e.key === '/' && !isEditable(e.target))) {
+        e.preventDefault();
+        open();
+      }
+      if (e.key === 'Escape' && isOpen) {
+        e.preventDefault();
+        close();
+      }
+    });
+  }
+
+  function isEditable(el) {
+    return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable;
+  }
+
+  function open() {
+    isOpen = true;
+    panel.classList.add('search-active');
+    input.focus();
+    if (input.value) input.select();
+  }
+
+  function close() {
+    isOpen = false;
+    panel.classList.remove('search-active');
+    clearHighlights();
+    input.value = '';
+    counter.textContent = '';
+    matches = [];
+    currentIndex = -1;
+  }
+
+  function performSearch(query) {
+    clearHighlights();
+    if (!query || query.length < 2) {
+      counter.textContent = '';
+      matches = [];
+      currentIndex = -1;
+      return;
+    }
+
+    highlightMatches(query);
+    matches = Array.from(content.querySelectorAll('mark.search-match'));
+
+    if (matches.length > 0) {
+      currentIndex = 0;
+      scrollToMatch(0);
+    } else {
+      currentIndex = -1;
+    }
+    updateCounter();
+  }
+
+  function highlightMatches(query) {
+    var walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node) {
+        var p = node.parentNode;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        var tag = p.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
+        if (tag === 'MARK' && p.classList.contains('search-match')) return NodeFilter.FILTER_REJECT;
+        if (tag === 'MARK' && p.classList.contains('search-current')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    var textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+    var escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var regex = new RegExp('(' + escaped + ')', 'gi');
+
+    textNodes.forEach(function(textNode) {
+      var text = textNode.textContent;
+      if (!regex.test(text)) return;
+      regex.lastIndex = 0;
+
+      var fragment = document.createDocumentFragment();
+      var lastIdx = 0;
+      var match;
+
+      while ((match = regex.exec(text)) !== null) {
+        if (match.index > lastIdx) {
+          fragment.appendChild(document.createTextNode(text.substring(lastIdx, match.index)));
+        }
+        var mark = document.createElement('mark');
+        mark.className = 'search-match';
+        mark.textContent = match[1];
+        fragment.appendChild(mark);
+        lastIdx = regex.lastIndex;
+      }
+
+      if (lastIdx < text.length) {
+        fragment.appendChild(document.createTextNode(text.substring(lastIdx)));
+      }
+
+      textNode.parentNode.replaceChild(fragment, textNode);
+    });
+  }
+
+  function clearHighlights() {
+    content.querySelectorAll('mark.search-match, mark.search-current').forEach(function(mark) {
+      var parent = mark.parentNode;
+      parent.replaceChild(document.createTextNode(mark.textContent), mark);
+      parent.normalize();
+    });
+  }
+
+  function navigate(direction) {
+    if (matches.length === 0) return;
+
+    if (currentIndex >= 0 && currentIndex < matches.length) {
+      matches[currentIndex].classList.remove('search-current');
+    }
+
+    currentIndex += direction;
+    if (currentIndex >= matches.length) currentIndex = 0;
+    if (currentIndex < 0) currentIndex = matches.length - 1;
+
+    scrollToMatch(currentIndex);
+    updateCounter();
+  }
+
+  function scrollToMatch(index) {
+    if (index < 0 || index >= matches.length) return;
+    var mark = matches[index];
+    mark.classList.add('search-current');
+    mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function updateCounter() {
+    if (matches.length === 0) {
+      counter.textContent = currentIndex === -1 ? '' : 'No matches';
+    } else {
+      counter.textContent = (currentIndex + 1) + ' / ' + matches.length;
+    }
+  }
+
+  // Search trigger button in header
+  var searchTrigger = document.getElementById('search-trigger');
+  if (searchTrigger) {
+    searchTrigger.addEventListener('click', function() {
+      if (panel) open();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-search]', e); }
+})();
+
+(function() {
+try {
+// Lightbox: click images to view full-size overlay with caption
+(function() {
+  document.addEventListener('click', function(e) {
+    var img = e.target.closest('figure img, .doc-content img:not(.brand-logo img):not(.footer-mn-logo img)');
+    if (!img || img.naturalWidth < 100 || img.naturalHeight < 100) return;
+
+    var overlay = document.createElement('div');
+    overlay.className = 'lightbox-overlay';
+
+    var inner = document.createElement('div');
+    inner.className = 'lightbox-inner';
+
+    var clone = document.createElement('img');
+    clone.src = img.src;
+    clone.alt = img.alt || '';
+
+    inner.appendChild(clone);
+
+    var figure = img.closest('figure');
+    if (figure) {
+      var caption = figure.querySelector('figcaption');
+      if (caption) {
+        var captionClone = document.createElement('div');
+        captionClone.className = 'lightbox-caption';
+        captionClone.innerHTML = caption.innerHTML;
+        inner.appendChild(captionClone);
+      }
+    }
+
+    overlay.appendChild(inner);
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', function() { overlay.remove(); });
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-lightbox]', e); }
+})();
+
+(function() {
+try {
+// Code copy: copy button on sourcecode blocks
+(function() {
+  document.querySelectorAll('.sourcecode pre').forEach(function(pre) {
+    var wrapper = pre.parentElement;
+    if (!wrapper) return;
+
+    var btn = document.createElement('button');
+    btn.className = 'code-copy-btn';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+
+    btn.addEventListener('click', function() {
+      var text = pre.textContent || pre.innerText;
+      var done = function() {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(function() { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+      };
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+
+    wrapper.appendChild(btn);
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-code-copy]', e); }
+})();
+
+(function() {
+try {
+// Index panel: quick-nav letter bar and active letter highlighting
+(function() {
+  var indexSection = document.querySelector('[data-component="index"]');
+  if (!indexSection) return;
+
+  var letters = indexSection.querySelectorAll('.index-letter');
+  if (letters.length === 0) return;
+
+  // Build quick-nav map from existing nav links
+  var letterAnchors = {};
+  indexSection.querySelectorAll('.index-quicknav a').forEach(function(anchor) {
+    var letter = anchor.textContent.trim();
+    letterAnchors[letter] = anchor;
+  });
+
+  // Highlight active letter on scroll
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        var letter = entry.target.textContent.trim();
+        var anchor = letterAnchors[letter];
+        if (!anchor) return;
+        if (entry.isIntersecting) {
+          anchor.classList.add('active');
+        } else {
+          anchor.classList.remove('active');
+        }
+      });
+    }, { rootMargin: '-80px 0px -80% 0px' });
+
+    letters.forEach(function(h3) { observer.observe(h3); });
+  }
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-index-panel]', e); }
+})();
+
+(function() {
+try {
+// Stem dropdown: hover to reveal copy buttons for math source formats
+(function() {
+  document.querySelectorAll('.math-container[data-stem-formats]').forEach(function(el) {
+    try {
+      var formats = JSON.parse(el.getAttribute('data-stem-formats'));
+    } catch(e) { return; }
+    if (!formats || Object.keys(formats).length === 0) return;
+
+    var dropdown = document.createElement('div');
+    dropdown.className = 'stem-dropdown';
+
+    var label = document.createElement('div');
+    label.className = 'stem-dropdown-label';
+    label.textContent = 'Source format';
+    dropdown.appendChild(label);
+
+    Object.keys(formats).forEach(function(key) {
+      var row = document.createElement('div');
+      row.className = 'stem-dropdown-row';
+
+      var code = document.createElement('span');
+      code.textContent = formats[key];
+      row.appendChild(code);
+
+      var btn = document.createElement('button');
+      btn.className = 'stem-copy-btn';
+      btn.textContent = '⧉';
+      btn.setAttribute('aria-label', 'Copy ' + key);
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        navigator.clipboard.writeText(formats[key]).then(function() {
+          btn.textContent = '✓';
+          setTimeout(function() { btn.textContent = '⧉'; }, 1200);
+        });
+      });
+      row.appendChild(btn);
+      dropdown.appendChild(row);
+    });
+
+    el.appendChild(dropdown);
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-stem-dropdown]', e); }
+})();
+
+(function() {
+try {
+// Glossary panel: reads structured data from server-rendered data attributes
+(function() {
+  var R = window.DocReader;
+  var panel = null;
+  var terms = [];
+
+  function collectTerms() {
+    if (terms.length > 0) return terms;
+    document.querySelectorAll('[data-term-name]').forEach(function(el) {
+      var name = el.getAttribute('data-term-name');
+      var def = el.getAttribute('data-term-definition') || '';
+      var id = el.id;
+      if (name) {
+        terms.push({ id: id, name: name, definition: def });
+      }
+    });
+    return terms;
+  }
+
+  function buildPanel() {
+    if (panel) return panel;
+    collectTerms();
+    panel = document.createElement('div');
+    panel.className = 'glossary-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Glossary');
+
+    var html = '<div class="glossary-inner">';
+    html += '<div class="glossary-header">';
+    html += '<span class="glossary-title">Glossary</span>';
+    html += '<span class="glossary-count">' + terms.length + ' terms</span>';
+    html += '<button class="glossary-close" aria-label="Close">&times;</button>';
+    html += '</div>';
+    html += '<input class="glossary-search" id="glossary-search" placeholder="Filter terms..." />';
+    html += '<div class="glossary-list">';
+    terms.forEach(function(t) {
+      html += '<div class="glossary-entry" data-term="' + t.name.toLowerCase() + '">';
+      html += '<a href="#' + t.id + '" class="glossary-term">' + t.name + '</a>';
+      if (t.definition) html += '<p class="glossary-def">' + t.definition + '</p>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+    panel.innerHTML = html;
+    document.body.appendChild(panel);
+
+    panel.querySelector('.glossary-close').addEventListener('click', close);
+
+    var search = panel.querySelector('.glossary-search');
+    search.addEventListener('input', function() {
+      var q = this.value.toLowerCase();
+      panel.querySelectorAll('.glossary-entry').forEach(function(el) {
+        el.style.display = el.getAttribute('data-term').indexOf(q) >= 0 ? '' : 'none';
+      });
+    });
+
+    panel.addEventListener('click', function(e) {
+      if (e.target === panel) close();
+    });
+
+    return panel;
+  }
+
+  function open() {
+    buildPanel();
+    panel.classList.add('glossary-visible');
+    var search = panel.querySelector('.glossary-search');
+    if (search) setTimeout(function() { search.focus(); }, 100);
+  }
+
+  function close() {
+    if (panel) panel.classList.remove('glossary-visible');
+  }
+
+  function toggle() {
+    if (panel && panel.classList.contains('glossary-visible')) {
+      close();
+    } else {
+      open();
+    }
+  }
+
+  var glossaryBtn = document.getElementById('glossary-btn');
+  if (glossaryBtn) {
+    glossaryBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      toggle();
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    var el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+    if (e.key === 'g' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      toggle();
+    }
+    if (e.key === 'Escape' && panel && panel.classList.contains('glossary-visible')) {
+      close();
+    }
+  });
+
+  R.glossary = { open: open, close: close, toggle: toggle, terms: terms };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-glossary]', e); }
+})();
+
+(function() {
+try {
+// Keyboard shortcuts panel (? key or button)
+(function() {
+  var R = window.DocReader;
+  var panel = null;
+
+  var shortcuts = [
+    { key: '/', desc: 'Search' },
+    { key: 'j / ]', desc: 'Next section' },
+    { key: 'k / [', desc: 'Previous section' },
+    { key: 'Home', desc: 'Scroll to top' },
+    { key: 'End', desc: 'Scroll to bottom' },
+    { key: 't', desc: 'Toggle table of contents (mobile)' },
+    { key: 'g', desc: 'Glossary' },
+    { key: 'r', desc: 'Reading mode' },
+    { key: 'd', desc: 'Cycle theme (light/sepia/dark/OLED)' },
+    { key: 'Escape', desc: 'Close panel' },
+    { key: '?', desc: 'This help' }
+  ];
+
+  function buildPanel() {
+    if (panel) return panel;
+    panel = document.createElement('div');
+    panel.className = 'shortcuts-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Keyboard shortcuts');
+
+    var html = '<div class="shortcuts-inner">';
+    html += '<div class="shortcuts-title">Keyboard Shortcuts</div><div class="shortcuts-list">';
+    shortcuts.forEach(function(s) {
+      html += '<div class="shortcuts-row">';
+      html += '<kbd>' + s.key.replace(/ /g, '</kbd> <kbd>') + '</kbd>';
+      html += '<span class="shortcuts-desc">' + s.desc + '</span>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+    panel.innerHTML = html;
+    document.body.appendChild(panel);
+
+    panel.addEventListener('click', function(e) {
+      if (e.target === panel) close();
+    });
+    return panel;
+  }
+
+  function open() {
+    buildPanel();
+    panel.classList.add('shortcuts-visible');
+  }
+
+  function close() {
+    if (panel) panel.classList.remove('shortcuts-visible');
+  }
+
+  function toggle() {
+    if (panel && panel.classList.contains('shortcuts-visible')) {
+      close();
+    } else {
+      open();
+    }
+  }
+
+  // Wire up the header button
+  var shortcutsBtn = document.getElementById('shortcuts-btn');
+  if (shortcutsBtn) {
+    shortcutsBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      toggle();
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    var el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+
+    if (e.key === '?') {
+      e.preventDefault();
+      toggle();
+    }
+    if (e.key === 'Escape' && panel && panel.classList.contains('shortcuts-visible')) {
+      close();
+    }
+  });
+
+  R.shortcuts = { open: open, close: close, toggle: toggle };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-shortcuts]', e); }
+})();
+
+(function() {
+try {
+// Footnotes: click-to-scroll from inline markers, slide-up pane on hover
+(function() {
+  var pane = document.getElementById('fn-annotation-pane');
+  var paneLabel = document.getElementById('fn-annotation-label');
+  var paneContent = document.getElementById('fn-annotation-content');
+  if (!pane) return;
+
+  var hideTimeout;
+
+  function showPane(label, html) {
+    clearTimeout(hideTimeout);
+    paneLabel.textContent = label;
+    paneContent.innerHTML = html;
+    pane.classList.add('visible');
+  }
+
+  function scheduleHide() {
+    hideTimeout = setTimeout(function() {
+      pane.classList.remove('visible');
+    }, 300);
+  }
+
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('.fn-link');
+    if (!link) return;
+    var href = link.getAttribute('data-href');
+    if (!href) return;
+    var target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('footnote-arrival');
+      setTimeout(function() { target.classList.remove('footnote-arrival'); }, 1500);
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    var link = e.target.closest('.fn-link');
+    if (!link) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      link.click();
+    }
+  });
+
+  document.addEventListener('mouseenter', function(e) {
+    var marker = e.target.closest('.fn-marker');
+    if (!marker) return;
+    var popup = marker.querySelector('.fn-popup');
+    var link = marker.querySelector('.fn-link');
+    if (!popup || !link) return;
+    showPane(link.textContent, popup.innerHTML);
+  }, true);
+
+  document.addEventListener('mouseleave', function(e) {
+    var marker = e.target.closest('.fn-marker');
+    if (!marker) return;
+    scheduleHide();
+  }, true);
+
+  pane.addEventListener('mouseenter', function() {
+    clearTimeout(hideTimeout);
+  });
+
+  pane.addEventListener('mouseleave', function() {
+    scheduleHide();
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-footnotes]', e); }
+})();
+
+</script>
+</body>
+</html>

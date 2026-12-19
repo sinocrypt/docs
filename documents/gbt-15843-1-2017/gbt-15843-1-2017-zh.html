@@ -1,0 +1,4603 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>信息技术 安全技术 实体鉴别 第1部分：总则</title>
+  
+  <style>
+:root {
+  --mn-primary: #000000;
+  --mn-accent: #000000;
+  --mn-gradient: linear-gradient(135deg, #000000, #000000);
+  --mn-primary-light: #eef0f8;
+  --mn-accent-light: #f5eef9;
+  --mn-primary-dark: #1c2660;
+  --color-text: #1a1a2e;
+  --color-text-light: #4a4a6a;
+  --color-text-muted: #8888a0;
+  --color-bg: #fff;
+  --color-bg-light: #fafbff;
+  --color-border: #e0e2ee;
+  --color-sidebar-bg: #f7f7fc;
+  --font-body: "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-sans: "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+  --content-max-width: 50em;
+  --sidebar-width: 260px;
+  --header-height: 52px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-sm: 0 1px 3px rgba(40,56,138,0.08);
+  --shadow-md: 0 4px 12px rgba(40,56,138,0.12);
+  --note-bg: var(--mn-accent-light);
+  --note-border: var(--mn-accent);
+  --note-color: var(--mn-accent);
+  --example-bg: rgba(232, 248, 245, 0.6);
+  --example-border: #0d9488;
+  --example-color: #0d9488;
+  --admonition-bg: rgba(255, 252, 245, 0.8);
+  --admonition-border: #e8a820;
+  --admonition-color: #b8860b;
+    --mn-header-bg: #000000;
+    --mn-cover-bg: #ffffff;
+    --mn-cover-separator: #000000;
+  }
+[data-theme="dark"] {
+  --color-text: #e2e6f0;
+  --color-text-light: #c0c8dc;
+  --color-text-muted: #96a0b8;
+  --color-bg: #0f1118;
+  --color-bg-light: #1a1d2a;
+  --color-border: #2e3248;
+  --color-sidebar-bg: #141620;
+  --mn-primary-light: #1e2140;
+  --mn-accent-light: #2a2040;
+}
+
+/* === Reset & Base === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-height) + 16px);
+}
+body {
+  font-family: var(--font-body);
+  margin: 0; padding: 0;
+  color: var(--color-text);
+  line-height: 1.8;
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Font size scaling — applied to doc-content only, not header/sidebar */
+.doc-content { font-size: calc(1em * var(--reader-font-scale)); }
+
+/* Serif/sans toggle — swaps font-body between serif and sans */
+.reader-sans {
+  --font-body: var(--font-sans);
+}
+
+/* Skip navigation link */
+.skip-nav {
+  position: absolute; top: -100%; left: 0;
+  background: var(--mn-primary); color: #fff;
+  padding: 0.5em 1em; z-index: 10000;
+  font-family: var(--font-sans); font-size: 0.9em;
+  text-decoration: none; border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-nav:focus { top: 0; }
+
+/* Non-theme custom properties */
+:root {
+  --radius-lg: 12px;
+  --shadow-lg: 0 8px 32px rgba(40,56,138,0.15);
+  --transition-fast: 0.15s ease;
+  --transition-smooth: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --reveal-duration: 0.6s;
+  --reveal-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --reader-font-scale: 1;
+  --spacing-xs: 0.25em;
+  --spacing-sm: 0.5em;
+  --spacing-md: 1em;
+  --spacing-lg: 1.5em;
+  --spacing-xl: 2.5em;
+  --spacing-2xl: 4em;
+}
+
+/* === Typography — editorial heading hierarchy === */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  margin: 2em 0 0.65em;
+  line-height: 1.3;
+  color: var(--mn-primary);
+  font-weight: 600;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+  position: relative;
+  letter-spacing: -0.01em;
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+h1 {
+  font-size: 2em; letter-spacing: -0.035em; margin-top: 1.8em;
+  padding-bottom: 0.55em;
+  border-bottom: 1px solid var(--color-border);
+}
+h1::after {
+  content: ""; position: absolute;
+  bottom: -1px; left: 0; width: 3.5em; height: 2px;
+  background: var(--mn-accent);
+  border-radius: 1px;
+  transition: width 0.3s ease;
+}
+h1:hover::after { width: 5em; }
+h2 { font-size: 1.5em; letter-spacing: -0.02em; }
+h3 { font-size: 1.2em; letter-spacing: -0.01em; }
+h4 { font-size: 1.05em; color: var(--color-text-light); font-weight: 600; }
+[id] { scroll-margin-top: calc(var(--header-height) + 16px); }
+
+p {
+  margin: 0 0 0.85em;
+  hanging-punctuation: first last;
+  orphans: 3; widows: 3;
+}
+
+a {
+  color: var(--mn-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(40,56,138,0.25);
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: auto;
+  text-decoration-thickness: 1px;
+  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+}
+a:hover { color: var(--mn-accent); text-decoration-color: rgba(156,96,193,0.5); }
+a:focus-visible { outline: 2px solid var(--mn-accent); outline-offset: 2px; border-radius: 2px; }
+img { max-width: 100%; height: auto; border-radius: var(--radius-sm); background: #fff; }
+ul, ol { margin: 0.75em 0; padding-left: 2em; }
+li { margin: 0.25em 0; }
+li::marker { color: var(--mn-accent); }
+dl { margin: 0.75em 0; }
+dt { font-weight: bold; margin-top: 0.75em; }
+dd { margin-left: 2em; }
+code {
+  font-family: var(--font-mono); font-size: 0.87em;
+  background: var(--mn-primary-light); padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+pre code { background: transparent; padding: 0; }
+blockquote {
+  border-left: 3px solid var(--mn-accent);
+  margin: 1.4em 0; padding-left: 1.2em;
+  color: var(--color-text-light); font-style: italic;
+}
+tt { font-family: var(--font-mono); font-size: 0.87em; }
+hr.cover-separator { border: none; }
+
+/* Caption labels — small-caps editorial */
+.caption-label, .fmt-caption-label {
+  font-variant: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  background: none;
+  color: var(--mn-primary);
+  padding: 0;
+  display: inline-block;
+  vertical-align: baseline;
+  margin-right: 0.15em;
+}
+.fmt-autonum-delim { font-weight: 400; }
+.fmt-element-name, .element-name { font-style: italic; color: var(--color-text-light); font-weight: 400; }
+.fmt-caption-delim, .caption-delim { opacity: 0.35; }
+.autonum-delim { font-weight: 400; }
+
+/* === Layout — CSS Grid === */
+.doc-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100vh - var(--header-height));
+}
+.toc-sidebar  { grid-column: 1; grid-row: 1 / 3; }
+.toc-overlay  { grid-column: 1; grid-row: 1 / 3; }
+.doc-content  { grid-column: 1; grid-row: 1; }
+.doc-footer   { grid-column: 1; grid-row: 3; }
+
+.doc-content {
+  padding: 1.4em;
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin: 0 auto;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .doc-content { padding: 1em 0.8em; }
+}
+
+/* Tablet+ */
+@media (min-width: 768px) {
+  .doc-layout {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+  }
+  .toc-sidebar {
+    grid-column: 1; grid-row: 1;
+    transform: none;
+    position: sticky;
+    top: var(--header-height);
+    width: var(--sidebar-width);
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+    box-shadow: none;
+    background: var(--color-sidebar-bg);
+    border-right: 1px solid var(--color-border);
+    overflow-y: auto;
+  }
+  .toc-sidebar.toc-open { transform: none; box-shadow: none; }
+  .toc-overlay { display: none !important; grid-column: 1; grid-row: 1; }
+  .doc-content {
+    grid-column: 2; grid-row: 1;
+    padding: 2.5em 3em;
+    max-width: var(--content-max-width);
+  }
+  .doc-footer { grid-column: 2; grid-row: 2; }
+}
+
+/* Desktop+ */
+@media (min-width: 1024px) {
+  :root { --sidebar-width: 280px; --content-max-width: 54em; }
+}
+
+/* Reading mode — distraction-free */
+.reading-mode .toc-sidebar,
+.reading-mode .toc-hamburger,
+.reading-mode .reading-progress,
+.reading-mode .back-to-top {
+  display: none !important;
+}
+.reading-mode .doc-header {
+  height: 40px !important;
+  padding: 0 1em;
+}
+.reading-mode .header-brand,
+.reading-mode .header-doc-id,
+.reading-mode .header-settings,
+.reading-mode .settings-dropdown {
+  display: none !important;
+}
+.reading-mode .header-doc-title {
+  opacity: 0.9; border-left: none; padding-left: 0; margin-left: 0;
+  font-weight: 600; flex: 1; text-align: center;
+}
+.reading-mode .header-actions { margin-left: 0; }
+.reading-mode .doc-layout {
+  grid-template-columns: 1fr !important;
+}
+.reading-mode .doc-content {
+  grid-column: 1 !important;
+  max-width: 38em;
+  padding: 2em 1em;
+  margin: 0 auto;
+}
+.reading-mode .title-section {
+  min-height: auto;
+  background: var(--mn-primary) !important;
+  padding: 2em 1em;
+}
+.reading-mode .title-section::before,
+.reading-mode .title-section::after {
+  display: none;
+}
+.reading-mode .cover-title {
+  font-size: 1.6em;
+  animation: none;
+}
+.reading-mode .cover-doc-id {
+  animation: none;
+  font-size: 0.9em;
+}
+.reading-mode .cover-stage {
+  animation: none;
+}
+.reading-mode .doc-footer {
+  grid-column: 1 !important;
+}
+
+
+/* === Transitions & Animations === */
+
+/* Cover animations */
+@keyframes coverFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes coverTitleIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Section arrival highlight */
+.section-arrival-highlight {
+  animation: arrival-highlight 1.5s ease-out;
+}
+@keyframes arrival-highlight {
+  0% { background: rgba(156,96,193,0.12); }
+  100% { background: transparent; }
+}
+
+/* Lightbox animations */
+@keyframes lightboxIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes lightboxImgIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Scroll reveal */
+.scroll-reveal-ready .doc-content > div[id],
+.scroll-reveal-ready .doc-content > div.section-sub,
+.scroll-reveal-ready .doc-content > div[id] > div[id],
+.scroll-reveal-ready .doc-content > .main-section > div[id],
+.scroll-reveal-ready .doc-content > p.doc-title {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--reveal-duration) var(--reveal-easing),
+              transform var(--reveal-duration) var(--reveal-easing);
+}
+.scroll-reveal-ready .doc-content > div[id].revealed,
+.scroll-reveal-ready .doc-content > div.section-sub.revealed,
+.scroll-reveal-ready .doc-content > div[id] > div[id].revealed,
+.scroll-reveal-ready .doc-content > .main-section > div[id].revealed,
+.scroll-reveal-ready .doc-content > p.doc-title.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Staggered delay */
+.scroll-reveal-ready .doc-content > div[id]:nth-child(2),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(2) { transition-delay: 0.05s; }
+.scroll-reveal-ready .doc-content > div[id]:nth-child(3),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(3) { transition-delay: 0.1s; }
+.scroll-reveal-ready .doc-content > div[id]:nth-child(4),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(4) { transition-delay: 0.15s; }
+.scroll-reveal-ready .doc-content > div[id]:nth-child(5),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(5) { transition-delay: 0.2s; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+  .toc-sidebar { transition: none; }
+  .toc-overlay { transition: none; }
+  .reading-progress { transition: none; }
+  .search-panel { transition: none; }
+  .back-to-top { transition: none; }
+  .scroll-reveal-ready .doc-content > div[id],
+  .scroll-reveal-ready .doc-content > div.section-sub,
+  .scroll-reveal-ready .doc-content > div[id] > div[id],
+  .scroll-reveal-ready .doc-content > .main-section > div[id],
+  .scroll-reveal-ready .doc-content > p.doc-title {
+    opacity: 1; transform: none; transition: none;
+  }
+}
+
+/* === Dark Mode — selector-specific overrides === */
+[data-theme="dark"] body { background: var(--color-bg); color: var(--color-text); }
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+[data-theme="dark"] h4, [data-theme="dark"] h5, [data-theme="dark"] h6 { color: #a8b4e0; }
+[data-theme="dark"] .toc-heading { color: #a8b4e0; }
+[data-theme="dark"] .toc-link { color: var(--color-text-light); }
+[data-theme="dark"] .toc-link:hover { background: var(--mn-primary-light); color: #c0c8e8; }
+[data-theme="dark"] .toc-link.toc-active { background: #1c2858; border-left-color: #6882d4; color: #d0d8f8; }
+[data-theme="dark"] .toc-level-1 > .toc-link { color: var(--color-text); }
+[data-theme="dark"] .doc-header {
+  background: linear-gradient(135deg, rgba(15,17,24,0.95) 0%, rgba(30,33,64,0.95) 50%, rgba(42,32,64,0.9) 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.03), 0 2px 16px rgba(0,0,0,0.5);
+}
+[data-theme="dark"] .toc-header { background: var(--mn-primary-light); border-color: var(--color-border); }
+[data-theme="dark"] .title-section {
+  background: linear-gradient(175deg, #080e1a 0%, #101830 35%, #182050 65%, #202868 100%);
+}
+[data-theme="dark"] .title-section::after { background: var(--color-bg); }
+[data-theme="dark"] .prefatory-section { border-top-color: transparent; color: var(--color-text-muted); }
+[data-theme="dark"] code { background: var(--mn-primary-light); color: #c8cee0; }
+[data-theme="dark"] blockquote { color: var(--color-text-light); }
+[data-theme="dark"] .doc-content table caption { background: var(--color-bg-light); border-color: var(--color-border); color: var(--color-text); }
+[data-theme="dark"] th { background: #1e2450; color: #e0e4f0; }
+[data-theme="dark"] td { border-color: var(--color-border); }
+[data-theme="dark"] tr:nth-child(even) td { background: var(--color-bg-light); }
+[data-theme="dark"] tr:hover td { background: var(--mn-primary-light); }
+[data-theme="dark"] .sourcecode pre { background: #0a0c16; border-color: #1a1e32; color: #c8cee0; }
+[data-theme="dark"] .doc-footer { background: var(--color-bg-light); border-top-color: var(--color-border); color: var(--color-text-muted); }
+[data-theme="dark"] .back-to-top { background: var(--color-bg-light); border-color: var(--color-border); color: var(--color-text-light); }
+[data-theme="dark"] .back-to-top:hover { background: var(--mn-primary); color: #fff; border-color: var(--mn-primary); }
+[data-theme="dark"] .search-panel { background: var(--color-bg-light); box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px var(--color-border); }
+[data-theme="dark"] .search-input { color: var(--color-text); }
+[data-theme="dark"] .search-btn { background: var(--mn-primary-light); border-color: var(--color-border); }
+[data-theme="dark"] mark.search-match { background: #2e1e50; box-shadow: 0 0 0 1px rgba(156,96,193,0.5); color: var(--color-text); }
+[data-theme="dark"] .cover-stage p { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); }
+[data-theme="dark"] .footer-mn-logo svg path { fill: var(--color-text-muted); }
+[data-theme="dark"] .code-copy-btn { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); }
+[data-theme="dark"] .table-scroll-wrapper { box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+[data-theme="dark"] .caption-label, [data-theme="dark"] .fmt-caption-label { color: #a8b4e0; }
+[data-theme="dark"] .TermNum { color: #a8b4e0; }
+[data-theme="dark"] .term-name { color: var(--color-text); }
+[data-theme="dark"] div[id^="term-"] { border-top-color: #4a5a9a; }
+[data-theme="dark"] .term-source { border-top-color: var(--color-border); }
+[data-theme="dark"] h1 { border-bottom-color: var(--color-border); }
+[data-theme="dark"] h1::after { background: #5a6abf; }
+[data-theme="dark"] .quote { background: var(--color-bg-light); }
+[data-theme="dark"] .reader-btn { background: transparent; }
+[data-theme="dark"] .reader-btn:hover { background: rgba(255,255,255,0.08); }
+[data-theme="dark"] img { background: #fff; }
+[data-theme="dark"] figcaption { color: var(--color-text-muted); }
+[data-theme="dark"] .biblio-entry { border-bottom-color: var(--color-border); }
+[data-theme="dark"] .doc-title { color: #a8b4e0; }
+[data-theme="dark"] .foreword-title, [data-theme="dark"] .intro-title { color: #a8b4e0; border-bottom-color: #4a5a9a; }
+[data-theme="dark"] .annex-title { color: #a8b4e0; }
+[data-theme="dark"] license-statement { background: var(--mn-primary-light); border-color: var(--color-border); }
+[data-theme="dark"] feedback-statement { border-top-color: var(--color-border); }
+[data-theme="dark"] dl { border-left-color: var(--color-border); }
+[data-theme="dark"] .formula { border-top-color: var(--color-border); border-bottom-color: var(--color-border); }
+[data-theme="dark"] .formula-number { color: #a8b4e0; }
+[data-theme="dark"] .header-doc-title { border-left-color: rgba(255,255,255,0.15); }
+
+/* === Sepia Theme === */
+[data-theme="sepia"] {
+  --color-text: #3e2c1a;
+  --color-text-light: #5c4830;
+  --color-text-muted: #8a7560;
+  --color-bg: #f4edd8;
+  --color-bg-light: #ebe3cc;
+  --color-border: #d4c9a8;
+  --color-sidebar-bg: #efe7d0;
+  --mn-primary-light: #e8dcc0;
+  --mn-accent-light: #e6d8b8;
+}
+[data-theme="sepia"] body { background: var(--color-bg); color: var(--color-text); }
+[data-theme="sepia"] h1, [data-theme="sepia"] h2, [data-theme="sepia"] h3,
+[data-theme="sepia"] h4 { color: #6b4423; }
+[data-theme="sepia"] .toc-heading { color: #6b4423; }
+[data-theme="sepia"] .toc-link:hover { background: var(--mn-primary-light); color: #6b4423; }
+[data-theme="sepia"] .toc-link.toc-active { background: #e0d4b0; border-left-color: #a67c20; color: #6b4423; }
+[data-theme="sepia"] .toc-header { background: #e8dcc0; border-color: var(--color-border); }
+[data-theme="sepia"] .title-section {
+  background: linear-gradient(175deg, #3a2510 0%, #5c3d18 40%, #7a5520 70%, #8B6914 100%);
+}
+[data-theme="sepia"] .title-section::after { background: var(--color-bg); }
+[data-theme="sepia"] code { background: #e0d4b0; color: #3e2c1a; }
+[data-theme="sepia"] blockquote { color: var(--color-text-light); }
+[data-theme="sepia"] th { background: #6b4423; color: #f4edd8; }
+[data-theme="sepia"] td { border-color: var(--color-border); }
+[data-theme="sepia"] tr:nth-child(even) td { background: #ebe3cc; }
+[data-theme="sepia"] tr:hover td { background: #e0d4b0; }
+[data-theme="sepia"] .sourcecode pre { background: #2a1e10; border-color: #4a3820; color: #d4c4a0; }
+[data-theme="sepia"] .doc-footer { background: #ebe3cc; border-top-color: var(--color-border); color: var(--color-text-muted); }
+[data-theme="sepia"] .back-to-top { background: #ebe3cc; border-color: var(--color-border); color: #5c4830; }
+[data-theme="sepia"] .back-to-top:hover { background: #6b4423; color: #f4edd8; border-color: #6b4423; }
+[data-theme="sepia"] .note-block { background: #f0e8d0; border-left-color: #a67c20; }
+[data-theme="sepia"] .example { background: #e8f0e0; border-left-color: #6a8a4a; }
+[data-theme="sepia"] .search-panel { background: #efe7d0; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+[data-theme="sepia"] .search-input { color: var(--color-text); }
+[data-theme="sepia"] mark.search-match { background: #e0d4a0; color: #3e2c1a; }
+[data-theme="sepia"] .cover-stage p { border-color: rgba(255,255,255,0.2); }
+[data-theme="sepia"] .code-copy-btn { background: rgba(0,0,0,0.15); border-color: rgba(255,255,255,0.1); }
+[data-theme="sepia"] .caption-label, [data-theme="sepia"] .fmt-caption-label { color: #6b4423; }
+[data-theme="sepia"] .TermNum { color: #6b4423; }
+[data-theme="sepia"] .term-name { color: #6b4423; }
+[data-theme="sepia"] div[id^="term-"] { border-top-color: #a67c20; }
+[data-theme="sepia"] h1 { border-bottom-color: var(--color-border); }
+[data-theme="sepia"] h1::after { background: #a67c20; }
+[data-theme="sepia"] .reader-btn { color: rgba(255,255,255,0.75); }
+[data-theme="sepia"] .reader-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+[data-theme="sepia"] figcaption { color: var(--color-text-muted); }
+[data-theme="sepia"] .biblio-entry { border-bottom-color: var(--color-border); }
+[data-theme="sepia"] .doc-title { color: #6b4423; }
+[data-theme="sepia"] .foreword-title, [data-theme="sepia"] .intro-title { color: #6b4423; border-bottom-color: #a67c20; }
+[data-theme="sepia"] .annex-title { color: #6b4423; }
+[data-theme="sepia"] license-statement { background: #e8dcc0; border-color: var(--color-border); }
+[data-theme="sepia"] feedback-statement { border-top-color: var(--color-border); }
+[data-theme="sepia"] .formula { border-top-color: var(--color-border); border-bottom-color: var(--color-border); }
+[data-theme="sepia"] .formula-number { color: #6b4423; }
+[data-theme="sepia"] .header-doc-title { border-left-color: rgba(255,255,255,0.2); }
+[data-theme="sepia"] .doc-content table caption { background: #ebe3cc; border-color: var(--color-border); color: var(--color-text); }
+
+/* === OLED Theme (pure black) === */
+[data-theme="oled"] {
+  --color-text: #e8e8e8;
+  --color-text-light: #b0b0b0;
+  --color-text-muted: #707070;
+  --color-bg: #000;
+  --color-bg-light: #0a0a0a;
+  --color-border: #1a1a1a;
+  --color-sidebar-bg: #050505;
+  --mn-primary-light: #0a0a0a;
+  --mn-accent-light: #0a0a08;
+}
+[data-theme="oled"] body { background: #000; color: #e8e8e8; }
+[data-theme="oled"] h1, [data-theme="oled"] h2, [data-theme="oled"] h3,
+[data-theme="oled"] h4 { color: #d0d0d0; }
+[data-theme="oled"] .toc-heading { color: #d0d0d0; }
+[data-theme="oled"] .toc-link:hover { background: #0a0a0a; color: #e0e0e0; }
+[data-theme="oled"] .toc-link.toc-active { background: #0a0a0a; border-left-color: #9C60C1; color: #f0f0f0; }
+[data-theme="oled"] .toc-header { background: #080808; border-color: #1a1a1a; }
+[data-theme="oled"] .title-section {
+  background: linear-gradient(175deg, #000 0%, #080808 40%, #0a0a10 70%, #0c0c18 100%);
+}
+[data-theme="oled"] .title-section::after { background: #000; }
+[data-theme="oled"] code { background: #0a0a0a; color: #d0d0d0; }
+[data-theme="oled"] blockquote { border-left-color: #333; color: #b0b0b0; }
+[data-theme="oled"] th { background: #111; color: #e0e0e0; }
+[data-theme="oled"] td { border-color: #1a1a1a; }
+[data-theme="oled"] tr:nth-child(even) td { background: #080808; }
+[data-theme="oled"] tr:hover td { background: #0c0c0c; }
+[data-theme="oled"] .sourcecode pre { background: #000; border-color: #111; color: #c0c0c0; }
+[data-theme="oled"] .doc-footer { background: #080808; border-top-color: #1a1a1a; color: #707070; }
+[data-theme="oled"] .back-to-top { background: #0a0a0a; border-color: #1a1a1a; color: #b0b0b0; }
+[data-theme="oled"] .back-to-top:hover { background: #9C60C1; color: #fff; border-color: #9C60C1; }
+[data-theme="oled"] .note-block { background: #080808; border-left-color: #333; }
+[data-theme="oled"] .example { background: #080808; border-left-color: #333; }
+[data-theme="oled"] .search-panel { background: #0a0a0a; box-shadow: 0 8px 32px rgba(0,0,0,0.8); border: 1px solid #1a1a1a; }
+[data-theme="oled"] mark.search-match { background: #1a1a2a; color: #e0e0e0; }
+[data-theme="oled"] .cover-stage p { border-color: #222; }
+[data-theme="oled"] .code-copy-btn { background: rgba(255,255,255,0.04); border-color: #1a1a1a; }
+[data-theme="oled"] .caption-label, [data-theme="oled"] .fmt-caption-label { color: #c0c0c0; }
+[data-theme="oled"] .TermNum { color: #c0c0c0; }
+[data-theme="oled"] .term-name { color: #d0d0d0; }
+[data-theme="oled"] div[id^="term-"] { border-top-color: #222; }
+[data-theme="oled"] h1 { border-bottom-color: #1a1a1a; }
+[data-theme="oled"] h1::after { background: #9C60C1; }
+[data-theme="oled"] .reader-btn { color: rgba(255,255,255,0.5); }
+[data-theme="oled"] .reader-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+[data-theme="oled"] figcaption { color: #707070; }
+[data-theme="oled"] .biblio-entry { border-bottom-color: #1a1a1a; }
+[data-theme="oled"] .doc-title { color: #c0c0c0; }
+[data-theme="oled"] .foreword-title, [data-theme="oled"] .intro-title { color: #c0c0c0; border-bottom-color: #222; }
+[data-theme="oled"] .annex-title { color: #c0c0c0; }
+[data-theme="oled"] license-statement { background: #080808; border-color: #1a1a1a; }
+[data-theme="oled"] feedback-statement { border-top-color: #1a1a1a; }
+[data-theme="oled"] .formula { border-top-color: #1a1a1a; border-bottom-color: #1a1a1a; }
+[data-theme="oled"] .formula-number { color: #c0c0c0; }
+[data-theme="oled"] .header-doc-title { border-left-color: #1a1a1a; }
+[data-theme="oled"] .doc-content table caption { background: #080808; border-color: #1a1a1a; color: #c0c0c0; }
+[data-theme="oled"] img { background: #080808; }
+[data-theme="oled"] .reading-progress { box-shadow: none; }
+
+/* Dark scroll reveal */
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id],
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div.section-sub,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id] > div[id],
+[data-theme="dark"] .scroll-reveal-ready .doc-content > .main-section > div[id],
+[data-theme="dark"] .scroll-reveal-ready .doc-content > p.doc-title { opacity: 0; }
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id].revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div.section-sub.revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id] > div[id].revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > .main-section > div[id].revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > p.doc-title.revealed { opacity: 1; }
+
+/* === Print === */
+@media print {
+  .toc-sidebar, .doc-header, .toc-hamburger, .toc-overlay,
+  .doc-footer, .reading-progress, .back-to-top, .search-panel,
+  .code-copy-btn, .toc-toggle, .toc-list-header, .toc-list-item { display: none !important; }
+  .doc-layout { display: block; }
+  .doc-content { max-width: 100%; padding: 0 2.5cm; }
+  .title-section {
+    background: none; color: #000; min-height: auto; padding: 1em 0;
+  }
+  .title-section::before, .title-section::after { display: none; }
+  .cover-doc-id, .cover-title, .cover-date { color: #000; text-shadow: none; }
+  .cover-stage p { background: none; color: #000; border: 1px solid #999; }
+  .cover-grid { display: block; }
+  .cover-meta { border-right: none; padding-right: 0; }
+  body { font-size: 11pt; color: #000; line-height: 1.6; }
+  a { color: #000; text-decoration: underline; }
+  .note-block, .example, .admonition { background: none; }
+  .note-block, .example { border-left-color: #999; }
+  .formula { background: none; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; }
+  .formula-number { color: #000; }
+  .sourcecode pre { background: #f5f5f5; color: #000; border-color: #ddd; max-width: none; }
+  table { max-width: none; }
+  th { background: #f0f0f0; color: #000; }
+  .prefatory-section { border-top-color: #ccc; }
+  h1, h2, h3, h4, h5, h6 { page-break-after: avoid; break-after: avoid; }
+  .note-block, .example, .admonition, .formula, figure, table { page-break-inside: avoid; break-inside: avoid; }
+  .caption-label, .fmt-caption-label { color: #000; padding: 0; }
+  .TermNum { color: #000; padding: 0; }
+  div[id^="term-"] { border-top: 2px solid #666; background: none; box-shadow: none; }
+  .formula-number { background: none; border: none; color: #000; padding: 0; }
+  .doc-title::after { display: none; }
+  h1 { border-bottom-color: #ccc; }
+  h1::after { display: none; }
+  .scroll-reveal-ready .doc-content > div[id],
+  .scroll-reveal-ready .doc-content > div.section-sub,
+  .scroll-reveal-ready .doc-content > div[id] > div[id],
+  .scroll-reveal-ready .doc-content > .main-section > div[id],
+  .scroll-reveal-ready .doc-content > p.doc-title {
+    opacity: 1; transform: none;
+  }
+  /* Index print */
+  .index-section { page-break-before: always; }
+  .index-letter { position: static; background: none; }
+  .index-quicknav { display: none; }
+}
+
+/* === Header Bar === */
+.doc-header {
+  display: flex; align-items: center; justify-content: flex-start;
+  height: var(--header-height);
+  padding: 0 1em;
+  background: var(--mn-header-bg, linear-gradient(135deg, rgba(40,56,138,0.95) 0%, rgba(58,75,160,0.95) 50%, rgba(156,96,193,0.92) 100%));
+  color: #fff;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+  contain: layout style;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              background 0.35s ease, box-shadow 0.35s ease;
+}
+.header-compact {
+  height: 40px !important;
+}
+.header-compact .brand-name { display: none; }
+.header-brand { display: flex; align-items: center; gap: 0.4em; min-width: 0; flex-shrink: 0; }
+.header-mn-logo { display: inline-flex; align-items: center; flex-shrink: 0; }
+.header-mn-logo svg path { fill: #fff; }
+.header-mn-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 6px;
+  background: rgba(255,255,255,0.2); font-weight: 700;
+  font-size: 0.9em; font-family: var(--font-sans);
+}
+.brand-name {
+  font-family: var(--font-sans); font-size: 1em; font-weight: 600;
+  letter-spacing: 0.01em; opacity: 0.95; white-space: nowrap;
+}
+.brand-logo {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; border-radius: var(--radius-sm); overflow: hidden;
+  margin-left: 0.3em; background: rgba(255,255,255,0.95);
+  padding: 0 0.3em; flex-shrink: 0;
+}
+.brand-logo svg { height: 22px; width: auto; max-width: 120px; }
+.brand-logo + .brand-logo { margin-left: 0.2em; }
+
+/* Style switching. Classes derive from the theme logo records' style
+   values (brand-logo-<style>); the color-light / color-dark pair toggles
+   by reader preference, every other style renders as-is. */
+.brand-logo-color-dark { display: none !important; }
+.brand-logo-color-light { display: inline-flex; }
+[data-theme="dark"] .brand-logo-color-light,
+[data-theme="oled"] .brand-logo-color-light { display: none !important; }
+[data-theme="dark"] .brand-logo-color-dark,
+[data-theme="oled"] .brand-logo-color-dark { display: inline-flex !important; }
+
+/* Cover logo: the pill behind it is always light
+   (rgba(255,255,255,0.92)), so the cover always uses the
+   for-light-background logo file regardless of page theme. */
+.cover-logo-color-dark { display: none !important; }
+.cover-logo-color-light { display: inline-flex; }
+.header-doc-id {
+  font-family: var(--font-sans); font-size: 0.82em; opacity: 0.85;
+  font-weight: 600; letter-spacing: 0.02em;
+  white-space: nowrap; flex-shrink: 0;
+  margin-left: 0.6em;
+}
+
+/* Header doc title — visible always, fades in more when cover scrolls away */
+.header-doc-title {
+  font-family: var(--font-sans); font-size: 0.82em;
+  font-weight: 500; opacity: 0.55;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-left: 0.6em; flex: 1 1 0; min-width: 0;
+  border-left: 1px solid rgba(255,255,255,0.2);
+  padding-left: 0.6em;
+  transition: opacity 0.35s ease;
+}
+.header-doc-title.visible {
+  opacity: 0.9;
+}
+.header-compact .header-doc-title { font-size: 0.78em; }
+
+/* Header actions */
+.header-actions {
+  display: flex; align-items: center; gap: 2px;
+  flex-shrink: 0; margin-left: auto;
+  padding-left: 0.5em;
+}
+.reader-btn {
+  background: transparent; border: none;
+  color: rgba(255,255,255,0.75); border-radius: 14px;
+  width: 28px; height: 28px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.reader-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.reader-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.reader-btn:active { transform: scale(0.9); }
+.reader-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.reader-btn.disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+.reader-btn.active { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Settings dropdown */
+.header-settings { position: relative; }
+.settings-toggle { width: 28px; height: 28px; }
+.settings-dropdown {
+  display: none; position: absolute; top: calc(100% + 6px); right: 0;
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+  padding: 0.3em; z-index: 200; min-width: 140px;
+}
+.settings-dropdown.open { display: flex; flex-direction: column; gap: 2px; }
+.settings-dropdown .reader-btn {
+  width: 100%; height: auto; padding: 0.35em 0.5em;
+  border-radius: var(--radius-sm); color: var(--color-text);
+  gap: 0.5em; justify-content: flex-start;
+}
+.settings-dropdown .reader-btn:hover { background: var(--color-bg-light); color: var(--mn-primary); }
+.settings-dropdown .reader-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.settings-label { font-family: var(--font-sans); font-size: 0.78em; font-weight: 500; white-space: nowrap; }
+.settings-divider { height: 1px; background: var(--color-border); margin: 0.2em 0.4em; }
+
+/* Theme toggle — 4 icons */
+.theme-toggle .icon-light,
+.theme-toggle .icon-sepia,
+.theme-toggle .icon-dark,
+.theme-toggle .icon-oled { display: none; }
+.theme-toggle.mode-light .icon-light,
+.theme-toggle.mode-sepia .icon-sepia,
+.theme-toggle.mode-dark .icon-dark,
+.theme-toggle.mode-oled .icon-oled { display: block; }
+
+/* Sepia header */
+[data-theme="sepia"] .doc-header {
+  background: linear-gradient(135deg, #8B6914 0%, #A67C20 50%, #C49530 100%);
+}
+/* OLED header */
+[data-theme="oled"] .doc-header {
+  background: #000;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+}
+[data-theme="oled"] .reader-btn { color: rgba(255,255,255,0.6); }
+[data-theme="oled"] .reader-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+[data-theme="oled"] .settings-dropdown { background: #111; border-color: #333; }
+
+/* Header auto-hide */
+.header-hidden { transform: translateY(-100%); }
+
+/* Reading mode banner */
+.reading-mode-banner {
+  position: sticky; top: var(--header-height); z-index: 99;
+  background: var(--mn-primary-light); color: var(--mn-primary);
+  font-family: var(--font-sans); font-size: 0.82em; font-weight: 500;
+  padding: 0.3em 1em; text-align: center;
+  border-bottom: 1px solid var(--color-border);
+}
+.reading-mode-banner kbd {
+  font-family: var(--font-mono); font-size: 0.9em;
+  background: var(--color-bg-light); border: 1px solid var(--color-border);
+  border-radius: 3px; padding: 0 0.3em;
+}
+.exit-reading-btn {
+  background: none; border: 1px solid var(--mn-primary); color: var(--mn-primary);
+  border-radius: 3px; font-size: 0.95em; font-weight: 600; cursor: pointer;
+  padding: 0.1em 0.6em; margin-left: 0.3em;
+  font-family: var(--font-sans);
+}
+.exit-reading-btn:hover { background: var(--mn-primary); color: #fff; }
+
+.header-doc-sep { opacity: 0.6; margin: 0 0.15em; }
+
+/* === Cover Page — editorial grid === */
+.title-section {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  padding: 5vh 6vw;
+  background: var(--mn-cover-bg, var(--mn-gradient));
+  color: #fff;
+  margin-bottom: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Atmospheric layer — grid + ambient light */
+.title-section::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px),
+    radial-gradient(ellipse at 20% 25%, rgba(156,96,193,0.15) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(40,56,138,0.18) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.015) 0%, transparent 60%);
+  background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%, 100% 100%;
+  pointer-events: none;
+}
+
+/* Curved bottom edge */
+.title-section::after {
+  content: ""; position: absolute;
+  bottom: -1px; left: 0; right: 0; height: 60px;
+  background: var(--color-bg);
+  clip-path: ellipse(55% 100% at 50% 100%);
+  transition: background-color 0.35s ease;
+}
+
+/* Editorial grid layout */
+.cover-grid {
+  width: 100%;
+  max-width: 48em;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2em;
+  position: relative;
+  z-index: 1;
+}
+.cover-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  padding-right: 3em;
+  border-right: 1px solid rgba(255,255,255,0.15);
+}
+.cover-publishers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+.cover-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.92);
+  border-radius: var(--radius-sm);
+  padding: 0.2em 0.4em;
+}
+.cover-logo svg { height: 40px; width: auto; max-width: 120px; }
+.cover-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+/* Cover elements */
+.cover-doc-id {
+  font-family: var(--font-sans); font-weight: 700;
+  font-size: 1.1em;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.98);
+  position: relative; z-index: 1;
+  animation: coverFadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.15s;
+}
+.cover-date {
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  font-weight: 400;
+  opacity: 0.7;
+  letter-spacing: 0.06em;
+  position: relative; z-index: 1;
+}
+.cover-title {
+  font-family: var(--font-sans); font-size: 3em;
+  font-weight: 300;
+  color: #fff; line-height: 1.15;
+  overflow-wrap: break-word;
+  position: relative; z-index: 1;
+  letter-spacing: -0.03em;
+  animation: coverTitleIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.35s;
+}
+.cover-title .subtitle { color: #fff; }
+.cover-doctype {
+  font-family: var(--font-sans);
+  font-size: 0.72em; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.6); margin-bottom: 0.8em;
+  position: relative; z-index: 1;
+}
+.cover-stage {
+  margin-top: 1.5em; position: relative; z-index: 1;
+  animation: coverFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.55s;
+}
+.cover-stage p {
+  font-family: var(--font-sans);
+  background: transparent; color: rgba(255,255,255,0.85);
+  display: inline-block; padding: 0.5em 2em;
+  border-radius: 3px; font-size: 0.72em; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.2em;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.cover-separator {
+  border: none; height: 1px;
+  background: var(--mn-cover-separator, rgba(255,255,255,0.15));
+  margin: 0; width: 100%;
+}
+
+/* Legacy centered cover (for non-grid cover pages) */
+.title-section > .cover-doc-id:first-child { margin-top: 0; }
+.title-section:not(:has(.cover-grid)) {
+  text-align: center;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 10vh 2em 8vh;
+}
+.title-section:not(:has(.cover-grid)) .cover-doc-id {
+  font-size: 1.4em;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.title-section:not(:has(.cover-grid)) .cover-doc-id:first-child::before {
+  content: ""; display: block;
+  width: 6em; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  margin: 0 auto 1.8em;
+}
+.title-section:not(:has(.cover-grid)) .cover-title {
+  max-width: 24em;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+
+/* Document title line */
+.doc-title {
+  text-align: center; font-family: var(--font-sans);
+  font-weight: 700; font-size: 1.3em;
+  margin: 3em 0 1.8em; color: var(--mn-primary);
+  letter-spacing: -0.015em;
+  position: relative;
+  padding-bottom: 0.9em;
+}
+.doc-title::after {
+  content: ""; position: absolute;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 4em; height: 2.5px;
+  background: var(--mn-accent);
+  border-radius: 1px;
+}
+
+/* Prefatory section */
+.prefatory-section {
+  font-size: 0.92em; color: var(--color-text-light);
+  padding: 2.5em 1em 1.5em;
+  border-top: none;
+  max-width: 42em;
+  margin-left: auto; margin-right: auto;
+}
+.boilerplate-copyright { font-size: 0.9em; margin-bottom: 1em; line-height: 1.7; }
+license-statement, feedback-statement {
+  display: block; margin: 1em 0;
+  font-size: 0.92em; line-height: 1.7;
+}
+license-statement {
+  padding: 0.8em 1em;
+  background: var(--color-bg-light);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+feedback-statement {
+  padding-top: 0.8em;
+  border-top: 1px dashed var(--color-border);
+  address { font-style: normal; white-space: pre-line; }
+}
+
+/* Mobile cover */
+@media (max-width: 767px) {
+  .cover-grid { grid-template-columns: 1fr; gap: 1.5em; }
+  .cover-meta { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.15); padding-right: 0; padding-bottom: 1em; flex-direction: row; flex-wrap: wrap; }
+  .cover-title { font-size: 2em; }
+  .cover-doc-id { font-size: 1em; }
+  .title-section { padding: 4vh 1.2em 4vh; min-height: 50vh; }
+  .title-section:not(:has(.cover-grid)) { padding: 6vh 1.2em 5vh; }
+  .title-section:not(:has(.cover-grid)) .cover-doc-id { font-size: 1.1em; }
+  .title-section:not(:has(.cover-grid)) .cover-title { font-size: 1.6em; }
+  .doc-title { font-size: 1.15em; margin: 2em 0 1.2em; }
+}
+
+/* Keep draft identifiers (e.g. "(DRAFT 2016-05-01)") on one line. */
+.cover-doc-id .nowrap { white-space: nowrap; }
+
+/* === ToC Sidebar === */
+.toc-sidebar {
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-sidebar-bg);
+  border-right: 1px solid var(--color-border);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+/* Mobile: off-canvas drawer */
+@media (max-width: 767px) {
+  .toc-sidebar {
+    position: fixed; top: 0; left: 0;
+    width: min(300px, 85vw);
+    height: 100vh; height: 100dvh;
+    background: var(--color-bg);
+    z-index: 1000;
+    box-shadow: var(--shadow-md);
+    transform: translateX(-100%);
+    transition: transform var(--transition-smooth), background-color 0.35s ease;
+    will-change: transform;
+  }
+  .toc-sidebar.toc-open {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(40,56,138,0.15);
+  }
+}
+.toc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1em 1.2em;
+  background: var(--mn-primary-light);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky; top: 0; z-index: 1;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+.toc-heading {
+  font-family: var(--font-sans); font-size: 0.8em; margin: 0;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--mn-primary); font-weight: 700;
+  display: flex; align-items: center; gap: 0.6em;
+}
+.reading-time {
+  font-size: 0.85em; font-weight: 400;
+  text-transform: none; letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+  background: var(--color-bg-light);
+  padding: 0.15em 0.5em; border-radius: 3px;
+}
+.toc-close-btn {
+  background: none; border: none; font-size: 1.3em; cursor: pointer;
+  color: var(--color-text-muted); padding: 0 0.2em; line-height: 1;
+  transition: color var(--transition-fast);
+}
+.toc-close-btn:hover { color: var(--mn-primary); }
+.toc-nav { flex: 1; overflow-y: auto; padding: 0.5em 0; }
+.toc-list { list-style: none; padding: 0; margin: 0; }
+.toc-list li { margin: 0; }
+.toc-link {
+  display: block; padding: 0.4em 1.2em;
+  color: var(--color-text-light); font-size: 0.88em;
+  font-family: var(--font-sans);
+  border-left: 3px solid transparent;
+  text-decoration: none; transition: all var(--transition-fast);
+  line-height: 1.4;
+}
+.toc-link:hover {
+  background: var(--mn-primary-light);
+  border-left-color: var(--mn-accent);
+  color: var(--mn-primary);
+  text-decoration: none;
+}
+.toc-link.toc-active {
+  background: rgba(156, 96, 193, 0.12);
+  border-left-color: var(--mn-accent);
+  color: var(--mn-primary);
+  font-weight: 500;
+}
+.toc-level-1 > .toc-link { font-weight: 600; color: var(--color-text); font-size: 0.9em; }
+.toc-level-2 > .toc-link { padding-left: 1.8em; }
+.toc-level-3 > .toc-link { padding-left: 2.6em; font-size: 0.84em; }
+.toc-level-4 > .toc-link { padding-left: 3.4em; font-size: 0.84em; }
+.toc-empty { color: var(--color-text-muted); font-style: italic; padding: 0.8em 1.2em; font-size: 0.9em; }
+
+/* ToC section indicator dots */
+.toc-level-1 > .toc-link::before {
+  content: ""; display: inline-block;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--mn-accent); margin-right: 0.5em;
+  vertical-align: middle;
+}
+
+/* ToC collapsible toggle */
+.toc-toggle {
+  background: none; border: none; cursor: pointer;
+  font-size: 0.75em; padding: 0.2em 0.4em; margin-right: 0.3em;
+  color: var(--color-text-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+  display: inline-block;
+  vertical-align: middle;
+}
+.toc-toggle:hover { color: var(--mn-primary); }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-list-header { padding: 0.3em 0; }
+.toc-list-header + .toc-list-header { margin-top: 0.2em; }
+.toc-list-header:not(:last-of-type) + .toc-list-item:last-of-type { margin-bottom: 0.6em; padding-bottom: 0.6em; border-bottom: 1px solid var(--color-border); }
+.toc-list-toggle {
+  background: none; border: none; cursor: pointer; padding: 0.35em 1.2em;
+  font-family: var(--font-sans); font-size: 0.78em; font-weight: 500;
+  color: var(--color-text-muted); letter-spacing: 0.03em;
+  text-transform: uppercase; width: 100%; text-align: left;
+  border-radius: 4px; display: flex; align-items: center; gap: 0.4em;
+  transition: background 0.15s, color 0.15s;
+}
+.toc-list-toggle:hover { background: var(--color-bg-light); color: var(--mn-primary); }
+.toc-list-toggle svg { flex-shrink: 0; opacity: 0.7; }
+.toc-list-toggle:hover svg { opacity: 1; }
+.toc-list-count { font-weight: 400; opacity: 0.6; font-size: 0.9em; }
+.toc-list-item .toc-link { font-size: 0.84em; padding-left: 2em; }
+.toc-list-item { }
+.toc-divider { height: 1px; background: var(--color-border); margin: 0.5em 0; }
+
+/* Hamburger FAB */
+.toc-hamburger {
+  display: none;
+}
+@media (max-width: 767px) {
+  .toc-hamburger {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; bottom: 1.2em; right: 1.2em;
+    width: 52px; height: 52px;
+    background: var(--mn-gradient); color: #fff;
+    border: none; border-radius: 16px; font-size: 1.3em; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(40,56,138,0.35);
+    z-index: 90;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .toc-hamburger:hover { transform: scale(1.05) translateY(-1px); box-shadow: 0 6px 24px rgba(40,56,138,0.45); }
+  .toc-hamburger:active { transform: scale(0.97); }
+}
+
+/* Overlay */
+.toc-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,26,46,0.35);
+  z-index: 999; opacity: 0; pointer-events: none;
+  transition: opacity var(--transition-smooth);
+}
+.toc-overlay-active { opacity: 1; pointer-events: auto; }
+@media (min-width: 768px) {
+  .toc-overlay { display: none !important; }
+}
+
+/* Desktop ToC adjustments */
+@media (min-width: 768px) {
+  .toc-header {
+    background: var(--color-sidebar-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .toc-close-btn { display: none; }
+  .toc-link { font-size: 0.9em; }
+}
+
+/* === Search Panel === */
+.search-panel {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  width: min(560px, 92vw);
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 48px rgba(0,0,0,0.2), 0 0 0 1px var(--color-border);
+  z-index: 2000;
+  display: flex; align-items: center;
+  padding: 0.5em 0.7em; gap: 0.4em;
+  opacity: 0; pointer-events: none;
+  transform: translateX(-50%) translateY(-20px) scale(0.97);
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+}
+.search-panel.search-active {
+  opacity: 1; pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.search-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.5; }
+.search-input {
+  flex: 1; border: none; outline: none;
+  font-family: var(--font-sans); font-size: 0.95em;
+  color: var(--color-text); background: transparent;
+  padding: 0.3em 0;
+}
+.search-input::placeholder { color: var(--color-text-muted); }
+.search-counter { font-family: var(--font-sans); font-size: 0.82em; color: var(--color-text-muted); white-space: nowrap; }
+.search-btn {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border); background: var(--color-bg-light);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.search-btn:hover { background: var(--mn-primary-light); border-color: var(--mn-primary); }
+.search-btn svg { width: 12px; height: 12px; }
+.search-close { font-size: 1.1em; color: var(--color-text-muted); }
+mark.search-match {
+  background: var(--mn-accent-light); border-radius: 2px;
+  padding: 0.05em 0.15em;
+  box-shadow: 0 0 0 1px rgba(156,96,193,0.3);
+}
+mark.search-match.search-current {
+  background: var(--mn-accent); color: #fff;
+  box-shadow: 0 0 0 2px var(--mn-accent);
+}
+
+/* === Section Headings === */
+.foreword-title, .intro-title {
+  font-family: var(--font-sans); font-size: 1.4em; font-weight: 600;
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid var(--mn-accent);
+  color: var(--mn-primary);
+  margin-bottom: 0.8em;
+}
+.annex-title {
+  font-family: var(--font-sans); font-weight: 600;
+  font-size: 1.2em; line-height: 1.4; color: var(--mn-primary);
+  margin-bottom: 0.6em;
+}
+.section-sub { margin-top: 2em; }
+
+h1[id]:hover .heading-anchor,
+h2[id]:hover .heading-anchor,
+h3[id]:hover .heading-anchor { opacity: 1; }
+.heading-anchor {
+  opacity: 0;
+  font-size: 0.6em;
+  vertical-align: middle;
+  margin-left: 0.4em;
+  color: var(--mn-accent);
+  transition: opacity var(--transition-fast);
+}
+
+/* === Notes — theme variable driven === */
+.note-block {
+  background: var(--note-bg);
+  border-left: 3px solid var(--note-border);
+  padding: 0.8em 1em 0.8em 2.6em;
+  margin: 1.2em 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  position: relative;
+  font-size: 0.93em;
+}
+.note-block::before {
+  content: "";
+  position: absolute; left: 0.8em; top: 1em;
+  width: 16px; height: 16px;
+  background: var(--note-border);
+  opacity: 0.6;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8 1a7 7 0 100 14A7 7 0 008 1zm.75 10.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM8 3.5c.69 0 1.25.56 1.25 1.25v3.5a1.25 1.25 0 01-2.5 0v-3.5C6.75 4.06 7.31 3.5 8 3.5z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8 1a7 7 0 100 14A7 7 0 008 1zm.75 10.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM8 3.5c.69 0 1.25.56 1.25 1.25v3.5a1.25 1.25 0 01-2.5 0v-3.5C6.75 4.06 7.31 3.5 8 3.5z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.note-label, .term-note-label {
+  font-weight: 600;
+  color: var(--note-color);
+  font-family: var(--font-sans);
+}
+
+/* === Examples — theme variable driven === */
+.example {
+  background: var(--example-bg);
+  border-left: 3px solid var(--example-border);
+  padding: 0.8em 1em 0.8em 2.6em;
+  margin: 1.2em 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  position: relative;
+  font-size: 0.93em;
+}
+.example::before {
+  content: "";
+  position: absolute; left: 0.8em; top: 1em;
+  width: 16px; height: 16px;
+  background: var(--example-border);
+  opacity: 0.6;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M6 2a2 2 0 00-2 2v8a2 2 0 002 2h4a2 2 0 002-2V4a2 2 0 00-2-2H6zm0 1h4a1 1 0 011 1v8a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M6 2a2 2 0 00-2 2v8a2 2 0 002 2h4a2 2 0 002-2V4a2 2 0 00-2-2H6zm0 1h4a1 1 0 011 1v8a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.example-label { font-weight: 600; color: var(--example-color); font-family: var(--font-sans); }
+
+/* === Sourcecode — terminal aesthetic === */
+.sourcecode { margin: 1.4em 0; max-width: 100%; overflow: hidden; position: relative; }
+
+/* Code reads left-aligned; the blanket figure centering must not
+   reach the code. */
+figure.sourcecode { text-align: left; }
+figure.sourcecode pre { text-align: left; }
+
+/* Syntax tokens (XmlHighlighter emits nt / na / s / c) */
+.sourcecode pre .nt { color: #7ee787; }
+.sourcecode pre .na { color: #79c0ff; }
+.sourcecode pre .s { color: #a5d6ff; }
+.sourcecode pre .c { color: #8b949e; font-style: italic; }
+
+.sourcecode pre {
+  background: #151528; color: #d4d4e8;
+  border: 1px solid #2a2a48; border-radius: var(--radius-md);
+  padding: 1.2em 1.4em; overflow-x: auto;
+  font-size: 0.87em; line-height: 1.65;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  tab-size: 2;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.sourcecode-name, .code-name {
+  font-weight: 600; margin-bottom: 0.5em;
+  font-family: var(--font-sans); font-size: 0.9em;
+}
+
+.code-copy-btn {
+  position: absolute; top: 0.5em; right: 0.5em;
+  background: rgba(255,255,255,0.08); color: #888;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm);
+  padding: 0.3em 0.5em; font-size: 0.75em;
+  font-family: var(--font-sans);
+  cursor: pointer; opacity: 0.5;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+}
+.sourcecode:hover .code-copy-btn { opacity: 1; }
+.code-copy-btn:hover { background: rgba(255,255,255,0.15); color: #bbb; }
+.code-copy-btn.copied { color: #4ade80; opacity: 1; }
+
+/* === Formulas — rules instead of boxes === */
+.formula {
+  margin: 1.5em 0;
+  padding: 1.2em 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  box-shadow: none;
+  display: block;
+  text-align: center;
+}
+.formula-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+}
+.formula-main > math,
+.formula-main > .math-container {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0.2em 0;
+}
+.formula .stem { font-style: italic; font-size: 1.05em; }
+.formula-number {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.92em;
+  color: var(--mn-primary);
+  white-space: nowrap;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* where clause: "where" label + definition table */
+.formula .formula-where {
+  text-align: left;
+  font-size: 0.95em;
+  margin: 0.5em 0 0;
+}
+.formula dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1em;
+  row-gap: 0.2em;
+  text-align: left;
+  margin: 0.5em 0 0;
+  padding: 0;
+  border: none;
+}
+.formula dl dt {
+  padding: 0.15em 0;
+  color: inherit;
+  font-weight: inherit;
+  margin: 0;
+  white-space: nowrap;
+}
+.formula dl dd {
+  margin: 0;
+  padding: 0.15em 0;
+  border: none;
+}
+.formula dl dd > p:first-child { margin-top: 0; }
+.formula dl dd > p:last-child { margin-bottom: 0; }
+.formula dl dd + dt { margin-top: 0; }
+
+/* Paragraph "where" content inside formulas (no dl) */
+.formula > p:not(.formula-where):not(.formula-number) {
+  text-align: left;
+  font-size: 0.92em;
+  margin: 0.3em 0 0;
+  padding-left: 1em;
+}
+
+@media (max-width: 767px) {
+  .formula-main { flex-direction: column; }
+  .formula .formula-number { margin: 0.5em 0 0; text-align: center; }
+}
+
+/* === Admonitions — theme variable driven === */
+.admonition {
+  background: var(--admonition-bg);
+  border-left: 4px solid var(--admonition-border);
+  padding: 0.9em 1.2em 0.9em 2.8em; margin: 1.2em 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  position: relative;
+  font-size: 0.95em;
+}
+.admonition::before {
+  content: "";
+  position: absolute; left: 0.8em; top: 1em;
+  width: 16px; height: 16px;
+  background: var(--admonition-border);
+  opacity: 0.7;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 000 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 00.01-1.002L8.893 1.5zm.133 11.497H6.984v-2.003h2.042v2.003zm0-3.004H6.984V5.99h2.042v3.997z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 000 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 00.01-1.002L8.893 1.5zm.133 11.497H6.984v-2.003h2.042v2.003zm0-3.004H6.984V5.99h2.042v3.997z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.admonition-title { font-weight: 600; margin-bottom: 0.5em; color: var(--admonition-color); font-family: var(--font-sans); }
+
+/* === Tables === */
+.doc-content table {
+  border-collapse: collapse;
+  margin: 1.4em 0;
+  font-size: 0.92em;
+  width: 100%;
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.doc-content table caption {
+  display: table-caption; width: 100%;
+  text-align: left; padding: 0.7em 1em;
+  font-weight: 600; font-size: 0.92em;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+th, td {
+  border: 1px solid var(--color-border);
+  padding: 0.65em 0.9em; text-align: left;
+  transition: background 0.12s;
+}
+th {
+  background: var(--mn-primary); color: #fff;
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.9em;
+  letter-spacing: 0.01em;
+  position: sticky; top: 0; z-index: 1;
+}
+th[rowspan], th[colspan] { vertical-align: middle; }
+tr:nth-child(even) td { background: var(--color-bg-light); }
+tr:hover td { background: var(--mn-primary-light); }
+
+.table-scroll-wrapper {
+  margin: 1.4em 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  max-height: 70vh;
+}
+.table-caption {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-bg-light);
+  padding: 0.7em 1em;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 0.92em;
+  text-align: left;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+.table-scroll-wrapper table { margin: 0; box-shadow: none; }
+.table-scroll-wrapper::after {
+  content: "";
+  position: sticky; right: 0; top: 0;
+  width: 24px; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,0.04));
+  pointer-events: none;
+  display: none;
+}
+.table-scroll-wrapper:has(table:not([style*="width: 100%"]))::after { display: block; }
+.table-notes { border: none; padding: 0.4em 0.9em; background: none; }
+.table-notes .note-block { background: none; border-left: none; padding: 0.3em 0 0.3em 2.2em; font-size: 0.9em; }
+
+/* Table summary: read by screen readers, not shown. */
+.table-scroll-wrapper caption.table-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Labeled lists: the item markers (bullets, numbers) come from the
+   presentation XML (fmt-name / autonum), so the browser's own
+   list-style markers are suppressed to avoid double markers. */
+
+.mn-labeled-list {
+  list-style: none;
+  padding-left: 2.25em;
+}
+
+.mn-labeled-list .li-label {
+  display: inline-block;
+  width: 2.25em;
+  margin-left: -2.25em;
+}
+
+/* Keep the label on the same line as the first paragraph of the item
+   (hanging layout): block paragraphs would otherwise drop below it. */
+.mn-labeled-list > li > .li-label + p {
+  display: inline;
+}
+
+/* === Footnotes === */
+a.fn-link {
+  color: inherit;
+  text-decoration: none;
+}
+a.fn-link:hover {
+  color: var(--mn-primary);
+}
+.fn-marker {
+  position: relative;
+  cursor: pointer;
+}
+.fn-marker .fn-link {
+  vertical-align: inherit;
+  font-size: inherit;
+}
+.fn-marker .fn-popup {
+  display: none;
+}
+.footnotes-section {
+  margin-top: 3em;
+  padding-top: 1.5em;
+  border-top: 1px solid var(--color-border);
+}
+.footnotes-title {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--color-text-light);
+  margin: 0 0 0.75em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.footnotes {
+  font-size: 0.88em;
+  color: var(--color-text-light);
+}
+.footnotes .footnote {
+  margin: 0.4em 0;
+}
+.footnote-label {
+  font-weight: 600;
+  color: var(--mn-primary);
+  font-family: var(--font-sans);
+  margin-right: 0.3em;
+}
+a.footnote-backref {
+  text-decoration: none;
+  color: var(--mn-primary);
+  font-weight: 600;
+  margin-right: 0.3em;
+}
+.footnote-arrival {
+  background: var(--mn-primary-light);
+  border-radius: var(--radius-sm);
+  transition: background 0.3s;
+}
+.formula-where {
+  font-style: italic;
+  font-size: 0.95em;
+  margin: 0.5em 0 0;
+}
+
+/* === Slide-up annotation pane === */
+.fn-annotation-pane {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: var(--color-bg);
+  border-top: 2px solid var(--mn-primary);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+  max-height: 40vh;
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+.fn-annotation-pane.visible {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.fn-annotation-header {
+  padding: 0.5em 1em;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+}
+.fn-annotation-label {
+  font-weight: 600;
+  color: var(--mn-primary);
+  font-size: 0.85em;
+}
+.fn-annotation-body {
+  padding: 0.6em 1em 1em;
+  overflow-y: auto;
+  max-height: calc(40vh - 2.5em);
+}
+
+/* Delimit consecutive references without rewriting rendered HTML. */
+.fn-marker + .fn-marker::before { content: ", "; }
+
+/* === Figures === */
+figure { margin: 1.4em 0; max-width: 100%; text-align: center; }
+figure img { display: block; margin: 0 auto; }
+figcaption {
+  font-style: italic; font-size: 0.9em;
+  margin-top: 0.5em; color: var(--color-text-light);
+  font-family: var(--font-sans);
+  transition: color 0.35s ease;
+}
+figcaption .caption-label { vertical-align: middle; }
+
+/* Figure Lightbox */
+.lightbox-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10, 10, 20, 0.92);
+  z-index: 3000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: zoom-out;
+  animation: lightboxIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lightbox-inner {
+  display: flex; flex-direction: column;
+  align-items: center; max-width: 90vw; max-height: 90vh;
+}
+.lightbox-overlay img {
+  max-width: 90vw; max-height: 75vh;
+  object-fit: contain; border-radius: var(--radius-md);
+  box-shadow: 0 12px 56px rgba(0,0,0,0.6);
+  animation: lightboxImgIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lightbox-caption {
+  margin-top: 1em;
+  font-style: italic; font-size: 0.9em;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--font-sans);
+  text-align: center;
+  max-width: 600px;
+}
+
+.doc-content figure img { cursor: zoom-in; transition: transform var(--transition-fast), box-shadow var(--transition-fast); }
+.doc-content figure img:hover { transform: scale(1.01); box-shadow: var(--shadow-md); }
+
+/* === Terms — top-border editorial === */
+div[id^="term-"] {
+  margin: 2em 0;
+  padding: 1em 0;
+  border-top: 2px solid var(--mn-primary);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+div[id^="term-"] + div[id^="term-"] { margin-top: 0; }
+
+/* TermNum is a heading (h2/h3 by nesting depth, per isodoc term_header) */
+.TermNum {
+  font-variant: small-caps;
+  font-weight: 600;
+  color: var(--mn-primary);
+  background: none;
+  padding: 0;
+  margin: 0 0 0.4em;
+  font-size: 0.95em;
+}
+.term-name { font-size: 1.1em; color: var(--mn-primary); font-weight: 500; }
+.term-name dfn { font-style: normal; }
+.term-deprecated { text-decoration: line-through; color: var(--color-text-muted); }
+.term-domain { font-style: italic; color: var(--mn-accent); font-size: 0.92em; margin-top: 0.3em; }
+.term-source {
+  font-size: 0.85em;
+  color: var(--color-text-muted);
+  margin-top: 0.8em;
+  border-top: none;
+  line-height: 1.6;
+}
+div[id^="term-"] .note-block {
+  margin-top: 0.8em;
+  margin-bottom: 0.4em;
+  font-size: 0.92em;
+}
+div[id^="term-"] .example {
+  margin-top: 0.8em;
+  margin-bottom: 0.4em;
+  font-size: 0.92em;
+}
+
+@media (max-width: 767px) {
+  div[id^="term-"] { padding: 0.8em 0; }
+}
+
+/* === Bibliography — structured references === */
+.biblio-entry {
+  padding: 0.5em 0 0.5em 2.5em;
+  text-indent: -2.5em;
+  font-size: 0.93em; line-height: 1.7;
+  border-bottom: 1px solid var(--color-border);
+}
+.biblio-entry:last-child { border-bottom-color: transparent; }
+.norm-ref-entry {
+  padding: 0.5em 0;
+  font-size: 0.93em; line-height: 1.7;
+  border-bottom: 1px solid var(--color-border);
+}
+.norm-ref-entry:last-child { border-bottom-color: transparent; }
+.biblio-ordinal { font-weight: 600; font-family: var(--font-sans); }
+.ref-pubid { font-weight: 500; color: var(--mn-primary); font-family: var(--font-sans); }
+.biblio-link { color: inherit; text-decoration: none; }
+.biblio-link:hover .ref-pubid { text-decoration: underline; }
+
+/* === Inline Elements === */
+.fn-marker { vertical-align: super; font-size: 0.78em; color: var(--mn-primary); font-family: var(--font-sans); }
+.small-caps { font-variant: small-caps; letter-spacing: 0.03em; }
+.obligation-text { font-style: italic; color: var(--color-text-light); }
+.title-text { font-weight: 700; }
+
+/* Math container — hover dropdown for source formats */
+.math-container { position: relative; display: inline; }
+.math-container math { font-style: normal; }
+.stem-dropdown {
+  display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+  padding: 0.4em 0; z-index: 100; min-width: 180px;
+  font-size: 0.82em; white-space: nowrap;
+}
+.math-container:hover .stem-dropdown { display: block; }
+.stem-dropdown-label {
+  padding: 0.15em 0.7em; font-family: var(--font-sans); font-size: 0.9em;
+  color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.stem-dropdown-row {
+  display: flex; align-items: center; gap: 0.5em; padding: 0.2em 0.7em;
+  font-family: var(--font-mono); color: var(--color-text);
+}
+.stem-dropdown-row:hover { background: var(--color-bg-light); }
+.stem-copy-btn {
+  background: none; border: none; cursor: pointer; font-size: 0.85em;
+  color: var(--color-text-muted); padding: 0.1em 0.3em;
+  border-radius: 2px; transition: background 0.15s, color 0.15s;
+}
+.stem-copy-btn:hover { background: var(--mn-primary-light); color: var(--mn-primary); }
+.subtitle-text { font-weight: 400; }
+
+.xref-section, .xref-fig, .xref-table, .xref-app {
+  color: var(--mn-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(40,56,138,0.2);
+  cursor: pointer;
+}
+.xref-section:hover, .xref-fig:hover, .xref-table:hover, .xref-app:hover {
+  color: var(--mn-accent);
+}
+
+.ref-part-number { font-weight: 500; }
+.ref-title { font-style: italic; }
+.ref-publisher, .ref-publisher-name { font-weight: 500; }
+.ref-doc-number { font-weight: 500; }
+.ref-year { font-weight: 500; }
+.xref-label { font-weight: 600; }
+a.xref { color: var(--mn-primary); text-decoration: none; border-bottom: 1px solid var(--mn-primary-light); }
+a.xref:hover { border-bottom-color: var(--mn-primary); }
+.doc-content a.xref .element-label { font-style: italic; }
+
+.kbd-hint {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.75em;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 0.1em 0.4em;
+  color: var(--color-text-muted);
+  vertical-align: middle;
+}
+
+/* Quote */
+.quote {
+  margin: 1.4em 0; padding: 0.8em 1.4em;
+  border-left: 3px solid var(--mn-accent);
+  color: var(--color-text-light);
+  background: var(--color-bg-light);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* Definition lists */
+dd > p:first-child { margin-top: 0.2em; }
+dd > p:last-child { margin-bottom: 0; }
+dt { color: var(--mn-primary); padding: 0.3em 0; }
+dd { margin-left: 2em; padding-bottom: 0.4em; border-bottom: 1px solid transparent; }
+dd + dt { margin-top: 1em; }
+dl { border-left: 2px solid var(--color-border); padding-left: 1em; margin: 1em 0 1.5em; }
+
+@media (max-width: 767px) {
+  dl { padding-left: 0.5em; }
+  dd { margin-left: 1em; }
+}
+
+/* === Footer === */
+.doc-footer {
+  text-align: center; padding: 2.5em 1.2em;
+  font-size: 0.82em; color: var(--color-text-muted);
+  border-top: 2px solid var(--mn-footer-border, var(--color-border));
+  margin-top: 4em; background: var(--color-bg-light);
+  font-family: var(--font-sans);
+  position: relative;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+.doc-footer::before {
+  content: ""; position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 4em; height: 2px;
+  background: var(--mn-accent); opacity: 0.4;
+  border-radius: 1px;
+}
+.footer-brand {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.5em; flex-wrap: wrap;
+}
+.footer-mn-logo svg path { fill: var(--color-text-muted); }
+.footer-text { font-family: var(--font-sans); }
+.doc-footer p { margin: 0.3em 0; }
+
+/* === Reading Progress Bar === */
+.reading-progress {
+  position: fixed; top: var(--header-height); left: 0;
+  margin-top: -3px;
+  width: 0%; height: 3px;
+  background: var(--mn-progress-color, var(--mn-gradient));
+  z-index: 200;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px rgba(156, 96, 193, 0.25);
+  contain: layout style;
+}
+
+/* === Back-to-Top Button === */
+.back-to-top {
+  position: fixed; bottom: 1.4em; right: 1.4em;
+  width: 40px; height: 40px;
+  background: var(--color-bg);
+  color: var(--mn-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-md);
+  z-index: 80;
+  opacity: 0; pointer-events: none;
+  transform: translateY(16px);
+  transition: opacity var(--transition-smooth), transform var(--transition-smooth),
+              background var(--transition-fast), border-color var(--transition-fast);
+}
+.back-to-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.back-to-top:hover { background: var(--mn-primary); color: #fff; border-color: var(--mn-primary); }
+.back-to-top svg { width: 18px; height: 18px; }
+
+@media (max-width: 767px) {
+  .toc-hamburger { bottom: 0.8em; right: 0.8em; width: 46px; height: 46px; font-size: 1.2em; }
+  .back-to-top { bottom: 0.8em; right: 0.8em; width: 36px; height: 36px; }
+  .note-block, .example { padding-left: 1.8em; }
+  .note-block::before, .example::before { left: 0.5em; }
+  .sourcecode pre { font-size: 0.8em; padding: 0.9em; }
+}
+
+/* === Index Section === */
+.index-section {
+  margin-top: 3em;
+  padding-top: 2em;
+  border-top: 2px solid var(--mn-primary);
+}
+
+.index-section h2 {
+  font-family: var(--font-sans);
+  font-size: 1.5em;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--mn-primary);
+  margin-bottom: 1em;
+}
+
+.index-letter-group {
+  margin-bottom: 1.5em;
+}
+
+.index-letter {
+  font-family: var(--font-sans);
+  font-size: 1.2em;
+  font-weight: 700;
+  color: var(--mn-primary);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.3em;
+  margin-bottom: 0.5em;
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  background: var(--color-bg);
+  z-index: 1;
+}
+
+.index-entry {
+  padding-left: 0;
+  margin: 0.3em 0;
+  line-height: 1.6;
+}
+
+.index-entry--secondary {
+  padding-left: 1.5em;
+}
+
+.index-entry--tertiary {
+  padding-left: 3em;
+}
+
+.index-term {
+  color: var(--color-text);
+}
+
+.index-locator {
+  margin-left: 0.5em;
+}
+
+.index-locator a {
+  color: var(--mn-primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--mn-primary-light);
+  transition: border-color 0.15s;
+}
+
+.index-locator a:hover {
+  border-bottom-color: var(--mn-primary);
+}
+
+.index-see,
+.index-see-also {
+  font-size: 0.9em;
+  color: var(--color-text-muted);
+  font-style: italic;
+  padding-left: 1.5em;
+}
+
+.index-see em,
+.index-see-also em {
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* Index quick-nav (letter bar at top) */
+.index-quicknav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  margin-bottom: 1.5em;
+  padding: 0.5em;
+  background: var(--color-bg-light);
+  border-radius: var(--radius-md);
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  z-index: 2;
+}
+
+.index-quicknav a {
+  display: inline-flex;
+  width: 2em;
+  height: 2em;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.85em;
+  color: var(--mn-primary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s;
+}
+
+.index-quicknav a:hover {
+  background: var(--mn-primary-light);
+}
+
+.index-quicknav a.active {
+  background: var(--mn-primary);
+  color: #fff;
+}
+
+/* === Keyboard Shortcuts Panel === */
+.shortcuts-panel {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  justify-content: center;
+  align-items: center;
+  padding: 1em;
+  outline: none;
+}
+
+.shortcuts-panel.shortcuts-visible {
+  display: flex;
+}
+
+.shortcuts-panel > * {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.5em 2em;
+  max-width: 26em;
+  width: 100%;
+  box-shadow: var(--shadow-lg, 0 8px 32px rgba(40,56,138,0.15));
+}
+
+.shortcuts-title {
+  font-family: var(--font-sans);
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 1em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.shortcuts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.2em 0;
+}
+
+kbd {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--color-text);
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 0.1em 0.45em;
+  min-width: 1.6em;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.shortcuts-desc {
+  font-size: 0.88em;
+  color: var(--color-text-muted);
+}
+
+/* === Glossary Panel === */
+.glossary-panel {
+  position: fixed; inset: 0;
+  background: rgba(26, 26, 46, 0.35);
+  z-index: 1000; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 12vh;
+  backdrop-filter: blur(4px);
+}
+.glossary-panel.glossary-visible { opacity: 1; pointer-events: auto; }
+.glossary-inner {
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+  width: min(480px, 90vw); max-height: 70vh;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.glossary-header {
+  display: flex; align-items: center; gap: 0.6em;
+  padding: 0.7em 1em; border-bottom: 1px solid var(--color-border);
+  background: var(--mn-primary-light);
+}
+.glossary-title {
+  font-family: var(--font-sans); font-size: 0.85em;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--mn-primary);
+}
+.glossary-count {
+  font-family: var(--font-sans); font-size: 0.75em;
+  color: var(--color-text-muted); margin-left: auto;
+}
+.glossary-close {
+  background: none; border: none; font-size: 1.2em;
+  cursor: pointer; color: var(--color-text-muted); padding: 0; line-height: 1;
+}
+.glossary-close:hover { color: var(--mn-primary); }
+.glossary-search {
+  margin: 0.6em 1em; padding: 0.4em 0.7em;
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  font-size: 0.88em; font-family: var(--font-sans);
+  background: var(--color-bg-light); color: var(--color-text);
+  outline: none;
+}
+.glossary-search:focus { border-color: var(--mn-primary); }
+.glossary-list {
+  overflow-y: auto; padding: 0.4em 0; flex: 1;
+}
+.glossary-entry {
+  padding: 0.4em 1em; border-bottom: 1px solid var(--color-border);
+}
+.glossary-entry:last-child { border-bottom: none; }
+.glossary-term {
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.9em;
+  color: var(--mn-primary); text-decoration: none;
+}
+.glossary-term:hover { text-decoration: underline; }
+.glossary-def {
+  font-size: 0.82em; color: var(--color-text-light); margin: 0.2em 0 0;
+  line-height: 1.5;
+}
+
+.sourcecode pre table td { padding: 5px; }
+.sourcecode pre table pre { margin: 0; }
+.sourcecode pre, .sourcecode pre .w {
+  color: #444444;
+}
+.sourcecode pre .cp {
+  color: #CC00A3;
+}
+.sourcecode pre .cs {
+  color: #CC00A3;
+}
+.sourcecode pre .c, .sourcecode pre .ch, .sourcecode pre .cd, .sourcecode pre .cm, .sourcecode pre .cpf, .sourcecode pre .c1 {
+  color: #FF0000;
+}
+.sourcecode pre .kc {
+  color: #C34E00;
+}
+.sourcecode pre .kd {
+  color: #0000FF;
+}
+.sourcecode pre .kr {
+  color: #007575;
+}
+.sourcecode pre .k, .sourcecode pre .kn, .sourcecode pre .kp, .sourcecode pre .kt, .sourcecode pre .kv {
+  color: #0000FF;
+}
+.sourcecode pre .s, .sourcecode pre .sb, .sourcecode pre .sc, .sourcecode pre .ld, .sourcecode pre .sd, .sourcecode pre .s2, .sourcecode pre .se, .sourcecode pre .sh, .sourcecode pre .si, .sourcecode pre .sx, .sourcecode pre .sr, .sourcecode pre .s1, .sourcecode pre .ss {
+  color: #009C00;
+}
+.sourcecode pre .sa {
+  color: #0000FF;
+}
+.sourcecode pre .nb, .sourcecode pre .bp {
+  color: #C34E00;
+}
+.sourcecode pre .nt {
+  color: #0000FF;
+}
+/* Rouge 5 lexer token classes beyond the original Rouge 4-era set.
+   Grouped as in the reference theme at https://rouge.jneen.ca/css/theme.css;
+   colors reuse the palette above. Only color, font-style, font-weight and
+   background-color are used, as those are the properties the PDF stylesheet
+   maps to XSL-FO (base.standard.xsl, mode="css" allow-list). */
+.sourcecode pre .err {
+  color: #FEFEEC;
+  background-color: #CC0000;
+}
+.sourcecode pre .esc {
+  color: #009C00;
+}
+.sourcecode pre .m, .sourcecode pre .mb, .sourcecode pre .mf, .sourcecode pre .mh, .sourcecode pre .mi, .sourcecode pre .il, .sourcecode pre .mo, .sourcecode pre .mx, .sourcecode pre .l {
+  color: #C34E00;
+}
+.sourcecode pre .dl {
+  color: #009C00;
+}
+.sourcecode pre .n, .sourcecode pre .na, .sourcecode pre .nc, .sourcecode pre .nd, .sourcecode pre .ne, .sourcecode pre .nf, .sourcecode pre .fm, .sourcecode pre .ni, .sourcecode pre .nl, .sourcecode pre .nn, .sourcecode pre .no, .sourcecode pre .nx, .sourcecode pre .py, .sourcecode pre .nv, .sourcecode pre .vc, .sourcecode pre .vg, .sourcecode pre .vi, .sourcecode pre .vm {
+  color: #007575;
+}
+.sourcecode pre .o, .sourcecode pre .ow {
+  font-weight: bold;
+}
+.sourcecode pre .p, .sourcecode pre .pi, .sourcecode pre .g, .sourcecode pre .x {
+  color: #444444;
+}
+.sourcecode pre .ge {
+  font-style: italic;
+}
+.sourcecode pre .ges {
+  font-weight: bold;
+  font-style: italic;
+}
+.sourcecode pre .gs {
+  font-weight: bold;
+}
+.sourcecode pre .gh, .sourcecode pre .gu, .sourcecode pre .gp {
+  font-weight: bold;
+  color: #C34E00;
+}
+.sourcecode pre .gd {
+  color: #FF0000;
+}
+.sourcecode pre .gi {
+  color: #009C00;
+}
+.sourcecode pre .gl, .sourcecode pre .go, .sourcecode pre .gt {
+  color: #808080;
+}
+.sourcecode pre .gr {
+  font-weight: bold;
+  font-style: italic;
+  color: #FF0000;
+}
+
+
+
+/* The GB cover: the first page of a SAC standard — white, black type,
+   centred, none of the reader theme's cover band. */
+
+.title-section.title-section.gb-cover {
+  background: #ffffff;
+  color: #000000;
+  display: block;
+  min-height: 92vh;
+  padding: 5vh 9vw 6vh;
+  text-align: center;
+}
+
+.title-section.gb-cover::before,
+.title-section.gb-cover::after {
+  content: none;
+}
+
+.gb-cover-library {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  font-size: 0.85em;
+}
+
+.gb-cover-security {
+  margin-left: 1.5em;
+  font-weight: 700;
+}
+
+.gb-cover-class {
+  margin: 4.5vh 0 3vh;
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.gb-cover-docid {
+  margin: 0;
+  font-size: 1.3em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.gb-cover-supersedes {
+  margin: 0.4em 0 0;
+  font-size: 0.95em;
+}
+
+.gb-cover-titles {
+  margin: 11vh 0 7vh;
+}
+
+h1.gb-cover-title {
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+  text-shadow: none;
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+h1.gb-cover-title::after {
+  content: none;
+}
+
+.gb-cover-title-other {
+  margin: 0.9em 0 0;
+  font-size: 1.15em;
+  line-height: 1.4;
+}
+
+.gb-cover-relation,
+.gb-cover-draft,
+.gb-cover-completion {
+  margin: 0.5em 0;
+  font-size: 0.95em;
+}
+
+.gb-cover-dates {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 12vh;
+  font-size: 0.95em;
+}
+
+.gb-cover-issuer {
+  margin: 2.5vh 0 0;
+}
+
+.gb-print-header {
+  display: none;
+}
+
+@media print {
+  .gb-print-header {
+    display: block;
+    position: running(gb-document-number);
+    font-weight: 700;
+  }
+
+  @page {
+    @top-right {
+      content: element(gb-document-number);
+    }
+  }
+
+  @page :first {
+    @top-right {
+      content: none;
+    }
+  }
+
+  .title-section.gb-cover {
+    min-height: 100%;
+    page-break-after: always;
+  }
+}
+
+  </style>
+<style id="sinocrypt-site-nav-style">
+#sinocrypt-site-nav {
+  position: relative; z-index: 80;
+  background: var(--sc-paper, #f4efe3);
+  border-bottom: 1px solid var(--sc-rule, rgba(20, 22, 27, 0.14));
+  font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+  color: var(--sc-ink, #14161b);
+  font-size: .8rem;
+}
+#sinocrypt-site-nav .sn-inner {
+  max-width: 1440px; margin: 0 auto; padding: .45rem 1.1rem;
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+}
+#sinocrypt-site-nav a { color: var(--sc-ink-2, #4a4f5b); text-decoration: none; }
+#sinocrypt-site-nav a:hover { color: var(--sc-seal, #c8102e); }
+#sinocrypt-site-nav a:focus-visible { outline: 2px solid var(--sc-seal, #c8102e); outline-offset: 2px; border-radius: 3px; }
+#sinocrypt-site-nav .sn-brand {
+  display: inline-flex; align-items: center; gap: .5rem; font-weight: 700;
+  color: var(--sc-ink, #14161b); letter-spacing: -.01em; font-size: 1.05rem;
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+}
+#sinocrypt-site-nav .sn-brand:hover { text-decoration: none; color: var(--sc-ink, #14161b); }
+#sinocrypt-site-nav .sn-seal {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem;
+  background: var(--sc-seal, #c8102e); color: #fff;
+  border-radius: 5px; font-family: "Noto Serif SC", serif; font-size: .8rem; font-weight: 900; line-height: 1;
+  transform: rotate(-3deg);
+}
+#sinocrypt-site-nav .sn-crumbs { display: inline-flex; align-items: center; gap: .4rem; color: var(--sc-ink-3, #767b87); }
+#sinocrypt-site-nav .sn-sep { opacity: .45; }
+#sinocrypt-site-nav .sn-code {
+  color: var(--sc-ink, #14161b); font-weight: 500; white-space: nowrap;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem;
+}
+#sinocrypt-site-nav .sn-gap { flex: 1 1 0; }
+#sinocrypt-site-nav .sn-variants {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--sc-rule-strong, rgba(20, 22, 27, 0.3)); border-radius: 999px;
+  background: var(--sc-panel, #fcf9f1);
+}
+#sinocrypt-site-nav .sn-variants a { padding: .2rem .65rem; border-radius: 999px; font-size: .72rem; white-space: nowrap; }
+#sinocrypt-site-nav .sn-variants a[aria-current="page"] {
+  background: var(--sc-ink, #14161b); color: var(--sc-paper, #f4efe3);
+}
+#sinocrypt-site-nav .sn-variants a[aria-current="page"]:hover { text-decoration: none; color: var(--sc-paper, #f4efe3); }
+#sinocrypt-site-nav .sn-links { display: inline-flex; gap: .85rem; white-space: nowrap; }
+@media (max-width: 640px) {
+  #sinocrypt-site-nav .sn-links { display: none; }
+  #sinocrypt-site-nav .sn-inner { gap: .5rem; padding: .4rem .8rem; }
+  #sinocrypt-site-nav .sn-crumbs .sn-sep,
+  #sinocrypt-site-nav .sn-crumbs a:first-child { display: none; }
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style id="sinocrypt-doc-theme">
+/* SinoCrypt — Cipher Folio reader theme (paper, ink, seal vermilion). */
+:root {
+  --sc-ink: #14161b;
+  --sc-ink-2: #4a4f5b;
+  --sc-ink-3: #767b87;
+  --sc-paper: #f4efe3;
+  --sc-paper-2: #ece5d6;
+  --sc-panel: #fcf9f1;
+  --sc-rule: rgba(20, 22, 27, 0.14);
+  --sc-rule-strong: rgba(20, 22, 27, 0.3);
+  --sc-seal: #c8102e;
+  --sc-seal-soft: rgba(200, 16, 46, 0.08);
+  --sc-jade: #0e6a4c;
+  --sc-jade-bg: #e2f0e9;
+  --sc-amber: #7a5a00;
+  --sc-amber-bg: #fbf0c9;
+  --sc-amber-rule: #c99600;
+
+  --mn-primary: var(--sc-ink);
+  --mn-accent: var(--sc-seal);
+  --mn-primary-light: #eae3d4;
+  --mn-accent-light: #f3e2de;
+  --mn-primary-dark: #14161b;
+  --mn-header-bg: #14161b;
+  --mn-cover-bg: #ffffff;
+  --mn-cover-separator: #14161b;
+
+  --color-text: var(--sc-ink);
+  --color-text-light: var(--sc-ink-2);
+  --color-text-muted: var(--sc-ink-3);
+  --color-bg: var(--sc-paper);
+  --color-bg-light: var(--sc-paper-2);
+  --color-border: var(--sc-rule);
+  --color-sidebar-bg: #efe9db;
+
+  --note-bg: #f3e2de;
+  --note-border: var(--sc-seal);
+  --note-color: var(--sc-seal);
+  --example-bg: rgba(14, 106, 76, 0.07);
+  --example-border: var(--sc-jade);
+  --example-color: var(--sc-jade);
+  --admonition-bg: #fbf0c9;
+  --admonition-border: var(--sc-amber-rule);
+  --admonition-color: var(--sc-amber);
+
+  --font-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  --sc-ink: #ece7da;
+  --sc-ink-2: #bab7ac;
+  --sc-ink-3: #8b887f;
+  --sc-paper: #0c0e12;
+  --sc-paper-2: #12151b;
+  --sc-panel: #141820;
+  --sc-rule: rgba(236, 231, 218, 0.14);
+  --sc-rule-strong: rgba(236, 231, 218, 0.32);
+  --sc-seal: #ff6470;
+  --sc-seal-soft: rgba(255, 100, 112, 0.12);
+  --sc-jade: #6fd3a8;
+  --sc-jade-bg: rgba(44, 160, 120, 0.14);
+  --sc-amber: #e8bd55;
+  --sc-amber-bg: rgba(210, 160, 30, 0.14);
+  --sc-amber-rule: rgba(232, 189, 85, 0.5);
+
+  --mn-primary: var(--sc-ink);
+  --mn-accent: var(--sc-seal);
+  --mn-primary-light: #1a1f29;
+  --mn-accent-light: rgba(255, 100, 112, 0.14);
+  --mn-primary-dark: #0c0e12;
+  --mn-header-bg: #0c0e12;
+
+  --color-text: var(--sc-ink);
+  --color-text-light: var(--sc-ink-2);
+  --color-text-muted: var(--sc-ink-3);
+  --color-bg: var(--sc-paper);
+  --color-bg-light: var(--sc-paper-2);
+  --color-border: var(--sc-rule);
+  --color-sidebar-bg: #10131a;
+
+  --note-bg: rgba(255, 100, 112, 0.12);
+  --note-border: var(--sc-seal);
+  --note-color: var(--sc-seal);
+  --example-bg: rgba(44, 160, 120, 0.1);
+  --example-border: var(--sc-jade);
+  --example-color: var(--sc-jade);
+  --admonition-bg: rgba(210, 160, 30, 0.12);
+  --admonition-border: var(--sc-amber-rule);
+  --admonition-color: var(--sc-amber);
+}
+
+/* Display typography */
+h1, h2, h3, h4, h5, h6,
+.toc-heading, .toc-heading *,
+.gb-cover-class, .gb-cover-docid, .gb-cover-title, .gb-cover-title-other {
+  font-family: "Fraunces", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif !important;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+h1, h2 { text-wrap: balance; }
+
+.doc-content a {
+  color: var(--sc-seal);
+  text-decoration-color: color-mix(in srgb, var(--sc-seal) 40%, transparent);
+  text-underline-offset: 3px;
+}
+.doc-content a:hover { color: var(--sc-seal); }
+
+.doc-header {
+  background: var(--sc-ink) !important;
+  color: var(--sc-paper);
+}
+html[data-theme="dark"] .doc-header { background: #0c0e12 !important; }
+
+.toc-sidebar { border-right-color: var(--sc-rule); }
+.toc-link.toc-active, [data-theme="dark"] .toc-link.toc-active {
+  background: var(--sc-seal-soft) !important;
+  border-left-color: var(--sc-seal) !important;
+  color: var(--sc-seal) !important;
+}
+[data-theme="dark"] .toc-link:hover { background: var(--mn-primary-light); color: var(--sc-ink); }
+[data-theme="dark"] .toc-link.toc-active { background: var(--sc-seal-soft) !important; color: var(--sc-seal) !important; }
+[data-theme="dark"] .toc-level-1 > .toc-link { color: var(--sc-ink); }
+[data-theme="dark"] .toc-heading { color: var(--sc-ink); }
+[data-theme="dark"] .toc-header { background: var(--mn-primary-light); border-color: var(--sc-rule); }
+
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+[data-theme="dark"] h4, [data-theme="dark"] h5, [data-theme="dark"] h6 { color: var(--sc-ink); }
+[data-theme="dark"] code { background: var(--mn-primary-light); color: #ece7da; }
+[data-theme="dark"] blockquote { color: var(--sc-ink-2); }
+[data-theme="dark"] .doc-content table caption { background: var(--sc-paper-2); border-color: var(--sc-rule); color: var(--sc-ink); }
+[data-theme="dark"] th { background: var(--mn-primary-light); color: var(--sc-ink); }
+[data-theme="dark"] td { border-color: var(--sc-rule); }
+[data-theme="dark"] tr:nth-child(even) td { background: var(--sc-paper-2); }
+[data-theme="dark"] tr:hover td { background: var(--mn-primary-light); }
+[data-theme="dark"] .sourcecode pre { background: #10131a; border-color: var(--sc-rule); color: #ece7da; }
+[data-theme="dark"] .doc-footer { background: var(--sc-paper-2); border-top-color: var(--sc-rule); color: var(--sc-ink-2); }
+[data-theme="dark"] .back-to-top { background: var(--sc-paper-2); border-color: var(--sc-rule); color: var(--sc-ink-2); }
+[data-theme="dark"] .back-to-top:hover { background: var(--sc-seal); color: #1a0a0d; border-color: var(--sc-seal); }
+[data-theme="dark"] .search-panel { background: var(--sc-paper-2); }
+[data-theme="dark"] .search-btn { background: var(--mn-primary-light); border-color: var(--sc-rule); }
+[data-theme="dark"] mark.search-match { background: rgba(255, 100, 112, 0.25); box-shadow: 0 0 0 1px rgba(255, 100, 112, 0.5); color: var(--sc-ink); }
+[data-theme="dark"] .theme-intro { background: var(--sc-paper-2); border-color: var(--sc-rule); }
+
+/* The GB cover is a facsimile of the printed page: keep ink-on-paper in
+   every reader theme, including dark. */
+html[data-theme="dark"] .gb-cover, html[data-theme="dark"] .gb-cover * { color: #000; }
+html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
+
+/* Disclaimer banner */
+#sinocrypt-disclaimer {
+  font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+  padding: 0.7rem 1.25rem;
+  text-align: center;
+  line-height: 1.55;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--sc-amber-rule);
+}
+#sinocrypt-disclaimer.sc-disclaimer-caution {
+  background: var(--sc-amber-bg);
+  border-color: var(--sc-amber-rule);
+  color: var(--sc-amber);
+}
+#sinocrypt-disclaimer.sc-disclaimer-official {
+  background: var(--sc-jade-bg);
+  border-color: var(--sc-jade);
+  color: var(--sc-jade);
+}
+#sinocrypt-disclaimer p { margin: 0; }
+#sinocrypt-disclaimer p + p { margin-top: 0.25rem; }
+#sinocrypt-disclaimer .sc-d-strong { font-weight: 600; }
+#sinocrypt-disclaimer .sc-d-note { font-size: 0.92em; opacity: 0.9; }
+#sinocrypt-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>
+
+</head>
+<body lang="zh" data-read-time-template="{{ minutes }} min read">
+<div id="sinocrypt-site-nav" role="navigation" aria-label="SinoCrypt site">
+  <div class="sn-inner">
+    <a class="sn-brand" href="https://www.sinocrypt.org/"><span class="sn-seal" aria-hidden="true">密</span><span>SinoCrypt</span></a>
+    <nav class="sn-crumbs" aria-label="Breadcrumb">
+      <a href="https://www.sinocrypt.org/standards/">Standards</a>
+      <span class="sn-sep" aria-hidden="true">/</span>
+      <a class="sn-code" href="https://www.sinocrypt.org/standards/gbt-15843-1-2017/" title="Standard record page">GB/T 15843.1—2017</a>
+    </nav>
+    <span class="sn-gap"></span>
+    
+    <nav class="sn-links" aria-label="Site links">
+      <a href="https://www.sinocrypt.org/about/">About</a>
+      <a href="https://github.com/sinocrypt">GitHub</a>
+    </nav>
+  </div>
+</div>
+
+<div id="sinocrypt-disclaimer" class="sc-disclaimer sc-disclaimer-caution" role="alert">
+<p class="sc-d-strong">⚠ Unofficial translation — unofficially published for reference purposes only. SinoCrypt assumes no responsibility for inaccuracies; this document is not a substitute for the official standard, and in case of doubt the official Chinese text prevails.</p>
+<p class="sc-d-strong">⚠ 非官方翻译，非官方发布，仅供参考。本站对翻译不准确之处不承担任何责任；不能替代官方标准，如有疑义，以中文正式标准文本为准。</p>
+<p class="sc-d-note">Official source (官方标准来源): <a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=B0ACEA6FA6AD50AFA59387D0131A4A70">国家标准全文公开系统 (openstd.samr.gov.cn) — GB/T 15843.1-2017</a></p></div>
+
+
+<a href="#doc-content" class="skip-nav">Skip to content</a>
+<header class="doc-header">
+  <div class="header-brand">
+    
+  </div>
+  
+  <div class="header-doc-id"><span class="header-doc-num">中华人民共和国国家标准 GB/T 15843.1—2017</span></div>
+  
+  <span class="header-doc-title" id="header-doc-title">信息技术 安全技术 实体鉴别 第1部分：总则</span>
+  <div class="header-actions">
+    <button class="reader-btn search-trigger" id="search-trigger" aria-label="Search document" title="Search (/)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="5"/><line x1="10.2" y1="10.2" x2="14.5" y2="14.5"/></svg>
+    </button>
+    <div class="header-settings">
+      <button class="reader-btn settings-toggle" id="settings-toggle" aria-label="Reader settings" title="Settings">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.84 1.804A1 1 0 0 1 8.82 1h2.36a1 1 0 0 1 .98.804l.331 1.652a6.994 6.994 0 0 1 1.929 1.115l1.598-.54a1 1 0 0 1 1.186.447l1.18 2.044a1 1 0 0 1-.205 1.251l-1.267 1.113a7.047 7.047 0 0 1 0 2.228l1.267 1.113a1 1 0 0 1 .206 1.25l-1.18 2.045a1 1 0 0 1-1.187.447l-1.598-.54a6.994 6.994 0 0 1-1.929 1.115l-.33 1.652a1 1 0 0 1-.98.804H8.82a1 1 0 0 1-.98-.804l-.331-1.652a6.994 6.994 0 0 1-1.929-1.115l-1.598.54a1 1 0 0 1-1.186-.447l-1.18-2.044a1 1 0 0 1 .205-1.251l1.267-1.114a7.05 7.05 0 0 1 0-2.227L1.821 7.773a1 1 0 0 1-.206-1.25l1.18-2.045a1 1 0 0 1 1.187-.447l1.598.54A6.994 6.994 0 0 1 7.51 3.456l.33-1.652ZM10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clip-rule="evenodd"/></svg>
+      </button>
+      <div class="settings-dropdown" id="settings-dropdown">
+        <button class="reader-btn font-decrease" id="font-decrease" aria-label="Decrease font size" title="Smaller text">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 12h12"/><path d="M6 4h4"/></svg>
+          <span class="settings-label">Smaller</span>
+        </button>
+        <button class="reader-btn font-increase" id="font-increase" aria-label="Increase font size" title="Larger text">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 12h12"/><path d="M6 4h4"/><path d="M8 1v3"/><path d="M8 12v3"/></svg>
+          <span class="settings-label">Larger</span>
+        </button>
+        <button class="reader-btn serif-toggle" id="serif-toggle" aria-label="Toggle serif" title="Toggle serif">
+          <svg viewBox="0 0 16 16" fill="currentColor"><text x="2" y="13" font-size="13" font-family="serif" font-weight="700">T</text></svg>
+          <span class="settings-label">Serif</span>
+        </button>
+        <button class="reader-btn theme-toggle" id="theme-toggle" aria-label="Cycle theme" title="Theme">
+          <svg class="icon-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="8" cy="8" r="3"/><line x1="8" y1="1" x2="8" y2="3"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="1" y1="8" x2="3" y2="8"/><line x1="13" y1="8" x2="15" y2="8"/><line x1="3.05" y1="3.05" x2="4.46" y2="4.46"/><line x1="11.54" y1="11.54" x2="12.95" y2="12.95"/><line x1="3.05" y1="12.95" x2="4.46" y2="11.54"/><line x1="11.54" y1="4.46" x2="12.95" y2="3.05"/>
+          </svg>
+          <svg class="icon-sepia" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="8" cy="8" r="3"/><line x1="8" y1="1" x2="8" y2="3"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="1" y1="8" x2="3" y2="8"/><line x1="13" y1="8" x2="15" y2="8"/>
+          </svg>
+          <svg class="icon-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M13.5 9.5A6 6 0 0 1 6.5 2.5 6 6 0 1 0 13.5 9.5z"/>
+          </svg>
+          <svg class="icon-oled" viewBox="0 0 16 16" fill="currentColor">
+            <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="8" cy="8" r="2"/>
+          </svg>
+          <span class="settings-label">Theme</span>
+        </button>
+        <button class="reader-btn reading-mode-btn" id="reading-mode-btn" aria-label="Reading mode" title="Reading mode (r)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="1" width="12" height="14" rx="1.5"/><line x1="5" y1="5" x2="11" y2="5"/><line x1="5" y1="8" x2="9" y2="8"/></svg>
+          <span class="settings-label">Reading</span>
+        </button>
+        <button class="reader-btn glossary-btn" id="glossary-btn" aria-label="Glossary" title="Glossary (g)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="1" width="8" height="14" rx="1"/><path d="M10 3h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3"/><line x1="4" y1="5" x2="8" y2="5"/><line x1="4" y1="8" x2="8" y2="8"/></svg>
+          <span class="settings-label">Glossary</span>
+        </button>
+        <div class="settings-divider"></div>
+        <button class="reader-btn shortcuts-btn" id="shortcuts-btn" aria-label="Keyboard shortcuts" title="Shortcuts (?)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="14" height="8" rx="2"/><line x1="4" y1="8" x2="4" y2="8"/><line x1="7" y1="8" x2="7" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="13" y1="8" x2="13" y2="8"/></svg>
+          <span class="settings-label">Shortcuts</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="reading-mode-banner" id="reading-mode-banner" style="display:none">
+  Reader mode — press <kbd>R</kbd> or click <button class="exit-reading-btn" id="exit-reading-btn">Exit</button>
+</div>
+
+<div class="reading-progress" id="reading-progress"></div>
+<div class="doc-layout">
+  <aside class="toc-sidebar" id="toc-sidebar" role="navigation" aria-label="Table of contents">
+    <div class="toc-header">
+      <h2 class="toc-heading">Table of contents</h2>
+      <button class="toc-close-btn" id="toc-close-btn" aria-label="Close menu">&times;</button>
+    </div>
+    <nav class="toc-nav">
+      <ul class="toc-list">
+
+
+
+
+
+
+
+
+
+
+<li class="toc-level-1"><a href="#_f2c2661e-3a4d-4660-10f0-a03855a4d6a8" class="toc-link" data-target="_f2c2661e-3a4d-4660-10f0-a03855a4d6a8">前　言</a></li>
+
+<li class="toc-level-1"><a href="#_d69d6f96-9788-18b5-bda0-ca1374572f0b" class="toc-link" data-target="_d69d6f96-9788-18b5-bda0-ca1374572f0b">目　次</a></li>
+
+<li class="toc-level-1"><a href="#_c6a209a5-14a3-8086-d005-3ff72bf3e6ae" class="toc-link" data-target="_c6a209a5-14a3-8086-d005-3ff72bf3e6ae">1 范　围</a></li>
+
+<li class="toc-level-1"><a href="#_8fde11b5-512e-561a-0136-28851916fb02" class="toc-link" data-target="_8fde11b5-512e-561a-0136-28851916fb02">2 规范性引用文件</a></li>
+
+<li class="toc-level-1"><a href="#_5754145b-3554-6147-692c-cce4d921c0af" class="toc-link" data-target="_5754145b-3554-6147-692c-cce4d921c0af">3 目　次</a></li>
+
+<li class="toc-level-1"><a href="#_7b61f7b5-3ec1-018c-2f94-ae357e5360a0" class="toc-link" data-target="_7b61f7b5-3ec1-018c-2f94-ae357e5360a0">4 前　言</a></li>
+
+<li class="toc-level-1"><a href="#_09268d37-55c2-c54d-df7b-2ae3272847aa" class="toc-link" data-target="_09268d37-55c2-c54d-df7b-2ae3272847aa">5 引　言</a></li>
+
+<li class="toc-level-1"><a href="#_34c76ccb-b5fd-5b5b-4c45-c3ebf4eadd39" class="toc-link" data-target="_34c76ccb-b5fd-5b5b-4c45-c3ebf4eadd39">6 术语和定义</a></li>
+
+<li class="toc-level-1"><a href="#_17513e5c-ec3a-4648-7f14-9374e45f275d" class="toc-link" data-target="_17513e5c-ec3a-4648-7f14-9374e45f275d">7 符号和缩略语</a></li>
+
+<li class="toc-level-1"><a href="#_d7835bed-74c4-158d-00b6-71c0d39e7617" class="toc-link" data-target="_d7835bed-74c4-158d-00b6-71c0d39e7617">8 鉴别模型</a></li>
+
+<li class="toc-level-1"><a href="#_404b7793-441a-7e3e-2c68-320b4be7b4a3" class="toc-link" data-target="_404b7793-441a-7e3e-2c68-320b4be7b4a3">9 一般性要求和限制</a></li>
+
+<li class="toc-level-1"><a href="#_9567b350-063c-ee84-c870-61b82912e638" class="toc-link" data-target="_9567b350-063c-ee84-c870-61b82912e638">附录A （资料性） 文本字段的使用</a></li>
+
+<li class="toc-level-1"><a href="#_18bd0912-b86a-5be3-2401-a7eb806b624c" class="toc-link" data-target="_18bd0912-b86a-5be3-2401-a7eb806b624c">附录B （资料性） 时变参数</a></li>
+
+<li class="toc-level-2"><a href="#_13fc283a-dd72-84d5-f09b-8fdca0f3ffb2" class="toc-link" data-target="_13fc283a-dd72-84d5-f09b-8fdca0f3ffb2">B.1 三类时变参数</a></li>
+
+<li class="toc-level-2"><a href="#_28744b90-112f-b08f-b86c-a587d466e8ba" class="toc-link" data-target="_28744b90-112f-b08f-b86c-a587d466e8ba">B.2 时间戳</a></li>
+
+<li class="toc-level-2"><a href="#_6d166e07-d956-d017-12b9-b4153c3c11e6" class="toc-link" data-target="_6d166e07-d956-d017-12b9-b4153c3c11e6">B.3 序号</a></li>
+
+<li class="toc-level-2"><a href="#_35fcb172-32fb-4d57-e0a3-8cb7ee97b6f0" class="toc-link" data-target="_35fcb172-32fb-4d57-e0a3-8cb7ee97b6f0">B.4 随机数</a></li>
+
+<li class="toc-level-1"><a href="#_65b06c38-0d40-8ee2-218d-cdd1c766dc1d" class="toc-link" data-target="_65b06c38-0d40-8ee2-218d-cdd1c766dc1d">附录C （资料性） 证书</a></li>
+
+<li class="toc-level-1"><a href="#_10ecd2c9-e551-055e-6c96-4eefc98cd56f" class="toc-link" data-target="_10ecd2c9-e551-055e-6c96-4eefc98cd56f">参考文献</a></li>
+
+
+
+      </ul>
+    </nav>
+  </aside>
+  <div class="toc-overlay" id="toc-overlay"></div>
+  <main class="doc-content" id="doc-content" role="main">
+<main class="main-section">
+<div class="gb-print-header" aria-hidden="true">GB/T 15843.1—2017</div>
+<section class="title-section gb-cover" aria-label="Cover">
+  <div class="gb-cover-library">
+    <span class="gb-cover-ics">ICS 35.040</span>
+    <span class="gb-cover-ccs">CCS L80</span>
+    
+  </div>
+  <p class="gb-cover-class">中华人民共和国国家标准</p>
+  <p class="gb-cover-docid">GB/T 15843.1—2017</p>
+  
+  <div class="gb-cover-titles">
+    <h1 class="gb-cover-title">信息技术 安全技术 实体鉴别 第1部分：总则</h1>
+    <p class="gb-cover-title-other">Information technology — Security techniques — Entity authentication — Part 1: General</p>
+  </div>
+  
+  
+  
+  <div class="gb-cover-dates">
+    
+    
+  </div>
+  <p class="gb-cover-issuer">中华人民共和国国家质量监督检验检疫总局 中国国家标准化管理委员会</p>
+</section>
+<hr class="cover-separator" />
+<section class="theme-intro" aria-label="Publication notices">
+  <div class="prefatory-section"><div class="boilerplate-copyright"></div></div><hr class="cover-separator" />
+</section>
+<div id="_f2c2661e-3a4d-4660-10f0-a03855a4d6a8"><h1 class="foreword-title">前　言</h1><div id="_a0355ace-3d00-d5bc-a283-bfb1ce9a757a" class="note-block">
+<p id="_fe350bb2-7ed4-c941-16be-f2b963e24868"><span class="note-label">注：</span>&nbsp;本文档为机器转录草稿，未经人工校对，仅供参考。 This document is a machine-transcribed draft, not yet proofread; for reference only.</p>
+
+</div>
+<p id="_342e9ffe-1409-d784-b0a3-62783de266ac">本文件由全国信息安全标准化技术委员会（SAC/TC 260）提出。</p>
+<p id="_0cc9e63d-d7d4-4299-4870-c2eee7f75a45">本文件由全国信息安全标准化技术委员会（SAC/TC 260）归口。</p>
+</div><div id="_d69d6f96-9788-18b5-bda0-ca1374572f0b"><h1>目　次</h1></div><p class="doc-title">
+<span class="title-text">信息技术 安全技术 实体鉴别 第1部分：总则</span>
+</p>
+<div id="_c6a209a5-14a3-8086-d005-3ff72bf3e6ae"><h1><span class="caption-label">1</span><span class="caption-delim">  </span>范　围</h1><p id="_85dbc6e4-abff-831f-2673-864731646263">GB/T 15843 的本部分详细指明了实体鉴别机制中的鉴别模型和一般性约束要求，并基于此验证实体身份真实性，待鉴别的实体通过展示某个私密信息来证明身份。实体鉴别机制确定了如何进行实体间的信息交换，以及实体与可信第三方的信息交换。</p>
+<p id="_f780a673-f284-0cd0-1751-e5573f763ff5">实体鉴别机制的细节和鉴别交换的内容不属于本部分标准内容，在 GB/T 15843 的其他部分中规定。</p>
+</div><div id="_8fde11b5-512e-561a-0136-28851916fb02"><h1 class="section-sub"><span class="caption-label">2</span><span class="caption-delim">  </span>规范性引用文件</h1><p id="_e3a1fd5b-3acf-4513-3fdc-5d36d83bb96e">本文件并没有规范性引用文件。</p>
+<p id="_6e3432e2-8c2d-14af-fcf2-38152c05344d">本部分不使用任何规范性引用文件。</p>
+</div><div id="_5754145b-3554-6147-692c-cce4d921c0af"><h1><span class="caption-label">3</span><span class="caption-delim">  </span>目　次</h1><p id="_c1c4b968-9823-39e9-56ab-b6c5c1e9b049">前言 …… I 引言 …… II 1 范围 …… 1 2 规范性引用文件 …… 1 3 术语和定义 …… 1 4 符号和缩略语 …… 4 5 鉴别模型 …… 5 6 一般性要求和限制 …… 6 附录A（资料性附录） 文本字段的使用 …… 7 附录B（资料性附录） 时变参数 …… 8 附录C（资料性附录） 证书 …… 10 参考文献 …… 11</p>
+</div><div id="_7b61f7b5-3ec1-018c-2f94-ae357e5360a0"><h1><span class="caption-label">4</span><span class="caption-delim">  </span>前　言</h1><p id="_3bbc2439-1bfa-09a5-483d-b4bca43f3965">GB/T 15843《信息技术 安全技术 实体鉴别》分为六个部分：</p>
+<p id="_6101c7dd-49f6-bd55-313b-1efd194a9b16">——第1部分：总则；</p>
+<p id="_2d5a777c-79a8-08ef-6e4b-8875a4cb69c5">——第2部分：采用对称加密算法的机制；</p>
+<p id="_421335cb-042d-55c0-6a08-b587ef53b708">——第3部分：采用数字签名技术的机制；</p>
+<p id="_0f003ea1-3f9d-ceb0-87c9-b3d7cf03b607">——第4部分：采用密码校验函数的机制；</p>
+<p id="_0f6dd056-62e3-c984-bf17-eabc9adee881">——第5部分：采用零知识技术的机制；</p>
+<p id="_4f986447-2443-d205-0720-57856b07d697">——第6部分：采用人工数据传递的机制。</p>
+<p id="_284a944f-3fc8-59ef-5d31-c75daf246285">本部分为GB/T 15843的第1部分。</p>
+<p id="_dee98f46-eb55-87ba-d423-6c015ad171a8">本部分按照GB/T 1.1—2009给出的规则起草。</p>
+<p id="_067db319-e385-5819-49c6-d5e9ee04ae9a">本部分代替GB/T 15843.1—2008《信息技术 安全技术 实体鉴别 第1部分：概述》，与GB/T 15843.1—2008相比，主要变化如下：</p>
+<p id="_777586cb-73d6-fb29-ee66-19dc08698944">——将标准名称改为《信息技术 安全技术 实体鉴别 第1部分：总则》；</p>
+<p id="_61592211-a321-65b1-f50d-857f0efb4406">——前言增加了GB/T 15843的第6部分；</p>
+<p id="_05215585-563d-c91c-b89d-55c725b520e1">——修改了术语“非对称加密方法”“非对称签名方法”“挑战”“解密”“加密”“主体”“私有解密密钥”“对称加密算法”“令牌”的定义；</p>
+<p id="_ba75002f-5cee-3d0b-d300-6a4e3e394a14">——增加了附录B的B.1内容，原有章条序号依次后移。</p>
+<p id="_85c966c5-a44b-30c1-3247-c5f92d3835c8">本部分使用翻译法等同采用ISO/IEC 9798-1:2010《信息技术 安全技术 实体鉴别 第1部分：总则》。</p>
+<p id="_38351de9-6f15-e253-75d9-08c02ee48ebf">请注意本文件的某些内容可能涉及专利。本文件的发布机构不承担识别这些专利的责任。</p>
+<p id="_8b380b14-cc97-26fc-550b-6ec3fda480a9">本部分由全国信息安全标准化技术委员会（SAC/TC 260）提出并归口。</p>
+<p id="_08772b42-13f6-fb9e-f14f-cac3cec23bea">本部分主要起草单位：中国科学院数据与通信保护研究教育中心、普华诚信信息技术有限公司。</p>
+<p id="_2f3c58ef-e3d1-d7db-d62f-985b4dd0ee66">本部分主要起草人：王雷、查达仁、向继、沈嘉荟、李丹仪、荆继武、郭晓博、谢超。</p>
+<p id="_ec897504-b69b-dc7d-4957-aae3da4c5277">本部分所代替标准的历次版本发布情况为：</p>
+<p id="_03987039-ddc6-848d-e5f2-b3ffc8264784">——GB/T 15843.1—1995、GB/T 15843.1—1999、GB/T 15843.1—2008。</p>
+</div><div id="_09268d37-55c2-c54d-df7b-2ae3272847aa"><h1><span class="caption-label">5</span><span class="caption-delim">  </span>引　言</h1><p id="_fd84e9f2-0679-8748-1f06-67dc2b474fac">在实时通信系统中，实体鉴别是一项重要的基础安全服务。针对特定应用与安全目标，实体鉴别机制既可通过一次传输协议来实现单向鉴别，又可通过多次传递协议完成通信实体间的单向或双向鉴别。</p>
+<p id="_137b3e6c-77de-bd4a-b203-7a2d374f4e08">实体鉴别机制的目的是证实某一身份的声称方是否为其所声称的实体。在密码学上，该目标的实现基于一个能够将实体身份与公开密钥关联起来的基础设施（如，公钥基础设施 PKI），但是该类基础设施的建立并不属于 GB/T 15843 的内容范围。</p>
+<p id="_b5a09fb9-80a0-c381-dd69-1946ec77160b">实体鉴别机制拥有两种主要模型。一种模型是通过声称方与验证方的直接通信确认声称方身份；另一种模型是通过可信第三方来证实声称方身份。</p>
+<p id="_db0fcfe6-9c57-48b4-c02a-6986f591f845">GB/T 15843 详细说明了实体鉴别机制中不同种类的实体鉴别协议。实体鉴别协议的选择基于系统的安全特性，包括以下几点：</p>
+<p id="_fcf13a3f-7ebc-300f-4ad7-23a75130df7f">——是否抗重放攻击；</p>
+<p id="_234a31d7-1aa6-68a8-4eee-443794e58c6f">——是否抗反射攻击；</p>
+<p id="_3df53af1-ec9e-c916-a4f5-93786a1f1b16">——是否抗暴力延迟；</p>
+<p id="_737c59ea-29e2-1207-1d5b-5e3063c612a1">——单向或双向鉴别；</p>
+<p id="_5f2e7784-af4a-0af1-38f4-d67e59d3e1af">——是否存在预设的秘密信息可以使用，或者是否需要可信第三方帮助建立共享秘密信息。</p>
+<p id="_a3c76dce-2e68-642d-d5de-d09deb553fb3">例如，不关注重放攻击的特定系统，声称方与验证方之间仅需简单的传输协议即可实现实体鉴别；而可能发生中间人攻击或重放攻击的复杂通信系统，则需要某个多次传输协议来确保安全。</p>
+</div><div id="_34c76ccb-b5fd-5b5b-4c45-c3ebf4eadd39"><h1><span class="caption-label">6</span><span class="caption-delim">  </span>术语和定义</h1><p id="_3021046e-c023-760c-284a-c7c1b3822fd1">下列术语和定义适用于本文件。</p>
+<p id="_1e3edb7a-0eed-be44-7091-e02d318ce6a2">下列术语和定义适用于本文件。</p>
+<div id="term-非对称密码技术-asymmetric-cryptographic-technique" data-term-name="非对称密码技术" data-term-definition="使用两种相关变换的密码技术：一种是由公开密钥定义的公开转换，另一种是由私有密钥定义的私有变换。注：在给定公开变换的情况下，推导出私有变换在计算上是不可行的。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>1</span></h2>
+<p><strong>非对称密码技术</strong></p>
+<p><strong>asymmetric cryptographic technique</strong></p>
+<p id="_80073122-6862-db39-ff26-61fb34bb3e8c">使用两种相关变换的密码技术：一种是由公开密钥定义的公开转换，另一种是由私有密钥定义的私有变换。</p>
+<p id="_a40d9b16-97cb-624a-31d7-25e45d8096ab">注：在给定公开变换的情况下，推导出私有变换在计算上是不可行的。</p>
+</div><div id="term-非对称加密方法-asymmetric-encryption-system" data-term-name="非对称加密方法" data-term-definition="基于非对称密码技术的加密方法，其公开变换用于加密，而私有变换用于解密。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>2</span></h2>
+<p><strong>非对称加密方法</strong></p>
+<p><strong>asymmetric encryption system</strong></p>
+<p id="_7a1c3518-c7a8-bd90-863a-c857378f63f0">基于非对称密码技术的加密方法，其公开变换用于加密，而私有变换用于解密。</p>
+</div><div id="term-非对称密钥对-asymmetric-key-pair" data-term-name="非对称密钥对" data-term-definition="一对相关的密钥，其中私有密钥定义私有变换，公开密钥定义公开变换。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>3</span></h2>
+<p><strong>非对称密钥对</strong></p>
+<p><strong>asymmetric key pair</strong></p>
+<p id="_405bbc6a-b466-61a3-e2b9-1f4de03abd7c">一对相关的密钥，其中私有密钥定义私有变换，公开密钥定义公开变换。</p>
+</div><div id="term-非对称签名方法-asymmetric-signature-system" data-term-name="非对称签名方法" data-term-definition="基于非对称密码技术的签名方法，其私有变换用于签名，而公开变换用于验证。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>4</span></h2>
+<p><strong>非对称签名方法</strong></p>
+<p><strong>asymmetric signature system</strong></p>
+<p id="_bff92eb2-344d-9dcf-f97d-f7acc438bf52">基于非对称密码技术的签名方法，其私有变换用于签名，而公开变换用于验证。</p>
+</div><div id="term-挑战-challenge" data-term-name="挑战" data-term-definition="由验证方随机产生并发送给声称方的数据项，声称方将该数据项和其拥有的秘密信息共同产生一个响应发送给验证方。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>5</span></h2>
+<p><strong>挑战</strong></p>
+<p><strong>challenge</strong></p>
+<p id="_06c9ae9a-92e4-bdab-4e03-74974d179714">由验证方随机产生并发送给声称方的数据项，声称方将该数据项和其拥有的秘密信息共同产生一个响应发送给验证方。</p>
+</div><div id="term-声称方-claimant" data-term-name="声称方" data-term-definition="被鉴别的实体本身或者为了实现验证目标的某代表性实体。注：声称方拥有鉴别交换时所必需的参数和私有数据。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>6</span></h2>
+<p><strong>声称方</strong></p>
+<p><strong>claimant</strong></p>
+<p id="_ccfe4c36-019e-8223-523b-19689b9d84d8">被鉴别的实体本身或者为了实现验证目标的某代表性实体。</p>
+<p id="_924e8cd4-da11-37d3-dc11-f062ebd1199a">注：声称方拥有鉴别交换时所必需的参数和私有数据。</p>
+</div><div id="term-密文-ciphertext" data-term-name="密文" data-term-definition="为隐藏信息内容进行变换后的数据。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>7</span></h2>
+<p><strong>密文</strong></p>
+<p><strong>ciphertext</strong></p>
+<p id="_04eca8ad-ab44-b4d3-2220-57b78f03470e">为隐藏信息内容进行变换后的数据。</p>
+</div><div id="term-密码校验函数-cryptographic-check-function" data-term-name="密码校验函数" data-term-definition="以秘密密钥和任意字符串为输入，以密码校验值为输出的密码变换过程。注：缺少秘密密钥就不能正确计算校验值。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>8</span></h2>
+<p><strong>密码校验函数</strong></p>
+<p><strong>cryptographic check function</strong></p>
+<p id="_9f22a3fa-9b93-5069-281a-8e5aa0f9d75b">以秘密密钥和任意字符串为输入，以密码校验值为输出的密码变换过程。</p>
+<p id="_e3c745f2-d8e4-3355-d473-6c80a67b3cc5">注：缺少秘密密钥就不能正确计算校验值。</p>
+</div><div id="term-密码校验值-cryptographic-check-value" data-term-name="密码校验值" data-term-definition="数据单元执行密码变换后得到的信息项。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>9</span></h2>
+<p><strong>密码校验值</strong></p>
+<p><strong>cryptographic check value</strong></p>
+<p id="_4a330f9a-5eb4-5a63-5057-5407e6ac9665">数据单元执行密码变换后得到的信息项。</p>
+</div><div id="term-解密-decryption" data-term-name="解密" data-term-definition="一个相应的加密过程的逆过程。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>10</span></h2>
+<p><strong>解密</strong></p>
+<p><strong>decryption</strong></p>
+<p id="_e206ecd4-f965-0b0c-a60d-91ddde20f167">一个相应的加密过程的逆过程。</p>
+</div><div id="term-数字签名_签名_-digital-signature-_signature_" data-term-name="数字签名（签名）（）" data-term-definition="数据单元的附属数据或者是经过密码变换后得到的数据，被数据单元的接收者用以确认数据单元的来源和完整性，达到保护数据、防止被人（例如，接收者）伪造的目的。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>11</span></h2>
+<p><strong>数字签名（签名）（）</strong></p>
+<p><strong>（） digital signature (signature)</strong></p>
+<p id="_96d6e0cf-1790-5001-9a7b-49aad55c44ad">数据单元的附属数据或者是经过密码变换后得到的数据，被数据单元的接收者用以确认数据单元的来源和完整性，达到保护数据、防止被人（例如，接收者）伪造的目的。</p>
+</div><div id="term-可区分标识符-distinguishing-identifier" data-term-name="可区分标识符" data-term-definition="鉴别交换过程中，用于明确区分实体身份的信息。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>12</span></h2>
+<p><strong>可区分标识符</strong></p>
+<p><strong>distinguishing identifier</strong></p>
+<p id="_2d1364aa-5de5-310a-b2cb-7a710516b409">鉴别交换过程中，用于明确区分实体身份的信息。</p>
+</div><div id="term-加密-encryption" data-term-name="加密" data-term-definition="为隐藏数据信息，通过密码算法对数据进行的一种可逆变换过程，并产生密文。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>13</span></h2>
+<p><strong>加密</strong></p>
+<p><strong>encryption</strong></p>
+<p id="_df989fa8-a74d-79b9-5ba1-b2c1dfd471dd">为隐藏数据信息，通过密码算法对数据进行的一种可逆变换过程，并产生密文。</p>
+</div><div id="term-实体鉴别-entity-authentication" data-term-name="实体鉴别" data-term-definition="证实一个实体就是所声称的实体。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>14</span></h2>
+<p><strong>实体鉴别</strong></p>
+<p><strong>entity authentication</strong></p>
+<p id="_aaf1fce3-ab73-e2df-116d-9bb48b358af3">证实一个实体就是所声称的实体。</p>
+</div><div id="term-插空攻击-interleaving-attack" data-term-name="插空攻击" data-term-definition="一种冒充攻击手段，它使用从一个或多个正在进行的或先前进行的鉴别交换过程中导出的信息进行冒充。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>15</span></h2>
+<p><strong>插空攻击</strong></p>
+<p><strong>interleaving attack</strong></p>
+<p id="_11a27e4b-1a5b-bc72-f847-62ebd028ff60">一种冒充攻击手段，它使用从一个或多个正在进行的或先前进行的鉴别交换过程中导出的信息进行冒充。</p>
+</div><div id="term-密钥-key" data-term-name="密钥" data-term-definition="控制密码变换操作的符号序列。注：例如，加密、解密、密码校验函数计算、签名生成或签名验证。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>16</span></h2>
+<p><strong>密钥</strong></p>
+<p><strong>key</strong></p>
+<p id="_074288a4-0987-3a14-a839-d347f3706f7d">控制密码变换操作的符号序列。</p>
+<p id="_ca80dda1-84ee-0fe1-2b43-3fa17b7fc517">注：例如，加密、解密、密码校验函数计算、签名生成或签名验证。</p>
+</div><div id="term-冒充-masquerade" data-term-name="冒充" data-term-definition="一个实体伪装成另一个不同实体的现象。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>17</span></h2>
+<p><strong>冒充</strong></p>
+<p><strong>masquerade</strong></p>
+<p id="_a216f96b-803f-60da-4f09-650bea349d9a">一个实体伪装成另一个不同实体的现象。</p>
+</div><div id="term-相互鉴别-mutual-authentication" data-term-name="相互鉴别" data-term-definition="实体双方均向对方提供身份保证信息的实体鉴别机制。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>18</span></h2>
+<p><strong>相互鉴别</strong></p>
+<p><strong>mutual authentication</strong></p>
+<p id="_7c6b210b-c3b0-94c3-e1a9-378a3a847a81">实体双方均向对方提供身份保证信息的实体鉴别机制。</p>
+</div><div id="term-明文-plaintext" data-term-name="明文" data-term-definition="未加密的信息。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>19</span></h2>
+<p><strong>明文</strong></p>
+<p><strong>plaintext</strong></p>
+<p id="_0e28eb46-b140-e659-9582-99897800cecb">未加密的信息。</p>
+</div><div id="term-主体-principal" data-term-name="主体" data-term-definition="其身份能被鉴别的实体。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>20</span></h2>
+<p><strong>主体</strong></p>
+<p><strong>principal</strong></p>
+<p id="_99e466fe-a80e-04ac-43bc-e74cd9c02b95">其身份能被鉴别的实体。</p>
+</div><div id="term-私有解密密钥-private-decryption-key" data-term-name="私有解密密钥" data-term-definition="针对私有解密变换过程而定义的私有密钥。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>21</span></h2>
+<p><strong>私有解密密钥</strong></p>
+<p><strong>private decryption key</strong></p>
+<p id="_ff4a6f67-c2a3-7f8a-0325-1f95a3aa6907">针对私有解密变换过程而定义的私有密钥。</p>
+</div><div id="term-私有密钥-private-key" data-term-name="私有密钥" data-term-definition="非对称密钥对中只能由该实体使用且被秘密保存的密钥。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>22</span></h2>
+<p><strong>私有密钥</strong></p>
+<p><strong>private key</strong></p>
+<p id="_d87075da-4418-fe48-e225-cf6844113d68">非对称密钥对中只能由该实体使用且被秘密保存的密钥。</p>
+</div><div id="term-私有签名密钥-private-signature-key" data-term-name="私有签名密钥" data-term-definition="定义私有签名变换的私有密钥。注：有时称为秘密签名密钥。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>23</span></h2>
+<p><strong>私有签名密钥</strong></p>
+<p><strong>private signature key</strong></p>
+<p id="_1450b903-3c77-1b74-cbc9-968f8e17e11f">定义私有签名变换的私有密钥。</p>
+<p id="_ecea23b7-1b3e-96d9-2b3a-0dbe35d18ed2">注：有时称为秘密签名密钥。</p>
+</div><div id="term-公开加密密钥-public-encryption-key" data-term-name="公开加密密钥" data-term-definition="定义公开加密变换的公开密钥。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>24</span></h2>
+<p><strong>公开加密密钥</strong></p>
+<p><strong>public encryption key</strong></p>
+<p id="_a3764821-2da5-72c8-b091-81b9586beaa0">定义公开加密变换的公开密钥。</p>
+</div><div id="term-公开密钥-public-key" data-term-name="公开密钥" data-term-definition="非对称密钥对中能够被公开使用的密钥。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>25</span></h2>
+<p><strong>公开密钥</strong></p>
+<p><strong>public key</strong></p>
+<p id="_8fd5a3f3-19b4-1381-c858-3721ce8c4b9c">非对称密钥对中能够被公开使用的密钥。</p>
+</div><div id="term-公钥证书_证书_-public-key-certificate_certificate_" data-term-name="公钥证书（证书）（）" data-term-definition="在权威认证机构标记过的实体公开密钥信息，不可伪造。注：参见附录C。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>26</span></h2>
+<p><strong>公钥证书（证书）（）</strong></p>
+<p><strong>（） public key certificate(certificate)</strong></p>
+<p id="_625913c3-0f7e-86ab-6310-c9a7f87e6c3c">在权威认证机构标记过的实体公开密钥信息，不可伪造。</p>
+<p id="_5dfaf6a5-01a8-fb0e-eee0-c2cb629638cb">注：参见附录C。</p>
+</div><div id="term-公钥信息-public-key-information" data-term-name="公钥信息" data-term-definition="可以特指某个实体的信息，它至少包括该实体的可区分标识符和一个公开密钥。注：其他有关认证机构、实体及其所含的公开密钥的信息都包含在公开密钥证书中，诸如公开密钥的有效期、相关私有密钥的有效期、所涉及算法的标识符（参见附录C）。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>27</span></h2>
+<p><strong>公钥信息</strong></p>
+<p><strong>public key information</strong></p>
+<p id="_c116467f-440e-c283-6301-7faee17ca211">可以特指某个实体的信息，它至少包括该实体的可区分标识符和一个公开密钥。</p>
+<p id="_d47dd15d-7f98-b864-5871-761231d2c6f8">注：其他有关认证机构、实体及其所含的公开密钥的信息都包含在公开密钥证书中，诸如公开密钥的有效期、相关私有密钥的有效期、所涉及算法的标识符（参见附录C）。</p>
+</div><div id="term-公开验证密钥-public-verification-key" data-term-name="公开验证密钥" data-term-definition="实现公开验证变换过程的公开密钥。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>28</span></h2>
+<p><strong>公开验证密钥</strong></p>
+<p><strong>public verification key</strong></p>
+<p id="_2075c2b7-5fb5-3ce4-1d0f-0005444127a1">实现公开验证变换过程的公开密钥。</p>
+</div><div id="term-随机数-random-number" data-term-name="随机数" data-term-definition="其值不可预测的时变参数。注：参见附录B。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>29</span></h2>
+<p><strong>随机数</strong></p>
+<p><strong>random number</strong></p>
+<p id="_2c9c1992-0bc2-c5b6-95aa-c0b32e8b2797">其值不可预测的时变参数。</p>
+<p id="_febdadb1-90b2-1f31-e9cc-ef84fe3b4f73">注：参见附录B。</p>
+</div><div id="term-反射攻击-reflection-attack" data-term-name="反射攻击" data-term-definition="将以前发送的消息发回给其原发者的一种冒充攻击手段。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>30</span></h2>
+<p><strong>反射攻击</strong></p>
+<p><strong>reflection attack</strong></p>
+<p id="_0260910f-b0e5-4bd3-75a6-75e4ddff0e0f">将以前发送的消息发回给其原发者的一种冒充攻击手段。</p>
+</div><div id="term-重放攻击-replay-attack" data-term-name="重放攻击" data-term-definition="使用以前发送过的有效消息的一种冒充攻击手段。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>31</span></h2>
+<p><strong>重放攻击</strong></p>
+<p><strong>replay attack</strong></p>
+<p id="_3fec94b4-119c-b024-24e1-77cb6964ce2c">使用以前发送过的有效消息的一种冒充攻击手段。</p>
+</div><div id="term-序号-sequence-number" data-term-name="序号" data-term-definition="一种时变参数，其值取自在一定时期内不重复出现的特定序列。注：参见附录B。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>32</span></h2>
+<p><strong>序号</strong></p>
+<p><strong>sequence number</strong></p>
+<p id="_00615bb8-6885-1c65-69b6-bf3742de2aa1">一种时变参数，其值取自在一定时期内不重复出现的特定序列。</p>
+<p id="_f8611107-9192-1bd7-d80e-33389b63e89d">注：参见附录B。</p>
+</div><div id="term-对称密码技术-symmetric-cryptographic-technique" data-term-name="对称密码技术" data-term-definition="源发者和接收者使用同一秘密密钥进行变换的密码技术。注：在秘密密钥未知的情况下，不能通过计算推导出源发者或接收者。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>33</span></h2>
+<p><strong>对称密码技术</strong></p>
+<p><strong>symmetric cryptographic technique</strong></p>
+<p id="_83eceb8c-de8b-ec8b-ca09-594bd6b2b346">源发者和接收者使用同一秘密密钥进行变换的密码技术。</p>
+<p id="_52aaf268-e212-513f-c57b-b0aa6b529288">注：在秘密密钥未知的情况下，不能通过计算推导出源发者或接收者。</p>
+</div><div id="term-对称加密算法-symmetric-encryption-algorithm" data-term-name="对称加密算法" data-term-definition="源发者和接收者使用同一秘密密钥进行变换的加密算法。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>34</span></h2>
+<p><strong>对称加密算法</strong></p>
+<p><strong>symmetric encryption algorithm</strong></p>
+<p id="_568bf4b2-5d58-00f5-4745-a55345f52b36">源发者和接收者使用同一秘密密钥进行变换的加密算法。</p>
+</div><div id="term-时间戳-time-stamp" data-term-name="时间戳" data-term-definition="一种时变参数，代表公共时间基准下的某一个时间点。注：参见附录B。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>35</span></h2>
+<p><strong>时间戳</strong></p>
+<p><strong>time stamp</strong></p>
+<p id="_90308c1b-5eaf-2146-ce2d-c4bd77029f48">一种时变参数，代表公共时间基准下的某一个时间点。</p>
+<p id="_48910e05-3d72-ce3e-eac0-bed2ac59c480">注：参见附录B。</p>
+</div><div id="term-时变参数-time-variant-parameter" data-term-name="时变参数" data-term-definition="一种用来验证消息非重放的数据项，如随机数、序号、时间戳。注：参见附录B。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>36</span></h2>
+<p><strong>时变参数</strong></p>
+<p><strong>time variant parameter</strong></p>
+<p id="_b319e5f3-c517-70fc-9ded-0bbd38e85930">一种用来验证消息非重放的数据项，如随机数、序号、时间戳。</p>
+<p id="_3c6fb148-e1cb-dc67-638c-797311591e80">注：参见附录B。</p>
+</div><div id="term-令牌-token" data-term-name="令牌" data-term-definition="由与特定通信相关的数据字段构成的消息，它包含经过密码技术进行变换后的信息。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>37</span></h2>
+<p><strong>令牌</strong></p>
+<p><strong>token</strong></p>
+<p id="_057823f0-8b6b-c392-c954-ad2a4ecedb7a">由与特定通信相关的数据字段构成的消息，它包含经过密码技术进行变换后的信息。</p>
+</div><div id="term-可信第三方-trusted-third-party" data-term-name="可信第三方" data-term-definition="安全相关活动中，被参与实体所信任的安全机构或其代理。注：GB/T 15843 中指出，可信第三方在实体鉴别过程中被声称方和（或）验证方所信任。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>38</span></h2>
+<p><strong>可信第三方</strong></p>
+<p><strong>trusted third party</strong></p>
+<p id="_7ec9228d-bfab-66b6-5f2c-f2ba9b117a9b">安全相关活动中，被参与实体所信任的安全机构或其代理。</p>
+<p id="_e51b744b-26ed-11c5-826a-a3b6950e1f08">注：GB/T 15843 中指出，可信第三方在实体鉴别过程中被声称方和（或）验证方所信任。</p>
+</div><div id="term-单向鉴别-unilateral-authentication" data-term-name="单向鉴别" data-term-definition="只是其中一个实体向另一个实体提供身份保证信息，而不反向进行的实体鉴别方式。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>39</span></h2>
+<p><strong>单向鉴别</strong></p>
+<p><strong>unilateral authentication</strong></p>
+<p id="_4e27cbae-0d2b-12f4-54e6-dfbe40d39955">只是其中一个实体向另一个实体提供身份保证信息，而不反向进行的实体鉴别方式。</p>
+</div><div id="term-验证方-verifier" data-term-name="验证方" data-term-definition="要求鉴别其他实体身份的实体本身或实体代表。注：验证方拥有从事鉴别交换所必需的参数。"><h2 class="TermNum"><span class="caption-label">6<span class="number-delim">.</span>40</span></h2>
+<p><strong>验证方</strong></p>
+<p><strong>verifier</strong></p>
+<p id="_84f73a43-dd67-6621-69e8-840252597fd3">要求鉴别其他实体身份的实体本身或实体代表。</p>
+<p id="_8adc23ac-624d-520f-1525-447f9b02a518">注：验证方拥有从事鉴别交换所必需的参数。</p>
+</div></div><div id="_17513e5c-ec3a-4648-7f14-9374e45f275d"><h1><span class="caption-label">7</span><span class="caption-delim">  </span>符号和缩略语</h1><p id="_7b96ae2d-b580-b0f2-1b28-4e490b7c0ed3">下列符号和缩略语适用于本文件。</p>
+<p id="_f2e65a23-4589-201a-2a9d-624842b1db3e"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;A&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>A</mi>
+</math></span>：实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;A&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>A</mi>
+</math></span> 的可区分标识符；</p>
+<p id="_d0bd35d4-8dc6-04f3-7632-81274dd983e9"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;B&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>B</mi>
+</math></span>：实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;B&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>B</mi>
+</math></span> 的可区分标识符；</p>
+<p id="_d319c523-90f3-81b1-8090-c7d9920a2fe5">TP：可信第三方的可区分标识符；</p>
+<p id="_fc519fbd-639f-dd5c-832e-142708e8c1c8">TTP：可信第三方；</p>
+<p id="_d4cb8c71-d002-5b11-0289-c9b044b0a2d1"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;K_\&quot;XY\&quot;&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>K</mi>
+    <mtext>XY</mtext>
+  </msub>
+</math></span>：实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>X</mi>
+</math></span> 和实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Y&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Y</mi>
+</math></span> 之间共享的秘密密钥，只用于对称密码技术；</p>
+<p id="_5bf6a4f3-4d17-b38d-c1b8-7aa396035622"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;P_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>P</mi>
+    <mi>X</mi>
+  </msub>
+</math></span>：与实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>X</mi>
+</math></span> 相关的公开验证密钥，只用于非对称加密技术；</p>
+<p id="_3cf29f9b-268d-06ee-b973-c73be8cf9efc"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;S_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>S</mi>
+    <mi>X</mi>
+  </msub>
+</math></span>：与实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>X</mi>
+</math></span> 相关的私有签名密钥，只用于非对称加密技术；</p>
+<p id="_0d3040f9-01c5-ef43-6432-76212b88ca7a"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;N_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>N</mi>
+    <mi>X</mi>
+  </msub>
+</math></span>：由实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>X</mi>
+</math></span> 给出的序号；</p>
+<p id="_4e29de3b-4892-dfd4-f3e1-5e17bb9e2c03"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;R_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>R</mi>
+    <mi>X</mi>
+  </msub>
+</math></span>：由实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>X</mi>
+</math></span> 给出的随机数；</p>
+<p id="_40a66d95-ff51-9223-6e63-26d277c76c7e"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;T_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>T</mi>
+    <mi>X</mi>
+  </msub>
+</math></span>：由实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>X</mi>
+</math></span> 给出的时间戳；</p>
+<p id="_7ca26f72-e509-c653-8d0f-160d19c14eff"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;T_X/N_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mfrac>
+    <msub>
+      <mi>T</mi>
+      <mi>X</mi>
+    </msub>
+    <msub>
+      <mi>N</mi>
+      <mi>X</mi>
+    </msub>
+  </mfrac>
+</math></span>：由实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>X</mi>
+</math></span> 原发的时变参数，它或者是时间戳 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;T_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>T</mi>
+    <mi>X</mi>
+  </msub>
+</math></span>，或者是序号 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;N_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>N</mi>
+    <mi>X</mi>
+  </msub>
+</math></span>；</p>
+<p id="_ae5b519a-760c-2db4-de85-a83c380f1372"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Y || Z&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Y</mi>
+  <mo>|</mo>
+  <mo>|</mo>
+  <mi>Z</mi>
+</math></span>：数据项 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Y&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Y</mi>
+</math></span> 和 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Z&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Z</mi>
+</math></span> 以 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Y&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Y</mi>
+</math></span> 在前面 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Z&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Z</mi>
+</math></span> 在后的顺序拼接的结果；</p>
+<p id="_9dc7ada5-a51f-309d-0ba0-1967d356fb3c"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;e_K(Z)&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>e</mi>
+    <mi>K</mi>
+  </msub>
+  <mrow>
+    <mo>(</mo>
+    <mi>Z</mi>
+    <mo>)</mo>
+  </mrow>
+</math></span>：用密钥 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;K&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>K</mi>
+</math></span> 对数据 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Z&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Z</mi>
+</math></span> 应用对称加密算法加密的结果；</p>
+<p id="_919b5c41-4062-dbd7-071c-34133c5f0763"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;d_K(Z)&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>d</mi>
+    <mi>K</mi>
+  </msub>
+  <mrow>
+    <mo>(</mo>
+    <mi>Z</mi>
+    <mo>)</mo>
+  </mrow>
+</math></span>：用密钥 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;K&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>K</mi>
+</math></span> 对数据 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Z&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Z</mi>
+</math></span> 应用对称加密算法解密的结果；</p>
+<p id="_677b1a8f-42d5-7be8-bf39-1e4ec9ddaf4f"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;f_K(Z)&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>f</mi>
+    <mi>K</mi>
+  </msub>
+  <mrow>
+    <mo>(</mo>
+    <mi>Z</mi>
+    <mo>)</mo>
+  </mrow>
+</math></span>：使用以秘密密钥 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;K&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>K</mi>
+</math></span> 和任意数据串 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Z&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Z</mi>
+</math></span> 作为输入的密码校验函数 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;f&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>f</mi>
+</math></span> 所产生的密码校验值；</p>
+<p id="_4f91e553-e022-4e3b-cbd9-88b819dc8e55"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;\&quot;Cert\&quot;_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mtext>Cert</mtext>
+    <mi>X</mi>
+  </msub>
+</math></span>：由可信第三方签发给实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>X</mi>
+</math></span> 的证书；</p>
+<p id="_a848ee5a-2861-8845-6f6f-61b5c3013b73"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;\&quot;Token\&quot;_\&quot;XY\&quot;&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mtext>Token</mtext>
+    <mtext>XY</mtext>
+  </msub>
+</math></span>：实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>X</mi>
+</math></span> 发给实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Y&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Y</mi>
+</math></span> 的令牌；</p>
+<p id="_05c40857-d7fc-f471-c3b6-0c3a7d867013">TVP：时变参数；</p>
+<p id="_02e58be9-ca19-7e5d-a112-8f941641a42f"><span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;s_(S_X)(Z)&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>s</mi>
+    <msub>
+      <mi>S</mi>
+      <mi>X</mi>
+    </msub>
+  </msub>
+  <mrow>
+    <mo>(</mo>
+    <mi>Z</mi>
+    <mo>)</mo>
+  </mrow>
+</math></span>：使用私有签名密钥 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;S_X&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <msub>
+    <mi>S</mi>
+    <mi>X</mi>
+  </msub>
+</math></span> 对数据 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;Z&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>Z</mi>
+</math></span> 进行私有签名变换所产生的签名。</p>
+</div><div id="_d7835bed-74c4-158d-00b6-71c0d39e7617"><h1><span class="caption-label">8</span><span class="caption-delim">  </span>鉴别模型</h1><p id="_01746cf9-6555-f662-2dce-ec522fdec499">实体鉴别机制的一般模型如图 1 所示。所有实体及交换不需要在每一个鉴别机制中都出现。</p>
+<p id="_dee2905b-aeea-8a15-017c-41720c5fbd00">GB/T 15843 其他部分涉及的鉴别机制中，单向鉴别中实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;A&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>A</mi>
+</math></span> 被视为声称方，实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;B&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>B</mi>
+</math></span> 被视为验证方；双向鉴别中，实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;A&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>A</mi>
+</math></span> 和实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;B&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>B</mi>
+</math></span> 两者既是声称方，又是验证方。</p>
+<p id="_a784020f-df5e-0ba4-273f-ab0e4b010563">鉴别过程中，实体产生并交换称作令牌的标准化消息。单向鉴别至少需要交换一个令牌，而双向鉴别则至少要交换两个令牌。如果要通过发送挑战来初始化鉴别机制，就需要增加一次传递。如涉及可信第三方，可能需要再增加几次传递。</p>
+<p id="_7c1d65b0-aa14-f8be-a3a7-44190c35e9bc">[FIGURE] 图 1 鉴别模型</p>
+<p id="_8e7e6653-76a4-900b-f7c5-b1cc97fac378">图 1 中的连线表示潜在信息流。实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;A&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>A</mi>
+</math></span> 和实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;B&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>B</mi>
+</math></span> 之间可以直接交互，也可以分别通过 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;B&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>B</mi>
+</math></span> 或 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;A&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>A</mi>
+</math></span> 间接与可信第三方交互，或直接利用可信第三方发布的信息。</p>
+<p id="_db62dc05-b641-c047-4e99-542317743cab">鉴别机制的细节将在 GB/T 15843 后续各部分中规定。</p>
+</div><div id="_404b7793-441a-7e3e-2c68-320b4be7b4a3"><h1><span class="caption-label">9</span><span class="caption-delim">  </span>一般性要求和限制</h1><p id="_66b6b631-331b-4704-9c5a-6c45c66f2f86">为了实现实体间的身份鉴别，实体应使用共同的密码技术和参数集。</p>
+<p id="_38dc2398-8d15-9fb5-a4cc-1b7a2272cd0a">在密钥的可操作生命期中，用于密钥操作的所有时变参数值（即：时间戳、序号和随机数）应该是不重复的，至少重复的可能性是极小的。</p>
+<p id="_7bea46ae-93bb-68e7-3fd3-dfb31728eed9">鉴别机制使用的前提是假定实体 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;A&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>A</mi>
+</math></span> 和 <span class="math-container" data-stem-formats='{&quot;asciimath&quot;:&quot;B&quot;}'><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+  <mi>B</mi>
+</math></span> 都知道对方声称的身份。这可以通过在两个实体之间交换的信息中添加标识符来实现，或者可以从所使用机制的上下文环境中显示出来。</p>
+<p id="_4289f872-032d-b019-e31b-15b500c1a2ac">实体的真实性只是在进行鉴别交换的时刻被确认。为了保证后续通信数据的真实性，鉴别交换必须与一种安全通信手段结合使用（如完整性服务）。</p>
+</div><div id="_9567b350-063c-ee84-c870-61b82912e638" class="section-sub"><h1 class="annex-title"><strong><span class="caption-label"><span class="element-label">附录</span>A</span></strong><br /><span class="obligation-text">（资料性）</span><span class="caption-delim"><br /><br /></span><strong>文本字段的使用</strong></h1><p id="_c06e1e22-c6a2-59ab-6f97-a8b802d72f29">GB/T 15843 后续各部分涉及的令牌包含文本字段。在一次给定传递中不同文本字段的用途及各文本字段间的关系依赖于具体应用实例。</p>
+<p id="_847c3766-806b-3874-2586-68aae2ccd724">文本字段可以包含附加的时变参数。例如，如果实体鉴别机制使用序号，那么在其令牌的文本字段中就包含时间戳。消息接收者可通过验证消息中的任何时间戳是否都在一个预先规定的时间窗口内来检测受迫延迟（参见附录 B）。</p>
+<p id="_8abb7285-df7c-4551-c6ab-8fb7c0cfee65">如果存在多个有效密钥，每个密钥的标识符就包含在明文的文本字段中；如果存在多个可信第三方，那么作为区分可信第三方的标识符就包含在文本字段中。</p>
+<p id="_592c51f4-d008-bdb7-e0f6-579127110724">文本字段也可用于密钥分配（见 ISO/IEC 11770-2 和 ISO/IEC 11770-3）。</p>
+<p id="_e6e41a02-cbc0-4da5-e8aa-9ea3ea6e5878">假如 GB/T 15843 后续各部分规定的任何一种机制被嵌入到这样一种应用，即允许两个实体中的任一方在启动机制之前采用附加消息初始化鉴别，那么就会使得一些入侵攻击成为可能，这类攻击的特性是入侵者可能重复使用一个非法获得的令牌（见 ISO/IEC 10181-2）。为了避免这类攻击，可用文本字段说明哪个实体被要求鉴别。</p>
+<p id="_a846f5e2-e0ab-b789-87c6-12e11769f79e">上述给出的例子不是完备的。</p>
+</div><div id="_18bd0912-b86a-5be3-2401-a7eb806b624c" class="section-sub"><h1 class="annex-title"><strong><span class="caption-label"><span class="element-label">附录</span>B</span></strong><br /><span class="obligation-text">（资料性）</span><span class="caption-delim"><br /><br /></span><strong>时变参数</strong></h1><div id="_13fc283a-dd72-84d5-f09b-8fdca0f3ffb2"><h2><span class="caption-label">B<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>三类时变参数</h2><p id="_22ba410f-8d36-7251-ba1e-126899b698c4">时变参数用于控制唯一性和时效性，他们能够检测消息的重放。为实现这一点，不同信息交换实例的鉴别信息应不一样。</p>
+<p id="_70ca620b-507f-af92-f549-c20a749ba876">某些类型的时变参数可以用来检测“受迫延迟”（由敌手引入通信媒体的延迟）。在涉及一次以上的消息传递机制中，也可通过其他方法（如采用“超时时钟”来强行规定特定消息间可允许的最大时间间隙）检测受迫延迟。</p>
+<p id="_fdb7996d-6c16-5d46-84f4-43222631903c">GB/T 15843 后续各部分使用的三类时变参数分别是时间戳、序号和随机数。在不同的应用中可根据实现需要选择最可取的时变参数，也可以适当选用多种时变参数（如同时选择时间戳和序号）。有关参数选择的细节不属于本部分范围。</p>
+</div><div id="_28744b90-112f-b08f-b86c-a587d466e8ba"><h2><span class="caption-label">B<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>时间戳</h2><p id="_8f685a0a-fa39-e3b3-b518-f1d6eefcb2ed">涉及时间戳的机制主要是采用同一个时间基准在逻辑上连接声称方和验证方。建议使用的基准时钟是国际标准时间（UTC）。验证方使用固定大小的接受窗口。验证方通过计算接收到的已验证令牌中的时间戳与验证方收到令牌的时间差值来控制时效性。如果差值落在窗口内，消息就被接受。记录当前窗口的所有消息，拒收第二次和后续出现在同一个时间窗内的相同消息。基于以上两点实现唯一性。</p>
+<p id="_2082ba42-7f32-029c-8056-163e8d08da45">应该采用某种机制确保通信各方的时钟同步，而且时钟同步性能要足够好，这样可以使得重放攻击出现的可能性低到可接受的程度。除此之外，还应确保与验证时间戳有关的所有信息，特别是通信双方的时钟，不会被篡改。</p>
+<p id="_529761a8-60be-edbc-ed28-a743c6028dfe">使用时间戳的机制可检测受迫延迟。</p>
+</div><div id="_6d166e07-d956-d017-12b9-b4153c3c11e6"><h2><span class="caption-label">B<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>序号</h2><p id="_1b5d6be1-2468-bb95-d193-3da917e19908">序号可用于验证方检测消息的重放，从而控制唯一性。声称方和验证方预先就如何以特定方式给消息编号达成一致。基于序号检测消息重放的基本思想是特定编号的消息只能被接受一次（或在规定时间内只接受一次）。使用上述策略检查与消息一同发过来的序号，从而判断该消息是否可接受。如果此序号不符合上述策略，该消息则被拒绝。</p>
+<p id="_e7c58e9d-541d-86bf-6f1c-6f24eb5d2a69">使用序号时可要求附加“簿记”。声称方应记录先前用过的序号和（或）将来仍将有效使用的序号。声称方也应为所有他希望与之通信的潜在验证方保存上述记录。同样，验证方也应为所有可能的声称方保存这些记录。当正常定序被破坏时（如系统故障），则需要专用程序来重置或重新启动序号计数器。</p>
+<p id="_9c050a9a-5518-2734-f6a6-2071a15d31c0">验证方不能通过声称方使用序号检测出受迫延迟。对于涉及两次或两次以上消息传递的机制，如果消息发送者能计算出消息发送与预期回复之间的时间间隔，并且延迟超过预先规定的时槽时拒绝消息，就可以检测出受迫延迟。</p>
+</div><div id="_35fcb172-32fb-4d57-e0a3-8cb7ee97b6f0"><h2><span class="caption-label">B<span class="number-delim">.</span>4</span><span class="caption-delim">  </span>随机数</h2><p id="_7788edff-0b5a-4e62-ad8b-3e6009e1be67">随机数可被 GB/T 15843 后续部分中规定的各种机制用来防止重放或插空攻击。要求 GB/T 15843 中的所有随机数选自于一个足够大的范围，从而使同一个密钥重复使用的概率很小，并且第三方预测正确特定值的概率也很小。GB/T 15843 中使用的术语“随机数”中还包括了满足同样要求的伪随机数。</p>
+<p id="_2b9191f4-119c-4508-bfb1-078747635360">为防止重放或插空攻击，验证方首先产生一个发送给声称方的随机数，声称方将该随机数放在返回令牌的受保护部分来予以响应（这通常称为挑战——响应）。这一过程将包含特定随机数的两个消息联系起来。如果验证方再次使用了同样的随机数，那么记录了先前鉴别交换的第三方就可以把记录的令牌发送给验证方验证，从而将自己伪装成了声称方并通过验证。为了防止这类攻击，要求随机数重复的概率必须很低。</p>
+<p id="_9d89ec11-bf6a-e4e6-b82d-ebc09e0dd592">声称方使用随机数不能保证验证方能检测受迫延迟。</p>
+</div></div><div id="_65b06c38-0d40-8ee2-218d-cdd1c766dc1d" class="section-sub"><h1 class="annex-title"><strong><span class="caption-label"><span class="element-label">附录</span>C</span></strong><br /><span class="obligation-text">（资料性）</span><span class="caption-delim"><br /><br /></span><strong>证书</strong></h1><p id="_8a82d43d-2a51-cbdd-f4b0-d6cc8d8d33d1">在 GB/T 15843 后面各部分中，公钥证书（证书）能用来保证公开密钥的真实性。在某些实例中，公钥证书包含实体的公钥信息，此信息至少由该实体的可区分标识符和公开密钥组成。公钥信息中还可以包括有关可信第三方、实体和公开密钥的其他信息，例如公钥的有效期、相关私有密钥的有效期或所涉及算法的标识符。公钥证书包含可信第三方的签名。</p>
+<p id="_d10df6af-fa5b-153e-86d8-a758f343c520">对证书的验证包括验证可信第三方的签名，如果需要，还要检验与证书的有效性有关的其他条件，如证书是否已撤销或证书有效期。</p>
+<p id="_b010b547-fa40-8b54-37c7-3680c86cc432">证书不是确保公开密钥真实性的唯一方式。实体可通过其他方式获得其他实体的公开密钥。所以 GB/T 15843 后续各部分中不同机制对证书的使用是可选的。确保公开密钥真实性有其他方法，如在 ISO/IEC 14888-2 中规定的基于身份的签名方案。</p>
+</div><div id="_10ecd2c9-e551-055e-6c96-4eefc98cd56f"><h1 class="section-sub">参考文献</h1><p id="_b745b029-6b5f-e94b-c604-f9f187e8f67b">[1] ISO/IEC 7498-1:1994 Information technology—Open systems interconnection—Basic reference model: the basic model</p>
+<p id="_65fb9fd1-f7f4-0865-1ef7-5e964f369caf">[2] ISO 7498-2:1989 Information processing systems—Open systems interconnection—Basic reference model—Part 2: Security architecture</p>
+<p id="_f79c764e-487f-2cba-3c2a-f730b51cb490">[3] ISO/IEC 8825-1:2002 Information technology—ASN.1 encoding rules: Specification of Basic Encoding Rules (BER), Canonical Encoding Rules (CER) and Distinguished Encoding Rules (DER)</p>
+<p id="_621ae8d3-ab3f-d2f8-60ac-b4c2a83f21cb">[4] ISO/IEC 9594-8:2005 Information technology—Open systems interconnection—The directory: Public-key and attribute certificate frameworks</p>
+<p id="_79a4e4ed-f25b-f55c-11ea-de55b8504b9d">[5] ISO/IEC 9796-2:2002 Information technology—Security techniques—Digital signature schemes giving message recovery—Part 2: Integer factorization based mechanisms</p>
+<p id="_8af4ca11-36d5-1767-299e-f066ca969d94">[6] ISO/IEC 10181-1:1996 Information technology—Open systems interconnection—Security frameworks for open systems: Overview</p>
+<p id="_504a0f15-5ae5-6177-6665-635213055f42">[7] ISO/IEC 10181-2:1996 Information technology—Open systems interconnection—Security frameworks for open systems: Authentication framework</p>
+<p id="_42aaac1a-c352-2e65-64b8-1bab4412adcc">[8] ISO/IEC 11770-1:1996 Information technology—Security techniques—Key management—Part 1: Framework</p>
+<p id="_acc22553-81fe-9740-e543-64977e2b1dfd">[9] ISO/IEC 11770-2:2008 Information technology—Security techniques—Key management—Part 2: Mechanisms using symmetric techniques</p>
+<p id="_743d19fb-86f3-4653-67d4-902a6541a2eb">[10] ISO/IEC 11770-3:2008 Information technology—Security techniques—Key management—Part 3: Mechanisms using asymmetric techniques</p>
+<p id="_fd4d56bf-841b-59a0-56c8-db53dbb65100">[11] ISO/IEC 13888-1:2009 Information technology—Security techniques—Non repudiation—Part 1: General</p>
+<p id="_8dbda7e2-9ace-336c-cc52-5647842c8d6c">[12] ISO/IEC 14888-1:2008 Information technology—Security techniques—Digital signatures with appendix—Part 1: General</p>
+<p id="_d36fbdbb-be35-3412-7e29-4d33988b45a0">[13] ISO/IEC 14888-2:2008 Information technology—Security techniques—Digital signatures with appendix—Part 2: Integer factorization based mechanisms</p>
+<p id="_98a40887-08e0-5567-03d4-98e949c53cb3">[14] ISO/IEC 14888-3:2006 Information technology—Security techniques—Digital signatures with appendix—Part 3: Discrete logarithm based mechanisms</p>
+<p id="_accebddd-569e-5fab-b00d-bd7b90232233">[15] ISO/IEC 18031:2005 Information technology—Security techniques—Random bit generation</p>
+</div></main>
+
+  </main>
+<footer class="doc-footer">
+  <div class="footer-brand">
+    
+    <span class="footer-mn-logo"><svg height="20" class="header-logo" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 56 52" style="enable-background:new 0 0 56 52;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill-opacity:0;}
+</style>
+<rect y="0" class="st0" width="55.5" height="52"/>
+<path d="M48.2,47.1c1.5-1.8,3.2-3.9,6.5-3.9c0.4,0,0.7,0.3,0.7,0.8s-0.3,0.7-0.7,0.8c-2.6,0-3.9,1.6-5.3,3.4
+	c-1.5,1.8-3.2,3.9-6.5,3.9c-3.3,0-5-2.1-6.5-3.9l0,0l0,0L36.3,48c-0.3-0.3-0.6-0.7-0.8-1c-0.1-0.1-0.3-0.2-0.3-0.4
+	c-0.7-0.8-1.5-1.4-2.5-1.7c0,0-0.1,0-0.1,0l-0.1,0l0,0c-0.4-0.1-0.9-0.2-1.3-0.2c-2.6,0-3.9,1.6-5.3,3.4c-1.5,1.8-3.2,3.9-6.5,3.9
+	c-3.3,0-5-2.1-6.5-3.9l0,0c-1.5-1.8-2.7-3.4-5.3-3.4c-2.6,0-3.9,1.6-5.3,3.4L2,48.2l0,0l0,0c-0.2,0.3-0.4,0.5-0.7,0.8
+	c-0.3,0.3-0.7,0.3-1,0.1c-0.3-0.3-0.3-0.7-0.1-1c0.3-0.3,0.5-0.6,0.7-0.9c1.5-1.8,3.2-3.9,6.5-3.9c3.3,0,5,2.1,6.5,3.9l0,0
+	c0.6,0.8,1.2,1.5,1.9,2l1.5-13.6L18.5,25v0c0,0,0-0.1,0-0.1c0,0,0,0,0-0.1l0,0c0,0,0,0,0,0l0,0l0,0c0,0,0-0.1,0.1-0.1l0,0l0,0l0,0
+	l0,0l0.1,0l0,0l0,0l0,0c0,0,0,0,0.1,0l0,0c0,0,0.1,0,0.1,0h0.4v-14v-0.1v0c0-0.1,0.1-0.3,0.2-0.4l7.4-9.6C27.3,0.1,27.5,0,27.7,0
+	c0.2,0,0.4,0.1,0.6,0.3l7.4,9.6c0.1,0.1,0.1,0.2,0.2,0.4v0l0,0c0,0,0,0,0,0v14h0.5l0.1,0c0,0,0.1,0,0.1,0l0.1,0c0,0,0.1,0,0.1,0l0,0
+	c0,0,0.1,0,0.1,0.1l0,0c0,0,0.1,0,0.1,0.1l0,0c0,0,0,0.1,0.1,0.1l0,0c0,0,0,0.1,0,0.1c0,0,0,0,0,0.1l0,0.1l0,0v0l1.2,10.6l1.6,13.8
+	c0,0,0,0.1,0,0.1c0.9,0.7,2,1,3.1,1C45.5,50.5,46.8,48.9,48.2,47.1z M35.6,25.8h-0.3l0,0l0,0l-0.1,0l0,0h-0.8l-2.6,4.5l2.6,4.6h2.3
+	L35.6,25.8z M25.1,31.1h5.3l2.7,4.6l-2.6,4.5h-5.3l-2.6-4.6L25.1,31.1z M22.9,25.8l2.2,3.8h5.3l2.2-3.8H22.9z M27.7,2l5.8,7.6H21.9
+	L27.7,2z M34.4,11.1H21.1v13.2h13.3V11.1z M19.9,25.8h0.2c0.1,0,0.1,0,0.2,0h0.8l2.6,4.6L21.2,35h-2.3L19.9,25.8z M21.2,36.5h-2.4
+	l-1,9.1h3.5l2.6-4.6L21.2,36.5z M19.2,50.5c-0.7,0-1.4-0.1-2.1-0.4l0.3-3h3.7l1.3,2.3C21.6,50.1,20.4,50.5,19.2,50.5z M24.6,47.1
+	c1.5-1.8,3.2-3.9,6.5-3.9c0,0,0.1,0,0.1,0l0.1,0l0,0l0,0l-0.8-1.5h-5.3l-2.6,4.6l1.1,1.9C23.9,47.9,24.2,47.5,24.6,47.1L24.6,47.1z
+	 M36.2,45.6c-0.8-0.9-1.8-1.6-3-2L31.8,41l2.6-4.6h2.4l1,9.1H36.2z M37.5,47.1L37.5,47.1l0.2,0.3c0.1,0.1,0.2,0.3,0.3,0.4L38,47.1
+	H37.5z"/>
+<path d="M30.7,20.1h-5.8c-0.4,0-0.7,0.3-0.7,0.7c0,0.4,0.3,0.7,0.7,0.7h5.8c0.3,0,0.5-0.1,0.7-0.3c0.1-0.2,0.2-0.5,0-0.7
+	C31.2,20.2,30.9,20.1,30.7,20.1z"/>
+<path d="M30.7,16.9h-5.8c-0.4,0-0.7,0.3-0.7,0.7c0,0.4,0.3,0.7,0.7,0.7h5.8c0.4,0,0.8-0.3,0.8-0.7C31.4,17.2,31.1,16.9,30.7,16.9
+	L30.7,16.9z"/>
+<path d="M30.7,14.1h-5.8c-0.4,0-0.8,0.3-0.8,0.7c0,0.4,0.3,0.7,0.7,0.7h5.8c0.4,0,0.8-0.3,0.8-0.7C31.4,14.5,31.1,14.2,30.7,14.1z"
+	/>
+<path d="M41.1,19.9c-0.2,0.3-0.2,0.8,0.1,1l7.6,6.2c0.3,0.2,0.8,0.2,1-0.1c0.3-0.3,0.2-0.8-0.1-1.1l-7.6-6.2
+	c-0.2-0.1-0.4-0.2-0.6-0.1C41.4,19.7,41.2,19.8,41.1,19.9z"/>
+<path d="M41.7,14.6c0.2,0,0.3-0.1,0.5-0.2l7.6-6.2c0.3-0.3,0.3-0.7,0.1-1.1c-0.3-0.3-0.7-0.4-1-0.1l-7.6,6.2
+	c-0.3,0.2-0.3,0.6-0.2,0.9C41.1,14.4,41.3,14.6,41.7,14.6z"/>
+<path d="M42.7,16.6c0,0.4,0.3,0.7,0.7,0.7h9.8c0.4,0,0.8-0.3,0.8-0.7c0-0.4-0.3-0.7-0.7-0.7h-9.9C43.1,16,42.7,16.3,42.7,16.6z"/>
+<path d="M13.3,19.8L13.3,19.8L5.7,26c-0.2,0.2-0.3,0.5-0.3,0.7c0,0.3,0.2,0.5,0.5,0.6c0.3,0.1,0.5,0.1,0.8-0.1l7.6-6.2
+	c0.2-0.2,0.3-0.4,0.3-0.7c0-0.3-0.2-0.5-0.5-0.6C13.8,19.6,13.5,19.6,13.3,19.8z"/>
+<path d="M5.8,8.2l7.6,6.2c0.3,0.2,0.8,0.2,1-0.1c0.3-0.3,0.2-0.8-0.1-1.1L6.7,7C6.5,6.9,6.2,6.8,6,6.9C5.7,7,5.5,7.2,5.5,7.5
+	C5.4,7.8,5.5,8,5.8,8.2L5.8,8.2z"/>
+<path d="M2.1,17.3H12c0.4,0,0.7-0.3,0.7-0.7S12.4,16,12,16H2.1c-0.4,0-0.8,0.3-0.8,0.7C1.3,17,1.7,17.3,2.1,17.3z"/>
+</svg>
+</span>
+    
+    <span class="footer-text">Generated by <strong>SinoCrypt</strong> &mdash; 2026-12-19 17:05</span>
+  </div>
+</footer>
+
+</div>
+<button class="toc-hamburger" id="toc-hamburger" aria-label="Open table of contents">&#9776;</button>
+<button class="back-to-top" id="back-to-top" aria-label="Back to top"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,8 6,4 9,8"/></svg></button>
+<div class="fn-annotation-pane" id="fn-annotation-pane">
+  <div class="fn-annotation-header"><span class="fn-annotation-label" id="fn-annotation-label"></span></div>
+  <div class="fn-annotation-body" id="fn-annotation-content"></div>
+</div>
+<script>
+(function() {
+try {
+// DocReader — global namespace, event bus, settings
+window.DocReader = (function() {
+  var listeners = {};
+
+  function on(event, fn) {
+    if (!listeners[event]) listeners[event] = [];
+    listeners[event].push(fn);
+  }
+
+  function off(event, fn) {
+    if (!listeners[event]) return;
+    listeners[event] = listeners[event].filter(function(f) { return f !== fn; });
+  }
+
+  function emit(event, data) {
+    if (!listeners[event]) return;
+    listeners[event].forEach(function(fn) { try { fn(data); } catch(e) {} });
+  }
+
+  function getSetting(key, fallback) {
+    try {
+      var val = localStorage.getItem(key);
+      return val !== null ? val : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function setSetting(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  // Server-rendered i18n strings ride in data-* attributes (the
+  // document i18n table decides the language). `{{ var }}` tokens are
+  // interpolated here, so components never hardcode chrome text.
+  function i18nAttribute(el, name, fallback, vars) {
+    var tpl = (el && el.getAttribute(name)) || fallback;
+    return tpl.replace(/\{\{\s*(\w+)\s*\}\}/g, function(_, key) {
+      return vars && vars[key] !== undefined ? vars[key] : '';
+    });
+  }
+
+  return {
+    on: on,
+    off: off,
+    emit: emit,
+    getSetting: getSetting,
+    setSetting: setSetting,
+    i18nAttribute: i18nAttribute
+  };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-reader]', e); }
+})();
+
+(function() {
+try {
+// Theme: 4-mode cycle (light → sepia → dark → OLED), font size, serif toggle, reading mode
+(function() {
+  var R = window.DocReader;
+  var themeBtn = document.getElementById('theme-toggle');
+  var KEY = 'doc-theme';
+  var MODES = ['light', 'sepia', 'dark', 'oled'];
+
+  function apply(mode) {
+    document.documentElement.setAttribute('data-theme', mode);
+    if (themeBtn) {
+      themeBtn.className = 'reader-btn theme-toggle mode-' + mode;
+    }
+    R.emit('theme:change', { theme: mode });
+  }
+
+  function init() {
+    var stored = R.getSetting(KEY);
+    // Standards documents read like paper: light is the default regardless
+    // of the OS color scheme. Readers switch themes with the toggle, and a
+    // stored choice always wins.
+    apply(stored && MODES.indexOf(stored) >= 0 ? stored : 'light');
+  }
+
+  function nextMode() {
+    var current = document.documentElement.getAttribute('data-theme') || 'light';
+    var idx = MODES.indexOf(current);
+    return MODES[(idx + 1) % MODES.length];
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      var next = nextMode();
+      apply(next);
+      R.setSetting(KEY, next);
+    });
+  }
+
+  init();
+
+  // Font size
+  var FONT_KEY = 'doc-font-size';
+  var FONT_SIZES = [0.85, 0.925, 1.0, 1.075, 1.15, 1.25];
+  var DEFAULT_IDX = 2;
+  var fontDecrease = document.getElementById('font-decrease');
+  var fontIncrease = document.getElementById('font-increase');
+
+  function applyFontSize(idx) {
+    document.documentElement.style.setProperty('--reader-font-scale', FONT_SIZES[idx]);
+    if (fontDecrease) fontDecrease.classList.toggle('disabled', idx === 0);
+    if (fontIncrease) fontIncrease.classList.toggle('disabled', idx === FONT_SIZES.length - 1);
+  }
+
+  function getCurrentFontIdx() {
+    var stored = R.getSetting(FONT_KEY);
+    if (stored !== null) {
+      var idx = parseInt(stored, 10);
+      if (idx >= 0 && idx < FONT_SIZES.length) return idx;
+    }
+    return DEFAULT_IDX;
+  }
+
+  if (fontDecrease) fontDecrease.addEventListener('click', function() {
+    var idx = getCurrentFontIdx();
+    if (idx > 0) { idx--; R.setSetting(FONT_KEY, idx); applyFontSize(idx); }
+  });
+  if (fontIncrease) fontIncrease.addEventListener('click', function() {
+    var idx = getCurrentFontIdx();
+    if (idx < FONT_SIZES.length - 1) { idx++; R.setSetting(FONT_KEY, idx); applyFontSize(idx); }
+  });
+  applyFontSize(getCurrentFontIdx());
+
+  // Serif toggle — switches between serif (default) and sans-serif
+  var serifBtn = document.getElementById('serif-toggle');
+  var SERIF_KEY = 'doc-sans';
+
+  function applySansMode(useSans) {
+    document.documentElement.classList.toggle('reader-sans', useSans);
+    if (serifBtn) serifBtn.classList.toggle('active', useSans);
+  }
+
+  if (serifBtn) serifBtn.addEventListener('click', function() {
+    var isSans = document.documentElement.classList.contains('reader-sans');
+    applySansMode(!isSans);
+    R.setSetting(SERIF_KEY, (!isSans).toString());
+  });
+  applySansMode(R.getSetting(SERIF_KEY) === 'true');
+
+  // Reading mode button
+  var readingBtn = document.getElementById('reading-mode-btn');
+  if (readingBtn) {
+    readingBtn.addEventListener('click', function() {
+      if (R.navigation && R.navigation.toggleReadingMode) {
+        R.navigation.toggleReadingMode();
+      }
+    });
+  }
+
+  // Exit reading mode button
+  var exitBtn = document.getElementById('exit-reading-btn');
+  if (exitBtn) {
+    exitBtn.addEventListener('click', function() {
+      if (R.navigation && R.navigation.toggleReadingMode) {
+        R.navigation.toggleReadingMode();
+      }
+    });
+  }
+
+  // Settings dropdown toggle
+  var settingsToggle = document.getElementById('settings-toggle');
+  var settingsDropdown = document.getElementById('settings-dropdown');
+  if (settingsToggle && settingsDropdown) {
+    settingsToggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      settingsDropdown.classList.toggle('open');
+    });
+    document.addEventListener('click', function(e) {
+      if (!settingsDropdown.contains(e.target)) {
+        settingsDropdown.classList.remove('open');
+      }
+    });
+  }
+
+  // Cover title → header animation
+  var headerTitle = document.getElementById('header-doc-title');
+  var coverSection = document.querySelector('.title-section');
+  if (headerTitle && coverSection && 'IntersectionObserver' in window) {
+    var coverObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        headerTitle.classList.toggle('visible', !entry.isIntersecting);
+      });
+    }, { threshold: 0.1 });
+    coverObserver.observe(coverSection);
+  }
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-theme]', e); }
+})();
+
+(function() {
+try {
+// Scroll: progress bar, scroll memory, back-to-top, header auto-hide
+(function() {
+  var R = window.DocReader;
+  var progressBar = document.getElementById('reading-progress');
+  var backToTop = document.getElementById('back-to-top');
+  var header = document.querySelector('.doc-header');
+  var SCROLL_KEY = 'mn-scroll-' + location.pathname;
+  var ticking = false;
+  var lastScroll = 0;
+  var scrollThreshold = 10;
+  var FULL_HEIGHT = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 52;
+  var COMPACT_HEIGHT = 40;
+
+  function setHeaderHeight(h) {
+    document.documentElement.style.setProperty('--header-height', h + 'px');
+  }
+
+  function updateProgress() {
+    if (!progressBar) return;
+    var scrollTop = window.pageYOffset;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+    progressBar.style.width = pct + '%';
+  }
+
+  function updateBackToTop() {
+    if (!backToTop) return;
+    backToTop.classList.toggle('visible', window.pageYOffset > 600);
+  }
+
+  function updateHeader() {
+    if (!header) return;
+    var scroll = window.pageYOffset;
+    var delta = Math.abs(scroll - lastScroll);
+
+    if (delta < scrollThreshold) return;
+
+    // Scrolling down past 300px — hide header
+    if (scroll > 300 && scroll > lastScroll) {
+      header.classList.add('header-hidden');
+    } else {
+      header.classList.remove('header-hidden');
+    }
+
+    // Compact when not at top — also update CSS variable so sidebar/progress adjust
+    var compact = scroll > 150;
+    header.classList.toggle('header-compact', compact);
+    if (header.classList.contains('header-hidden')) {
+      setHeaderHeight(0);
+    } else {
+      setHeaderHeight(compact ? COMPACT_HEIGHT : FULL_HEIGHT);
+    }
+
+    lastScroll = scroll;
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      window.requestAnimationFrame(function() {
+        updateProgress();
+        updateBackToTop();
+        updateHeader();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }
+
+  // Restore scroll position
+  if (!location.hash) {
+    var saved = parseInt(R.getSetting(SCROLL_KEY), 10);
+    if (saved > 200) window.scrollTo(0, saved);
+  }
+  window.addEventListener('beforeunload', function() {
+    R.setSetting(SCROLL_KEY, window.pageYOffset.toString());
+  });
+
+  if (backToTop) {
+    backToTop.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  updateProgress();
+  updateBackToTop();
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-scroll]', e); }
+})();
+
+(function() {
+try {
+// Navigation: keyboard shortcuts, section jumping, reading mode
+(function() {
+  var R = window.DocReader;
+  var sectionTargets = [];
+
+  document.querySelectorAll('.doc-content div[id]').forEach(function(el) {
+    if (el.querySelector('h1, h2, h3, h4')) sectionTargets.push(el);
+  });
+
+  function getCurrentIndex() {
+    var scrollMid = window.pageYOffset + window.innerHeight * 0.3;
+    for (var i = 0; i < sectionTargets.length; i++) {
+      var top = sectionTargets[i].getBoundingClientRect().top + window.pageYOffset;
+      if (top > scrollMid) return Math.max(0, i - 1);
+    }
+    return sectionTargets.length - 1;
+  }
+
+  function scrollToSection(idx) {
+    if (idx < 0 || idx >= sectionTargets.length) return;
+    sectionTargets[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var heading = sectionTargets[idx].querySelector('h1, h2, h3, h4');
+    if (heading) {
+      heading.classList.add('section-arrival-highlight');
+      setTimeout(function() { heading.classList.remove('section-arrival-highlight'); }, 1500);
+    }
+    R.emit('navigation:section', { index: idx, element: sectionTargets[idx] });
+  }
+
+  // Reading mode — distraction-free, narrow content
+  var readingMode = false;
+  var banner = document.getElementById('reading-mode-banner');
+  function toggleReadingMode() {
+    readingMode = !readingMode;
+    document.body.classList.toggle('reading-mode', readingMode);
+    var btn = document.getElementById('reading-mode-btn');
+    if (btn) btn.classList.toggle('active', readingMode);
+    if (banner) banner.style.display = readingMode ? 'block' : 'none';
+    R.setSetting('reading-mode', readingMode.toString());
+    R.emit('reading-mode', { active: readingMode });
+  }
+
+  // Restore reading mode preference
+  if (R.getSetting('reading-mode') === 'true') {
+    readingMode = true;
+    document.body.classList.add('reading-mode');
+    if (banner) banner.style.display = 'block';
+    var btn = document.getElementById('reading-mode-btn');
+    if (btn) btn.classList.toggle('active', true);
+  }
+
+  function isEditing() {
+    var el = document.activeElement;
+    return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      var lightbox = document.querySelector('.lightbox-overlay');
+      if (lightbox) lightbox.remove();
+    }
+
+    if (isEditing()) return;
+
+    if ((e.key === 'j' || e.key === ']') && sectionTargets.length > 0) {
+      e.preventDefault();
+      scrollToSection(getCurrentIndex() + 1);
+    }
+    if ((e.key === 'k' || e.key === '[') && sectionTargets.length > 0) {
+      e.preventDefault();
+      scrollToSection(getCurrentIndex() - 1);
+    }
+    if (e.key === 'r') {
+      e.preventDefault();
+      toggleReadingMode();
+    }
+    if (e.key === 'Home') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    }
+    if (e.key === 'd') {
+      var btn = document.getElementById('theme-toggle');
+      if (btn) btn.click();
+    }
+  });
+
+  R.navigation = { scrollTo: scrollToSection, getCurrentIndex: getCurrentIndex, toggleReadingMode: toggleReadingMode };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-navigation]', e); }
+})();
+
+(function() {
+try {
+// Scroll reveal: fade-in sections as they enter viewport
+(function() {
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+  document.documentElement.classList.add('scroll-reveal-ready');
+
+  var targets = document.querySelectorAll(
+    '.doc-content > div[id], ' +
+    '.doc-content > div.section-sub, ' +
+    '.doc-content > div[id] > div[id], ' +
+    '.doc-content > .main-section > div[id], ' +
+    '.doc-content > p.doc-title'
+  );
+
+  function checkInitial() {
+    targets.forEach(function(el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add('revealed');
+      }
+    });
+  }
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+
+  targets.forEach(function(el) { observer.observe(el); });
+  checkInitial();
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-reveal]', e); }
+})();
+
+(function() {
+try {
+// ToC: sidebar drawer, active tracking, collapsible sections, list toggles
+(function() {
+  var R = window.DocReader;
+  var sidebar = document.getElementById('toc-sidebar');
+  var overlay = document.getElementById('toc-overlay');
+  var hamburger = document.getElementById('toc-hamburger');
+  var closeBtn = document.getElementById('toc-close-btn');
+  if (!sidebar) return;
+
+  // --- Drawer ---
+  function open() {
+    sidebar.classList.add('toc-open');
+    overlay.classList.add('toc-overlay-active');
+    document.body.style.overflow = 'hidden';
+    R.emit('toc:open');
+  }
+
+  function close() {
+    sidebar.classList.remove('toc-open');
+    overlay.classList.remove('toc-overlay-active');
+    document.body.style.overflow = '';
+    R.emit('toc:close');
+  }
+
+  if (hamburger) hamburger.addEventListener('click', open);
+  if (closeBtn) closeBtn.addEventListener('click', close);
+  if (overlay) overlay.addEventListener('click', close);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && sidebar.classList.contains('toc-open')) close();
+  });
+
+  // --- Active section tracking ---
+  var tocLinks = document.querySelectorAll('.toc-link');
+  var sections = [];
+  tocLinks.forEach(function(link) {
+    var target = document.getElementById(link.getAttribute('data-target'));
+    if (target) sections.push({ el: target, link: link });
+  });
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(function(l) { l.classList.remove('toc-active'); });
+          var match = sections.find(function(s) { return s.el === entry.target; });
+          if (match) {
+            match.link.classList.add('toc-active');
+            if (match.link.scrollIntoViewIfNeeded) {
+              match.link.scrollIntoViewIfNeeded(false);
+            }
+          }
+        }
+      });
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    sections.forEach(function(s) { observer.observe(s.el); });
+  }
+
+  // Close sidebar on ToC link click (mobile)
+  tocLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      if (window.innerWidth < 768) close();
+    });
+  });
+
+  // --- Section arrival highlight ---
+  tocLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      var targetId = link.getAttribute('data-target');
+      var target = document.getElementById(targetId);
+      if (!target) return;
+      var heading = target.querySelector('h1, h2, h3, h4');
+      if (heading) {
+        heading.classList.add('section-arrival-highlight');
+        setTimeout(function() { heading.classList.remove('section-arrival-highlight'); }, 1500);
+      }
+    });
+  });
+
+  // --- Collapsible ToC ---
+  function initCollapsibleToc() {
+    var tocItems = document.querySelectorAll('.toc-level-1 > li');
+    tocItems.forEach(function(li) {
+      var children = li.querySelectorAll('.toc-level-2, .toc-level-3');
+      if (children.length === 0) return;
+
+      var link = li.querySelector('.toc-link');
+      if (!link) return;
+
+      var toggle = document.createElement('button');
+      toggle.className = 'toc-toggle';
+      toggle.setAttribute('aria-label', 'Toggle subsections');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.innerHTML = '&#9656;';
+      link.insertBefore(toggle, link.firstChild);
+
+      if (tocItems.length > 10) {
+        children.forEach(function(c) { c.style.display = 'none'; });
+      } else {
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.innerHTML = '&#9662;';
+      }
+
+      toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        toggle.innerHTML = expanded ? '&#9656;' : '&#9662;';
+        children.forEach(function(c) { c.style.display = expanded ? 'none' : ''; });
+      });
+    });
+  }
+  initCollapsibleToc();
+
+  // --- List of Figures/Tables toggles ---
+  function initListToggles() {
+    document.querySelectorAll('.toc-list-toggle').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        var header = btn.parentElement;
+        var listType = header.getAttribute('data-list');
+        document.querySelectorAll('.toc-' + listType).forEach(function(item) {
+          item.style.display = expanded ? 'none' : '';
+        });
+      });
+    });
+  }
+  initListToggles();
+
+  // --- Mobile keyboard toggle ---
+  function isEditing() {
+    var el = document.activeElement;
+    return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  }
+  document.addEventListener('keydown', function(e) {
+    if (isEditing()) return;
+    if (e.key === 't' && window.innerWidth < 768) {
+      sidebar.classList.contains('toc-open') ? close() : open();
+    }
+  });
+
+  // --- Reading time estimate ---
+  var docContent = document.getElementById('doc-content');
+  if (docContent) {
+    var text = docContent.textContent || docContent.innerText || '';
+    var words = text.trim().split(/\s+/).length;
+    var minutes = Math.max(1, Math.round(words / 200));
+    var tocHeading = document.querySelector('.toc-heading');
+    if (tocHeading) {
+      var badge = document.createElement('span');
+      badge.className = 'reading-time';
+      badge.textContent = R.i18nAttribute(document.body, 'data-read-time-template',
+                                          '{{ minutes }} min read', { minutes: minutes });
+      tocHeading.appendChild(document.createTextNode(' '));
+      tocHeading.appendChild(badge);
+    }
+  }
+
+  // Public API
+  R.toc = { open: open, close: close };
+
+  // --- Touch swipe for ToC (mobile) ---
+  var touchStartX = 0;
+  var touchStartY = 0;
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+    if (dy > 50) return; // vertical scroll, ignore
+    if (touchStartX < 30 && dx > 80) {
+      open(); // swipe right from left edge
+    } else if (dx < -80 && sidebar.classList.contains('toc-open')) {
+      close(); // swipe left to close
+    }
+  }, { passive: true });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-toc]', e); }
+})();
+
+(function() {
+try {
+// Search: in-page text search with highlighting (unchanged from search.js)
+(function() {
+  var panel, input, counter, content;
+  var matches = [], currentIndex = -1;
+  var isOpen = false;
+
+  function init() {
+    content = document.getElementById('doc-content');
+    if (!content) return;
+    createPanel();
+    bindKeys();
+  }
+
+  function createPanel() {
+    panel = document.createElement('div');
+    panel.className = 'search-panel';
+    panel.id = 'search-panel';
+    panel.setAttribute('role', 'search');
+    panel.innerHTML =
+      '<svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      '<circle cx="6.5" cy="6.5" r="5"/><line x1="10.2" y1="10.2" x2="14.5" y2="14.5"/></svg>' +
+      '<input type="text" id="search-input" class="search-input" placeholder="Search\u2026" autocomplete="off" spellcheck="false" />' +
+      '<span class="search-counter" id="search-counter"></span>' +
+      '<button class="search-btn" id="search-prev" title="Previous (Shift+Enter)" aria-label="Previous match">' +
+      '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9,8 6,4 3,8"/></svg></button>' +
+      '<button class="search-btn" id="search-next" title="Next (Enter)" aria-label="Next match">' +
+      '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,4 6,8 9,4"/></svg></button>' +
+      '<button class="search-btn search-close" id="search-close" title="Close (Escape)" aria-label="Close search">&times;</button>';
+    document.body.appendChild(panel);
+
+    input = document.getElementById('search-input');
+    counter = document.getElementById('search-counter');
+
+    input.addEventListener('input', debounce(function() {
+      performSearch(input.value);
+    }, 180));
+
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        navigate(e.shiftKey ? -1 : 1);
+      }
+    });
+
+    document.getElementById('search-prev').addEventListener('click', function() { navigate(-1); });
+    document.getElementById('search-next').addEventListener('click', function() { navigate(1); });
+    document.getElementById('search-close').addEventListener('click', close);
+  }
+
+  function debounce(fn, ms) {
+    var timer;
+    return function() {
+      clearTimeout(timer);
+      timer = setTimeout(fn, ms);
+    };
+  }
+
+  function bindKeys() {
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey && e.shiftKey && (e.key === 'F' || e.key === 'f')) ||
+          (e.key === '/' && !isEditable(e.target))) {
+        e.preventDefault();
+        open();
+      }
+      if (e.key === 'Escape' && isOpen) {
+        e.preventDefault();
+        close();
+      }
+    });
+  }
+
+  function isEditable(el) {
+    return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable;
+  }
+
+  function open() {
+    isOpen = true;
+    panel.classList.add('search-active');
+    input.focus();
+    if (input.value) input.select();
+  }
+
+  function close() {
+    isOpen = false;
+    panel.classList.remove('search-active');
+    clearHighlights();
+    input.value = '';
+    counter.textContent = '';
+    matches = [];
+    currentIndex = -1;
+  }
+
+  function performSearch(query) {
+    clearHighlights();
+    if (!query || query.length < 2) {
+      counter.textContent = '';
+      matches = [];
+      currentIndex = -1;
+      return;
+    }
+
+    highlightMatches(query);
+    matches = Array.from(content.querySelectorAll('mark.search-match'));
+
+    if (matches.length > 0) {
+      currentIndex = 0;
+      scrollToMatch(0);
+    } else {
+      currentIndex = -1;
+    }
+    updateCounter();
+  }
+
+  function highlightMatches(query) {
+    var walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node) {
+        var p = node.parentNode;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        var tag = p.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
+        if (tag === 'MARK' && p.classList.contains('search-match')) return NodeFilter.FILTER_REJECT;
+        if (tag === 'MARK' && p.classList.contains('search-current')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    var textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+    var escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var regex = new RegExp('(' + escaped + ')', 'gi');
+
+    textNodes.forEach(function(textNode) {
+      var text = textNode.textContent;
+      if (!regex.test(text)) return;
+      regex.lastIndex = 0;
+
+      var fragment = document.createDocumentFragment();
+      var lastIdx = 0;
+      var match;
+
+      while ((match = regex.exec(text)) !== null) {
+        if (match.index > lastIdx) {
+          fragment.appendChild(document.createTextNode(text.substring(lastIdx, match.index)));
+        }
+        var mark = document.createElement('mark');
+        mark.className = 'search-match';
+        mark.textContent = match[1];
+        fragment.appendChild(mark);
+        lastIdx = regex.lastIndex;
+      }
+
+      if (lastIdx < text.length) {
+        fragment.appendChild(document.createTextNode(text.substring(lastIdx)));
+      }
+
+      textNode.parentNode.replaceChild(fragment, textNode);
+    });
+  }
+
+  function clearHighlights() {
+    content.querySelectorAll('mark.search-match, mark.search-current').forEach(function(mark) {
+      var parent = mark.parentNode;
+      parent.replaceChild(document.createTextNode(mark.textContent), mark);
+      parent.normalize();
+    });
+  }
+
+  function navigate(direction) {
+    if (matches.length === 0) return;
+
+    if (currentIndex >= 0 && currentIndex < matches.length) {
+      matches[currentIndex].classList.remove('search-current');
+    }
+
+    currentIndex += direction;
+    if (currentIndex >= matches.length) currentIndex = 0;
+    if (currentIndex < 0) currentIndex = matches.length - 1;
+
+    scrollToMatch(currentIndex);
+    updateCounter();
+  }
+
+  function scrollToMatch(index) {
+    if (index < 0 || index >= matches.length) return;
+    var mark = matches[index];
+    mark.classList.add('search-current');
+    mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function updateCounter() {
+    if (matches.length === 0) {
+      counter.textContent = currentIndex === -1 ? '' : 'No matches';
+    } else {
+      counter.textContent = (currentIndex + 1) + ' / ' + matches.length;
+    }
+  }
+
+  // Search trigger button in header
+  var searchTrigger = document.getElementById('search-trigger');
+  if (searchTrigger) {
+    searchTrigger.addEventListener('click', function() {
+      if (panel) open();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-search]', e); }
+})();
+
+(function() {
+try {
+// Lightbox: click images to view full-size overlay with caption
+(function() {
+  document.addEventListener('click', function(e) {
+    var img = e.target.closest('figure img, .doc-content img:not(.brand-logo img):not(.footer-mn-logo img)');
+    if (!img || img.naturalWidth < 100 || img.naturalHeight < 100) return;
+
+    var overlay = document.createElement('div');
+    overlay.className = 'lightbox-overlay';
+
+    var inner = document.createElement('div');
+    inner.className = 'lightbox-inner';
+
+    var clone = document.createElement('img');
+    clone.src = img.src;
+    clone.alt = img.alt || '';
+
+    inner.appendChild(clone);
+
+    var figure = img.closest('figure');
+    if (figure) {
+      var caption = figure.querySelector('figcaption');
+      if (caption) {
+        var captionClone = document.createElement('div');
+        captionClone.className = 'lightbox-caption';
+        captionClone.innerHTML = caption.innerHTML;
+        inner.appendChild(captionClone);
+      }
+    }
+
+    overlay.appendChild(inner);
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', function() { overlay.remove(); });
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-lightbox]', e); }
+})();
+
+(function() {
+try {
+// Code copy: copy button on sourcecode blocks
+(function() {
+  document.querySelectorAll('.sourcecode pre').forEach(function(pre) {
+    var wrapper = pre.parentElement;
+    if (!wrapper) return;
+
+    var btn = document.createElement('button');
+    btn.className = 'code-copy-btn';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+
+    btn.addEventListener('click', function() {
+      var text = pre.textContent || pre.innerText;
+      var done = function() {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(function() { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+      };
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+
+    wrapper.appendChild(btn);
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-code-copy]', e); }
+})();
+
+(function() {
+try {
+// Index panel: quick-nav letter bar and active letter highlighting
+(function() {
+  var indexSection = document.querySelector('[data-component="index"]');
+  if (!indexSection) return;
+
+  var letters = indexSection.querySelectorAll('.index-letter');
+  if (letters.length === 0) return;
+
+  // Build quick-nav map from existing nav links
+  var letterAnchors = {};
+  indexSection.querySelectorAll('.index-quicknav a').forEach(function(anchor) {
+    var letter = anchor.textContent.trim();
+    letterAnchors[letter] = anchor;
+  });
+
+  // Highlight active letter on scroll
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        var letter = entry.target.textContent.trim();
+        var anchor = letterAnchors[letter];
+        if (!anchor) return;
+        if (entry.isIntersecting) {
+          anchor.classList.add('active');
+        } else {
+          anchor.classList.remove('active');
+        }
+      });
+    }, { rootMargin: '-80px 0px -80% 0px' });
+
+    letters.forEach(function(h3) { observer.observe(h3); });
+  }
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-index-panel]', e); }
+})();
+
+(function() {
+try {
+// Stem dropdown: hover to reveal copy buttons for math source formats
+(function() {
+  document.querySelectorAll('.math-container[data-stem-formats]').forEach(function(el) {
+    try {
+      var formats = JSON.parse(el.getAttribute('data-stem-formats'));
+    } catch(e) { return; }
+    if (!formats || Object.keys(formats).length === 0) return;
+
+    var dropdown = document.createElement('div');
+    dropdown.className = 'stem-dropdown';
+
+    var label = document.createElement('div');
+    label.className = 'stem-dropdown-label';
+    label.textContent = 'Source format';
+    dropdown.appendChild(label);
+
+    Object.keys(formats).forEach(function(key) {
+      var row = document.createElement('div');
+      row.className = 'stem-dropdown-row';
+
+      var code = document.createElement('span');
+      code.textContent = formats[key];
+      row.appendChild(code);
+
+      var btn = document.createElement('button');
+      btn.className = 'stem-copy-btn';
+      btn.textContent = '⧉';
+      btn.setAttribute('aria-label', 'Copy ' + key);
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        navigator.clipboard.writeText(formats[key]).then(function() {
+          btn.textContent = '✓';
+          setTimeout(function() { btn.textContent = '⧉'; }, 1200);
+        });
+      });
+      row.appendChild(btn);
+      dropdown.appendChild(row);
+    });
+
+    el.appendChild(dropdown);
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-stem-dropdown]', e); }
+})();
+
+(function() {
+try {
+// Glossary panel: reads structured data from server-rendered data attributes
+(function() {
+  var R = window.DocReader;
+  var panel = null;
+  var terms = [];
+
+  function collectTerms() {
+    if (terms.length > 0) return terms;
+    document.querySelectorAll('[data-term-name]').forEach(function(el) {
+      var name = el.getAttribute('data-term-name');
+      var def = el.getAttribute('data-term-definition') || '';
+      var id = el.id;
+      if (name) {
+        terms.push({ id: id, name: name, definition: def });
+      }
+    });
+    return terms;
+  }
+
+  function buildPanel() {
+    if (panel) return panel;
+    collectTerms();
+    panel = document.createElement('div');
+    panel.className = 'glossary-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Glossary');
+
+    var html = '<div class="glossary-inner">';
+    html += '<div class="glossary-header">';
+    html += '<span class="glossary-title">Glossary</span>';
+    html += '<span class="glossary-count">' + terms.length + ' terms</span>';
+    html += '<button class="glossary-close" aria-label="Close">&times;</button>';
+    html += '</div>';
+    html += '<input class="glossary-search" id="glossary-search" placeholder="Filter terms..." />';
+    html += '<div class="glossary-list">';
+    terms.forEach(function(t) {
+      html += '<div class="glossary-entry" data-term="' + t.name.toLowerCase() + '">';
+      html += '<a href="#' + t.id + '" class="glossary-term">' + t.name + '</a>';
+      if (t.definition) html += '<p class="glossary-def">' + t.definition + '</p>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+    panel.innerHTML = html;
+    document.body.appendChild(panel);
+
+    panel.querySelector('.glossary-close').addEventListener('click', close);
+
+    var search = panel.querySelector('.glossary-search');
+    search.addEventListener('input', function() {
+      var q = this.value.toLowerCase();
+      panel.querySelectorAll('.glossary-entry').forEach(function(el) {
+        el.style.display = el.getAttribute('data-term').indexOf(q) >= 0 ? '' : 'none';
+      });
+    });
+
+    panel.addEventListener('click', function(e) {
+      if (e.target === panel) close();
+    });
+
+    return panel;
+  }
+
+  function open() {
+    buildPanel();
+    panel.classList.add('glossary-visible');
+    var search = panel.querySelector('.glossary-search');
+    if (search) setTimeout(function() { search.focus(); }, 100);
+  }
+
+  function close() {
+    if (panel) panel.classList.remove('glossary-visible');
+  }
+
+  function toggle() {
+    if (panel && panel.classList.contains('glossary-visible')) {
+      close();
+    } else {
+      open();
+    }
+  }
+
+  var glossaryBtn = document.getElementById('glossary-btn');
+  if (glossaryBtn) {
+    glossaryBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      toggle();
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    var el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+    if (e.key === 'g' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      toggle();
+    }
+    if (e.key === 'Escape' && panel && panel.classList.contains('glossary-visible')) {
+      close();
+    }
+  });
+
+  R.glossary = { open: open, close: close, toggle: toggle, terms: terms };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-glossary]', e); }
+})();
+
+(function() {
+try {
+// Keyboard shortcuts panel (? key or button)
+(function() {
+  var R = window.DocReader;
+  var panel = null;
+
+  var shortcuts = [
+    { key: '/', desc: 'Search' },
+    { key: 'j / ]', desc: 'Next section' },
+    { key: 'k / [', desc: 'Previous section' },
+    { key: 'Home', desc: 'Scroll to top' },
+    { key: 'End', desc: 'Scroll to bottom' },
+    { key: 't', desc: 'Toggle table of contents (mobile)' },
+    { key: 'g', desc: 'Glossary' },
+    { key: 'r', desc: 'Reading mode' },
+    { key: 'd', desc: 'Cycle theme (light/sepia/dark/OLED)' },
+    { key: 'Escape', desc: 'Close panel' },
+    { key: '?', desc: 'This help' }
+  ];
+
+  function buildPanel() {
+    if (panel) return panel;
+    panel = document.createElement('div');
+    panel.className = 'shortcuts-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Keyboard shortcuts');
+
+    var html = '<div class="shortcuts-inner">';
+    html += '<div class="shortcuts-title">Keyboard Shortcuts</div><div class="shortcuts-list">';
+    shortcuts.forEach(function(s) {
+      html += '<div class="shortcuts-row">';
+      html += '<kbd>' + s.key.replace(/ /g, '</kbd> <kbd>') + '</kbd>';
+      html += '<span class="shortcuts-desc">' + s.desc + '</span>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+    panel.innerHTML = html;
+    document.body.appendChild(panel);
+
+    panel.addEventListener('click', function(e) {
+      if (e.target === panel) close();
+    });
+    return panel;
+  }
+
+  function open() {
+    buildPanel();
+    panel.classList.add('shortcuts-visible');
+  }
+
+  function close() {
+    if (panel) panel.classList.remove('shortcuts-visible');
+  }
+
+  function toggle() {
+    if (panel && panel.classList.contains('shortcuts-visible')) {
+      close();
+    } else {
+      open();
+    }
+  }
+
+  // Wire up the header button
+  var shortcutsBtn = document.getElementById('shortcuts-btn');
+  if (shortcutsBtn) {
+    shortcutsBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      toggle();
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    var el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+
+    if (e.key === '?') {
+      e.preventDefault();
+      toggle();
+    }
+    if (e.key === 'Escape' && panel && panel.classList.contains('shortcuts-visible')) {
+      close();
+    }
+  });
+
+  R.shortcuts = { open: open, close: close, toggle: toggle };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-shortcuts]', e); }
+})();
+
+(function() {
+try {
+// Footnotes: click-to-scroll from inline markers, slide-up pane on hover
+(function() {
+  var pane = document.getElementById('fn-annotation-pane');
+  var paneLabel = document.getElementById('fn-annotation-label');
+  var paneContent = document.getElementById('fn-annotation-content');
+  if (!pane) return;
+
+  var hideTimeout;
+
+  function showPane(label, html) {
+    clearTimeout(hideTimeout);
+    paneLabel.textContent = label;
+    paneContent.innerHTML = html;
+    pane.classList.add('visible');
+  }
+
+  function scheduleHide() {
+    hideTimeout = setTimeout(function() {
+      pane.classList.remove('visible');
+    }, 300);
+  }
+
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('.fn-link');
+    if (!link) return;
+    var href = link.getAttribute('data-href');
+    if (!href) return;
+    var target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('footnote-arrival');
+      setTimeout(function() { target.classList.remove('footnote-arrival'); }, 1500);
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    var link = e.target.closest('.fn-link');
+    if (!link) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      link.click();
+    }
+  });
+
+  document.addEventListener('mouseenter', function(e) {
+    var marker = e.target.closest('.fn-marker');
+    if (!marker) return;
+    var popup = marker.querySelector('.fn-popup');
+    var link = marker.querySelector('.fn-link');
+    if (!popup || !link) return;
+    showPane(link.textContent, popup.innerHTML);
+  }, true);
+
+  document.addEventListener('mouseleave', function(e) {
+    var marker = e.target.closest('.fn-marker');
+    if (!marker) return;
+    scheduleHide();
+  }, true);
+
+  pane.addEventListener('mouseenter', function() {
+    clearTimeout(hideTimeout);
+  });
+
+  pane.addEventListener('mouseleave', function() {
+    scheduleHide();
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-footnotes]', e); }
+})();
+
+</script>
+</body>
+</html>

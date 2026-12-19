@@ -1,0 +1,4459 @@
+
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>信息系统密码应用测评过程指南</title>
+  
+  <style>
+:root {
+  --mn-primary: #000000;
+  --mn-accent: #000000;
+  --mn-gradient: linear-gradient(135deg, #000000, #000000);
+  --mn-primary-light: #eef0f8;
+  --mn-accent-light: #f5eef9;
+  --mn-primary-dark: #1c2660;
+  --color-text: #1a1a2e;
+  --color-text-light: #4a4a6a;
+  --color-text-muted: #8888a0;
+  --color-bg: #fff;
+  --color-bg-light: #fafbff;
+  --color-border: #e0e2ee;
+  --color-sidebar-bg: #f7f7fc;
+  --font-body: "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-sans: "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+  --content-max-width: 50em;
+  --sidebar-width: 260px;
+  --header-height: 52px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-sm: 0 1px 3px rgba(40,56,138,0.08);
+  --shadow-md: 0 4px 12px rgba(40,56,138,0.12);
+  --note-bg: var(--mn-accent-light);
+  --note-border: var(--mn-accent);
+  --note-color: var(--mn-accent);
+  --example-bg: rgba(232, 248, 245, 0.6);
+  --example-border: #0d9488;
+  --example-color: #0d9488;
+  --admonition-bg: rgba(255, 252, 245, 0.8);
+  --admonition-border: #e8a820;
+  --admonition-color: #b8860b;
+    --mn-header-bg: #000000;
+    --mn-cover-bg: #ffffff;
+    --mn-cover-separator: #000000;
+  }
+[data-theme="dark"] {
+  --color-text: #e2e6f0;
+  --color-text-light: #c0c8dc;
+  --color-text-muted: #96a0b8;
+  --color-bg: #0f1118;
+  --color-bg-light: #1a1d2a;
+  --color-border: #2e3248;
+  --color-sidebar-bg: #141620;
+  --mn-primary-light: #1e2140;
+  --mn-accent-light: #2a2040;
+}
+
+/* === Reset & Base === */
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-height) + 16px);
+}
+body {
+  font-family: var(--font-body);
+  margin: 0; padding: 0;
+  color: var(--color-text);
+  line-height: 1.8;
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Font size scaling — applied to doc-content only, not header/sidebar */
+.doc-content { font-size: calc(1em * var(--reader-font-scale)); }
+
+/* Serif/sans toggle — swaps font-body between serif and sans */
+.reader-sans {
+  --font-body: var(--font-sans);
+}
+
+/* Skip navigation link */
+.skip-nav {
+  position: absolute; top: -100%; left: 0;
+  background: var(--mn-primary); color: #fff;
+  padding: 0.5em 1em; z-index: 10000;
+  font-family: var(--font-sans); font-size: 0.9em;
+  text-decoration: none; border-radius: 0 0 var(--radius-sm) 0;
+}
+.skip-nav:focus { top: 0; }
+
+/* Non-theme custom properties */
+:root {
+  --radius-lg: 12px;
+  --shadow-lg: 0 8px 32px rgba(40,56,138,0.15);
+  --transition-fast: 0.15s ease;
+  --transition-smooth: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --reveal-duration: 0.6s;
+  --reveal-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  --reader-font-scale: 1;
+  --spacing-xs: 0.25em;
+  --spacing-sm: 0.5em;
+  --spacing-md: 1em;
+  --spacing-lg: 1.5em;
+  --spacing-xl: 2.5em;
+  --spacing-2xl: 4em;
+}
+
+/* === Typography — editorial heading hierarchy === */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  margin: 2em 0 0.65em;
+  line-height: 1.3;
+  color: var(--mn-primary);
+  font-weight: 600;
+  scroll-margin-top: calc(var(--header-height) + 16px);
+  position: relative;
+  letter-spacing: -0.01em;
+  transition: color 0.35s ease, border-color 0.35s ease;
+}
+h1 {
+  font-size: 2em; letter-spacing: -0.035em; margin-top: 1.8em;
+  padding-bottom: 0.55em;
+  border-bottom: 1px solid var(--color-border);
+}
+h1::after {
+  content: ""; position: absolute;
+  bottom: -1px; left: 0; width: 3.5em; height: 2px;
+  background: var(--mn-accent);
+  border-radius: 1px;
+  transition: width 0.3s ease;
+}
+h1:hover::after { width: 5em; }
+h2 { font-size: 1.5em; letter-spacing: -0.02em; }
+h3 { font-size: 1.2em; letter-spacing: -0.01em; }
+h4 { font-size: 1.05em; color: var(--color-text-light); font-weight: 600; }
+[id] { scroll-margin-top: calc(var(--header-height) + 16px); }
+
+p {
+  margin: 0 0 0.85em;
+  hanging-punctuation: first last;
+  orphans: 3; widows: 3;
+}
+
+a {
+  color: var(--mn-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(40,56,138,0.25);
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: auto;
+  text-decoration-thickness: 1px;
+  transition: color var(--transition-fast), text-decoration-color var(--transition-fast);
+}
+a:hover { color: var(--mn-accent); text-decoration-color: rgba(156,96,193,0.5); }
+a:focus-visible { outline: 2px solid var(--mn-accent); outline-offset: 2px; border-radius: 2px; }
+img { max-width: 100%; height: auto; border-radius: var(--radius-sm); background: #fff; }
+ul, ol { margin: 0.75em 0; padding-left: 2em; }
+li { margin: 0.25em 0; }
+li::marker { color: var(--mn-accent); }
+dl { margin: 0.75em 0; }
+dt { font-weight: bold; margin-top: 0.75em; }
+dd { margin-left: 2em; }
+code {
+  font-family: var(--font-mono); font-size: 0.87em;
+  background: var(--mn-primary-light); padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+pre code { background: transparent; padding: 0; }
+blockquote {
+  border-left: 3px solid var(--mn-accent);
+  margin: 1.4em 0; padding-left: 1.2em;
+  color: var(--color-text-light); font-style: italic;
+}
+tt { font-family: var(--font-mono); font-size: 0.87em; }
+hr.cover-separator { border: none; }
+
+/* Caption labels — small-caps editorial */
+.caption-label, .fmt-caption-label {
+  font-variant: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  background: none;
+  color: var(--mn-primary);
+  padding: 0;
+  display: inline-block;
+  vertical-align: baseline;
+  margin-right: 0.15em;
+}
+.fmt-autonum-delim { font-weight: 400; }
+.fmt-element-name, .element-name { font-style: italic; color: var(--color-text-light); font-weight: 400; }
+.fmt-caption-delim, .caption-delim { opacity: 0.35; }
+.autonum-delim { font-weight: 400; }
+
+/* === Layout — CSS Grid === */
+.doc-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100vh - var(--header-height));
+}
+.toc-sidebar  { grid-column: 1; grid-row: 1 / 3; }
+.toc-overlay  { grid-column: 1; grid-row: 1 / 3; }
+.doc-content  { grid-column: 1; grid-row: 1; }
+.doc-footer   { grid-column: 1; grid-row: 3; }
+
+.doc-content {
+  padding: 1.4em;
+  max-width: var(--content-max-width);
+  width: 100%;
+  margin: 0 auto;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .doc-content { padding: 1em 0.8em; }
+}
+
+/* Tablet+ */
+@media (min-width: 768px) {
+  .doc-layout {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+  }
+  .toc-sidebar {
+    grid-column: 1; grid-row: 1;
+    transform: none;
+    position: sticky;
+    top: var(--header-height);
+    width: var(--sidebar-width);
+    height: calc(100vh - var(--header-height));
+    height: calc(100dvh - var(--header-height));
+    box-shadow: none;
+    background: var(--color-sidebar-bg);
+    border-right: 1px solid var(--color-border);
+    overflow-y: auto;
+  }
+  .toc-sidebar.toc-open { transform: none; box-shadow: none; }
+  .toc-overlay { display: none !important; grid-column: 1; grid-row: 1; }
+  .doc-content {
+    grid-column: 2; grid-row: 1;
+    padding: 2.5em 3em;
+    max-width: var(--content-max-width);
+  }
+  .doc-footer { grid-column: 2; grid-row: 2; }
+}
+
+/* Desktop+ */
+@media (min-width: 1024px) {
+  :root { --sidebar-width: 280px; --content-max-width: 54em; }
+}
+
+/* Reading mode — distraction-free */
+.reading-mode .toc-sidebar,
+.reading-mode .toc-hamburger,
+.reading-mode .reading-progress,
+.reading-mode .back-to-top {
+  display: none !important;
+}
+.reading-mode .doc-header {
+  height: 40px !important;
+  padding: 0 1em;
+}
+.reading-mode .header-brand,
+.reading-mode .header-doc-id,
+.reading-mode .header-settings,
+.reading-mode .settings-dropdown {
+  display: none !important;
+}
+.reading-mode .header-doc-title {
+  opacity: 0.9; border-left: none; padding-left: 0; margin-left: 0;
+  font-weight: 600; flex: 1; text-align: center;
+}
+.reading-mode .header-actions { margin-left: 0; }
+.reading-mode .doc-layout {
+  grid-template-columns: 1fr !important;
+}
+.reading-mode .doc-content {
+  grid-column: 1 !important;
+  max-width: 38em;
+  padding: 2em 1em;
+  margin: 0 auto;
+}
+.reading-mode .title-section {
+  min-height: auto;
+  background: var(--mn-primary) !important;
+  padding: 2em 1em;
+}
+.reading-mode .title-section::before,
+.reading-mode .title-section::after {
+  display: none;
+}
+.reading-mode .cover-title {
+  font-size: 1.6em;
+  animation: none;
+}
+.reading-mode .cover-doc-id {
+  animation: none;
+  font-size: 0.9em;
+}
+.reading-mode .cover-stage {
+  animation: none;
+}
+.reading-mode .doc-footer {
+  grid-column: 1 !important;
+}
+
+
+/* === Transitions & Animations === */
+
+/* Cover animations */
+@keyframes coverFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes coverTitleIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Section arrival highlight */
+.section-arrival-highlight {
+  animation: arrival-highlight 1.5s ease-out;
+}
+@keyframes arrival-highlight {
+  0% { background: rgba(156,96,193,0.12); }
+  100% { background: transparent; }
+}
+
+/* Lightbox animations */
+@keyframes lightboxIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes lightboxImgIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* Scroll reveal */
+.scroll-reveal-ready .doc-content > div[id],
+.scroll-reveal-ready .doc-content > div.section-sub,
+.scroll-reveal-ready .doc-content > div[id] > div[id],
+.scroll-reveal-ready .doc-content > .main-section > div[id],
+.scroll-reveal-ready .doc-content > p.doc-title {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--reveal-duration) var(--reveal-easing),
+              transform var(--reveal-duration) var(--reveal-easing);
+}
+.scroll-reveal-ready .doc-content > div[id].revealed,
+.scroll-reveal-ready .doc-content > div.section-sub.revealed,
+.scroll-reveal-ready .doc-content > div[id] > div[id].revealed,
+.scroll-reveal-ready .doc-content > .main-section > div[id].revealed,
+.scroll-reveal-ready .doc-content > p.doc-title.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Staggered delay */
+.scroll-reveal-ready .doc-content > div[id]:nth-child(2),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(2) { transition-delay: 0.05s; }
+.scroll-reveal-ready .doc-content > div[id]:nth-child(3),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(3) { transition-delay: 0.1s; }
+.scroll-reveal-ready .doc-content > div[id]:nth-child(4),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(4) { transition-delay: 0.15s; }
+.scroll-reveal-ready .doc-content > div[id]:nth-child(5),
+.scroll-reveal-ready .doc-content > div.section-sub:nth-child(5) { transition-delay: 0.2s; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+  .toc-sidebar { transition: none; }
+  .toc-overlay { transition: none; }
+  .reading-progress { transition: none; }
+  .search-panel { transition: none; }
+  .back-to-top { transition: none; }
+  .scroll-reveal-ready .doc-content > div[id],
+  .scroll-reveal-ready .doc-content > div.section-sub,
+  .scroll-reveal-ready .doc-content > div[id] > div[id],
+  .scroll-reveal-ready .doc-content > .main-section > div[id],
+  .scroll-reveal-ready .doc-content > p.doc-title {
+    opacity: 1; transform: none; transition: none;
+  }
+}
+
+/* === Dark Mode — selector-specific overrides === */
+[data-theme="dark"] body { background: var(--color-bg); color: var(--color-text); }
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+[data-theme="dark"] h4, [data-theme="dark"] h5, [data-theme="dark"] h6 { color: #a8b4e0; }
+[data-theme="dark"] .toc-heading { color: #a8b4e0; }
+[data-theme="dark"] .toc-link { color: var(--color-text-light); }
+[data-theme="dark"] .toc-link:hover { background: var(--mn-primary-light); color: #c0c8e8; }
+[data-theme="dark"] .toc-link.toc-active { background: #1c2858; border-left-color: #6882d4; color: #d0d8f8; }
+[data-theme="dark"] .toc-level-1 > .toc-link { color: var(--color-text); }
+[data-theme="dark"] .doc-header {
+  background: linear-gradient(135deg, rgba(15,17,24,0.95) 0%, rgba(30,33,64,0.95) 50%, rgba(42,32,64,0.9) 100%);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.03), 0 2px 16px rgba(0,0,0,0.5);
+}
+[data-theme="dark"] .toc-header { background: var(--mn-primary-light); border-color: var(--color-border); }
+[data-theme="dark"] .title-section {
+  background: linear-gradient(175deg, #080e1a 0%, #101830 35%, #182050 65%, #202868 100%);
+}
+[data-theme="dark"] .title-section::after { background: var(--color-bg); }
+[data-theme="dark"] .prefatory-section { border-top-color: transparent; color: var(--color-text-muted); }
+[data-theme="dark"] code { background: var(--mn-primary-light); color: #c8cee0; }
+[data-theme="dark"] blockquote { color: var(--color-text-light); }
+[data-theme="dark"] .doc-content table caption { background: var(--color-bg-light); border-color: var(--color-border); color: var(--color-text); }
+[data-theme="dark"] th { background: #1e2450; color: #e0e4f0; }
+[data-theme="dark"] td { border-color: var(--color-border); }
+[data-theme="dark"] tr:nth-child(even) td { background: var(--color-bg-light); }
+[data-theme="dark"] tr:hover td { background: var(--mn-primary-light); }
+[data-theme="dark"] .sourcecode pre { background: #0a0c16; border-color: #1a1e32; color: #c8cee0; }
+[data-theme="dark"] .doc-footer { background: var(--color-bg-light); border-top-color: var(--color-border); color: var(--color-text-muted); }
+[data-theme="dark"] .back-to-top { background: var(--color-bg-light); border-color: var(--color-border); color: var(--color-text-light); }
+[data-theme="dark"] .back-to-top:hover { background: var(--mn-primary); color: #fff; border-color: var(--mn-primary); }
+[data-theme="dark"] .search-panel { background: var(--color-bg-light); box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 0 1px var(--color-border); }
+[data-theme="dark"] .search-input { color: var(--color-text); }
+[data-theme="dark"] .search-btn { background: var(--mn-primary-light); border-color: var(--color-border); }
+[data-theme="dark"] mark.search-match { background: #2e1e50; box-shadow: 0 0 0 1px rgba(156,96,193,0.5); color: var(--color-text); }
+[data-theme="dark"] .cover-stage p { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); }
+[data-theme="dark"] .footer-mn-logo svg path { fill: var(--color-text-muted); }
+[data-theme="dark"] .code-copy-btn { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.1); }
+[data-theme="dark"] .table-scroll-wrapper { box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+[data-theme="dark"] .caption-label, [data-theme="dark"] .fmt-caption-label { color: #a8b4e0; }
+[data-theme="dark"] .TermNum { color: #a8b4e0; }
+[data-theme="dark"] .term-name { color: var(--color-text); }
+[data-theme="dark"] div[id^="term-"] { border-top-color: #4a5a9a; }
+[data-theme="dark"] .term-source { border-top-color: var(--color-border); }
+[data-theme="dark"] h1 { border-bottom-color: var(--color-border); }
+[data-theme="dark"] h1::after { background: #5a6abf; }
+[data-theme="dark"] .quote { background: var(--color-bg-light); }
+[data-theme="dark"] .reader-btn { background: transparent; }
+[data-theme="dark"] .reader-btn:hover { background: rgba(255,255,255,0.08); }
+[data-theme="dark"] img { background: #fff; }
+[data-theme="dark"] figcaption { color: var(--color-text-muted); }
+[data-theme="dark"] .biblio-entry { border-bottom-color: var(--color-border); }
+[data-theme="dark"] .doc-title { color: #a8b4e0; }
+[data-theme="dark"] .foreword-title, [data-theme="dark"] .intro-title { color: #a8b4e0; border-bottom-color: #4a5a9a; }
+[data-theme="dark"] .annex-title { color: #a8b4e0; }
+[data-theme="dark"] license-statement { background: var(--mn-primary-light); border-color: var(--color-border); }
+[data-theme="dark"] feedback-statement { border-top-color: var(--color-border); }
+[data-theme="dark"] dl { border-left-color: var(--color-border); }
+[data-theme="dark"] .formula { border-top-color: var(--color-border); border-bottom-color: var(--color-border); }
+[data-theme="dark"] .formula-number { color: #a8b4e0; }
+[data-theme="dark"] .header-doc-title { border-left-color: rgba(255,255,255,0.15); }
+
+/* === Sepia Theme === */
+[data-theme="sepia"] {
+  --color-text: #3e2c1a;
+  --color-text-light: #5c4830;
+  --color-text-muted: #8a7560;
+  --color-bg: #f4edd8;
+  --color-bg-light: #ebe3cc;
+  --color-border: #d4c9a8;
+  --color-sidebar-bg: #efe7d0;
+  --mn-primary-light: #e8dcc0;
+  --mn-accent-light: #e6d8b8;
+}
+[data-theme="sepia"] body { background: var(--color-bg); color: var(--color-text); }
+[data-theme="sepia"] h1, [data-theme="sepia"] h2, [data-theme="sepia"] h3,
+[data-theme="sepia"] h4 { color: #6b4423; }
+[data-theme="sepia"] .toc-heading { color: #6b4423; }
+[data-theme="sepia"] .toc-link:hover { background: var(--mn-primary-light); color: #6b4423; }
+[data-theme="sepia"] .toc-link.toc-active { background: #e0d4b0; border-left-color: #a67c20; color: #6b4423; }
+[data-theme="sepia"] .toc-header { background: #e8dcc0; border-color: var(--color-border); }
+[data-theme="sepia"] .title-section {
+  background: linear-gradient(175deg, #3a2510 0%, #5c3d18 40%, #7a5520 70%, #8B6914 100%);
+}
+[data-theme="sepia"] .title-section::after { background: var(--color-bg); }
+[data-theme="sepia"] code { background: #e0d4b0; color: #3e2c1a; }
+[data-theme="sepia"] blockquote { color: var(--color-text-light); }
+[data-theme="sepia"] th { background: #6b4423; color: #f4edd8; }
+[data-theme="sepia"] td { border-color: var(--color-border); }
+[data-theme="sepia"] tr:nth-child(even) td { background: #ebe3cc; }
+[data-theme="sepia"] tr:hover td { background: #e0d4b0; }
+[data-theme="sepia"] .sourcecode pre { background: #2a1e10; border-color: #4a3820; color: #d4c4a0; }
+[data-theme="sepia"] .doc-footer { background: #ebe3cc; border-top-color: var(--color-border); color: var(--color-text-muted); }
+[data-theme="sepia"] .back-to-top { background: #ebe3cc; border-color: var(--color-border); color: #5c4830; }
+[data-theme="sepia"] .back-to-top:hover { background: #6b4423; color: #f4edd8; border-color: #6b4423; }
+[data-theme="sepia"] .note-block { background: #f0e8d0; border-left-color: #a67c20; }
+[data-theme="sepia"] .example { background: #e8f0e0; border-left-color: #6a8a4a; }
+[data-theme="sepia"] .search-panel { background: #efe7d0; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+[data-theme="sepia"] .search-input { color: var(--color-text); }
+[data-theme="sepia"] mark.search-match { background: #e0d4a0; color: #3e2c1a; }
+[data-theme="sepia"] .cover-stage p { border-color: rgba(255,255,255,0.2); }
+[data-theme="sepia"] .code-copy-btn { background: rgba(0,0,0,0.15); border-color: rgba(255,255,255,0.1); }
+[data-theme="sepia"] .caption-label, [data-theme="sepia"] .fmt-caption-label { color: #6b4423; }
+[data-theme="sepia"] .TermNum { color: #6b4423; }
+[data-theme="sepia"] .term-name { color: #6b4423; }
+[data-theme="sepia"] div[id^="term-"] { border-top-color: #a67c20; }
+[data-theme="sepia"] h1 { border-bottom-color: var(--color-border); }
+[data-theme="sepia"] h1::after { background: #a67c20; }
+[data-theme="sepia"] .reader-btn { color: rgba(255,255,255,0.75); }
+[data-theme="sepia"] .reader-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+[data-theme="sepia"] figcaption { color: var(--color-text-muted); }
+[data-theme="sepia"] .biblio-entry { border-bottom-color: var(--color-border); }
+[data-theme="sepia"] .doc-title { color: #6b4423; }
+[data-theme="sepia"] .foreword-title, [data-theme="sepia"] .intro-title { color: #6b4423; border-bottom-color: #a67c20; }
+[data-theme="sepia"] .annex-title { color: #6b4423; }
+[data-theme="sepia"] license-statement { background: #e8dcc0; border-color: var(--color-border); }
+[data-theme="sepia"] feedback-statement { border-top-color: var(--color-border); }
+[data-theme="sepia"] .formula { border-top-color: var(--color-border); border-bottom-color: var(--color-border); }
+[data-theme="sepia"] .formula-number { color: #6b4423; }
+[data-theme="sepia"] .header-doc-title { border-left-color: rgba(255,255,255,0.2); }
+[data-theme="sepia"] .doc-content table caption { background: #ebe3cc; border-color: var(--color-border); color: var(--color-text); }
+
+/* === OLED Theme (pure black) === */
+[data-theme="oled"] {
+  --color-text: #e8e8e8;
+  --color-text-light: #b0b0b0;
+  --color-text-muted: #707070;
+  --color-bg: #000;
+  --color-bg-light: #0a0a0a;
+  --color-border: #1a1a1a;
+  --color-sidebar-bg: #050505;
+  --mn-primary-light: #0a0a0a;
+  --mn-accent-light: #0a0a08;
+}
+[data-theme="oled"] body { background: #000; color: #e8e8e8; }
+[data-theme="oled"] h1, [data-theme="oled"] h2, [data-theme="oled"] h3,
+[data-theme="oled"] h4 { color: #d0d0d0; }
+[data-theme="oled"] .toc-heading { color: #d0d0d0; }
+[data-theme="oled"] .toc-link:hover { background: #0a0a0a; color: #e0e0e0; }
+[data-theme="oled"] .toc-link.toc-active { background: #0a0a0a; border-left-color: #9C60C1; color: #f0f0f0; }
+[data-theme="oled"] .toc-header { background: #080808; border-color: #1a1a1a; }
+[data-theme="oled"] .title-section {
+  background: linear-gradient(175deg, #000 0%, #080808 40%, #0a0a10 70%, #0c0c18 100%);
+}
+[data-theme="oled"] .title-section::after { background: #000; }
+[data-theme="oled"] code { background: #0a0a0a; color: #d0d0d0; }
+[data-theme="oled"] blockquote { border-left-color: #333; color: #b0b0b0; }
+[data-theme="oled"] th { background: #111; color: #e0e0e0; }
+[data-theme="oled"] td { border-color: #1a1a1a; }
+[data-theme="oled"] tr:nth-child(even) td { background: #080808; }
+[data-theme="oled"] tr:hover td { background: #0c0c0c; }
+[data-theme="oled"] .sourcecode pre { background: #000; border-color: #111; color: #c0c0c0; }
+[data-theme="oled"] .doc-footer { background: #080808; border-top-color: #1a1a1a; color: #707070; }
+[data-theme="oled"] .back-to-top { background: #0a0a0a; border-color: #1a1a1a; color: #b0b0b0; }
+[data-theme="oled"] .back-to-top:hover { background: #9C60C1; color: #fff; border-color: #9C60C1; }
+[data-theme="oled"] .note-block { background: #080808; border-left-color: #333; }
+[data-theme="oled"] .example { background: #080808; border-left-color: #333; }
+[data-theme="oled"] .search-panel { background: #0a0a0a; box-shadow: 0 8px 32px rgba(0,0,0,0.8); border: 1px solid #1a1a1a; }
+[data-theme="oled"] mark.search-match { background: #1a1a2a; color: #e0e0e0; }
+[data-theme="oled"] .cover-stage p { border-color: #222; }
+[data-theme="oled"] .code-copy-btn { background: rgba(255,255,255,0.04); border-color: #1a1a1a; }
+[data-theme="oled"] .caption-label, [data-theme="oled"] .fmt-caption-label { color: #c0c0c0; }
+[data-theme="oled"] .TermNum { color: #c0c0c0; }
+[data-theme="oled"] .term-name { color: #d0d0d0; }
+[data-theme="oled"] div[id^="term-"] { border-top-color: #222; }
+[data-theme="oled"] h1 { border-bottom-color: #1a1a1a; }
+[data-theme="oled"] h1::after { background: #9C60C1; }
+[data-theme="oled"] .reader-btn { color: rgba(255,255,255,0.5); }
+[data-theme="oled"] .reader-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+[data-theme="oled"] figcaption { color: #707070; }
+[data-theme="oled"] .biblio-entry { border-bottom-color: #1a1a1a; }
+[data-theme="oled"] .doc-title { color: #c0c0c0; }
+[data-theme="oled"] .foreword-title, [data-theme="oled"] .intro-title { color: #c0c0c0; border-bottom-color: #222; }
+[data-theme="oled"] .annex-title { color: #c0c0c0; }
+[data-theme="oled"] license-statement { background: #080808; border-color: #1a1a1a; }
+[data-theme="oled"] feedback-statement { border-top-color: #1a1a1a; }
+[data-theme="oled"] .formula { border-top-color: #1a1a1a; border-bottom-color: #1a1a1a; }
+[data-theme="oled"] .formula-number { color: #c0c0c0; }
+[data-theme="oled"] .header-doc-title { border-left-color: #1a1a1a; }
+[data-theme="oled"] .doc-content table caption { background: #080808; border-color: #1a1a1a; color: #c0c0c0; }
+[data-theme="oled"] img { background: #080808; }
+[data-theme="oled"] .reading-progress { box-shadow: none; }
+
+/* Dark scroll reveal */
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id],
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div.section-sub,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id] > div[id],
+[data-theme="dark"] .scroll-reveal-ready .doc-content > .main-section > div[id],
+[data-theme="dark"] .scroll-reveal-ready .doc-content > p.doc-title { opacity: 0; }
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id].revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div.section-sub.revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > div[id] > div[id].revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > .main-section > div[id].revealed,
+[data-theme="dark"] .scroll-reveal-ready .doc-content > p.doc-title.revealed { opacity: 1; }
+
+/* === Print === */
+@media print {
+  .toc-sidebar, .doc-header, .toc-hamburger, .toc-overlay,
+  .doc-footer, .reading-progress, .back-to-top, .search-panel,
+  .code-copy-btn, .toc-toggle, .toc-list-header, .toc-list-item { display: none !important; }
+  .doc-layout { display: block; }
+  .doc-content { max-width: 100%; padding: 0 2.5cm; }
+  .title-section {
+    background: none; color: #000; min-height: auto; padding: 1em 0;
+  }
+  .title-section::before, .title-section::after { display: none; }
+  .cover-doc-id, .cover-title, .cover-date { color: #000; text-shadow: none; }
+  .cover-stage p { background: none; color: #000; border: 1px solid #999; }
+  .cover-grid { display: block; }
+  .cover-meta { border-right: none; padding-right: 0; }
+  body { font-size: 11pt; color: #000; line-height: 1.6; }
+  a { color: #000; text-decoration: underline; }
+  .note-block, .example, .admonition { background: none; }
+  .note-block, .example { border-left-color: #999; }
+  .formula { background: none; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; }
+  .formula-number { color: #000; }
+  .sourcecode pre { background: #f5f5f5; color: #000; border-color: #ddd; max-width: none; }
+  table { max-width: none; }
+  th { background: #f0f0f0; color: #000; }
+  .prefatory-section { border-top-color: #ccc; }
+  h1, h2, h3, h4, h5, h6 { page-break-after: avoid; break-after: avoid; }
+  .note-block, .example, .admonition, .formula, figure, table { page-break-inside: avoid; break-inside: avoid; }
+  .caption-label, .fmt-caption-label { color: #000; padding: 0; }
+  .TermNum { color: #000; padding: 0; }
+  div[id^="term-"] { border-top: 2px solid #666; background: none; box-shadow: none; }
+  .formula-number { background: none; border: none; color: #000; padding: 0; }
+  .doc-title::after { display: none; }
+  h1 { border-bottom-color: #ccc; }
+  h1::after { display: none; }
+  .scroll-reveal-ready .doc-content > div[id],
+  .scroll-reveal-ready .doc-content > div.section-sub,
+  .scroll-reveal-ready .doc-content > div[id] > div[id],
+  .scroll-reveal-ready .doc-content > .main-section > div[id],
+  .scroll-reveal-ready .doc-content > p.doc-title {
+    opacity: 1; transform: none;
+  }
+  /* Index print */
+  .index-section { page-break-before: always; }
+  .index-letter { position: static; background: none; }
+  .index-quicknav { display: none; }
+}
+
+/* === Header Bar === */
+.doc-header {
+  display: flex; align-items: center; justify-content: flex-start;
+  height: var(--header-height);
+  padding: 0 1em;
+  background: var(--mn-header-bg, linear-gradient(135deg, rgba(40,56,138,0.95) 0%, rgba(58,75,160,0.95) 50%, rgba(156,96,193,0.92) 100%));
+  color: #fff;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.05);
+  contain: layout style;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              background 0.35s ease, box-shadow 0.35s ease;
+}
+.header-compact {
+  height: 40px !important;
+}
+.header-compact .brand-name { display: none; }
+.header-brand { display: flex; align-items: center; gap: 0.4em; min-width: 0; flex-shrink: 0; }
+.header-mn-logo { display: inline-flex; align-items: center; flex-shrink: 0; }
+.header-mn-logo svg path { fill: #fff; }
+.header-mn-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 6px;
+  background: rgba(255,255,255,0.2); font-weight: 700;
+  font-size: 0.9em; font-family: var(--font-sans);
+}
+.brand-name {
+  font-family: var(--font-sans); font-size: 1em; font-weight: 600;
+  letter-spacing: 0.01em; opacity: 0.95; white-space: nowrap;
+}
+.brand-logo {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 26px; border-radius: var(--radius-sm); overflow: hidden;
+  margin-left: 0.3em; background: rgba(255,255,255,0.95);
+  padding: 0 0.3em; flex-shrink: 0;
+}
+.brand-logo svg { height: 22px; width: auto; max-width: 120px; }
+.brand-logo + .brand-logo { margin-left: 0.2em; }
+
+/* Style switching. Classes derive from the theme logo records' style
+   values (brand-logo-<style>); the color-light / color-dark pair toggles
+   by reader preference, every other style renders as-is. */
+.brand-logo-color-dark { display: none !important; }
+.brand-logo-color-light { display: inline-flex; }
+[data-theme="dark"] .brand-logo-color-light,
+[data-theme="oled"] .brand-logo-color-light { display: none !important; }
+[data-theme="dark"] .brand-logo-color-dark,
+[data-theme="oled"] .brand-logo-color-dark { display: inline-flex !important; }
+
+/* Cover logo: the pill behind it is always light
+   (rgba(255,255,255,0.92)), so the cover always uses the
+   for-light-background logo file regardless of page theme. */
+.cover-logo-color-dark { display: none !important; }
+.cover-logo-color-light { display: inline-flex; }
+.header-doc-id {
+  font-family: var(--font-sans); font-size: 0.82em; opacity: 0.85;
+  font-weight: 600; letter-spacing: 0.02em;
+  white-space: nowrap; flex-shrink: 0;
+  margin-left: 0.6em;
+}
+
+/* Header doc title — visible always, fades in more when cover scrolls away */
+.header-doc-title {
+  font-family: var(--font-sans); font-size: 0.82em;
+  font-weight: 500; opacity: 0.55;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin-left: 0.6em; flex: 1 1 0; min-width: 0;
+  border-left: 1px solid rgba(255,255,255,0.2);
+  padding-left: 0.6em;
+  transition: opacity 0.35s ease;
+}
+.header-doc-title.visible {
+  opacity: 0.9;
+}
+.header-compact .header-doc-title { font-size: 0.78em; }
+
+/* Header actions */
+.header-actions {
+  display: flex; align-items: center; gap: 2px;
+  flex-shrink: 0; margin-left: auto;
+  padding-left: 0.5em;
+}
+.reader-btn {
+  background: transparent; border: none;
+  color: rgba(255,255,255,0.75); border-radius: 14px;
+  width: 28px; height: 28px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.reader-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.reader-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.reader-btn:active { transform: scale(0.9); }
+.reader-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.reader-btn.disabled { opacity: 0.3; cursor: default; pointer-events: none; }
+.reader-btn.active { background: rgba(255,255,255,0.2); color: #fff; }
+
+/* Settings dropdown */
+.header-settings { position: relative; }
+.settings-toggle { width: 28px; height: 28px; }
+.settings-dropdown {
+  display: none; position: absolute; top: calc(100% + 6px); right: 0;
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+  padding: 0.3em; z-index: 200; min-width: 140px;
+}
+.settings-dropdown.open { display: flex; flex-direction: column; gap: 2px; }
+.settings-dropdown .reader-btn {
+  width: 100%; height: auto; padding: 0.35em 0.5em;
+  border-radius: var(--radius-sm); color: var(--color-text);
+  gap: 0.5em; justify-content: flex-start;
+}
+.settings-dropdown .reader-btn:hover { background: var(--color-bg-light); color: var(--mn-primary); }
+.settings-dropdown .reader-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.settings-label { font-family: var(--font-sans); font-size: 0.78em; font-weight: 500; white-space: nowrap; }
+.settings-divider { height: 1px; background: var(--color-border); margin: 0.2em 0.4em; }
+
+/* Theme toggle — 4 icons */
+.theme-toggle .icon-light,
+.theme-toggle .icon-sepia,
+.theme-toggle .icon-dark,
+.theme-toggle .icon-oled { display: none; }
+.theme-toggle.mode-light .icon-light,
+.theme-toggle.mode-sepia .icon-sepia,
+.theme-toggle.mode-dark .icon-dark,
+.theme-toggle.mode-oled .icon-oled { display: block; }
+
+/* Sepia header */
+[data-theme="sepia"] .doc-header {
+  background: linear-gradient(135deg, #8B6914 0%, #A67C20 50%, #C49530 100%);
+}
+/* OLED header */
+[data-theme="oled"] .doc-header {
+  background: #000;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06);
+}
+[data-theme="oled"] .reader-btn { color: rgba(255,255,255,0.6); }
+[data-theme="oled"] .reader-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+[data-theme="oled"] .settings-dropdown { background: #111; border-color: #333; }
+
+/* Header auto-hide */
+.header-hidden { transform: translateY(-100%); }
+
+/* Reading mode banner */
+.reading-mode-banner {
+  position: sticky; top: var(--header-height); z-index: 99;
+  background: var(--mn-primary-light); color: var(--mn-primary);
+  font-family: var(--font-sans); font-size: 0.82em; font-weight: 500;
+  padding: 0.3em 1em; text-align: center;
+  border-bottom: 1px solid var(--color-border);
+}
+.reading-mode-banner kbd {
+  font-family: var(--font-mono); font-size: 0.9em;
+  background: var(--color-bg-light); border: 1px solid var(--color-border);
+  border-radius: 3px; padding: 0 0.3em;
+}
+.exit-reading-btn {
+  background: none; border: 1px solid var(--mn-primary); color: var(--mn-primary);
+  border-radius: 3px; font-size: 0.95em; font-weight: 600; cursor: pointer;
+  padding: 0.1em 0.6em; margin-left: 0.3em;
+  font-family: var(--font-sans);
+}
+.exit-reading-btn:hover { background: var(--mn-primary); color: #fff; }
+
+.header-doc-sep { opacity: 0.6; margin: 0 0.15em; }
+
+/* === Cover Page — editorial grid === */
+.title-section {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  padding: 5vh 6vw;
+  background: var(--mn-cover-bg, var(--mn-gradient));
+  color: #fff;
+  margin-bottom: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Atmospheric layer — grid + ambient light */
+.title-section::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px),
+    radial-gradient(ellipse at 20% 25%, rgba(156,96,193,0.15) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(40,56,138,0.18) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.015) 0%, transparent 60%);
+  background-size: 48px 48px, 48px 48px, 100% 100%, 100% 100%, 100% 100%;
+  pointer-events: none;
+}
+
+/* Curved bottom edge */
+.title-section::after {
+  content: ""; position: absolute;
+  bottom: -1px; left: 0; right: 0; height: 60px;
+  background: var(--color-bg);
+  clip-path: ellipse(55% 100% at 50% 100%);
+  transition: background-color 0.35s ease;
+}
+
+/* Editorial grid layout */
+.cover-grid {
+  width: 100%;
+  max-width: 48em;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2em;
+  position: relative;
+  z-index: 1;
+}
+.cover-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+  padding-right: 3em;
+  border-right: 1px solid rgba(255,255,255,0.15);
+}
+.cover-publishers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+.cover-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.92);
+  border-radius: var(--radius-sm);
+  padding: 0.2em 0.4em;
+}
+.cover-logo svg { height: 40px; width: auto; max-width: 120px; }
+.cover-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+
+/* Cover elements */
+.cover-doc-id {
+  font-family: var(--font-sans); font-weight: 700;
+  font-size: 1.1em;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.98);
+  position: relative; z-index: 1;
+  animation: coverFadeIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.15s;
+}
+.cover-date {
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  font-weight: 400;
+  opacity: 0.7;
+  letter-spacing: 0.06em;
+  position: relative; z-index: 1;
+}
+.cover-title {
+  font-family: var(--font-sans); font-size: 3em;
+  font-weight: 300;
+  color: #fff; line-height: 1.15;
+  overflow-wrap: break-word;
+  position: relative; z-index: 1;
+  letter-spacing: -0.03em;
+  animation: coverTitleIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.35s;
+}
+.cover-title .subtitle { color: #fff; }
+.cover-doctype {
+  font-family: var(--font-sans);
+  font-size: 0.72em; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.15em;
+  color: rgba(255,255,255,0.6); margin-bottom: 0.8em;
+  position: relative; z-index: 1;
+}
+.cover-stage {
+  margin-top: 1.5em; position: relative; z-index: 1;
+  animation: coverFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 0.55s;
+}
+.cover-stage p {
+  font-family: var(--font-sans);
+  background: transparent; color: rgba(255,255,255,0.85);
+  display: inline-block; padding: 0.5em 2em;
+  border-radius: 3px; font-size: 0.72em; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.2em;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.cover-separator {
+  border: none; height: 1px;
+  background: var(--mn-cover-separator, rgba(255,255,255,0.15));
+  margin: 0; width: 100%;
+}
+
+/* Legacy centered cover (for non-grid cover pages) */
+.title-section > .cover-doc-id:first-child { margin-top: 0; }
+.title-section:not(:has(.cover-grid)) {
+  text-align: center;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 10vh 2em 8vh;
+}
+.title-section:not(:has(.cover-grid)) .cover-doc-id {
+  font-size: 1.4em;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.title-section:not(:has(.cover-grid)) .cover-doc-id:first-child::before {
+  content: ""; display: block;
+  width: 6em; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+  margin: 0 auto 1.8em;
+}
+.title-section:not(:has(.cover-grid)) .cover-title {
+  max-width: 24em;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+
+/* Document title line */
+.doc-title {
+  text-align: center; font-family: var(--font-sans);
+  font-weight: 700; font-size: 1.3em;
+  margin: 3em 0 1.8em; color: var(--mn-primary);
+  letter-spacing: -0.015em;
+  position: relative;
+  padding-bottom: 0.9em;
+}
+.doc-title::after {
+  content: ""; position: absolute;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 4em; height: 2.5px;
+  background: var(--mn-accent);
+  border-radius: 1px;
+}
+
+/* Prefatory section */
+.prefatory-section {
+  font-size: 0.92em; color: var(--color-text-light);
+  padding: 2.5em 1em 1.5em;
+  border-top: none;
+  max-width: 42em;
+  margin-left: auto; margin-right: auto;
+}
+.boilerplate-copyright { font-size: 0.9em; margin-bottom: 1em; line-height: 1.7; }
+license-statement, feedback-statement {
+  display: block; margin: 1em 0;
+  font-size: 0.92em; line-height: 1.7;
+}
+license-statement {
+  padding: 0.8em 1em;
+  background: var(--color-bg-light);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+}
+feedback-statement {
+  padding-top: 0.8em;
+  border-top: 1px dashed var(--color-border);
+  address { font-style: normal; white-space: pre-line; }
+}
+
+/* Mobile cover */
+@media (max-width: 767px) {
+  .cover-grid { grid-template-columns: 1fr; gap: 1.5em; }
+  .cover-meta { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.15); padding-right: 0; padding-bottom: 1em; flex-direction: row; flex-wrap: wrap; }
+  .cover-title { font-size: 2em; }
+  .cover-doc-id { font-size: 1em; }
+  .title-section { padding: 4vh 1.2em 4vh; min-height: 50vh; }
+  .title-section:not(:has(.cover-grid)) { padding: 6vh 1.2em 5vh; }
+  .title-section:not(:has(.cover-grid)) .cover-doc-id { font-size: 1.1em; }
+  .title-section:not(:has(.cover-grid)) .cover-title { font-size: 1.6em; }
+  .doc-title { font-size: 1.15em; margin: 2em 0 1.2em; }
+}
+
+/* Keep draft identifiers (e.g. "(DRAFT 2016-05-01)") on one line. */
+.cover-doc-id .nowrap { white-space: nowrap; }
+
+/* === ToC Sidebar === */
+.toc-sidebar {
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-sidebar-bg);
+  border-right: 1px solid var(--color-border);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+/* Mobile: off-canvas drawer */
+@media (max-width: 767px) {
+  .toc-sidebar {
+    position: fixed; top: 0; left: 0;
+    width: min(300px, 85vw);
+    height: 100vh; height: 100dvh;
+    background: var(--color-bg);
+    z-index: 1000;
+    box-shadow: var(--shadow-md);
+    transform: translateX(-100%);
+    transition: transform var(--transition-smooth), background-color 0.35s ease;
+    will-change: transform;
+  }
+  .toc-sidebar.toc-open {
+    transform: translateX(0);
+    box-shadow: 4px 0 24px rgba(40,56,138,0.15);
+  }
+}
+.toc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1em 1.2em;
+  background: var(--mn-primary-light);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky; top: 0; z-index: 1;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+.toc-heading {
+  font-family: var(--font-sans); font-size: 0.8em; margin: 0;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--mn-primary); font-weight: 700;
+  display: flex; align-items: center; gap: 0.6em;
+}
+.reading-time {
+  font-size: 0.85em; font-weight: 400;
+  text-transform: none; letter-spacing: 0.02em;
+  color: var(--color-text-muted);
+  background: var(--color-bg-light);
+  padding: 0.15em 0.5em; border-radius: 3px;
+}
+.toc-close-btn {
+  background: none; border: none; font-size: 1.3em; cursor: pointer;
+  color: var(--color-text-muted); padding: 0 0.2em; line-height: 1;
+  transition: color var(--transition-fast);
+}
+.toc-close-btn:hover { color: var(--mn-primary); }
+.toc-nav { flex: 1; overflow-y: auto; padding: 0.5em 0; }
+.toc-list { list-style: none; padding: 0; margin: 0; }
+.toc-list li { margin: 0; }
+.toc-link {
+  display: block; padding: 0.4em 1.2em;
+  color: var(--color-text-light); font-size: 0.88em;
+  font-family: var(--font-sans);
+  border-left: 3px solid transparent;
+  text-decoration: none; transition: all var(--transition-fast);
+  line-height: 1.4;
+}
+.toc-link:hover {
+  background: var(--mn-primary-light);
+  border-left-color: var(--mn-accent);
+  color: var(--mn-primary);
+  text-decoration: none;
+}
+.toc-link.toc-active {
+  background: rgba(156, 96, 193, 0.12);
+  border-left-color: var(--mn-accent);
+  color: var(--mn-primary);
+  font-weight: 500;
+}
+.toc-level-1 > .toc-link { font-weight: 600; color: var(--color-text); font-size: 0.9em; }
+.toc-level-2 > .toc-link { padding-left: 1.8em; }
+.toc-level-3 > .toc-link { padding-left: 2.6em; font-size: 0.84em; }
+.toc-level-4 > .toc-link { padding-left: 3.4em; font-size: 0.84em; }
+.toc-empty { color: var(--color-text-muted); font-style: italic; padding: 0.8em 1.2em; font-size: 0.9em; }
+
+/* ToC section indicator dots */
+.toc-level-1 > .toc-link::before {
+  content: ""; display: inline-block;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--mn-accent); margin-right: 0.5em;
+  vertical-align: middle;
+}
+
+/* ToC collapsible toggle */
+.toc-toggle {
+  background: none; border: none; cursor: pointer;
+  font-size: 0.75em; padding: 0.2em 0.4em; margin-right: 0.3em;
+  color: var(--color-text-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+  display: inline-block;
+  vertical-align: middle;
+}
+.toc-toggle:hover { color: var(--mn-primary); }
+.toc-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+.toc-list-header { padding: 0.3em 0; }
+.toc-list-header + .toc-list-header { margin-top: 0.2em; }
+.toc-list-header:not(:last-of-type) + .toc-list-item:last-of-type { margin-bottom: 0.6em; padding-bottom: 0.6em; border-bottom: 1px solid var(--color-border); }
+.toc-list-toggle {
+  background: none; border: none; cursor: pointer; padding: 0.35em 1.2em;
+  font-family: var(--font-sans); font-size: 0.78em; font-weight: 500;
+  color: var(--color-text-muted); letter-spacing: 0.03em;
+  text-transform: uppercase; width: 100%; text-align: left;
+  border-radius: 4px; display: flex; align-items: center; gap: 0.4em;
+  transition: background 0.15s, color 0.15s;
+}
+.toc-list-toggle:hover { background: var(--color-bg-light); color: var(--mn-primary); }
+.toc-list-toggle svg { flex-shrink: 0; opacity: 0.7; }
+.toc-list-toggle:hover svg { opacity: 1; }
+.toc-list-count { font-weight: 400; opacity: 0.6; font-size: 0.9em; }
+.toc-list-item .toc-link { font-size: 0.84em; padding-left: 2em; }
+.toc-list-item { }
+.toc-divider { height: 1px; background: var(--color-border); margin: 0.5em 0; }
+
+/* Hamburger FAB */
+.toc-hamburger {
+  display: none;
+}
+@media (max-width: 767px) {
+  .toc-hamburger {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; bottom: 1.2em; right: 1.2em;
+    width: 52px; height: 52px;
+    background: var(--mn-gradient); color: #fff;
+    border: none; border-radius: 16px; font-size: 1.3em; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(40,56,138,0.35);
+    z-index: 90;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  }
+  .toc-hamburger:hover { transform: scale(1.05) translateY(-1px); box-shadow: 0 6px 24px rgba(40,56,138,0.45); }
+  .toc-hamburger:active { transform: scale(0.97); }
+}
+
+/* Overlay */
+.toc-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,26,46,0.35);
+  z-index: 999; opacity: 0; pointer-events: none;
+  transition: opacity var(--transition-smooth);
+}
+.toc-overlay-active { opacity: 1; pointer-events: auto; }
+@media (min-width: 768px) {
+  .toc-overlay { display: none !important; }
+}
+
+/* Desktop ToC adjustments */
+@media (min-width: 768px) {
+  .toc-header {
+    background: var(--color-sidebar-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .toc-close-btn { display: none; }
+  .toc-link { font-size: 0.9em; }
+}
+
+/* === Search Panel === */
+.search-panel {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+  width: min(560px, 92vw);
+  background: var(--color-bg);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 48px rgba(0,0,0,0.2), 0 0 0 1px var(--color-border);
+  z-index: 2000;
+  display: flex; align-items: center;
+  padding: 0.5em 0.7em; gap: 0.4em;
+  opacity: 0; pointer-events: none;
+  transform: translateX(-50%) translateY(-20px) scale(0.97);
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+}
+.search-panel.search-active {
+  opacity: 1; pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.search-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.5; }
+.search-input {
+  flex: 1; border: none; outline: none;
+  font-family: var(--font-sans); font-size: 0.95em;
+  color: var(--color-text); background: transparent;
+  padding: 0.3em 0;
+}
+.search-input::placeholder { color: var(--color-text-muted); }
+.search-counter { font-family: var(--font-sans); font-size: 0.82em; color: var(--color-text-muted); white-space: nowrap; }
+.search-btn {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border); background: var(--color-bg-light);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+.search-btn:hover { background: var(--mn-primary-light); border-color: var(--mn-primary); }
+.search-btn svg { width: 12px; height: 12px; }
+.search-close { font-size: 1.1em; color: var(--color-text-muted); }
+mark.search-match {
+  background: var(--mn-accent-light); border-radius: 2px;
+  padding: 0.05em 0.15em;
+  box-shadow: 0 0 0 1px rgba(156,96,193,0.3);
+}
+mark.search-match.search-current {
+  background: var(--mn-accent); color: #fff;
+  box-shadow: 0 0 0 2px var(--mn-accent);
+}
+
+/* === Section Headings === */
+.foreword-title, .intro-title {
+  font-family: var(--font-sans); font-size: 1.4em; font-weight: 600;
+  padding-bottom: 0.5em;
+  border-bottom: 2px solid var(--mn-accent);
+  color: var(--mn-primary);
+  margin-bottom: 0.8em;
+}
+.annex-title {
+  font-family: var(--font-sans); font-weight: 600;
+  font-size: 1.2em; line-height: 1.4; color: var(--mn-primary);
+  margin-bottom: 0.6em;
+}
+.section-sub { margin-top: 2em; }
+
+h1[id]:hover .heading-anchor,
+h2[id]:hover .heading-anchor,
+h3[id]:hover .heading-anchor { opacity: 1; }
+.heading-anchor {
+  opacity: 0;
+  font-size: 0.6em;
+  vertical-align: middle;
+  margin-left: 0.4em;
+  color: var(--mn-accent);
+  transition: opacity var(--transition-fast);
+}
+
+/* === Notes — theme variable driven === */
+.note-block {
+  background: var(--note-bg);
+  border-left: 3px solid var(--note-border);
+  padding: 0.8em 1em 0.8em 2.6em;
+  margin: 1.2em 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  position: relative;
+  font-size: 0.93em;
+}
+.note-block::before {
+  content: "";
+  position: absolute; left: 0.8em; top: 1em;
+  width: 16px; height: 16px;
+  background: var(--note-border);
+  opacity: 0.6;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8 1a7 7 0 100 14A7 7 0 008 1zm.75 10.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM8 3.5c.69 0 1.25.56 1.25 1.25v3.5a1.25 1.25 0 01-2.5 0v-3.5C6.75 4.06 7.31 3.5 8 3.5z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8 1a7 7 0 100 14A7 7 0 008 1zm.75 10.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zM8 3.5c.69 0 1.25.56 1.25 1.25v3.5a1.25 1.25 0 01-2.5 0v-3.5C6.75 4.06 7.31 3.5 8 3.5z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.note-label, .term-note-label {
+  font-weight: 600;
+  color: var(--note-color);
+  font-family: var(--font-sans);
+}
+
+/* === Examples — theme variable driven === */
+.example {
+  background: var(--example-bg);
+  border-left: 3px solid var(--example-border);
+  padding: 0.8em 1em 0.8em 2.6em;
+  margin: 1.2em 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  position: relative;
+  font-size: 0.93em;
+}
+.example::before {
+  content: "";
+  position: absolute; left: 0.8em; top: 1em;
+  width: 16px; height: 16px;
+  background: var(--example-border);
+  opacity: 0.6;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M6 2a2 2 0 00-2 2v8a2 2 0 002 2h4a2 2 0 002-2V4a2 2 0 00-2-2H6zm0 1h4a1 1 0 011 1v8a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M6 2a2 2 0 00-2 2v8a2 2 0 002 2h4a2 2 0 002-2V4a2 2 0 00-2-2H6zm0 1h4a1 1 0 011 1v8a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.example-label { font-weight: 600; color: var(--example-color); font-family: var(--font-sans); }
+
+/* === Sourcecode — terminal aesthetic === */
+.sourcecode { margin: 1.4em 0; max-width: 100%; overflow: hidden; position: relative; }
+
+/* Code reads left-aligned; the blanket figure centering must not
+   reach the code. */
+figure.sourcecode { text-align: left; }
+figure.sourcecode pre { text-align: left; }
+
+/* Syntax tokens (XmlHighlighter emits nt / na / s / c) */
+.sourcecode pre .nt { color: #7ee787; }
+.sourcecode pre .na { color: #79c0ff; }
+.sourcecode pre .s { color: #a5d6ff; }
+.sourcecode pre .c { color: #8b949e; font-style: italic; }
+
+.sourcecode pre {
+  background: #151528; color: #d4d4e8;
+  border: 1px solid #2a2a48; border-radius: var(--radius-md);
+  padding: 1.2em 1.4em; overflow-x: auto;
+  font-size: 0.87em; line-height: 1.65;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  tab-size: 2;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+}
+.sourcecode-name, .code-name {
+  font-weight: 600; margin-bottom: 0.5em;
+  font-family: var(--font-sans); font-size: 0.9em;
+}
+
+.code-copy-btn {
+  position: absolute; top: 0.5em; right: 0.5em;
+  background: rgba(255,255,255,0.08); color: #888;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm);
+  padding: 0.3em 0.5em; font-size: 0.75em;
+  font-family: var(--font-sans);
+  cursor: pointer; opacity: 0.5;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+}
+.sourcecode:hover .code-copy-btn { opacity: 1; }
+.code-copy-btn:hover { background: rgba(255,255,255,0.15); color: #bbb; }
+.code-copy-btn.copied { color: #4ade80; opacity: 1; }
+
+/* === Formulas — rules instead of boxes === */
+.formula {
+  margin: 1.5em 0;
+  padding: 1.2em 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  box-shadow: none;
+  display: block;
+  text-align: center;
+}
+.formula-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+}
+.formula-main > math,
+.formula-main > .math-container {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 0.2em 0;
+}
+.formula .stem { font-style: italic; font-size: 1.05em; }
+.formula-number {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.92em;
+  color: var(--mn-primary);
+  white-space: nowrap;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+/* where clause: "where" label + definition table */
+.formula .formula-where {
+  text-align: left;
+  font-size: 0.95em;
+  margin: 0.5em 0 0;
+}
+.formula dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1em;
+  row-gap: 0.2em;
+  text-align: left;
+  margin: 0.5em 0 0;
+  padding: 0;
+  border: none;
+}
+.formula dl dt {
+  padding: 0.15em 0;
+  color: inherit;
+  font-weight: inherit;
+  margin: 0;
+  white-space: nowrap;
+}
+.formula dl dd {
+  margin: 0;
+  padding: 0.15em 0;
+  border: none;
+}
+.formula dl dd > p:first-child { margin-top: 0; }
+.formula dl dd > p:last-child { margin-bottom: 0; }
+.formula dl dd + dt { margin-top: 0; }
+
+/* Paragraph "where" content inside formulas (no dl) */
+.formula > p:not(.formula-where):not(.formula-number) {
+  text-align: left;
+  font-size: 0.92em;
+  margin: 0.3em 0 0;
+  padding-left: 1em;
+}
+
+@media (max-width: 767px) {
+  .formula-main { flex-direction: column; }
+  .formula .formula-number { margin: 0.5em 0 0; text-align: center; }
+}
+
+/* === Admonitions — theme variable driven === */
+.admonition {
+  background: var(--admonition-bg);
+  border-left: 4px solid var(--admonition-border);
+  padding: 0.9em 1.2em 0.9em 2.8em; margin: 1.2em 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  position: relative;
+  font-size: 0.95em;
+}
+.admonition::before {
+  content: "";
+  position: absolute; left: 0.8em; top: 1em;
+  width: 16px; height: 16px;
+  background: var(--admonition-border);
+  opacity: 0.7;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 000 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 00.01-1.002L8.893 1.5zm.133 11.497H6.984v-2.003h2.042v2.003zm0-3.004H6.984V5.99h2.042v3.997z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='currentColor'%3E%3Cpath d='M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 000 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 00.01-1.002L8.893 1.5zm.133 11.497H6.984v-2.003h2.042v2.003zm0-3.004H6.984V5.99h2.042v3.997z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.admonition-title { font-weight: 600; margin-bottom: 0.5em; color: var(--admonition-color); font-family: var(--font-sans); }
+
+/* === Tables === */
+.doc-content table {
+  border-collapse: collapse;
+  margin: 1.4em 0;
+  font-size: 0.92em;
+  width: 100%;
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.doc-content table caption {
+  display: table-caption; width: 100%;
+  text-align: left; padding: 0.7em 1em;
+  font-weight: 600; font-size: 0.92em;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-bottom: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+th, td {
+  border: 1px solid var(--color-border);
+  padding: 0.65em 0.9em; text-align: left;
+  transition: background 0.12s;
+}
+th {
+  background: var(--mn-primary); color: #fff;
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.9em;
+  letter-spacing: 0.01em;
+  position: sticky; top: 0; z-index: 1;
+}
+th[rowspan], th[colspan] { vertical-align: middle; }
+tr:nth-child(even) td { background: var(--color-bg-light); }
+tr:hover td { background: var(--mn-primary-light); }
+
+.table-scroll-wrapper {
+  margin: 1.4em 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  max-height: 70vh;
+}
+.table-caption {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-bg-light);
+  padding: 0.7em 1em;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 0.92em;
+  text-align: left;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+.table-scroll-wrapper table { margin: 0; box-shadow: none; }
+.table-scroll-wrapper::after {
+  content: "";
+  position: sticky; right: 0; top: 0;
+  width: 24px; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,0.04));
+  pointer-events: none;
+  display: none;
+}
+.table-scroll-wrapper:has(table:not([style*="width: 100%"]))::after { display: block; }
+.table-notes { border: none; padding: 0.4em 0.9em; background: none; }
+.table-notes .note-block { background: none; border-left: none; padding: 0.3em 0 0.3em 2.2em; font-size: 0.9em; }
+
+/* Table summary: read by screen readers, not shown. */
+.table-scroll-wrapper caption.table-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Labeled lists: the item markers (bullets, numbers) come from the
+   presentation XML (fmt-name / autonum), so the browser's own
+   list-style markers are suppressed to avoid double markers. */
+
+.mn-labeled-list {
+  list-style: none;
+  padding-left: 2.25em;
+}
+
+.mn-labeled-list .li-label {
+  display: inline-block;
+  width: 2.25em;
+  margin-left: -2.25em;
+}
+
+/* Keep the label on the same line as the first paragraph of the item
+   (hanging layout): block paragraphs would otherwise drop below it. */
+.mn-labeled-list > li > .li-label + p {
+  display: inline;
+}
+
+/* === Footnotes === */
+a.fn-link {
+  color: inherit;
+  text-decoration: none;
+}
+a.fn-link:hover {
+  color: var(--mn-primary);
+}
+.fn-marker {
+  position: relative;
+  cursor: pointer;
+}
+.fn-marker .fn-link {
+  vertical-align: inherit;
+  font-size: inherit;
+}
+.fn-marker .fn-popup {
+  display: none;
+}
+.footnotes-section {
+  margin-top: 3em;
+  padding-top: 1.5em;
+  border-top: 1px solid var(--color-border);
+}
+.footnotes-title {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--color-text-light);
+  margin: 0 0 0.75em;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.footnotes {
+  font-size: 0.88em;
+  color: var(--color-text-light);
+}
+.footnotes .footnote {
+  margin: 0.4em 0;
+}
+.footnote-label {
+  font-weight: 600;
+  color: var(--mn-primary);
+  font-family: var(--font-sans);
+  margin-right: 0.3em;
+}
+a.footnote-backref {
+  text-decoration: none;
+  color: var(--mn-primary);
+  font-weight: 600;
+  margin-right: 0.3em;
+}
+.footnote-arrival {
+  background: var(--mn-primary-light);
+  border-radius: var(--radius-sm);
+  transition: background 0.3s;
+}
+.formula-where {
+  font-style: italic;
+  font-size: 0.95em;
+  margin: 0.5em 0 0;
+}
+
+/* === Slide-up annotation pane === */
+.fn-annotation-pane {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: var(--color-bg);
+  border-top: 2px solid var(--mn-primary);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+  max-height: 40vh;
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+  line-height: 1.6;
+  color: var(--color-text);
+}
+.fn-annotation-pane.visible {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.fn-annotation-header {
+  padding: 0.5em 1em;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+}
+.fn-annotation-label {
+  font-weight: 600;
+  color: var(--mn-primary);
+  font-size: 0.85em;
+}
+.fn-annotation-body {
+  padding: 0.6em 1em 1em;
+  overflow-y: auto;
+  max-height: calc(40vh - 2.5em);
+}
+
+/* Delimit consecutive references without rewriting rendered HTML. */
+.fn-marker + .fn-marker::before { content: ", "; }
+
+/* === Figures === */
+figure { margin: 1.4em 0; max-width: 100%; text-align: center; }
+figure img { display: block; margin: 0 auto; }
+figcaption {
+  font-style: italic; font-size: 0.9em;
+  margin-top: 0.5em; color: var(--color-text-light);
+  font-family: var(--font-sans);
+  transition: color 0.35s ease;
+}
+figcaption .caption-label { vertical-align: middle; }
+
+/* Figure Lightbox */
+.lightbox-overlay {
+  position: fixed; inset: 0;
+  background: rgba(10, 10, 20, 0.92);
+  z-index: 3000;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: zoom-out;
+  animation: lightboxIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lightbox-inner {
+  display: flex; flex-direction: column;
+  align-items: center; max-width: 90vw; max-height: 90vh;
+}
+.lightbox-overlay img {
+  max-width: 90vw; max-height: 75vh;
+  object-fit: contain; border-radius: var(--radius-md);
+  box-shadow: 0 12px 56px rgba(0,0,0,0.6);
+  animation: lightboxImgIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lightbox-caption {
+  margin-top: 1em;
+  font-style: italic; font-size: 0.9em;
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--font-sans);
+  text-align: center;
+  max-width: 600px;
+}
+
+.doc-content figure img { cursor: zoom-in; transition: transform var(--transition-fast), box-shadow var(--transition-fast); }
+.doc-content figure img:hover { transform: scale(1.01); box-shadow: var(--shadow-md); }
+
+/* === Terms — top-border editorial === */
+div[id^="term-"] {
+  margin: 2em 0;
+  padding: 1em 0;
+  border-top: 2px solid var(--mn-primary);
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+div[id^="term-"] + div[id^="term-"] { margin-top: 0; }
+
+/* TermNum is a heading (h2/h3 by nesting depth, per isodoc term_header) */
+.TermNum {
+  font-variant: small-caps;
+  font-weight: 600;
+  color: var(--mn-primary);
+  background: none;
+  padding: 0;
+  margin: 0 0 0.4em;
+  font-size: 0.95em;
+}
+.term-name { font-size: 1.1em; color: var(--mn-primary); font-weight: 500; }
+.term-name dfn { font-style: normal; }
+.term-deprecated { text-decoration: line-through; color: var(--color-text-muted); }
+.term-domain { font-style: italic; color: var(--mn-accent); font-size: 0.92em; margin-top: 0.3em; }
+.term-source {
+  font-size: 0.85em;
+  color: var(--color-text-muted);
+  margin-top: 0.8em;
+  border-top: none;
+  line-height: 1.6;
+}
+div[id^="term-"] .note-block {
+  margin-top: 0.8em;
+  margin-bottom: 0.4em;
+  font-size: 0.92em;
+}
+div[id^="term-"] .example {
+  margin-top: 0.8em;
+  margin-bottom: 0.4em;
+  font-size: 0.92em;
+}
+
+@media (max-width: 767px) {
+  div[id^="term-"] { padding: 0.8em 0; }
+}
+
+/* === Bibliography — structured references === */
+.biblio-entry {
+  padding: 0.5em 0 0.5em 2.5em;
+  text-indent: -2.5em;
+  font-size: 0.93em; line-height: 1.7;
+  border-bottom: 1px solid var(--color-border);
+}
+.biblio-entry:last-child { border-bottom-color: transparent; }
+.norm-ref-entry {
+  padding: 0.5em 0;
+  font-size: 0.93em; line-height: 1.7;
+  border-bottom: 1px solid var(--color-border);
+}
+.norm-ref-entry:last-child { border-bottom-color: transparent; }
+.biblio-ordinal { font-weight: 600; font-family: var(--font-sans); }
+.ref-pubid { font-weight: 500; color: var(--mn-primary); font-family: var(--font-sans); }
+.biblio-link { color: inherit; text-decoration: none; }
+.biblio-link:hover .ref-pubid { text-decoration: underline; }
+
+/* === Inline Elements === */
+.fn-marker { vertical-align: super; font-size: 0.78em; color: var(--mn-primary); font-family: var(--font-sans); }
+.small-caps { font-variant: small-caps; letter-spacing: 0.03em; }
+.obligation-text { font-style: italic; color: var(--color-text-light); }
+.title-text { font-weight: 700; }
+
+/* Math container — hover dropdown for source formats */
+.math-container { position: relative; display: inline; }
+.math-container math { font-style: normal; }
+.stem-dropdown {
+  display: none; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+  padding: 0.4em 0; z-index: 100; min-width: 180px;
+  font-size: 0.82em; white-space: nowrap;
+}
+.math-container:hover .stem-dropdown { display: block; }
+.stem-dropdown-label {
+  padding: 0.15em 0.7em; font-family: var(--font-sans); font-size: 0.9em;
+  color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.stem-dropdown-row {
+  display: flex; align-items: center; gap: 0.5em; padding: 0.2em 0.7em;
+  font-family: var(--font-mono); color: var(--color-text);
+}
+.stem-dropdown-row:hover { background: var(--color-bg-light); }
+.stem-copy-btn {
+  background: none; border: none; cursor: pointer; font-size: 0.85em;
+  color: var(--color-text-muted); padding: 0.1em 0.3em;
+  border-radius: 2px; transition: background 0.15s, color 0.15s;
+}
+.stem-copy-btn:hover { background: var(--mn-primary-light); color: var(--mn-primary); }
+.subtitle-text { font-weight: 400; }
+
+.xref-section, .xref-fig, .xref-table, .xref-app {
+  color: var(--mn-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(40,56,138,0.2);
+  cursor: pointer;
+}
+.xref-section:hover, .xref-fig:hover, .xref-table:hover, .xref-app:hover {
+  color: var(--mn-accent);
+}
+
+.ref-part-number { font-weight: 500; }
+.ref-title { font-style: italic; }
+.ref-publisher, .ref-publisher-name { font-weight: 500; }
+.ref-doc-number { font-weight: 500; }
+.ref-year { font-weight: 500; }
+.xref-label { font-weight: 600; }
+a.xref { color: var(--mn-primary); text-decoration: none; border-bottom: 1px solid var(--mn-primary-light); }
+a.xref:hover { border-bottom-color: var(--mn-primary); }
+.doc-content a.xref .element-label { font-style: italic; }
+
+.kbd-hint {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.75em;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 0.1em 0.4em;
+  color: var(--color-text-muted);
+  vertical-align: middle;
+}
+
+/* Quote */
+.quote {
+  margin: 1.4em 0; padding: 0.8em 1.4em;
+  border-left: 3px solid var(--mn-accent);
+  color: var(--color-text-light);
+  background: var(--color-bg-light);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* Definition lists */
+dd > p:first-child { margin-top: 0.2em; }
+dd > p:last-child { margin-bottom: 0; }
+dt { color: var(--mn-primary); padding: 0.3em 0; }
+dd { margin-left: 2em; padding-bottom: 0.4em; border-bottom: 1px solid transparent; }
+dd + dt { margin-top: 1em; }
+dl { border-left: 2px solid var(--color-border); padding-left: 1em; margin: 1em 0 1.5em; }
+
+@media (max-width: 767px) {
+  dl { padding-left: 0.5em; }
+  dd { margin-left: 1em; }
+}
+
+/* === Footer === */
+.doc-footer {
+  text-align: center; padding: 2.5em 1.2em;
+  font-size: 0.82em; color: var(--color-text-muted);
+  border-top: 2px solid var(--mn-footer-border, var(--color-border));
+  margin-top: 4em; background: var(--color-bg-light);
+  font-family: var(--font-sans);
+  position: relative;
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+.doc-footer::before {
+  content: ""; position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 4em; height: 2px;
+  background: var(--mn-accent); opacity: 0.4;
+  border-radius: 1px;
+}
+.footer-brand {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.5em; flex-wrap: wrap;
+}
+.footer-mn-logo svg path { fill: var(--color-text-muted); }
+.footer-text { font-family: var(--font-sans); }
+.doc-footer p { margin: 0.3em 0; }
+
+/* === Reading Progress Bar === */
+.reading-progress {
+  position: fixed; top: var(--header-height); left: 0;
+  margin-top: -3px;
+  width: 0%; height: 3px;
+  background: var(--mn-progress-color, var(--mn-gradient));
+  z-index: 200;
+  transition: width 0.1s linear;
+  box-shadow: 0 0 8px rgba(156, 96, 193, 0.25);
+  contain: layout style;
+}
+
+/* === Back-to-Top Button === */
+.back-to-top {
+  position: fixed; bottom: 1.4em; right: 1.4em;
+  width: 40px; height: 40px;
+  background: var(--color-bg);
+  color: var(--mn-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-md);
+  z-index: 80;
+  opacity: 0; pointer-events: none;
+  transform: translateY(16px);
+  transition: opacity var(--transition-smooth), transform var(--transition-smooth),
+              background var(--transition-fast), border-color var(--transition-fast);
+}
+.back-to-top.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.back-to-top:hover { background: var(--mn-primary); color: #fff; border-color: var(--mn-primary); }
+.back-to-top svg { width: 18px; height: 18px; }
+
+@media (max-width: 767px) {
+  .toc-hamburger { bottom: 0.8em; right: 0.8em; width: 46px; height: 46px; font-size: 1.2em; }
+  .back-to-top { bottom: 0.8em; right: 0.8em; width: 36px; height: 36px; }
+  .note-block, .example { padding-left: 1.8em; }
+  .note-block::before, .example::before { left: 0.5em; }
+  .sourcecode pre { font-size: 0.8em; padding: 0.9em; }
+}
+
+/* === Index Section === */
+.index-section {
+  margin-top: 3em;
+  padding-top: 2em;
+  border-top: 2px solid var(--mn-primary);
+}
+
+.index-section h2 {
+  font-family: var(--font-sans);
+  font-size: 1.5em;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--mn-primary);
+  margin-bottom: 1em;
+}
+
+.index-letter-group {
+  margin-bottom: 1.5em;
+}
+
+.index-letter {
+  font-family: var(--font-sans);
+  font-size: 1.2em;
+  font-weight: 700;
+  color: var(--mn-primary);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.3em;
+  margin-bottom: 0.5em;
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  background: var(--color-bg);
+  z-index: 1;
+}
+
+.index-entry {
+  padding-left: 0;
+  margin: 0.3em 0;
+  line-height: 1.6;
+}
+
+.index-entry--secondary {
+  padding-left: 1.5em;
+}
+
+.index-entry--tertiary {
+  padding-left: 3em;
+}
+
+.index-term {
+  color: var(--color-text);
+}
+
+.index-locator {
+  margin-left: 0.5em;
+}
+
+.index-locator a {
+  color: var(--mn-primary);
+  text-decoration: none;
+  border-bottom: 1px solid var(--mn-primary-light);
+  transition: border-color 0.15s;
+}
+
+.index-locator a:hover {
+  border-bottom-color: var(--mn-primary);
+}
+
+.index-see,
+.index-see-also {
+  font-size: 0.9em;
+  color: var(--color-text-muted);
+  font-style: italic;
+  padding-left: 1.5em;
+}
+
+.index-see em,
+.index-see-also em {
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* Index quick-nav (letter bar at top) */
+.index-quicknav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+  margin-bottom: 1.5em;
+  padding: 0.5em;
+  background: var(--color-bg-light);
+  border-radius: var(--radius-md);
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  z-index: 2;
+}
+
+.index-quicknav a {
+  display: inline-flex;
+  width: 2em;
+  height: 2em;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.85em;
+  color: var(--mn-primary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s;
+}
+
+.index-quicknav a:hover {
+  background: var(--mn-primary-light);
+}
+
+.index-quicknav a.active {
+  background: var(--mn-primary);
+  color: #fff;
+}
+
+/* === Keyboard Shortcuts Panel === */
+.shortcuts-panel {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  justify-content: center;
+  align-items: center;
+  padding: 1em;
+  outline: none;
+}
+
+.shortcuts-panel.shortcuts-visible {
+  display: flex;
+}
+
+.shortcuts-panel > * {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.5em 2em;
+  max-width: 26em;
+  width: 100%;
+  box-shadow: var(--shadow-lg, 0 8px 32px rgba(40,56,138,0.15));
+}
+
+.shortcuts-title {
+  font-family: var(--font-sans);
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 1em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.shortcuts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 0.2em 0;
+}
+
+kbd {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--color-text);
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  padding: 0.1em 0.45em;
+  min-width: 1.6em;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.shortcuts-desc {
+  font-size: 0.88em;
+  color: var(--color-text-muted);
+}
+
+/* === Glossary Panel === */
+.glossary-panel {
+  position: fixed; inset: 0;
+  background: rgba(26, 26, 46, 0.35);
+  z-index: 1000; opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 12vh;
+  backdrop-filter: blur(4px);
+}
+.glossary-panel.glossary-visible { opacity: 1; pointer-events: auto; }
+.glossary-inner {
+  background: var(--color-bg); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+  width: min(480px, 90vw); max-height: 70vh;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.glossary-header {
+  display: flex; align-items: center; gap: 0.6em;
+  padding: 0.7em 1em; border-bottom: 1px solid var(--color-border);
+  background: var(--mn-primary-light);
+}
+.glossary-title {
+  font-family: var(--font-sans); font-size: 0.85em;
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--mn-primary);
+}
+.glossary-count {
+  font-family: var(--font-sans); font-size: 0.75em;
+  color: var(--color-text-muted); margin-left: auto;
+}
+.glossary-close {
+  background: none; border: none; font-size: 1.2em;
+  cursor: pointer; color: var(--color-text-muted); padding: 0; line-height: 1;
+}
+.glossary-close:hover { color: var(--mn-primary); }
+.glossary-search {
+  margin: 0.6em 1em; padding: 0.4em 0.7em;
+  border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  font-size: 0.88em; font-family: var(--font-sans);
+  background: var(--color-bg-light); color: var(--color-text);
+  outline: none;
+}
+.glossary-search:focus { border-color: var(--mn-primary); }
+.glossary-list {
+  overflow-y: auto; padding: 0.4em 0; flex: 1;
+}
+.glossary-entry {
+  padding: 0.4em 1em; border-bottom: 1px solid var(--color-border);
+}
+.glossary-entry:last-child { border-bottom: none; }
+.glossary-term {
+  font-family: var(--font-sans); font-weight: 600; font-size: 0.9em;
+  color: var(--mn-primary); text-decoration: none;
+}
+.glossary-term:hover { text-decoration: underline; }
+.glossary-def {
+  font-size: 0.82em; color: var(--color-text-light); margin: 0.2em 0 0;
+  line-height: 1.5;
+}
+
+.sourcecode pre table td { padding: 5px; }
+.sourcecode pre table pre { margin: 0; }
+.sourcecode pre, .sourcecode pre .w {
+  color: #444444;
+}
+.sourcecode pre .cp {
+  color: #CC00A3;
+}
+.sourcecode pre .cs {
+  color: #CC00A3;
+}
+.sourcecode pre .c, .sourcecode pre .ch, .sourcecode pre .cd, .sourcecode pre .cm, .sourcecode pre .cpf, .sourcecode pre .c1 {
+  color: #FF0000;
+}
+.sourcecode pre .kc {
+  color: #C34E00;
+}
+.sourcecode pre .kd {
+  color: #0000FF;
+}
+.sourcecode pre .kr {
+  color: #007575;
+}
+.sourcecode pre .k, .sourcecode pre .kn, .sourcecode pre .kp, .sourcecode pre .kt, .sourcecode pre .kv {
+  color: #0000FF;
+}
+.sourcecode pre .s, .sourcecode pre .sb, .sourcecode pre .sc, .sourcecode pre .ld, .sourcecode pre .sd, .sourcecode pre .s2, .sourcecode pre .se, .sourcecode pre .sh, .sourcecode pre .si, .sourcecode pre .sx, .sourcecode pre .sr, .sourcecode pre .s1, .sourcecode pre .ss {
+  color: #009C00;
+}
+.sourcecode pre .sa {
+  color: #0000FF;
+}
+.sourcecode pre .nb, .sourcecode pre .bp {
+  color: #C34E00;
+}
+.sourcecode pre .nt {
+  color: #0000FF;
+}
+/* Rouge 5 lexer token classes beyond the original Rouge 4-era set.
+   Grouped as in the reference theme at https://rouge.jneen.ca/css/theme.css;
+   colors reuse the palette above. Only color, font-style, font-weight and
+   background-color are used, as those are the properties the PDF stylesheet
+   maps to XSL-FO (base.standard.xsl, mode="css" allow-list). */
+.sourcecode pre .err {
+  color: #FEFEEC;
+  background-color: #CC0000;
+}
+.sourcecode pre .esc {
+  color: #009C00;
+}
+.sourcecode pre .m, .sourcecode pre .mb, .sourcecode pre .mf, .sourcecode pre .mh, .sourcecode pre .mi, .sourcecode pre .il, .sourcecode pre .mo, .sourcecode pre .mx, .sourcecode pre .l {
+  color: #C34E00;
+}
+.sourcecode pre .dl {
+  color: #009C00;
+}
+.sourcecode pre .n, .sourcecode pre .na, .sourcecode pre .nc, .sourcecode pre .nd, .sourcecode pre .ne, .sourcecode pre .nf, .sourcecode pre .fm, .sourcecode pre .ni, .sourcecode pre .nl, .sourcecode pre .nn, .sourcecode pre .no, .sourcecode pre .nx, .sourcecode pre .py, .sourcecode pre .nv, .sourcecode pre .vc, .sourcecode pre .vg, .sourcecode pre .vi, .sourcecode pre .vm {
+  color: #007575;
+}
+.sourcecode pre .o, .sourcecode pre .ow {
+  font-weight: bold;
+}
+.sourcecode pre .p, .sourcecode pre .pi, .sourcecode pre .g, .sourcecode pre .x {
+  color: #444444;
+}
+.sourcecode pre .ge {
+  font-style: italic;
+}
+.sourcecode pre .ges {
+  font-weight: bold;
+  font-style: italic;
+}
+.sourcecode pre .gs {
+  font-weight: bold;
+}
+.sourcecode pre .gh, .sourcecode pre .gu, .sourcecode pre .gp {
+  font-weight: bold;
+  color: #C34E00;
+}
+.sourcecode pre .gd {
+  color: #FF0000;
+}
+.sourcecode pre .gi {
+  color: #009C00;
+}
+.sourcecode pre .gl, .sourcecode pre .go, .sourcecode pre .gt {
+  color: #808080;
+}
+.sourcecode pre .gr {
+  font-weight: bold;
+  font-style: italic;
+  color: #FF0000;
+}
+
+
+
+/* The GB cover: the first page of a SAC standard — white, black type,
+   centred, none of the reader theme's cover band. */
+
+.title-section.title-section.gb-cover {
+  background: #ffffff;
+  color: #000000;
+  display: block;
+  min-height: 92vh;
+  padding: 5vh 9vw 6vh;
+  text-align: center;
+}
+
+.title-section.gb-cover::before,
+.title-section.gb-cover::after {
+  content: none;
+}
+
+.gb-cover-library {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  font-size: 0.85em;
+}
+
+.gb-cover-security {
+  margin-left: 1.5em;
+  font-weight: 700;
+}
+
+.gb-cover-class {
+  margin: 4.5vh 0 3vh;
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.gb-cover-docid {
+  margin: 0;
+  font-size: 1.3em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.gb-cover-supersedes {
+  margin: 0.4em 0 0;
+  font-size: 0.95em;
+}
+
+.gb-cover-titles {
+  margin: 11vh 0 7vh;
+}
+
+h1.gb-cover-title {
+  margin: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+  text-shadow: none;
+  font-size: 1.75em;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+h1.gb-cover-title::after {
+  content: none;
+}
+
+.gb-cover-title-other {
+  margin: 0.9em 0 0;
+  font-size: 1.15em;
+  line-height: 1.4;
+}
+
+.gb-cover-relation,
+.gb-cover-draft,
+.gb-cover-completion {
+  margin: 0.5em 0;
+  font-size: 0.95em;
+}
+
+.gb-cover-dates {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 12vh;
+  font-size: 0.95em;
+}
+
+.gb-cover-issuer {
+  margin: 2.5vh 0 0;
+}
+
+.gb-print-header {
+  display: none;
+}
+
+@media print {
+  .gb-print-header {
+    display: block;
+    position: running(gb-document-number);
+    font-weight: 700;
+  }
+
+  @page {
+    @top-right {
+      content: element(gb-document-number);
+    }
+  }
+
+  @page :first {
+    @top-right {
+      content: none;
+    }
+  }
+
+  .title-section.gb-cover {
+    min-height: 100%;
+    page-break-after: always;
+  }
+}
+
+  </style>
+<style id="sinocrypt-site-nav-style">
+#sinocrypt-site-nav {
+  position: relative; z-index: 80;
+  background: var(--sc-paper, #f4efe3);
+  border-bottom: 1px solid var(--sc-rule, rgba(20, 22, 27, 0.14));
+  font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+  color: var(--sc-ink, #14161b);
+  font-size: .8rem;
+}
+#sinocrypt-site-nav .sn-inner {
+  max-width: 1440px; margin: 0 auto; padding: .45rem 1.1rem;
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+}
+#sinocrypt-site-nav a { color: var(--sc-ink-2, #4a4f5b); text-decoration: none; }
+#sinocrypt-site-nav a:hover { color: var(--sc-seal, #c8102e); }
+#sinocrypt-site-nav a:focus-visible { outline: 2px solid var(--sc-seal, #c8102e); outline-offset: 2px; border-radius: 3px; }
+#sinocrypt-site-nav .sn-brand {
+  display: inline-flex; align-items: center; gap: .5rem; font-weight: 700;
+  color: var(--sc-ink, #14161b); letter-spacing: -.01em; font-size: 1.05rem;
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+}
+#sinocrypt-site-nav .sn-brand:hover { text-decoration: none; color: var(--sc-ink, #14161b); }
+#sinocrypt-site-nav .sn-seal {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem;
+  background: var(--sc-seal, #c8102e); color: #fff;
+  border-radius: 5px; font-family: "Noto Serif SC", serif; font-size: .8rem; font-weight: 900; line-height: 1;
+  transform: rotate(-3deg);
+}
+#sinocrypt-site-nav .sn-crumbs { display: inline-flex; align-items: center; gap: .4rem; color: var(--sc-ink-3, #767b87); }
+#sinocrypt-site-nav .sn-sep { opacity: .45; }
+#sinocrypt-site-nav .sn-code {
+  color: var(--sc-ink, #14161b); font-weight: 500; white-space: nowrap;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem;
+}
+#sinocrypt-site-nav .sn-gap { flex: 1 1 0; }
+#sinocrypt-site-nav .sn-variants {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--sc-rule-strong, rgba(20, 22, 27, 0.3)); border-radius: 999px;
+  background: var(--sc-panel, #fcf9f1);
+}
+#sinocrypt-site-nav .sn-variants a { padding: .2rem .65rem; border-radius: 999px; font-size: .72rem; white-space: nowrap; }
+#sinocrypt-site-nav .sn-variants a[aria-current="page"] {
+  background: var(--sc-ink, #14161b); color: var(--sc-paper, #f4efe3);
+}
+#sinocrypt-site-nav .sn-variants a[aria-current="page"]:hover { text-decoration: none; color: var(--sc-paper, #f4efe3); }
+#sinocrypt-site-nav .sn-links { display: inline-flex; gap: .85rem; white-space: nowrap; }
+@media (max-width: 640px) {
+  #sinocrypt-site-nav .sn-links { display: none; }
+  #sinocrypt-site-nav .sn-inner { gap: .5rem; padding: .4rem .8rem; }
+  #sinocrypt-site-nav .sn-crumbs .sn-sep,
+  #sinocrypt-site-nav .sn-crumbs a:first-child { display: none; }
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style id="sinocrypt-doc-theme">
+/* SinoCrypt — Cipher Folio reader theme (paper, ink, seal vermilion). */
+:root {
+  --sc-ink: #14161b;
+  --sc-ink-2: #4a4f5b;
+  --sc-ink-3: #767b87;
+  --sc-paper: #f4efe3;
+  --sc-paper-2: #ece5d6;
+  --sc-panel: #fcf9f1;
+  --sc-rule: rgba(20, 22, 27, 0.14);
+  --sc-rule-strong: rgba(20, 22, 27, 0.3);
+  --sc-seal: #c8102e;
+  --sc-seal-soft: rgba(200, 16, 46, 0.08);
+  --sc-jade: #0e6a4c;
+  --sc-jade-bg: #e2f0e9;
+  --sc-amber: #7a5a00;
+  --sc-amber-bg: #fbf0c9;
+  --sc-amber-rule: #c99600;
+
+  --mn-primary: var(--sc-ink);
+  --mn-accent: var(--sc-seal);
+  --mn-primary-light: #eae3d4;
+  --mn-accent-light: #f3e2de;
+  --mn-primary-dark: #14161b;
+  --mn-header-bg: #14161b;
+  --mn-cover-bg: #ffffff;
+  --mn-cover-separator: #14161b;
+
+  --color-text: var(--sc-ink);
+  --color-text-light: var(--sc-ink-2);
+  --color-text-muted: var(--sc-ink-3);
+  --color-bg: var(--sc-paper);
+  --color-bg-light: var(--sc-paper-2);
+  --color-border: var(--sc-rule);
+  --color-sidebar-bg: #efe9db;
+
+  --note-bg: #f3e2de;
+  --note-border: var(--sc-seal);
+  --note-color: var(--sc-seal);
+  --example-bg: rgba(14, 106, 76, 0.07);
+  --example-border: var(--sc-jade);
+  --example-color: var(--sc-jade);
+  --admonition-bg: #fbf0c9;
+  --admonition-border: var(--sc-amber-rule);
+  --admonition-color: var(--sc-amber);
+
+  --font-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  --sc-ink: #ece7da;
+  --sc-ink-2: #bab7ac;
+  --sc-ink-3: #8b887f;
+  --sc-paper: #0c0e12;
+  --sc-paper-2: #12151b;
+  --sc-panel: #141820;
+  --sc-rule: rgba(236, 231, 218, 0.14);
+  --sc-rule-strong: rgba(236, 231, 218, 0.32);
+  --sc-seal: #ff6470;
+  --sc-seal-soft: rgba(255, 100, 112, 0.12);
+  --sc-jade: #6fd3a8;
+  --sc-jade-bg: rgba(44, 160, 120, 0.14);
+  --sc-amber: #e8bd55;
+  --sc-amber-bg: rgba(210, 160, 30, 0.14);
+  --sc-amber-rule: rgba(232, 189, 85, 0.5);
+
+  --mn-primary: var(--sc-ink);
+  --mn-accent: var(--sc-seal);
+  --mn-primary-light: #1a1f29;
+  --mn-accent-light: rgba(255, 100, 112, 0.14);
+  --mn-primary-dark: #0c0e12;
+  --mn-header-bg: #0c0e12;
+
+  --color-text: var(--sc-ink);
+  --color-text-light: var(--sc-ink-2);
+  --color-text-muted: var(--sc-ink-3);
+  --color-bg: var(--sc-paper);
+  --color-bg-light: var(--sc-paper-2);
+  --color-border: var(--sc-rule);
+  --color-sidebar-bg: #10131a;
+
+  --note-bg: rgba(255, 100, 112, 0.12);
+  --note-border: var(--sc-seal);
+  --note-color: var(--sc-seal);
+  --example-bg: rgba(44, 160, 120, 0.1);
+  --example-border: var(--sc-jade);
+  --example-color: var(--sc-jade);
+  --admonition-bg: rgba(210, 160, 30, 0.12);
+  --admonition-border: var(--sc-amber-rule);
+  --admonition-color: var(--sc-amber);
+}
+
+/* Display typography */
+h1, h2, h3, h4, h5, h6,
+.toc-heading, .toc-heading *,
+.gb-cover-class, .gb-cover-docid, .gb-cover-title, .gb-cover-title-other {
+  font-family: "Fraunces", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif !important;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+h1, h2 { text-wrap: balance; }
+
+.doc-content a {
+  color: var(--sc-seal);
+  text-decoration-color: color-mix(in srgb, var(--sc-seal) 40%, transparent);
+  text-underline-offset: 3px;
+}
+.doc-content a:hover { color: var(--sc-seal); }
+
+.doc-header {
+  background: var(--sc-ink) !important;
+  color: var(--sc-paper);
+}
+html[data-theme="dark"] .doc-header { background: #0c0e12 !important; }
+
+.toc-sidebar { border-right-color: var(--sc-rule); }
+.toc-link.toc-active, [data-theme="dark"] .toc-link.toc-active {
+  background: var(--sc-seal-soft) !important;
+  border-left-color: var(--sc-seal) !important;
+  color: var(--sc-seal) !important;
+}
+[data-theme="dark"] .toc-link:hover { background: var(--mn-primary-light); color: var(--sc-ink); }
+[data-theme="dark"] .toc-link.toc-active { background: var(--sc-seal-soft) !important; color: var(--sc-seal) !important; }
+[data-theme="dark"] .toc-level-1 > .toc-link { color: var(--sc-ink); }
+[data-theme="dark"] .toc-heading { color: var(--sc-ink); }
+[data-theme="dark"] .toc-header { background: var(--mn-primary-light); border-color: var(--sc-rule); }
+
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+[data-theme="dark"] h4, [data-theme="dark"] h5, [data-theme="dark"] h6 { color: var(--sc-ink); }
+[data-theme="dark"] code { background: var(--mn-primary-light); color: #ece7da; }
+[data-theme="dark"] blockquote { color: var(--sc-ink-2); }
+[data-theme="dark"] .doc-content table caption { background: var(--sc-paper-2); border-color: var(--sc-rule); color: var(--sc-ink); }
+[data-theme="dark"] th { background: var(--mn-primary-light); color: var(--sc-ink); }
+[data-theme="dark"] td { border-color: var(--sc-rule); }
+[data-theme="dark"] tr:nth-child(even) td { background: var(--sc-paper-2); }
+[data-theme="dark"] tr:hover td { background: var(--mn-primary-light); }
+[data-theme="dark"] .sourcecode pre { background: #10131a; border-color: var(--sc-rule); color: #ece7da; }
+[data-theme="dark"] .doc-footer { background: var(--sc-paper-2); border-top-color: var(--sc-rule); color: var(--sc-ink-2); }
+[data-theme="dark"] .back-to-top { background: var(--sc-paper-2); border-color: var(--sc-rule); color: var(--sc-ink-2); }
+[data-theme="dark"] .back-to-top:hover { background: var(--sc-seal); color: #1a0a0d; border-color: var(--sc-seal); }
+[data-theme="dark"] .search-panel { background: var(--sc-paper-2); }
+[data-theme="dark"] .search-btn { background: var(--mn-primary-light); border-color: var(--sc-rule); }
+[data-theme="dark"] mark.search-match { background: rgba(255, 100, 112, 0.25); box-shadow: 0 0 0 1px rgba(255, 100, 112, 0.5); color: var(--sc-ink); }
+[data-theme="dark"] .theme-intro { background: var(--sc-paper-2); border-color: var(--sc-rule); }
+
+/* The GB cover is a facsimile of the printed page: keep ink-on-paper in
+   every reader theme, including dark. */
+html[data-theme="dark"] .gb-cover, html[data-theme="dark"] .gb-cover * { color: #000; }
+html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
+
+/* Disclaimer banner */
+#sinocrypt-disclaimer {
+  font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+  padding: 0.7rem 1.25rem;
+  text-align: center;
+  line-height: 1.55;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--sc-amber-rule);
+}
+#sinocrypt-disclaimer.sc-disclaimer-caution {
+  background: var(--sc-amber-bg);
+  border-color: var(--sc-amber-rule);
+  color: var(--sc-amber);
+}
+#sinocrypt-disclaimer.sc-disclaimer-official {
+  background: var(--sc-jade-bg);
+  border-color: var(--sc-jade);
+  color: var(--sc-jade);
+}
+#sinocrypt-disclaimer p { margin: 0; }
+#sinocrypt-disclaimer p + p { margin-top: 0.25rem; }
+#sinocrypt-disclaimer .sc-d-strong { font-weight: 600; }
+#sinocrypt-disclaimer .sc-d-note { font-size: 0.92em; opacity: 0.9; }
+#sinocrypt-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>
+
+</head>
+<body lang="zh" data-read-time-template="{{ minutes }} min read">
+<div id="sinocrypt-site-nav" role="navigation" aria-label="SinoCrypt site">
+  <div class="sn-inner">
+    <a class="sn-brand" href="https://www.sinocrypt.org/"><span class="sn-seal" aria-hidden="true">密</span><span>SinoCrypt</span></a>
+    <nav class="sn-crumbs" aria-label="Breadcrumb">
+      <a href="https://www.sinocrypt.org/standards/">Standards</a>
+      <span class="sn-sep" aria-hidden="true">/</span>
+      <a class="sn-code" href="https://www.sinocrypt.org/standards/gmt-0116-2021/" title="Standard record page">GM/T 0116—2021</a>
+    </nav>
+    <span class="sn-gap"></span>
+    
+    <nav class="sn-links" aria-label="Site links">
+      <a href="https://www.sinocrypt.org/about/">About</a>
+      <a href="https://github.com/sinocrypt">GitHub</a>
+    </nav>
+  </div>
+</div>
+
+<div id="sinocrypt-disclaimer" class="sc-disclaimer sc-disclaimer-caution" role="alert">
+<p class="sc-d-strong">⚠ Unofficial translation — unofficially published for reference purposes only. SinoCrypt assumes no responsibility for inaccuracies; this document is not a substitute for the official standard, and in case of doubt the official Chinese text prevails.</p>
+<p class="sc-d-strong">⚠ 非官方翻译，非官方发布，仅供参考。本站对翻译不准确之处不承担任何责任；不能替代官方标准，如有疑义，以中文正式标准文本为准。</p>
+<p class="sc-d-note">Official source (官方标准来源): <a href="https://hbba.sacinfo.org.cn/stdDetail/c70f8def4f4d93e816c0110a46135725388d906c286a12cb6db6d81bc7a0f69b">全国标准信息公共服务平台 (hbba.sacinfo.org.cn) — GM/T 0116-2021</a></p></div>
+
+
+<a href="#doc-content" class="skip-nav">Skip to content</a>
+<header class="doc-header">
+  <div class="header-brand">
+    
+  </div>
+  
+  <div class="header-doc-id"><span class="header-doc-num">中华人民共和国密码行业标准 GM/T 0116—2021</span></div>
+  
+  <span class="header-doc-title" id="header-doc-title">信息系统密码应用测评过程指南</span>
+  <div class="header-actions">
+    <button class="reader-btn search-trigger" id="search-trigger" aria-label="Search document" title="Search (/)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="6.5" cy="6.5" r="5"/><line x1="10.2" y1="10.2" x2="14.5" y2="14.5"/></svg>
+    </button>
+    <div class="header-settings">
+      <button class="reader-btn settings-toggle" id="settings-toggle" aria-label="Reader settings" title="Settings">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.84 1.804A1 1 0 0 1 8.82 1h2.36a1 1 0 0 1 .98.804l.331 1.652a6.994 6.994 0 0 1 1.929 1.115l1.598-.54a1 1 0 0 1 1.186.447l1.18 2.044a1 1 0 0 1-.205 1.251l-1.267 1.113a7.047 7.047 0 0 1 0 2.228l1.267 1.113a1 1 0 0 1 .206 1.25l-1.18 2.045a1 1 0 0 1-1.187.447l-1.598-.54a6.994 6.994 0 0 1-1.929 1.115l-.33 1.652a1 1 0 0 1-.98.804H8.82a1 1 0 0 1-.98-.804l-.331-1.652a6.994 6.994 0 0 1-1.929-1.115l-1.598.54a1 1 0 0 1-1.186-.447l-1.18-2.044a1 1 0 0 1 .205-1.251l1.267-1.114a7.05 7.05 0 0 1 0-2.227L1.821 7.773a1 1 0 0 1-.206-1.25l1.18-2.045a1 1 0 0 1 1.187-.447l1.598.54A6.994 6.994 0 0 1 7.51 3.456l.33-1.652ZM10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clip-rule="evenodd"/></svg>
+      </button>
+      <div class="settings-dropdown" id="settings-dropdown">
+        <button class="reader-btn font-decrease" id="font-decrease" aria-label="Decrease font size" title="Smaller text">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 12h12"/><path d="M6 4h4"/></svg>
+          <span class="settings-label">Smaller</span>
+        </button>
+        <button class="reader-btn font-increase" id="font-increase" aria-label="Increase font size" title="Larger text">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 12h12"/><path d="M6 4h4"/><path d="M8 1v3"/><path d="M8 12v3"/></svg>
+          <span class="settings-label">Larger</span>
+        </button>
+        <button class="reader-btn serif-toggle" id="serif-toggle" aria-label="Toggle serif" title="Toggle serif">
+          <svg viewBox="0 0 16 16" fill="currentColor"><text x="2" y="13" font-size="13" font-family="serif" font-weight="700">T</text></svg>
+          <span class="settings-label">Serif</span>
+        </button>
+        <button class="reader-btn theme-toggle" id="theme-toggle" aria-label="Cycle theme" title="Theme">
+          <svg class="icon-light" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="8" cy="8" r="3"/><line x1="8" y1="1" x2="8" y2="3"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="1" y1="8" x2="3" y2="8"/><line x1="13" y1="8" x2="15" y2="8"/><line x1="3.05" y1="3.05" x2="4.46" y2="4.46"/><line x1="11.54" y1="11.54" x2="12.95" y2="12.95"/><line x1="3.05" y1="12.95" x2="4.46" y2="11.54"/><line x1="11.54" y1="4.46" x2="12.95" y2="3.05"/>
+          </svg>
+          <svg class="icon-sepia" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="8" cy="8" r="3"/><line x1="8" y1="1" x2="8" y2="3"/><line x1="8" y1="13" x2="8" y2="15"/><line x1="1" y1="8" x2="3" y2="8"/><line x1="13" y1="8" x2="15" y2="8"/>
+          </svg>
+          <svg class="icon-dark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M13.5 9.5A6 6 0 0 1 6.5 2.5 6 6 0 1 0 13.5 9.5z"/>
+          </svg>
+          <svg class="icon-oled" viewBox="0 0 16 16" fill="currentColor">
+            <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="8" cy="8" r="2"/>
+          </svg>
+          <span class="settings-label">Theme</span>
+        </button>
+        <button class="reader-btn reading-mode-btn" id="reading-mode-btn" aria-label="Reading mode" title="Reading mode (r)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="1" width="12" height="14" rx="1.5"/><line x1="5" y1="5" x2="11" y2="5"/><line x1="5" y1="8" x2="9" y2="8"/></svg>
+          <span class="settings-label">Reading</span>
+        </button>
+        <button class="reader-btn glossary-btn" id="glossary-btn" aria-label="Glossary" title="Glossary (g)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="1" width="8" height="14" rx="1"/><path d="M10 3h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-3"/><line x1="4" y1="5" x2="8" y2="5"/><line x1="4" y1="8" x2="8" y2="8"/></svg>
+          <span class="settings-label">Glossary</span>
+        </button>
+        <div class="settings-divider"></div>
+        <button class="reader-btn shortcuts-btn" id="shortcuts-btn" aria-label="Keyboard shortcuts" title="Shortcuts (?)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="14" height="8" rx="2"/><line x1="4" y1="8" x2="4" y2="8"/><line x1="7" y1="8" x2="7" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="13" y1="8" x2="13" y2="8"/></svg>
+          <span class="settings-label">Shortcuts</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="reading-mode-banner" id="reading-mode-banner" style="display:none">
+  Reader mode — press <kbd>R</kbd> or click <button class="exit-reading-btn" id="exit-reading-btn">Exit</button>
+</div>
+
+<div class="reading-progress" id="reading-progress"></div>
+<div class="doc-layout">
+  <aside class="toc-sidebar" id="toc-sidebar" role="navigation" aria-label="Table of contents">
+    <div class="toc-header">
+      <h2 class="toc-heading">Table of contents</h2>
+      <button class="toc-close-btn" id="toc-close-btn" aria-label="Close menu">&times;</button>
+    </div>
+    <nav class="toc-nav">
+      <ul class="toc-list">
+
+
+
+
+<li class="toc-list-header" data-list="tables"><button class="toc-list-toggle" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="14" height="12" rx="1"/><line x1="1" y1="6" x2="15" y2="6"/><line x1="1" y1="10" x2="15" y2="10"/><line x1="7" y1="2" x2="7" y2="14"/></svg>Tables <span class="toc-list-count">(4)</span></button></li>
+
+
+<li class="toc-list-item toc-tables" style="display:none"><a href="#_4594e33c-6167-a69f-5938-af91087d23e7" class="toc-link" data-target="_4594e33c-6167-a69f-5938-af91087d23e7">表1　表 1　测评准备活动的输出文档及其内容</a></li>
+
+<li class="toc-list-item toc-tables" style="display:none"><a href="#_2033143f-20cd-2522-834e-ca60a38d87a2" class="toc-link" data-target="_2033143f-20cd-2522-834e-ca60a38d87a2">表2　表 2　方案编制活动的输出文档及其内容</a></li>
+
+<li class="toc-list-item toc-tables" style="display:none"><a href="#_65171983-8a05-a22b-811d-a0a2c1ad891a" class="toc-link" data-target="_65171983-8a05-a22b-811d-a0a2c1ad891a">表3　表 3　现场测评活动的输出文档及其内容</a></li>
+
+<li class="toc-list-item toc-tables" style="display:none"><a href="#_4548f7af-0af1-74ed-0d8f-d282847483c4" class="toc-link" data-target="_4548f7af-0af1-74ed-0d8f-d282847483c4">表4　表 4　分析与报告编制活动的输出文档及其内容</a></li>
+
+
+
+<li class="toc-divider"></li>
+
+
+
+
+<li class="toc-level-1"><a href="#_15320543-d29d-18ff-9444-c0542ed52c3e" class="toc-link" data-target="_15320543-d29d-18ff-9444-c0542ed52c3e">前　言</a></li>
+
+<li class="toc-level-1"><a href="#_d69d6f96-9788-18b5-bda0-ca1374572f0b" class="toc-link" data-target="_d69d6f96-9788-18b5-bda0-ca1374572f0b">目　次</a></li>
+
+<li class="toc-level-1"><a href="#_111f87bd-cdb9-4fb7-20ad-fed6a99c9ca9" class="toc-link" data-target="_111f87bd-cdb9-4fb7-20ad-fed6a99c9ca9">1 范　围</a></li>
+
+<li class="toc-level-1"><a href="#_a968a221-d39f-52ff-c04d-567c8fdc98b0" class="toc-link" data-target="_a968a221-d39f-52ff-c04d-567c8fdc98b0">2 规范性引用文件</a></li>
+
+<li class="toc-level-1"><a href="#_6e8d29c5-30ac-b6d5-48c8-1f89bce62349" class="toc-link" data-target="_6e8d29c5-30ac-b6d5-48c8-1f89bce62349">3 目　次</a></li>
+
+<li class="toc-level-1"><a href="#_2c5d1f0e-0801-8e82-35d3-089ac48e7b9d" class="toc-link" data-target="_2c5d1f0e-0801-8e82-35d3-089ac48e7b9d">4 前　言</a></li>
+
+<li class="toc-level-1"><a href="#_56a5be7f-5342-e238-ec11-bd88db11b30b" class="toc-link" data-target="_56a5be7f-5342-e238-ec11-bd88db11b30b">5 术语和定义</a></li>
+
+<li class="toc-level-1"><a href="#_3d0645aa-a7b9-1b18-ca2d-d0fb8875afde" class="toc-link" data-target="_3d0645aa-a7b9-1b18-ca2d-d0fb8875afde">6 概　述</a></li>
+
+<li class="toc-level-2"><a href="#_2d3e1603-2fc6-a1b4-7561-c8258f2b3ca2" class="toc-link" data-target="_2d3e1603-2fc6-a1b4-7561-c8258f2b3ca2">6.1 基本原则</a></li>
+
+<li class="toc-level-2"><a href="#_71b3e641-e5ce-0674-e4cf-07121c91a04b" class="toc-link" data-target="_71b3e641-e5ce-0674-e4cf-07121c91a04b">6.2 测评风险识别</a></li>
+
+<li class="toc-level-2"><a href="#_79066698-3d3c-a67d-8968-a03e33ba990f" class="toc-link" data-target="_79066698-3d3c-a67d-8968-a03e33ba990f">6.3 测评风险规避</a></li>
+
+<li class="toc-level-2"><a href="#_9a5e480b-4deb-6d03-3251-924f38616ad5" class="toc-link" data-target="_9a5e480b-4deb-6d03-3251-924f38616ad5">6.4 测评过程</a></li>
+
+<li class="toc-level-3"><a href="#_335b9608-b5e5-2d3d-2de0-a3460137aad8" class="toc-link" data-target="_335b9608-b5e5-2d3d-2de0-a3460137aad8">6.4.1 测评过程概述</a></li>
+
+<li class="toc-level-3"><a href="#_761b9d26-4e18-dcd8-a173-a2de38b7ba43" class="toc-link" data-target="_761b9d26-4e18-dcd8-a173-a2de38b7ba43">6.4.2 测评准备活动</a></li>
+
+<li class="toc-level-3"><a href="#_3b880923-b053-1061-960c-e31ee5c4c7b7" class="toc-link" data-target="_3b880923-b053-1061-960c-e31ee5c4c7b7">6.4.3 方案编制活动</a></li>
+
+<li class="toc-level-3"><a href="#_ca5ae0fe-ec20-a216-0dee-81025fd2db87" class="toc-link" data-target="_ca5ae0fe-ec20-a216-0dee-81025fd2db87">6.4.4 现场测评活动</a></li>
+
+<li class="toc-level-3"><a href="#_f40d2518-ade2-55f3-25e2-7ee04258cabc" class="toc-link" data-target="_f40d2518-ade2-55f3-25e2-7ee04258cabc">6.4.5 分析与报告编制活动</a></li>
+
+<li class="toc-level-1"><a href="#_5ea7a1c7-4da5-fa64-f7d8-29eabca2af20" class="toc-link" data-target="_5ea7a1c7-4da5-fa64-f7d8-29eabca2af20">7 测评准备活动</a></li>
+
+<li class="toc-level-2"><a href="#_040c0767-2f90-2512-0fd3-ff3e4d9ffaaa" class="toc-link" data-target="_040c0767-2f90-2512-0fd3-ff3e4d9ffaaa">7.1 测评准备活动的工作流程</a></li>
+
+<li class="toc-level-2"><a href="#_3e10a829-a323-7726-9f93-e154768befed" class="toc-link" data-target="_3e10a829-a323-7726-9f93-e154768befed">7.2 测评准备活动的主要任务</a></li>
+
+<li class="toc-level-3"><a href="#_f10d14a1-13a5-7f67-c1f0-7c62a1bc1bdd" class="toc-link" data-target="_f10d14a1-13a5-7f67-c1f0-7c62a1bc1bdd">7.2.1 项目启动</a></li>
+
+<li class="toc-level-3"><a href="#_370ed517-4007-8fc8-31d7-b31109f89a3e" class="toc-link" data-target="_370ed517-4007-8fc8-31d7-b31109f89a3e">7.2.2 信息收集和分析</a></li>
+
+<li class="toc-level-3"><a href="#_aa4d7da6-32e7-0d2c-3614-ee4f21dd3507" class="toc-link" data-target="_aa4d7da6-32e7-0d2c-3614-ee4f21dd3507">7.2.3 工具和表单准备</a></li>
+
+<li class="toc-level-2"><a href="#_09ee69ca-fa39-86d2-e2f9-0c8f36d4b730" class="toc-link" data-target="_09ee69ca-fa39-86d2-e2f9-0c8f36d4b730">7.3 测评准备活动的输出文档</a></li>
+
+<li class="toc-level-1"><a href="#_067e2003-f466-aa99-1fbe-0a6e23d562b6" class="toc-link" data-target="_067e2003-f466-aa99-1fbe-0a6e23d562b6">8 方案编制活动</a></li>
+
+<li class="toc-level-2"><a href="#_2123f33e-b01a-7892-49b6-688caf5c0a64" class="toc-link" data-target="_2123f33e-b01a-7892-49b6-688caf5c0a64">8.1 方案编制活动的工作流程</a></li>
+
+<li class="toc-level-2"><a href="#_9700d701-3777-6d06-ae7a-dc3dc8bce7bc" class="toc-link" data-target="_9700d701-3777-6d06-ae7a-dc3dc8bce7bc">8.2 方案编制活动的主要任务</a></li>
+
+<li class="toc-level-3"><a href="#_688c0816-2c9a-dc4c-d6a7-446b5f4b73af" class="toc-link" data-target="_688c0816-2c9a-dc4c-d6a7-446b5f4b73af">8.2.1 测评对象确定</a></li>
+
+<li class="toc-level-3"><a href="#_47a5a692-10a1-7f8a-398d-0f9ede47ba73" class="toc-link" data-target="_47a5a692-10a1-7f8a-398d-0f9ede47ba73">8.2.2 测评指标确定</a></li>
+
+<li class="toc-level-3"><a href="#_39f1867f-5bab-db26-9766-05c6d578a30b" class="toc-link" data-target="_39f1867f-5bab-db26-9766-05c6d578a30b">8.2.3 测评检查点确定</a></li>
+
+<li class="toc-level-3"><a href="#_561ea4ea-c5f0-7986-fd57-b3101b2e38a3" class="toc-link" data-target="_561ea4ea-c5f0-7986-fd57-b3101b2e38a3">8.2.4 测评内容确定</a></li>
+
+<li class="toc-level-3"><a href="#_6a297d14-e513-19c8-3550-5bb852201a61" class="toc-link" data-target="_6a297d14-e513-19c8-3550-5bb852201a61">8.2.5 密评方案编制</a></li>
+
+<li class="toc-level-2"><a href="#_4e43d6a2-aead-bab4-8269-efe774f08aab" class="toc-link" data-target="_4e43d6a2-aead-bab4-8269-efe774f08aab">8.3 方案编制活动的输出文档</a></li>
+
+<li class="toc-level-1"><a href="#_38938bba-deca-7d43-7224-c4a523d2f0d0" class="toc-link" data-target="_38938bba-deca-7d43-7224-c4a523d2f0d0">9 现场测评活动</a></li>
+
+<li class="toc-level-2"><a href="#_1af7d8fd-9603-7d55-a42f-590cdbd571a1" class="toc-link" data-target="_1af7d8fd-9603-7d55-a42f-590cdbd571a1">9.1 现场测评活动的工作流程</a></li>
+
+<li class="toc-level-2"><a href="#_190f936c-cfd4-d03b-661b-3d0dd2fdc8b4" class="toc-link" data-target="_190f936c-cfd4-d03b-661b-3d0dd2fdc8b4">9.2 现场测评活动的主要任务</a></li>
+
+<li class="toc-level-3"><a href="#_2d9a7dff-3141-d6c5-7c57-ce8adddf3306" class="toc-link" data-target="_2d9a7dff-3141-d6c5-7c57-ce8adddf3306">9.2.1 现场测评准备</a></li>
+
+<li class="toc-level-3"><a href="#_6de5ee9e-446b-dbb6-f957-621471bfce6e" class="toc-link" data-target="_6de5ee9e-446b-dbb6-f957-621471bfce6e">9.2.2 现场测评和结果记录</a></li>
+
+<li class="toc-level-3"><a href="#_7f1ed691-8446-6159-2e16-7a238a2fac76" class="toc-link" data-target="_7f1ed691-8446-6159-2e16-7a238a2fac76">9.2.3 结果确认和资料归还</a></li>
+
+<li class="toc-level-2"><a href="#_fd900572-3f64-dbbc-4cba-65242eab187b" class="toc-link" data-target="_fd900572-3f64-dbbc-4cba-65242eab187b">9.3 现场测评活动的输出文档</a></li>
+
+<li class="toc-level-1"><a href="#_e5add4d7-55bd-3f7c-9242-51b51a32fc3e" class="toc-link" data-target="_e5add4d7-55bd-3f7c-9242-51b51a32fc3e">10 分析与报告编制活动</a></li>
+
+<li class="toc-level-2"><a href="#_af3c472d-9fd7-9afe-eae0-bbac873f94e1" class="toc-link" data-target="_af3c472d-9fd7-9afe-eae0-bbac873f94e1">10.1 分析与报告编制活动的工作流程</a></li>
+
+<li class="toc-level-2"><a href="#_b641461e-4efb-e944-dbeb-e1d14623422f" class="toc-link" data-target="_b641461e-4efb-e944-dbeb-e1d14623422f">10.2 分析与报告编制活动的主要任务</a></li>
+
+<li class="toc-level-3"><a href="#_9d35c432-af49-9033-2785-f205ca71ecef" class="toc-link" data-target="_9d35c432-af49-9033-2785-f205ca71ecef">10.2.1 单元测评</a></li>
+
+<li class="toc-level-3"><a href="#_bae2b793-889e-eb11-a3ba-d668f067d8bf" class="toc-link" data-target="_bae2b793-889e-eb11-a3ba-d668f067d8bf">10.2.2 整体测评</a></li>
+
+<li class="toc-level-3"><a href="#_987c7d98-0d64-3c7e-5f06-fbf4927228b3" class="toc-link" data-target="_987c7d98-0d64-3c7e-5f06-fbf4927228b3">10.2.3 量化评估</a></li>
+
+<li class="toc-level-3"><a href="#_3b00f316-0809-4f30-7776-ec238f0c1b41" class="toc-link" data-target="_3b00f316-0809-4f30-7776-ec238f0c1b41">10.2.4 风险分析</a></li>
+
+<li class="toc-level-3"><a href="#_4a43cdac-253a-e30c-94b2-49ff500d6677" class="toc-link" data-target="_4a43cdac-253a-e30c-94b2-49ff500d6677">10.2.5 评估结论形成</a></li>
+
+<li class="toc-level-3"><a href="#_7b7c952f-ba17-e7e0-0669-1e8bb0b702f9" class="toc-link" data-target="_7b7c952f-ba17-e7e0-0669-1e8bb0b702f9">10.2.6 密评报告编制</a></li>
+
+<li class="toc-level-2"><a href="#_a2138862-f3ed-eaf2-dc4d-94fd3828a5f4" class="toc-link" data-target="_a2138862-f3ed-eaf2-dc4d-94fd3828a5f4">10.3 分析与报告编制活动的输出文档</a></li>
+
+
+
+      </ul>
+    </nav>
+  </aside>
+  <div class="toc-overlay" id="toc-overlay"></div>
+  <main class="doc-content" id="doc-content" role="main">
+<main class="main-section">
+<div class="gb-print-header" aria-hidden="true">GM/T 0116—2021</div>
+<section class="title-section gb-cover" aria-label="Cover">
+  <div class="gb-cover-library">
+    <span class="gb-cover-ics">ICS 35.040</span>
+    <span class="gb-cover-ccs">CCS L80</span>
+    
+  </div>
+  <p class="gb-cover-class">中华人民共和国密码行业标准</p>
+  <p class="gb-cover-docid">GM/T 0116—2021</p>
+  
+  <div class="gb-cover-titles">
+    <h1 class="gb-cover-title">信息系统密码应用测评过程指南</h1>
+    <p class="gb-cover-title-other">Testing and evaluation process guide for information system cryptography application</p>
+  </div>
+  
+  
+  
+  <div class="gb-cover-dates">
+    
+    
+  </div>
+  <p class="gb-cover-issuer">国家密码管理局</p>
+</section>
+<hr class="cover-separator" />
+<section class="theme-intro" aria-label="Publication notices">
+  <div class="prefatory-section"><div class="boilerplate-copyright"></div></div><hr class="cover-separator" />
+</section>
+<div id="_15320543-d29d-18ff-9444-c0542ed52c3e"><h1 class="foreword-title">前　言</h1><div id="_a0355ace-3d00-d5bc-a283-bfb1ce9a757a" class="note-block">
+<p id="_fe350bb2-7ed4-c941-16be-f2b963e24868"><span class="note-label">注：</span>&nbsp;本文档为机器转录草稿，未经人工校对，仅供参考。 This document is a machine-transcribed draft, not yet proofread; for reference only.</p>
+
+</div>
+<p id="_b5ca56e8-f26b-49cb-c035-b273de4a4cf5">本文件由密码行业标准化技术委员会提出。</p>
+<p id="_a9362ca9-464b-28dd-4dc0-44cf4875a4d0">本文件由密码行业标准化技术委员会归口。</p>
+</div><div id="_d69d6f96-9788-18b5-bda0-ca1374572f0b"><h1>目　次</h1></div><p class="doc-title">
+<span class="title-text">信息系统密码应用测评过程指南</span>
+</p>
+<div id="_111f87bd-cdb9-4fb7-20ad-fed6a99c9ca9"><h1><span class="caption-label">1</span><span class="caption-delim">  </span>范　围</h1><p id="_25dc4cb8-a20b-589c-36e0-f98aa48cf29c">本文件规定了信息系统密码应用的测评过程，规范了测评活动及其工作任务。</p>
+<p id="_43a2da09-29a9-8784-fde2-9ef5711769dd">本文件适用于商用密码应用安全性评估机构、信息系统责任单位开展密码应用安全性评估工作。</p>
+</div><div id="_a968a221-d39f-52ff-c04d-567c8fdc98b0"><h1 class="section-sub"><span class="caption-label">2</span><span class="caption-delim">  </span>规范性引用文件</h1><p id="_d1577b28-7642-4760-939d-60b95252306c">本文件并没有规范性引用文件。</p>
+<p id="_f34bee45-11cd-b6d3-ce0c-3678a28d1457">下列文件中的内容通过文中的规范性引用而构成本文件必不可少的条款。其中，注日期的引用文件，仅该日期对应的版本适用于本文件；不注日期的引用文件，其最新版本（包括所有的修改单）适用于本文件。</p>
+<p id="_f3d07a35-2a47-2cbb-52e9-14c77a8f4079">GB/T 25069—2010　信息安全技术　术语</p>
+<p id="_f927ba01-2c0b-d9e9-8f25-2db4979089d5">GM/T 0115　信息系统密码应用测评要求</p>
+<p id="_e304e6c9-6147-2b35-1c32-74927a43d082">GM/Z 4001　密码术语</p>
+</div><div id="_6e8d29c5-30ac-b6d5-48c8-1f89bce62349"><h1><span class="caption-label">3</span><span class="caption-delim">  </span>目　次</h1><p id="_51387846-1650-73af-4494-5f34198d406c">前言 …… III 1 范围 …… 1 2 规范性引用文件 …… 1 3 术语和定义 …… 1 4 概述 …… 1 4.1 基本原则 …… 1 4.2 测评风险识别 …… 2 4.3 测评风险规避 …… 2 4.4 测评过程 …… 3 4.4.1 测评过程概述 …… 3 4.4.2 测评准备活动 …… 3 4.4.3 方案编制活动 …… 3 4.4.4 现场测评活动 …… 4 4.4.5 分析与报告编制活动 …… 4 5 测评准备活动 …… 4 5.1 测评准备活动的工作流程 …… 4 5.2 测评准备活动的主要任务 …… 4 5.2.1 项目启动 …… 4 5.2.2 信息收集和分析 …… 4 5.3 测评准备活动的输出文档 …… 5 6 方案编制活动 …… 5 6.1 方案编制活动的工作流程 …… 5 6.2 方案编制活动的主要任务 …… 6 6.2.1 测评对象确定 …… 6 6.2.2 测评指标确定 …… 6 6.2.3 测评检查点确定 …… 7 6.2.4 测评内容确定 …… 7 6.2.5 密评方案编制 …… 8 6.3 方案编制活动的输出文档 …… 8 7 现场测评活动 …… 9 7.1 现场测评活动的工作流程 …… 9 7.2 现场测评活动的主要任务 …… 9 7.2.1 现场测评准备 …… 9 7.2.2 现场测评和结果记录 …… 9 7.2.3 结果确认和资料归还 …… 10 7.3 现场测评活动的输出文档 …… 10 8 分析与报告编制活动 …… 10 8.1 分析与报告编制活动的工作流程 …… 10 8.2 分析与报告编制活动的主要任务 …… 11 8.2.1 单元测评 …… 11 8.2.2 整体测评 …… 11 8.2.3 量化评估 …… 12 8.2.4 风险分析 …… 12 8.2.5 评估结论形成 …… 12 8.2.6 密评报告编制 …… 13 8.3 分析与报告编制活动的输出文档 …… 13</p>
+</div><div id="_2c5d1f0e-0801-8e82-35d3-089ac48e7b9d"><h1><span class="caption-label">4</span><span class="caption-delim">  </span>前　言</h1><p id="_a37e86b1-377b-d7e8-f1be-f7c7252dce7e">本文件按照 GB/T 1.1—2020《标准化工作导则　第 1 部分：标准化文件的结构和起草规则》的规定起草。</p>
+<p id="_3a0397e0-85f4-35d3-36c8-cff47db9410a">本文件由密码行业标准化技术委员会提出并归口。</p>
+<p id="_cd4e3d94-0e5d-8e75-66db-4af09fd941af">本文件起草单位：国家密码管理局商用密码检测中心、中国科学院数据与通信保护研究教育中心、公安部三所（公安部信息安全等级保护评估中心）、上海交通大学、中国电子科技集团第十五研究所（信息产业信息安全测评中心）、深圳市网安计算机安全检测技术有限公司、国家信息技术安全研究中心、山东道普测评技术有限公司、北京信息安全测评中心。</p>
+<p id="_697e63ea-3eef-e823-572d-2e661b150c00">本文件主要起草人：肖秋林、罗鹏、马原、贾世杰、银鹰、郑昉昱、张立花、黎水林、牛莹姣、刘健、杨宏志、吴冬宇、张晓溪、陈亚男。</p>
+</div><div id="_56a5be7f-5342-e238-ec11-bd88db11b30b"><h1><span class="caption-label">5</span><span class="caption-delim">  </span>术语和定义</h1><p id="_bfb598b0-3706-39f5-541d-10d5ce1da914">本文件不提供术语和定义。</p>
+<p id="_8a781e10-b3ce-0d2a-2819-a06e5901c92a">GB/T 25069—2010 和 GM/Z 4001 界定的以及下列术语和定义适用于本文件。</p>
+<p id="_a2092c74-ea6b-bc4b-b1a5-e41fc619e110">3.1 测评方　testing and evaluation agency</p>
+<p id="_36b02cd6-e749-89dd-fb3a-1bcb8f852caf">对信息系统开展密码应用安全性评估（简称“密评”）的主体。</p>
+<p id="_1e9030ed-f012-0e32-2ef1-43ee633590cb">注：具体可以是商用密码应用安全性评估机构或信息系统责任单位。</p>
+<p id="_f15d8b2f-163c-acab-5c84-73edf7b8e14c">3.2 被测单位　agency under testing and evaluation</p>
+<p id="_7da9c114-d24d-a787-e95e-e00aa02a593e">信息系统责任单位。</p>
+<p id="_94696118-44bf-ae0e-51f0-00336a884449">3.3 商用密码应用安全性评估人员　commercial cryptography application security evaluation staff</p>
+<p id="_d1676d1f-0337-0168-3c35-d8e1ddbea242">测评方中从事测评活动的人员。</p>
+<p id="_71519832-cf9d-80c2-b6b5-e7fb25aff74a">注：简称“密评人员”。</p>
+</div><div id="_3d0645aa-a7b9-1b18-ca2d-d0fb8875afde"><h1><span class="caption-label">6</span><span class="caption-delim">  </span>概　述</h1><div id="_2d3e1603-2fc6-a1b4-7561-c8258f2b3ca2"><h2><span class="caption-label">6<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>基本原则</h2><p id="_d2f560e5-82c0-bc2e-d1c2-04c753a4e68b">测评方对信息系统开展密码应用安全性评估时，应遵循以下原则。</p>
+<p id="_469ea73b-cda9-2b2d-ec9e-a29f2e4af9b5">a)　客观公正性原则</p>
+<p id="_13c8efcf-535d-624b-d326-5ef1d3ee8d96">测评实施过程中，测评方应保证在符合国家密码管理部门要求及最小主观判断情形下，按照与被测单位共同认可的密评方案，基于明确定义的测评方式和解释，实施测评活动。</p>
+<p id="_8a6b78b9-9fb0-f2b9-ba9e-42e809a6a384">b)　可重用性原则</p>
+<p id="_b851b1e4-142f-da5f-10d0-5a4d19267101">测评工作可重用已有测评结果，包括商用密码检测认证结果和密码应用安全性评估的测评结果等。</p>
+<p id="_8a3dc0a7-7aff-ff0e-176c-9d2f71fa67b6">所有重用结果都应以已有测评结果仍适用于当前被测信息系统为前提，并能够客观反映系统当前的安全状态。</p>
+<p id="_bf380956-3454-b781-e901-ccf653f64b7e">c)　可重复性和可再现性原则</p>
+<p id="_fd6ff87f-beab-3eef-3ca5-e94cc294bfd3">按照同样的要求，使用同样的测评方法，在同样的环境下，不同的密评人员对每个测评实施过程的重复执行应得到同样的结果。可重复性和可再现性的区别在于，前者关注同一密评人员测评结果的一致性，后者则关注不同密评人员测评结果的一致性。</p>
+<p id="_a7e2808c-7402-cbc6-ae5c-42315d880872">d)　结果完善性原则</p>
+<p id="_b9ba2d7e-52c5-9640-5ba7-817c37bb78e4">在正确理解 GM/T 0115 各个要求项内容的基础之上，测评所产生的结果应客观反映信息系统的密码应用现状。测评过程和结果应基于正确的测评方法，以确保其满足要求。</p>
+</div><div id="_71b3e641-e5ce-0674-e4cf-07121c91a04b"><h2><span class="caption-label">6<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>测评风险识别</h2><p id="_b3fe6c8c-2bba-1172-46b6-6b2014628670">测评工作的开展可能会给被测信息系统带来一定风险，测评方应在测评开始前及测评过程中及时进行风险识别。在测评过程中，面临的风险主要包括以下方面。</p>
+<p id="_b15e9aa3-fc06-d34f-9aae-52c39b5c6083">a)　验证测试可能影响被测信息系统正常运行</p>
+<p id="_f1a71a18-d467-7c06-e60e-ceb71efc9178">在现场测评时，需对设备和系统进行一定的验证测试工作，部分测试内容需上机查看信息，可能对被测信息系统的运行造成不可预期的影响。</p>
+<p id="_c2245e9b-dd1a-6b29-2a98-c64bdc2e38be">b)　工具测试可能影响被测信息系统正常运行</p>
+<p id="_dfd7bdf7-8594-b8c5-21a9-bdc5ac3f28d9">在现场测评时，根据实际需要可能会使用一些测评工具进行测试。测评工具使用时可能会产生冗余数据写入，同时可能会对系统的负载造成一定的影响，进而对被测信息系统中的服务器和网络通信造成一定影响甚至损害。</p>
+<p id="_57cab7d3-9990-71e2-1e16-67388575375c">c)　可能导致被测信息系统敏感信息泄露</p>
+<p id="_85b6ed96-3b21-6b54-137a-0d46f75de460">测评过程中，可能泄露被测信息系统的敏感信息，如加密机制、业务流程、安全机制和有关文档信息等。</p>
+<p id="_a72e0def-7853-b189-71f3-305c0968e687">d)　其他可能面临的风险</p>
+<p id="_2899a88c-592e-9894-1f6d-8e1929ebd28c">在测评过程中，也可能出现影响被测信息系统可用性、机密性和完整性的风险。</p>
+</div><div id="_79066698-3d3c-a67d-8968-a03e33ba990f"><h2><span class="caption-label">6<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>测评风险规避</h2><p id="_bf1f2aba-8469-6dee-8026-2797fe2cada0">在测评过程中，可以通过采取以下措施规避风险。</p>
+<p id="_fd83d4a6-a972-1913-a624-68d94c73765f">a)　签署委托测评协议书</p>
+<p id="_7a3e6be0-2199-b193-10c3-d184d630bfd2">在测评工作正式开始之前，测评方和被测单位需要以委托协议的方式，明确测评工作的目标、范围、人员组成、计划安排、执行步骤和要求以及双方的责任和义务等，使得测评双方对测评过程中的基本问题达成共识。</p>
+<p id="_cff869da-04bc-1718-81b6-7202c1549e04">b)　签署保密协议</p>
+<p id="_2f5eef7f-d3d6-2720-3331-c890a744f8eb">测评相关方应签署合乎法律规范的保密协议，规定测评相关方在保密方面的权利、责任与义务。</p>
+<p id="_30c767a4-eda8-8605-2e60-028ae1f077b9">c)　签署现场测评授权书</p>
+<p id="_94493f86-6e08-9db8-1f66-77e66e1df245">现场测评之前，测评方应与被测单位签署现场测评授权书，要求测评相关方对系统及数据进行备份，采取适当的方法进行风险规避，并针对可能出现的事件制定应急处理方案。</p>
+<p id="_62ffb3be-c7a8-d257-5be3-c1e6e303360b">d)　现场测评要求</p>
+<p id="_708680b9-fe6d-0727-be91-ce84a447797e">需进行验证测试和工具测试时，应避开被测信息系统业务高峰期，在系统资源处于空闲状态时进行测试，或配置与被测信息系统一致的模拟/仿真环境，在模拟/仿真环境下开展测评工作；需进行上机验证测试时，密评人员应提出需要验证的内容，由被测单位的技术人员进行实际操作。整个现场测评过程，由被测单位和测评方相关人员进行监督。</p>
+<p id="_b0a1b87a-2b56-2e73-c841-3827c43a9c38">测评工作完成后，密评人员应交回在测评过程中获取的所有特权，归还测评过程中借阅的相关资料文档，并将测评现场环境恢复至测评前状态。</p>
+</div><div id="_9a5e480b-4deb-6d03-3251-924f38616ad5"><h2><span class="caption-label">6<span class="number-delim">.</span>4</span><span class="caption-delim">  </span>测评过程</h2><div id="_335b9608-b5e5-2d3d-2de0-a3460137aad8"><h3><span class="caption-label">6<span class="number-delim">.</span>4<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>测评过程概述</h3><p id="_941b7a2d-e50a-7eab-b8c2-6a90e47644d0">在测评活动开展前，需要对被测信息系统的密码应用方案进行评估，通过评估的密码应用方案可以作为测评实施的依据。</p>
+<p id="_684e44db-9e85-0522-d1cf-f582bd3f1d3e">测评过程包括 4 项基本测评活动：测评准备活动、方案编制活动、现场测评活动、分析与报告编制活动。测评方与被测单位之间的沟通与洽谈应贯穿整个测评过程。测评过程如图 1 所示。</p>
+<p id="_a1d3cb3d-704b-ba03-f0b7-83141b88ca81">[FIGURE] 图 1 测评过程工作流程图</p>
+</div><div id="_761b9d26-4e18-dcd8-a173-a2de38b7ba43"><h3><span class="caption-label">6<span class="number-delim">.</span>4<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>测评准备活动</h3><p id="_2f99606a-8512-72c8-8abb-82ba069ced1a">测评准备活动是开展测评工作的前提和基础，主要任务是掌握被测信息系统的详细情况，准备测评工具，为编制密评方案做好准备。</p>
+</div><div id="_3b880923-b053-1061-960c-e31ee5c4c7b7"><h3><span class="caption-label">6<span class="number-delim">.</span>4<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>方案编制活动</h3><p id="_bd51df00-cf30-6aca-c3da-c238a56a3478">方案编制活动是开展测评工作的关键活动，主要任务是确定与被测信息系统相适应的测评对象、测评指标、测评检查点及测评内容等，形成密评方案，为实施现场测评提供依据。</p>
+</div><div id="_ca5ae0fe-ec20-a216-0dee-81025fd2db87"><h3><span class="caption-label">6<span class="number-delim">.</span>4<span class="number-delim">.</span>4</span><span class="caption-delim">  </span>现场测评活动</h3><p id="_8815be7c-8de3-1c71-8f1c-5fb198a66c60">现场测评活动是开展测评工作的核心活动，主要任务是根据密评方案分步实施所有测评项目，以了解被测信息系统真实的密码应用现状，获取足够的证据，发现其存在的密码应用安全性问题。</p>
+</div><div id="_f40d2518-ade2-55f3-25e2-7ee04258cabc"><h3><span class="caption-label">6<span class="number-delim">.</span>4<span class="number-delim">.</span>5</span><span class="caption-delim">  </span>分析与报告编制活动</h3><p id="_d7cd2273-2cf7-8e2a-d9c0-b66e05943605">分析与报告编制活动是给出测评工作结果的活动，主要任务是根据密评方案和 GM/T 0115 的有关要求，通过单元测评、整体测评、量化评估和风险分析等方法，找出被测信息系统密码应用的安全保护现状与相应等级的保护要求之间的差距，并分析这些差距可能导致的被测信息系统所面临的风险，从而给出各个测评对象的测评结果和被测信息系统的评估结论，形成密评报告。</p>
+</div></div></div><div id="_5ea7a1c7-4da5-fa64-f7d8-29eabca2af20"><h1><span class="caption-label">7</span><span class="caption-delim">  </span>测评准备活动</h1><div id="_040c0767-2f90-2512-0fd3-ff3e4d9ffaaa"><h2><span class="caption-label">7<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>测评准备活动的工作流程</h2><p id="_99f6c723-6028-4026-b103-8854c1586b1b">测评准备活动的目标是顺利启动测评项目，准备测评所需的相关资料，为编制密评方案提供条件。测评准备活动包括项目启动、信息收集和分析、工具和表单准备三项主要任务。</p>
+</div><div id="_3e10a829-a323-7726-9f93-e154768befed"><h2><span class="caption-label">7<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>测评准备活动的主要任务</h2><div id="_f10d14a1-13a5-7f67-c1f0-7c62a1bc1bdd"><h3><span class="caption-label">7<span class="number-delim">.</span>2<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>项目启动</h3><p id="_69efb00c-443e-2b7e-e87e-8a3f62d39595">在项目启动任务中，测评方组建测评项目组，获取被测单位及被测信息系统的基本情况，从基本资料、人员、计划安排等方面为整个测评项目的实施做准备。</p>
+<p id="_8628fa63-ee34-bc95-83a5-19eb79676f3b">——输入：委托测评协议书、保密协议等。</p>
+<p id="_df1e27dc-f8b6-2b0d-fb71-17bf4c14d497">任务描述：</p>
+<p id="_7010e332-67ae-e8f1-64cd-a8b02e3440cf">a)　根据测评双方签订的委托测评协议书和被测信息系统规模，测评方组建测评项目组，做好人员安排，并编制项目计划书。项目计划书应包含项目概述、工作依据、技术思路、工作内容和项目组织等内容。</p>
+<p id="_2d21b8ec-95e3-8402-bc1a-0af34a470777">b)　测评方要求被测单位提供基本资料，为全面初步了解被测信息系统做好资料准备。</p>
+<p id="_0d752d89-4add-2c4b-604e-015fd4af67b9">——输出：项目计划书。</p>
+</div><div id="_370ed517-4007-8fc8-31d7-b31109f89a3e"><h3><span class="caption-label">7<span class="number-delim">.</span>2<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>信息收集和分析</h3><p id="_ca239ae2-f569-0f7d-3aa6-07711c8d54ca">测评方使用调查表格、查阅被测信息系统资料等方式，了解被测信息系统的构成和密码应用情况，为编写密评方案和开展现场测评工作奠定基础。</p>
+<p id="_f3b50d8f-158b-1573-c1b7-abdc3aa912c3">——输入：调查表格。</p>
+<p id="_46425213-367a-ad18-3944-1be793c3bb0b">任务描述：</p>
+<p id="_699dc2ce-13f3-19e8-7fd1-1e211f39e74e">a)　测评方收集测评所需资料，包括被测信息系统总体描述文件、被测信息系统密码应用总体描述文件、网络安全等级保护定级报告、安全需求分析报告、安全总体方案、安全详细设计方案、密码应用方案、相关密码产品的用户操作指南、各种密码应用安全规章制度，以及相关过程管理记录和配置管理文档等。</p>
+<p id="_ac0d9bb1-d6af-ec43-8c9a-eb846cdc0119">b)　测评方将被测信息系统基本情况调查表格提交给被测单位，协助并督促被测信息系统相关人员准确填写调查表格。</p>
+<p id="_c672ed91-fa6d-ab6a-2c17-f82ee2460ead">c)　测评方收回填写完成的调查表格，并分析调查结果，了解和熟悉被测信息系统的实际情况。分析的内容包括被测信息系统的基本信息、行业特征、密码管理策略、网络及设备部署、软硬件重要性及部署情况、范围及边界、业务种类及重要性、业务流程、业务数据及重要性、被测信息系统网络安全保护等级、用户范围、用户类型、被测信息系统所处的运行环境及面临的威胁等。以上信息可以采信自查结果、上次网络安全保护等级测评报告或商用密码应用安全性评估报告中的可信结果。</p>
+<p id="_16da9d3e-6cf9-2561-043b-6edfa6bd3ad9">d)　如果调查表格中有填写不准确、不完善或存在相互矛盾的情况，密评人员应与填表人进行沟通和确认。必要时，测评方应安排现场调查，与被测信息系统相关人员进行沟通和确认，以确保调查信息的正确性和完整性。</p>
+<p id="_5dfcaf73-af06-c7ef-42bf-96d39253a767">——输出：完成的调查表格，各种与被测信息系统相关的技术资料。</p>
+</div><div id="_aa4d7da6-32e7-0d2c-3614-ee4f21dd3507"><h3><span class="caption-label">7<span class="number-delim">.</span>2<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>工具和表单准备</h3><p id="_1f47fd9a-8823-8d39-22f8-03aa3fb8617f">测评项目组成员在进行现场测评之前，应熟悉与被测信息系统相关的各种组件、校准测评工具、准备各类表单等。测评过程中使用的测评工具应符合国家密码管理部门相关管理政策要求和密码相关国家标准、行业标准的要求。</p>
+<p id="_c5c9f015-c4e1-fa73-19a7-8ec1908c764f">——输入：完成的调查表格、各种与被测信息系统相关的技术资料。</p>
+<p id="_98e039e6-60a0-a2b3-55a3-41c3d4d65dbb">任务描述：</p>
+<p id="_6e197a51-e89f-ce79-bc85-a70a11a2edb9">a)　校准本次测评过程中将用到的测评工具。</p>
+<p id="_9d564a05-18f0-a850-ced3-defa233270dd">b)　如果具备条件，建议密评人员模拟被测信息系统搭建测评环境，进行前期准备和验证，为方案编制活动、现场测评活动提供必要的条件。</p>
+<p id="_23d70766-4425-03ac-49bc-da0596763186">c)　准备并打印表单，主要包括：现场测评授权书、风险告知书、文档交接单、会议记录表单、会议签到表单等。</p>
+<p id="_712fec58-8279-99e3-7dd2-b62c7ca6b6f5">——输出：选用的测评工具清单，打印的各类表单，如现场测评授权书、风险告知书、文档交接单、会议记录表单、会议签到表单等。</p>
+</div></div><div id="_09ee69ca-fa39-86d2-e2f9-0c8f36d4b730"><h2><span class="caption-label">7<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>测评准备活动的输出文档</h2><p id="_f732b9ff-a414-274f-9e49-2792f28dd62a">测评准备活动的输出文档及其内容如表 1 所示。</p>
+<div class="table-scroll-wrapper">
+  <div class="table-caption"><span class="caption-label"><span class="element-label">表</span>1</span><span class="caption-delim">　</span>表 1　测评准备活动的输出文档及其内容</div>
+<table id="_4594e33c-6167-a69f-5938-af91087d23e7" class="table-block">
+  
+  
+  <thead><tr><th><p>任务</p></th><th><p>输出文档</p></th><th><p>文档内容</p></th></tr></thead>
+  <tbody><tr><td><p>项目启动</p></td><td><p>项目计划书</p></td><td><p>项目概述、工作依据、技术思路、工作内容和项目组织等</p></td></tr><tr><td><p>信息收集和分析</p></td><td><p>完成的调查表格，各种与被测信息系统相关的技术资料</p></td><td><p>被测信息系统的网络安全保护等级、业务情况、软硬件情况、密码应用情况、密码管理情况和相关部门及角色等</p></td></tr><tr><td><p>工具和表单准备</p></td><td><p>选用的测评工具清单，打印的各类表单，如现场测评授权书、风险告知书、文档交接单、会议记录表单、会议签到表单等</p></td><td><p>测评工具、现场测评授权、测评可能带来的风险、交接的文档名称、会议记录、会议签到信息等</p></td></tr></tbody>
+  
+</table>
+</div></div></div><div id="_067e2003-f466-aa99-1fbe-0a6e23d562b6"><h1><span class="caption-label">8</span><span class="caption-delim">  </span>方案编制活动</h1><div id="_2123f33e-b01a-7892-49b6-688caf5c0a64"><h2><span class="caption-label">8<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>方案编制活动的工作流程</h2><p id="_cafbcc51-4b5b-7f3d-7d08-4c3797b020b8">方案编制活动的目标是整理及分析测评准备活动中获取的被测信息系统相关资料，为现场测评活动提供最基本的文档和指导方案。</p>
+<p id="_0f84bf8f-7773-a38a-74e4-d097a7398c4f">方案编制活动包括测评对象确定、测评指标确定、测评检查点确定、测评内容确定及密评方案编制五项主要任务。</p>
+</div><div id="_9700d701-3777-6d06-ae7a-dc3dc8bce7bc"><h2><span class="caption-label">8<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>方案编制活动的主要任务</h2><div id="_688c0816-2c9a-dc4c-d6a7-446b5f4b73af"><h3><span class="caption-label">8<span class="number-delim">.</span>2<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>测评对象确定</h3><p id="_781ee90a-d1d1-efbd-740c-121af3d61a61">根据已经了解到的被测信息系统信息，分析整个被测信息系统及其涉及的业务应用系统，以及与此相关的密码应用情况，确定本次测评的测评对象。</p>
+<p id="_54a22e69-4e32-6bf8-e5b9-7332d32e0ea7">——输入：完成的调查表格、各种与被测信息系统相关的技术资料。</p>
+<p id="_d698a6a0-9eac-f5cd-004d-2b160c4047e2">任务描述：</p>
+<p id="_cf318958-fc85-b808-090f-eac064db869c">a)　识别被测信息系统的基本情况</p>
+<p id="_ea5c5e84-b22d-9c30-16f1-1fcc9468b093">根据从调查表格获得的被测信息系统情况，识别出被测信息系统的物理环境、网络拓扑结构和外部边界连接情况、业务应用系统，以及与其相关的重要的计算机硬件设备、网络安全设备、密码产品和使用的密码服务等，并识别与上述内容相关的密码应用情况。</p>
+<p id="_5aac6595-005d-ab57-19db-e811ac640812">b)　描述被测信息系统</p>
+<p id="_e9c2bf58-5bd0-0a28-9e7f-e77df355e652">对识别出的被测信息系统的基本情况进行整理，并对被测信息系统进行描述。描述被测信息系统时，一般以被测信息系统的网络拓扑结构为基础，采用总分式的描述方法，首先说明整体结构，其次描述外部边界连接情况和边界主要设备，最后介绍被测信息系统的网络区域组成、主要业务功能及相关的设备节点，同时务必描述在这些方面所识别的密码应用情况。</p>
+<p id="_18e6c36f-f112-94d7-5c1e-661bae17e602">c)　确定测评对象</p>
+<p id="_0b2eb2f5-e548-f491-103b-8f039f92f18a">根据被测信息系统的重要程度及其相关设备和组件等情况，明确核心资产在被测信息系统内的流转，从而确定与密码相关的测评对象。</p>
+<p id="_fbc57733-3bcd-a065-3685-5c4f885d7bfc">被测单位需要确定被测信息系统需要保护的核心资产，以及相应的威胁模型和安全策略。核心资产可以是业务应用、业务数据或者业务应用的某些设备、组件。核心资产及其他需要保护的配套数据（如审计信息、配置信息、访问控制列表等）、敏感安全参数（主要指密钥）的威胁模型和安全策略等均由被测单位根据密码应用方案、网络安全等级保护定级报告等确定，并由测评方进行核查和确认。</p>
+<p id="_24d84341-805a-13aa-b388-9577f576d661">d)　资产和威胁评估</p>
+<p id="_37ff7a08-fbee-ac8e-25a7-1462cceebf5f">资产的价值根据资产的重要性和关键程度确定。资产价值分为高、中、低三个等级。价值越高的资产遭到威胁时将导致越高的风险。资产价值高低的界定，可由被测单位根据密码应用方案、网络安全等级保护定级报告等继承和确定，并由测评方进行核查和确认。</p>
+<p id="_f4b1f2a8-546a-01f2-3e42-968c2ce3cb64">对于各类资产和其他敏感信息，测评方与被测单位需要分析其可能面临的威胁及威胁发生的频率。威胁发生的频率分为高、中、低三个等级，威胁发生频率越高意味着资产的安全越有可能受到威胁。可能面临的威胁以及威胁发生的频率，可由被测单位根据密码应用方案、网络安全等级保护定级报告等继承和确定，并由测评方进行核查和确认。</p>
+<p id="_f8186b24-13a1-ec2d-df89-261a10e4cb8a">e)　描述测评对象</p>
+<p id="_96033d71-8d86-5744-d8c8-bcd6c40bd612">测评对象包括机房、业务应用软件、主机和服务器、数据库、网络安全设备、密码产品、密码服务、系统相关人员（包括系统负责人、安全主管、密钥管理员、密码审计员、密码操作员等）及安全管理制度类文档和记录表单类文档等。在对每类测评对象进行描述时一般采用列表的方式，如对硬件设备进行描述时，应包括测评对象所属区域、设备名称、用途、设备信息等内容。</p>
+<p id="_41ab7c33-318a-1580-3b93-5c7c5dc161e1">——输出：密评方案的测评对象部分。</p>
+</div><div id="_47a5a692-10a1-7f8a-398d-0f9ede47ba73"><h3><span class="caption-label">8<span class="number-delim">.</span>2<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>测评指标确定</h3><p id="_e3dc86d7-ce6e-3ba5-6699-9b13c42bff43">根据已经了解到的被测信息系统定级结果，确定出本次测评的测评指标。</p>
+<p id="_7cfacf70-e302-a78b-528d-fb92abd0c916">——输入：完成的调查表格、GM/T 0115、通过评估的密码应用方案、相关行业标准或规范。</p>
+<p id="_404a3952-9d9e-7762-4927-f9edf530bf1d">任务描述：</p>
+<p id="_a9a0c86e-46a6-90ad-269f-290eec9b3d64">a)　根据被测信息系统的调查表格，获得被测信息系统的定级结果，并根据 GM/T 0115 选择相应等级对应的测评指标。</p>
+<p id="_2eec2c02-b2f8-6e28-2080-08c3f31b29b2">b)　根据被测信息系统相关的行业标准或规范，以及被测信息系统密码应用需求，确定特殊测评指标。</p>
+<p id="_37e25898-c296-36b5-4c5c-002f8678cf2a">c)　对于核心资产、物理环境及其他需要保护的数据（如密钥、鉴别数据等），应按照被测信息系统的安全策略、相关标准要求进行逐项确认。通过确认在核心资产、物理环境及其他需要保护的数据全生命周期流转过程中所涉及的密码算法、密码技术、密码产品、密码服务等，明确密钥生存周期管理相关的要求，并对照已通过评估的密码应用方案逐项确认各项指标的适用性。</p>
+<p id="_4b95de1a-7818-695d-23c4-2296566a3d95">d)　如果确无密码应用方案，则需要对所有不适用项进行逐条核查、评估，详细论证其安全需求、不适用的具体原因，以及是否采用了可满足安全要求的其他替代性风险控制措施。</p>
+<p id="_9b59af74-75d4-8d3b-7a10-865cefda7bc5">——输出：密评方案的测评指标部分。</p>
+</div><div id="_39f1867f-5bab-db26-9766-05c6d578a30b"><h3><span class="caption-label">8<span class="number-delim">.</span>2<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>测评检查点确定</h3><p id="_d6858a88-53e2-7db0-cfb2-473323ec0c0e">测评过程中，需要对一些关键安全点进行现场检查确认，以防止密码产品、密码服务虽然被正确配置，但是未接入被测信息系统之类的情况发生。可通过抓包测试、查看关键设备配置等方法，确认密码算法、密码技术、密码产品和密码服务的合规性、正确性和有效性。这些检查点应在方案编制时确定，并且充分考虑到检查的可行性和风险，最大限度地避免对被测信息系统的影响，尤其应避免对在线运行业务系统造成影响。</p>
+<p id="_90790d59-47fa-1dec-7bc8-3bf6acf2449b">——输入：被测信息系统详细网络结构，选用的密码算法、密码技术、密码产品、密码服务等详细信息，通过评估的密码应用方案和 GM/T 0115。</p>
+<p id="_824252fc-7673-a999-7e03-27aa7f33721b">任务描述：</p>
+<p id="_ac938b16-4da7-b30d-9372-f0b63a416a90">a)　关键设备检查是现场测评的重要环节，关键设备一般为承载核心资产流转、进行密钥管理的设备。密评人员应列出需要接受现场检查的关键设备和检查内容，包括：涉及密码的部分是否使用国家密码管理部门认可的密码算法、密码技术、密码产品和密码服务等；相关配置是否与密码应用需求相符；是否满足 GM/T 0115 中的相关条款要求等。</p>
+<p id="_e3a2c2c5-9e2c-b2a9-35b2-49c864710296">b)　在使用工具进行测评时（测评工具包括但不限于：协议分析工具、算法合规性检测工具、随机性检测工具和数字证书格式合规性检测工具等），应在保证被测信息系统正常、安全运行的情况下，确定测试路径和工具接入点，并结合网络拓扑图，采用图示的方式描述测评工具的接入点、测试目的、测试途径和测试对象等相关内容。当从被测信息系统边界外接入时，测试工具一般接在系统边界设备（通常为交换机）上；从系统内部不同网段接入时，测试工具一般接在与被测对象不在同一网段的内部核心交换机上；从系统内部同一网段接入时，测试工具一般接在与被测对象在同一网段的交换机上。当测评工具接入被测信息系统条件不成熟时，测评方应与被测单位协商、配合，生成必要的离线数据。</p>
+<p id="_3ab260dc-a331-7b7c-603e-8a66cc258a5f">——输出：密评方案的测评检查点部分。</p>
+</div><div id="_561ea4ea-c5f0-7986-fd57-b3101b2e38a3"><h3><span class="caption-label">8<span class="number-delim">.</span>2<span class="number-delim">.</span>4</span><span class="caption-delim">  </span>测评内容确定</h3><p id="_8cdeff97-52a8-d5ba-7643-3e3cd7e01e36">测评实施前，需确定现场测评的具体实施内容，即单元测评内容。</p>
+<p id="_6a6c5ecb-e5dc-ef66-3b04-35359e723bac">——输入：完成的调查表格，密评方案的测评对象、测评指标及测评检查点部分，通过评估的密码应用方案和 GM/T 0115。</p>
+<p id="_206fac3f-d91a-0168-0820-72d10312a33d">任务描述：</p>
+<p id="_a0241bc6-e809-7d46-bff5-d9725c7a7182">依据通过评估的密码应用方案和 GM/T 0115，首先将已经得到的测评指标与测评对象结合起来，其次将测评对象与具体的测评方法结合起来。具体做法是将各层面上的测评指标结合到具体的测评对象上，并说明具体的测评方法，构成若干个可以具体实施测评的单元。然后，结合已选定的测评指标和测评对象，概要说明现场单元测评实施的工作内容；涉及现场测评部分时，应根据确定的测评检查点，编制相应的测试内容。在密评方案中，现场单元测评实施内容通常以表格的形式给出，表格内容包括测评指标、测评内容描述等。</p>
+<p id="_ed603001-4c1b-41d6-cd3d-44635b9e634b">——输出：密评方案的单元测评实施部分。</p>
+</div><div id="_6a297d14-e513-19c8-3550-5bb852201a61"><h3><span class="caption-label">8<span class="number-delim">.</span>2<span class="number-delim">.</span>5</span><span class="caption-delim">  </span>密评方案编制</h3><p id="_373c99f6-6609-786d-d4ef-4c58d522a0ad">密评方案是测评工作实施的基础，用于指导测评工作的现场实施活动。密评方案应包括但不限于以下内容：项目概述、测评对象、测评指标、测评检查点以及测评实施等。</p>
+<p id="_09c04207-eb97-27a1-1319-c304750d6778">——输入：委托测评协议书，项目计划书，完成的调查表格，通过评估的密码应用方案和 GM/T 0115，密评方案中测评对象、测评指标、测评检查点、测评内容等部分。</p>
+<p id="_4ed3b2ea-70e8-ee08-ca97-3e0d20b5df88">任务描述：</p>
+<p id="_707ecf42-d718-1244-054f-6a4c707b2c04">a)　根据委托测评协议书和完成的调查表格，提取项目来源、被测单位整体信息化建设情况及被测信息系统与其他系统之间的连接情况等。</p>
+<p id="_8f6003ee-8ecc-89c1-06c1-4975f65013ce">b)　结合被测信息系统的实际情况，根据通过评估的密码应用方案和 GM/T 0115，明确测评活动所要依据和参考的与密码算法、密码技术、密码产品和密码服务等相关的标准规范。</p>
+<p id="_aa10acbd-4b30-517b-43af-4bd41a146462">c)　依据委托测评协议书和被测信息系统的情况，估算现场测评工作量，具体可根据配置检查的节点数量、工具测试的接入点及测试内容等情况进行估算。</p>
+<p id="_f4647473-dfc9-a880-fcc1-7311b52600d2">d)　根据测评项目组成员分工，编制工作安排。</p>
+<p id="_5b3fe361-1388-289c-8e72-3ea6d2b01eb0">e)　根据以往测评经验以及被测信息系统规模，编制具体测评实施计划，包括现场工作人员的分工和时间安排。在进行时间安排时，应尽量避开被测信息系统的业务高峰期，避免给被测信息系统的正常运行带来影响。同时，在测评计划中应将具体测评工作所需的人员、资料、场所等保障要求一并提出，以确保现场测评工作的顺利开展。</p>
+<p id="_01926226-7e1c-e629-fc5e-dc2f2da89b5b">f)　汇总上述内容及方案编制活动中其他任务获取的内容，形成密评方案。</p>
+<p id="_2a0ecf9e-3e0d-e263-58ca-2abf0c9aea9b">g)　密评方案经测评方内部评审通过后，提交被测单位签字确认。</p>
+<p id="_166f2361-3a2a-dd8b-dc0c-1f078a72661d">——输出：经过评审和确认的密评方案文本。</p>
+</div></div><div id="_4e43d6a2-aead-bab4-8269-efe774f08aab"><h2><span class="caption-label">8<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>方案编制活动的输出文档</h2><p id="_e07aa679-e541-7890-407a-dcf19ce2db04">方案编制活动的输出文档及其内容如表 2 所示。</p>
+<div class="table-scroll-wrapper">
+  <div class="table-caption"><span class="caption-label"><span class="element-label">表</span>2</span><span class="caption-delim">　</span>表 2　方案编制活动的输出文档及其内容</div>
+<table id="_2033143f-20cd-2522-834e-ca60a38d87a2" class="table-block">
+  
+  
+  <thead><tr><th><p>任务</p></th><th><p>输出文档</p></th><th><p>文档内容</p></th></tr></thead>
+  <tbody><tr><td><p>测评对象确定</p></td><td><p>密评方案的测评对象部分</p></td><td><p>被测信息系统的整体结构、边界、网络区域、核心资产、面临的威胁、测评对象等</p></td></tr><tr><td><p>测评指标确定</p></td><td><p>密评方案的测评指标部分</p></td><td><p>被测信息系统相应等级对应的适用和不适用的测评指标</p></td></tr><tr><td><p>测评检查点确定</p></td><td><p>密评方案的测评检查点部分</p></td><td><p>测评检查点、检查内容及测评方法</p></td></tr><tr><td><p>测评内容确定</p></td><td><p>密评方案的单元测评实施部分</p></td><td><p>单元测评实施内容</p></td></tr><tr><td><p>密评方案编制</p></td><td><p>经过评审和确认的密评方案文本</p></td><td><p>项目概述、测评对象、测评指标、测评检查点、单元测评实施内容、测评实施计划等</p></td></tr></tbody>
+  
+</table>
+</div></div></div><div id="_38938bba-deca-7d43-7224-c4a523d2f0d0"><h1><span class="caption-label">9</span><span class="caption-delim">  </span>现场测评活动</h1><div id="_1af7d8fd-9603-7d55-a42f-590cdbd571a1"><h2><span class="caption-label">9<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>现场测评活动的工作流程</h2><p id="_c242f2cb-bf3f-fffc-446c-8d1e386072bd">现场测评活动的目标是通过与被测单位进行沟通和协调，依据密评方案实施现场测评工作，获取分析与报告编制活动所需且足够的证据和资料。现场测评活动包括三项主要任务：现场测评准备、现场测评和结果记录、结果确认和资料归还。</p>
+</div><div id="_190f936c-cfd4-d03b-661b-3d0dd2fdc8b4"><h2><span class="caption-label">9<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>现场测评活动的主要任务</h2><div id="_2d9a7dff-3141-d6c5-7c57-ce8adddf3306"><h3><span class="caption-label">9<span class="number-delim">.</span>2<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>现场测评准备</h3><p id="_a07f9fbf-4524-ccb8-006e-cc7dc3800656">本任务启动现场测评工作，以保证测评方能够顺利实施测评。</p>
+<p id="_2dd9fb5f-e8cf-285c-347e-509e25f429f7">——输入：现场测评授权书、经过评审和确认的密评方案、风险告知书等。</p>
+<p id="_055d9038-9979-49af-f5a9-6514b550c3bf">任务描述：</p>
+<p id="_eb57b635-6b8a-9425-f216-f2d94abdca9d">a)　召开测评现场首次会，测评方介绍测评工作，进一步明确测评计划和方案中的内容，说明测评过程中具体实施的工作内容、测评时间安排、测评过程中可能存在的安全风险等；</p>
+<p id="_e8e4ff72-7093-b02b-77d6-c715472926b5">b)　测评方与被测单位确认现场测评所需的各种资源，包括被测单位的配合人员和需要提供的测评条件等，确认被测信息系统已备份过系统及相关数据；</p>
+<p id="_c05a973d-86a2-f661-a386-5da1bc63eee4">c)　被测单位签署现场测评授权书和风险告知书；</p>
+<p id="_2b03664f-4e41-2a59-2d34-b0f10e0133d7">d)　密评人员根据会议沟通结果，对测评结果记录表单和测评程序进行必要的更新。</p>
+<p id="_4df5ec32-aa1e-1f86-f0ea-7b77aec27585">——输出：会议记录，更新确认的密评方案，签署过的测评授权书和风险告知书等。</p>
+</div><div id="_6de5ee9e-446b-dbb6-f957-621471bfce6e"><h3><span class="caption-label">9<span class="number-delim">.</span>2<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>现场测评和结果记录</h3><p id="_a80ee99d-6795-620e-3e33-3920c0f42e0b">本任务主要是测评方根据密评方案及现场测评准备的结果，安排密评人员在现场完成测评工作。</p>
+<p id="_39dc08cd-3af4-0e50-fc9a-2f437742f9e1">——输入：更新确认后的密评方案、测评结果记录表格、各种与被测信息系统相关的技术资料。</p>
+<p id="_273dbd8b-0eff-ccd6-b729-9da1d9c0e0af">任务描述：</p>
+<p id="_e25db580-a1ce-a097-8748-e461b1b9c750">a)　测评方安排密评人员在约定的测评时间，通过与被测信息系统有关人员（个人/群体）的访谈、文档审查、实地察看，以及在测评检查点进行配置检查和工具测试等方式，测评被测信息系统是否达到了相应等级的要求。</p>
+<p id="_45cc48a9-34f6-1c86-83da-9840d1b90837">b)　对于已经取得相应证书的密码产品，测评时不对其本身进行重复检测，主要进行符合性核验和配置检查，对于存在符合性疑问的，可联系密码产品审批部门或相应的检测认证机构加以核实。</p>
+<p id="_1f1a6f8d-efd6-5e13-851d-44d78ba8db36">c)　进行配置检查时，根据被测单位出具的商用密码产品认证证书（复印件）、安全策略文档或用户手册等，先确认实际部署的密码产品与声称情况的一致性，再查看配置的正确性，并记录相关证据。如果存在不明确的问题，可由被测单位通知密码产品厂商现场提供证据（如密码产品送检文档等）。</p>
+<p id="_492a19c2-da4f-7193-cade-822ed05c9077">d)　进行工具测试时，需根据被测信息系统的实际情况选择测试工具，在配置检查无法提供有力证据的情况下，应通过工具测试的方法抓取并分析被测信息系统相关数据。以下列出了数据采集和分析的几种方式。</p>
+<p id="_6beb327e-a70e-241b-2d61-162f575cdf7a">1)　需要重点采集被测信息系统与外界通信的数据以及被测信息系统内部传输和存储的数据，分析使用的密码算法、密码协议、关键数据结构（如数字证书格式）是否合规，检查传输的口令、用户隐私数据等重要数据是否进行了保护（如对密文进行随机性检测、查看关键字段是否以明文出现），验证杂凑值和签名值是否正确；在条件允许的情况下，可以重放采集的关键数据（如身份鉴别数据）验证被测信息系统是否具备防重放攻击的能力，或者修改传输的数据验证被测信息系统是否对传输数据进行了完整性保护。</p>
+<p id="_f49b37cb-ca0d-ff99-cee0-46cee96061e7">2)　为了验证密码产品是否被正确、有效地使用，可采集密码产品与其调用者之间的通信数据，通过采集的密码产品调用指令和响应报文，分析密码产品的调用是否符合预期（如密码计算请求是否实时发起，数据内容和长度是否符合逻辑）；若无法在密码产品和调用者之间接入测试工具（如密码产品是软件密码模块），且被测信息系统无法提供源代码等有关证据的情况下，可通过逆向分析等方法对被测信息系统应用程序进行逆向分析，探究应用程序内部组成结构及工作原理，核查应用程序调用密码功能的合理性。</p>
+<p id="_84e5682a-725b-a017-266e-dffcac4433f6">3)　在不影响被测信息系统正常运行的情况下，探测 IPSec VPN 和 SSL VPN 等密码协议所对应的特定端口服务是否开启，利用漏洞扫描、渗透测试等工具对被测信息系统进行分析，查看被测信息系统是否存在与密码相关的安全漏洞。</p>
+<p id="_b8283a5d-affd-3c00-8f56-0b1df8322a4f">e)　密评人员根据现场测评结果填写完成测评结果记录表格。</p>
+<p id="_943b7749-02f3-71da-1abe-68b3318b910b">——输出：各类测评结果记录。</p>
+</div><div id="_7f1ed691-8446-6159-2e16-7a238a2fac76"><h3><span class="caption-label">9<span class="number-delim">.</span>2<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>结果确认和资料归还</h3><p id="_6f2c2b88-35e2-c17a-1bf8-38257a95eb12">——输入：测评结果记录、工具测试完成后的电子输出记录。</p>
+<p id="_b2d35a73-7cbd-2eba-b6c8-5a4fdf838c15">任务描述：</p>
+<p id="_82be1d6c-8cfc-ed48-7b14-6e28e3e7284a">a)　密评人员在现场测评完成之后，应首先汇总现场测评的测评记录，对遗漏和需要进一步验证的内容实施补充测评；</p>
+<p id="_207a1bdd-e3db-f299-a5db-7cdcc643de9e">b)　召开测评现场结束会，测评方与被测单位对测评过程中得到各类测评结果记录进行现场沟通和确认；</p>
+<p id="_8cc956a0-d24e-39a0-73b2-1ae8b08298a0">c)　测评方归还测评过程中借阅的所有文档资料，将测评现场环境恢复至测评前状态，并由被测单位文档资料提供者签字确认。</p>
+<p id="_55d60b06-6bd0-5c38-7b17-4d499ce543ef">——输出：经过被测单位确认的各类测评结果记录。</p>
+</div></div><div id="_fd900572-3f64-dbbc-4cba-65242eab187b"><h2><span class="caption-label">9<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>现场测评活动的输出文档</h2><p id="_613d29be-6bce-3166-ae06-db71269c2edc">现场测评活动的输出文档及其内容如表 3 所示。</p>
+<div class="table-scroll-wrapper">
+  <div class="table-caption"><span class="caption-label"><span class="element-label">表</span>3</span><span class="caption-delim">　</span>表 3　现场测评活动的输出文档及其内容</div>
+<table id="_65171983-8a05-a22b-811d-a0a2c1ad891a" class="table-block">
+  
+  
+  <thead><tr><th><p>任务</p></th><th><p>输出文档</p></th><th><p>文档内容</p></th></tr></thead>
+  <tbody><tr><td><p>现场测评准备</p></td><td><p>会议记录、更新确认的密评方案、签署过的测评授权书和风险告知书等</p></td><td><p>工作计划和内容安排、双方人员的协调、被测单位应提供的配合与支持等</p></td></tr><tr><td><p>现场测评和结果记录</p></td><td><p>各类测评结果记录</p></td><td><p>访谈、文档审查、实地察看和配置检查、工具测试的记录及测评结果</p></td></tr><tr><td><p>测评结果确认和资料归还</p></td><td><p>经过被测单位确认的各类测评结果记录</p></td><td><p>测评活动中发现的问题、问题的证据和证据源、每项测评活动中被测单位配合人员的书面认可文件</p></td></tr></tbody>
+  
+</table>
+</div></div></div><div id="_e5add4d7-55bd-3f7c-9242-51b51a32fc3e"><h1><span class="caption-label">10</span><span class="caption-delim">  </span>分析与报告编制活动</h1><div id="_af3c472d-9fd7-9afe-eae0-bbac873f94e1"><h2><span class="caption-label">10<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>分析与报告编制活动的工作流程</h2><p id="_3d7064b0-cd5d-0352-dc1a-c9dc67aafa21">现场测评工作结束后，测评方应对现场测评获得的测评结果（或称测评证据）进行汇总分析，形成评估结论，并编制密评报告。</p>
+<p id="_e1b69343-a4b6-ec0e-bcc1-5d53ee6444e4">密评人员在初步判定各测评单元涉及的各个测评对象的测评结果后，还需进行单元测评、整体测评、量化评估和风险分析。经过整体测评后，有的测评对象的测评结果可能会有所变化，需进一步修订测评结果，而后进行量化评估和风险分析，最后形成评估结论。分析与报告编制活动包括单元测评、整体测评、量化评估、风险分析、评估结论形成及密评报告编制六项主要任务。</p>
+</div><div id="_b641461e-4efb-e944-dbeb-e1d14623422f"><h2><span class="caption-label">10<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>分析与报告编制活动的主要任务</h2><div id="_9d35c432-af49-9033-2785-f205ca71ecef"><h3><span class="caption-label">10<span class="number-delim">.</span>2<span class="number-delim">.</span>1</span><span class="caption-delim">  </span>单元测评</h3><p id="_4a55fea3-a72f-a48e-09fe-5cb3ea1d873e">本任务主要是针对各测评指标中的各个测评对象，客观、准确地分析测评证据，对每个测评对象分别进行测评实施和结果判定。汇总各测评单元涉及的所有测评对象的测评实施结果，得出各测评单元的判定结果，并以表格的形式逐一列出。</p>
+<p id="_9b30a894-1d28-7fb3-98e5-63191745590a">——输入：经过被测单位确认的各类测评结果记录、GM/T 0115。</p>
+<p id="_478fdb20-604a-2535-78b4-925150134db0">任务描述：</p>
+<p id="_e658bd98-0c65-5101-366e-ddda0ade78f4">a)　按照 GM/T 0115 的规定，针对各测评单元涉及的各个测评对象，将实际获得的多个测评结果与预期的测评结果相比较，分别判断每个测评结果与预期结果之间的符合性，综合判定该测评对象的测评结果，从而得到每个测评对象对应的测评结果，包括符合、不符合、部分符合和不适用四种情况。</p>
+<p id="_cb089e05-6110-8240-2836-7577b461e3e5">b)　按照 GM/T 0115 的规定，汇总各测评单元涉及的所有测评对象的测评实施结果，对各测评单元进行结果判定，判别原则如下：</p>
+<p id="_68e188f5-d5d5-a57f-dfce-094db9d14a2d">1)　测评单元包含的所有测评对象的测评结果均为符合，则对应测评单元结果判定为符合；</p>
+<p id="_ff9a964b-854e-deae-ec73-fef1d72c74c9">2)　测评单元包含的所有测评对象的测评结果均为不符合，则对应测评单元结果判定为不符合；</p>
+<p id="_c76c9da8-9fa8-7180-2afb-249d0911e2ca">3)　测评单元包含的所有测评对象的测评结果均为不适用，则对应测评单元结果判定为不适用；</p>
+<p id="_0099e7bf-8483-670c-3f73-c469379ce129">4)　测评单元包含的所有测评对象的测评结果不全为符合或不符合，则对应测评单元结果判定为部分符合。</p>
+<p id="_78d32484-664e-27c0-c97e-0d699a5f8d43">——输出：密评报告的单元测评部分。</p>
+</div><div id="_bae2b793-889e-eb11-a3ba-d668f067d8bf"><h3><span class="caption-label">10<span class="number-delim">.</span>2<span class="number-delim">.</span>2</span><span class="caption-delim">  </span>整体测评</h3><p id="_7693ff08-fb9e-ba57-80da-466bed61037c">本任务针对测评结果为部分符合和不符合的测评对象，采取逐条判定的方法，给出整体测评的具体结果。</p>
+<p id="_4c779c02-9bc2-2594-f97c-c70563481b4a">——输入：密评报告的单元测评部分。</p>
+<p id="_22ba75ee-4cb2-5ebd-2513-d561ed7bbe80">任务描述：</p>
+<p id="_d4776666-e035-a4bf-41db-52b8c79c3015">a)　针对测评对象“部分符合”及“不符合”要求的单个测评项，分析与该测评项相关的其他单元的测评对象能否和它发生关联关系，发生何种关联关系，这些关联关系产生的作用是否可以“弥补”该测评项的不足，以及该测评项的不足是否会影响与其有关联关系的其他测评项的测评结果；</p>
+<p id="_612e57d5-508c-bc85-2b89-9cab8fd353e4">b)　针对测评对象“部分符合”及“不符合”要求的单个测评项，分析与该测评项相关的其他层面的测评对象能否和它发生关联关系，发生何种关联关系，这些关联关系产生的作用是否可以“弥补”该测评项的不足，以及该测评项的不足是否会影响与其有关联关系的其他测评项的测评结果；</p>
+<p id="_17b0307a-7192-5538-ab5d-70b837cc827b">c)　结合单元测评的结果汇总和整体测评结果，将物理和环境安全、网络和通信安全、设备和计算安全、应用和数据安全、管理制度、人员管理、建设运行、应急处置等层面中各个测评对象的测评结果再次汇总分析，统计符合情况。</p>
+<p id="_0476751c-ffbb-97c6-716d-551c475b707a">——输出：密评报告的单元测评结果修正部分。</p>
+</div><div id="_987c7d98-0d64-3c7e-5f06-fbf4927228b3"><h3><span class="caption-label">10<span class="number-delim">.</span>2<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>量化评估</h3><p id="_4f0d44c2-b8f2-e242-f660-709fab6bc58c">本任务综合单元测评结果和整体测评结果，计算修正后的各测评指标的各个测评对象的测评结果得分、各测评单元得分、各安全层面得分和整体得分，并对被测信息系统的密码应用情况安全性进行总体评价。</p>
+<p id="_4a454a54-374f-4254-0390-2d6c98c91ad9">——输入：密评报告的单元测评的结果汇总及整体测评部分。</p>
+<p id="_1859c23f-bbd8-cff1-c821-16deeb78f3ee">任务描述：</p>
+<p id="_75dd37c5-506f-dd45-e070-4c81301ca5b9">a)　根据整体测评结果，计算修正后的各测评指标的各个测评对象的测评结果符合程度得分；</p>
+<p id="_4213c5e6-638e-3435-7b7a-eee53d332ca0">b)　根据各个测评对象的符合程度得分，计算各测评单元得分；</p>
+<p id="_7b2f788e-8ff8-23d7-ccd3-f6977dd4264f">c)　根据各测评单元得分，计算各安全层面得分；</p>
+<p id="_6dc80c3c-8ab5-dbda-e1fa-7cb86ab6fa2f">d)　根据各安全层面得分，计算整体得分；</p>
+<p id="_e1b4fbac-d010-7a7e-5415-6c014745fcdf">e)　根据各测评单元、各层面和整体得分，总体评价被测信息系统已采取的有效保护措施和存在的密码应用安全问题情况。</p>
+<p id="_21c43d75-3002-c6fa-5a7a-42c2a43719b3">——输出：密评报告中整体测评结果和量化评估部分，以及总体评价部分。</p>
+</div><div id="_3b00f316-0809-4f30-7776-ec238f0c1b41"><h3><span class="caption-label">10<span class="number-delim">.</span>2<span class="number-delim">.</span>4</span><span class="caption-delim">  </span>风险分析</h3><p id="_9b7f2545-c560-bbc6-951d-a48ad23183a5">本任务依据相关规范和标准，采用风险分析的方法，分析测评结果中存在的安全问题以及可能对被测信息系统安全造成的影响。</p>
+<p id="_8c9cf75e-3b0a-05d7-4cda-7611c8fc4529">——输入：完成的调查表格、密评报告的整体测评结果和量化评估部分、相关风险评估标准。</p>
+<p id="_a4fef321-74c1-d8c1-8b0b-e2233856102b">任务描述：</p>
+<p id="_29047f30-1059-5fa7-21e7-38c3a84ed921">a)　根据威胁类型和威胁发生频率，判断测评结果汇总中部分符合项或不符合项所产生的安全问题被威胁利用的可能性，可能性的取值范围为高、中和低。</p>
+<p id="_f55e614b-0f35-22c1-155f-987dfaf7d1d1">b)　根据资产价值的高低，判断测评结果汇总中部分符合项或不符合项所产生的安全问题被威胁利用后，对被测信息系统的业务信息安全造成的影响程度，影响程度取值范围为高、中和低。</p>
+<p id="_fa0dfbec-d3ff-6a60-19a3-738d2ee7c515">c)　综合前两步分析结果，测评方根据自身经验、相关标准或文件，对被测信息系统面临的密码应用安全风险进行赋值，风险值的取值范围为高、中和低。</p>
+<p id="_0cfea133-eaa1-5c53-5985-3a52680837d5">d)　结合被测信息系统的网络安全保护等级对风险分析结果进行评价，即对国家安全、社会秩序、公共利益以及公民、法人和其他组织的合法权益造成的风险进行评价。如果存在高风险项，则认为被测信息系统面临高风险；同时也需要考虑多个中低风险叠加后可能导致的高风险问题。</p>
+<p id="_f64c7ca6-0f26-5f14-0f53-686e618612fb">——输出：密评报告的风险分析部分。</p>
+</div><div id="_4a43cdac-253a-e30c-94b2-49ff500d6677"><h3><span class="caption-label">10<span class="number-delim">.</span>2<span class="number-delim">.</span>5</span><span class="caption-delim">  </span>评估结论形成</h3><p id="_fd379cfc-2ae2-9464-6db3-5fe7f6a68850">本任务在测评结果汇总、量化评估以及风险分析的基础上，形成评估结论。</p>
+<p id="_524661e7-5ea0-e9ca-b49e-9be445caaf63">——输入：密评报告中被测信息系统的综合得分和总体评价部分、风险分析部分。</p>
+<p id="_a9eed280-b1f9-220f-ef20-fb5d0077bd98">任务描述：</p>
+<p id="_74c871cc-1659-28fa-88d6-c818ba77473d">根据被测信息系统的综合得分和风险分析结果，得出评估结论。评估结论分为以下三种情况。</p>
+<p id="_60a487ea-274c-3e43-f4f0-5538a955a22c">a)　符合：被测信息系统中未发现安全问题，测评结果中所有单元测评结果中部分符合和不符合项的统计结果全为 0，综合得分为 100 分。</p>
+<p id="_f9f64d4e-b075-9638-8c6a-1825190a4cdd">b)　基本符合：被测信息系统中存在安全问题，部分符合和不符合项的统计结果不全为 0，但存在的安全问题不会导致被测信息系统面临高等级安全风险，且综合得分不低于阈值。</p>
+<p id="_f2b9e218-bfb2-faf5-39a0-8d9482fe8b27">c)　不符合：被测信息系统中存在安全问题，部分符合和不符合项的统计结果不全为 0，而且存在的安全问题会导致被测信息系统面临高等级安全风险，或者综合得分低于阈值。</p>
+<p id="_7020d2af-9bf0-0ad8-6ea3-864369de3d6c">——输出：密评报告的评估结论部分。</p>
+</div><div id="_7b7c952f-ba17-e7e0-0669-1e8bb0b702f9"><h3><span class="caption-label">10<span class="number-delim">.</span>2<span class="number-delim">.</span>6</span><span class="caption-delim">  </span>密评报告编制</h3><p id="_7ff80371-b92e-4c90-9bab-b7d416b94b69">本任务根据分析与报告编制活动的各项任务输出形成密评报告。密评报告应符合信息系统密码应用安全性评估报告模板要求，包括但不限于以下内容：测评项目概述、被测系统情况、测评范围与方法、单元测评、整体测评、量化评估、风险分析、评估结论、总体评价、安全问题及改进建议等。其中，概述部分描述被测信息系统的总体情况、测评目的和依据等。</p>
+<p id="_c9e0f597-b9e8-fce0-80e9-8cfc20e5a620">——输入：完成的调查表格、密评方案、单元测评的结果汇总部分、整体测评部分、总体评价部分、风险分析部分、评估结论部分等。</p>
+<p id="_a538ed10-c61a-89fc-02a7-30b5b39ad3a0">任务描述：</p>
+<p id="_2185f5fb-4602-8aea-2637-d1ba8a26aaae">a)　密评人员整理各项任务输出，编制密评报告相应部分。对每一个定级的被测信息系统应单独形成一份密评报告。</p>
+<p id="_5ef32dec-8794-ce3b-b15a-a3400c381ce3">b)　针对被测信息系统存在的安全问题，提出相应改进建议，并编制密评报告安全文件及改进建议部分。</p>
+<p id="_5f4892ea-87a2-6d1a-5b72-3d560538a69d">c)　采取列表方式给出现场测评文档清单和测评记录，以及对各个测评项的测评结果判定情况，编制密评报告单元测评的结果记录、整体测评结果、风险分析和评估结论等部分内容。</p>
+<p id="_cdc526db-fb1f-438c-b494-a74e8028d159">d)　密评报告编制完成后，测评方应根据委托测评协议书、被测单位提交的相关文档、测评原始记录和其他辅助信息，对密评报告进行内部评审。</p>
+<p id="_7237b71f-5703-bedf-92bd-e2c062bea3a2">e)　密评报告通过内部评审后，由授权签字人进行签发，提交被测单位。</p>
+<p id="_5df1d1b6-94fa-eb85-a31d-48dcf8a721db">——输出：经过评审和确认的密评报告。</p>
+</div></div><div id="_a2138862-f3ed-eaf2-dc4d-94fd3828a5f4"><h2><span class="caption-label">10<span class="number-delim">.</span>3</span><span class="caption-delim">  </span>分析与报告编制活动的输出文档</h2><p id="_3128c7e8-a7a5-f207-ee79-252b40425c98">分析与报告编制活动的输出文档及其内容如表 4 所示。</p>
+<div class="table-scroll-wrapper">
+  <div class="table-caption"><span class="caption-label"><span class="element-label">表</span>4</span><span class="caption-delim">　</span>表 4　分析与报告编制活动的输出文档及其内容</div>
+<table id="_4548f7af-0af1-74ed-0d8f-d282847483c4" class="table-block">
+  
+  
+  <thead><tr><th><p>任务</p></th><th><p>输出文档</p></th><th><p>文档内容</p></th></tr></thead>
+  <tbody><tr><td><p>单元测评</p></td><td><p>密评报告的单元测评部分</p></td><td><p>汇总统计各测评指标的各个测评对象的测评结果，给出单元测评结果</p></td></tr><tr><td><p>整体测评</p></td><td><p>密评报告的单元测评结果修正部分</p></td><td><p>分析被测信息系统整体安全状况及对各测评对象测评结果的修正情况</p></td></tr><tr><td><p>量化评估</p></td><td><p>密评报告中整体测评结果和量化评估部分，以及总体评价部分</p></td><td><p>综合单元测评和整体测评结果，计算得分，并对被测信息系统的密码应用情况安全性进行总体评价</p></td></tr><tr><td><p>风险分析</p></td><td><p>密评报告的风险分析部分</p></td><td><p>分析被测信息系统存在的安全问题风险情况</p></td></tr><tr><td><p>评估结论形成</p></td><td><p>密评报告的评估结论部分</p></td><td><p>对测评结果进行分析，形成评估结论</p></td></tr><tr><td><p>密评报告编制</p></td><td><p>经过评审和确认的密评报告</p></td><td><p>测评项目概述、被测系统情况、测评范围与方法、单元测评、整体测评、量化评估、风险分析、评估结论、总体评价、安全问题及改进建议等</p></td></tr></tbody>
+  
+</table>
+</div></div></div></main>
+
+  </main>
+<footer class="doc-footer">
+  <div class="footer-brand">
+    
+    <span class="footer-mn-logo"><svg height="20" class="header-logo" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 56 52" style="enable-background:new 0 0 56 52;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill-opacity:0;}
+</style>
+<rect y="0" class="st0" width="55.5" height="52"/>
+<path d="M48.2,47.1c1.5-1.8,3.2-3.9,6.5-3.9c0.4,0,0.7,0.3,0.7,0.8s-0.3,0.7-0.7,0.8c-2.6,0-3.9,1.6-5.3,3.4
+	c-1.5,1.8-3.2,3.9-6.5,3.9c-3.3,0-5-2.1-6.5-3.9l0,0l0,0L36.3,48c-0.3-0.3-0.6-0.7-0.8-1c-0.1-0.1-0.3-0.2-0.3-0.4
+	c-0.7-0.8-1.5-1.4-2.5-1.7c0,0-0.1,0-0.1,0l-0.1,0l0,0c-0.4-0.1-0.9-0.2-1.3-0.2c-2.6,0-3.9,1.6-5.3,3.4c-1.5,1.8-3.2,3.9-6.5,3.9
+	c-3.3,0-5-2.1-6.5-3.9l0,0c-1.5-1.8-2.7-3.4-5.3-3.4c-2.6,0-3.9,1.6-5.3,3.4L2,48.2l0,0l0,0c-0.2,0.3-0.4,0.5-0.7,0.8
+	c-0.3,0.3-0.7,0.3-1,0.1c-0.3-0.3-0.3-0.7-0.1-1c0.3-0.3,0.5-0.6,0.7-0.9c1.5-1.8,3.2-3.9,6.5-3.9c3.3,0,5,2.1,6.5,3.9l0,0
+	c0.6,0.8,1.2,1.5,1.9,2l1.5-13.6L18.5,25v0c0,0,0-0.1,0-0.1c0,0,0,0,0-0.1l0,0c0,0,0,0,0,0l0,0l0,0c0,0,0-0.1,0.1-0.1l0,0l0,0l0,0
+	l0,0l0.1,0l0,0l0,0l0,0c0,0,0,0,0.1,0l0,0c0,0,0.1,0,0.1,0h0.4v-14v-0.1v0c0-0.1,0.1-0.3,0.2-0.4l7.4-9.6C27.3,0.1,27.5,0,27.7,0
+	c0.2,0,0.4,0.1,0.6,0.3l7.4,9.6c0.1,0.1,0.1,0.2,0.2,0.4v0l0,0c0,0,0,0,0,0v14h0.5l0.1,0c0,0,0.1,0,0.1,0l0.1,0c0,0,0.1,0,0.1,0l0,0
+	c0,0,0.1,0,0.1,0.1l0,0c0,0,0.1,0,0.1,0.1l0,0c0,0,0,0.1,0.1,0.1l0,0c0,0,0,0.1,0,0.1c0,0,0,0,0,0.1l0,0.1l0,0v0l1.2,10.6l1.6,13.8
+	c0,0,0,0.1,0,0.1c0.9,0.7,2,1,3.1,1C45.5,50.5,46.8,48.9,48.2,47.1z M35.6,25.8h-0.3l0,0l0,0l-0.1,0l0,0h-0.8l-2.6,4.5l2.6,4.6h2.3
+	L35.6,25.8z M25.1,31.1h5.3l2.7,4.6l-2.6,4.5h-5.3l-2.6-4.6L25.1,31.1z M22.9,25.8l2.2,3.8h5.3l2.2-3.8H22.9z M27.7,2l5.8,7.6H21.9
+	L27.7,2z M34.4,11.1H21.1v13.2h13.3V11.1z M19.9,25.8h0.2c0.1,0,0.1,0,0.2,0h0.8l2.6,4.6L21.2,35h-2.3L19.9,25.8z M21.2,36.5h-2.4
+	l-1,9.1h3.5l2.6-4.6L21.2,36.5z M19.2,50.5c-0.7,0-1.4-0.1-2.1-0.4l0.3-3h3.7l1.3,2.3C21.6,50.1,20.4,50.5,19.2,50.5z M24.6,47.1
+	c1.5-1.8,3.2-3.9,6.5-3.9c0,0,0.1,0,0.1,0l0.1,0l0,0l0,0l-0.8-1.5h-5.3l-2.6,4.6l1.1,1.9C23.9,47.9,24.2,47.5,24.6,47.1L24.6,47.1z
+	 M36.2,45.6c-0.8-0.9-1.8-1.6-3-2L31.8,41l2.6-4.6h2.4l1,9.1H36.2z M37.5,47.1L37.5,47.1l0.2,0.3c0.1,0.1,0.2,0.3,0.3,0.4L38,47.1
+	H37.5z"/>
+<path d="M30.7,20.1h-5.8c-0.4,0-0.7,0.3-0.7,0.7c0,0.4,0.3,0.7,0.7,0.7h5.8c0.3,0,0.5-0.1,0.7-0.3c0.1-0.2,0.2-0.5,0-0.7
+	C31.2,20.2,30.9,20.1,30.7,20.1z"/>
+<path d="M30.7,16.9h-5.8c-0.4,0-0.7,0.3-0.7,0.7c0,0.4,0.3,0.7,0.7,0.7h5.8c0.4,0,0.8-0.3,0.8-0.7C31.4,17.2,31.1,16.9,30.7,16.9
+	L30.7,16.9z"/>
+<path d="M30.7,14.1h-5.8c-0.4,0-0.8,0.3-0.8,0.7c0,0.4,0.3,0.7,0.7,0.7h5.8c0.4,0,0.8-0.3,0.8-0.7C31.4,14.5,31.1,14.2,30.7,14.1z"
+	/>
+<path d="M41.1,19.9c-0.2,0.3-0.2,0.8,0.1,1l7.6,6.2c0.3,0.2,0.8,0.2,1-0.1c0.3-0.3,0.2-0.8-0.1-1.1l-7.6-6.2
+	c-0.2-0.1-0.4-0.2-0.6-0.1C41.4,19.7,41.2,19.8,41.1,19.9z"/>
+<path d="M41.7,14.6c0.2,0,0.3-0.1,0.5-0.2l7.6-6.2c0.3-0.3,0.3-0.7,0.1-1.1c-0.3-0.3-0.7-0.4-1-0.1l-7.6,6.2
+	c-0.3,0.2-0.3,0.6-0.2,0.9C41.1,14.4,41.3,14.6,41.7,14.6z"/>
+<path d="M42.7,16.6c0,0.4,0.3,0.7,0.7,0.7h9.8c0.4,0,0.8-0.3,0.8-0.7c0-0.4-0.3-0.7-0.7-0.7h-9.9C43.1,16,42.7,16.3,42.7,16.6z"/>
+<path d="M13.3,19.8L13.3,19.8L5.7,26c-0.2,0.2-0.3,0.5-0.3,0.7c0,0.3,0.2,0.5,0.5,0.6c0.3,0.1,0.5,0.1,0.8-0.1l7.6-6.2
+	c0.2-0.2,0.3-0.4,0.3-0.7c0-0.3-0.2-0.5-0.5-0.6C13.8,19.6,13.5,19.6,13.3,19.8z"/>
+<path d="M5.8,8.2l7.6,6.2c0.3,0.2,0.8,0.2,1-0.1c0.3-0.3,0.2-0.8-0.1-1.1L6.7,7C6.5,6.9,6.2,6.8,6,6.9C5.7,7,5.5,7.2,5.5,7.5
+	C5.4,7.8,5.5,8,5.8,8.2L5.8,8.2z"/>
+<path d="M2.1,17.3H12c0.4,0,0.7-0.3,0.7-0.7S12.4,16,12,16H2.1c-0.4,0-0.8,0.3-0.8,0.7C1.3,17,1.7,17.3,2.1,17.3z"/>
+</svg>
+</span>
+    
+    <span class="footer-text">Generated by <strong>SinoCrypt</strong> &mdash; 2026-12-19 18:23</span>
+  </div>
+</footer>
+
+</div>
+<button class="toc-hamburger" id="toc-hamburger" aria-label="Open table of contents">&#9776;</button>
+<button class="back-to-top" id="back-to-top" aria-label="Back to top"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,8 6,4 9,8"/></svg></button>
+<div class="fn-annotation-pane" id="fn-annotation-pane">
+  <div class="fn-annotation-header"><span class="fn-annotation-label" id="fn-annotation-label"></span></div>
+  <div class="fn-annotation-body" id="fn-annotation-content"></div>
+</div>
+<script>
+(function() {
+try {
+// DocReader — global namespace, event bus, settings
+window.DocReader = (function() {
+  var listeners = {};
+
+  function on(event, fn) {
+    if (!listeners[event]) listeners[event] = [];
+    listeners[event].push(fn);
+  }
+
+  function off(event, fn) {
+    if (!listeners[event]) return;
+    listeners[event] = listeners[event].filter(function(f) { return f !== fn; });
+  }
+
+  function emit(event, data) {
+    if (!listeners[event]) return;
+    listeners[event].forEach(function(fn) { try { fn(data); } catch(e) {} });
+  }
+
+  function getSetting(key, fallback) {
+    try {
+      var val = localStorage.getItem(key);
+      return val !== null ? val : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function setSetting(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  // Server-rendered i18n strings ride in data-* attributes (the
+  // document i18n table decides the language). `{{ var }}` tokens are
+  // interpolated here, so components never hardcode chrome text.
+  function i18nAttribute(el, name, fallback, vars) {
+    var tpl = (el && el.getAttribute(name)) || fallback;
+    return tpl.replace(/\{\{\s*(\w+)\s*\}\}/g, function(_, key) {
+      return vars && vars[key] !== undefined ? vars[key] : '';
+    });
+  }
+
+  return {
+    on: on,
+    off: off,
+    emit: emit,
+    getSetting: getSetting,
+    setSetting: setSetting,
+    i18nAttribute: i18nAttribute
+  };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-reader]', e); }
+})();
+
+(function() {
+try {
+// Theme: 4-mode cycle (light → sepia → dark → OLED), font size, serif toggle, reading mode
+(function() {
+  var R = window.DocReader;
+  var themeBtn = document.getElementById('theme-toggle');
+  var KEY = 'doc-theme';
+  var MODES = ['light', 'sepia', 'dark', 'oled'];
+
+  function apply(mode) {
+    document.documentElement.setAttribute('data-theme', mode);
+    if (themeBtn) {
+      themeBtn.className = 'reader-btn theme-toggle mode-' + mode;
+    }
+    R.emit('theme:change', { theme: mode });
+  }
+
+  function init() {
+    var stored = R.getSetting(KEY);
+    // Standards documents read like paper: light is the default regardless
+    // of the OS color scheme. Readers switch themes with the toggle, and a
+    // stored choice always wins.
+    apply(stored && MODES.indexOf(stored) >= 0 ? stored : 'light');
+  }
+
+  function nextMode() {
+    var current = document.documentElement.getAttribute('data-theme') || 'light';
+    var idx = MODES.indexOf(current);
+    return MODES[(idx + 1) % MODES.length];
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function() {
+      var next = nextMode();
+      apply(next);
+      R.setSetting(KEY, next);
+    });
+  }
+
+  init();
+
+  // Font size
+  var FONT_KEY = 'doc-font-size';
+  var FONT_SIZES = [0.85, 0.925, 1.0, 1.075, 1.15, 1.25];
+  var DEFAULT_IDX = 2;
+  var fontDecrease = document.getElementById('font-decrease');
+  var fontIncrease = document.getElementById('font-increase');
+
+  function applyFontSize(idx) {
+    document.documentElement.style.setProperty('--reader-font-scale', FONT_SIZES[idx]);
+    if (fontDecrease) fontDecrease.classList.toggle('disabled', idx === 0);
+    if (fontIncrease) fontIncrease.classList.toggle('disabled', idx === FONT_SIZES.length - 1);
+  }
+
+  function getCurrentFontIdx() {
+    var stored = R.getSetting(FONT_KEY);
+    if (stored !== null) {
+      var idx = parseInt(stored, 10);
+      if (idx >= 0 && idx < FONT_SIZES.length) return idx;
+    }
+    return DEFAULT_IDX;
+  }
+
+  if (fontDecrease) fontDecrease.addEventListener('click', function() {
+    var idx = getCurrentFontIdx();
+    if (idx > 0) { idx--; R.setSetting(FONT_KEY, idx); applyFontSize(idx); }
+  });
+  if (fontIncrease) fontIncrease.addEventListener('click', function() {
+    var idx = getCurrentFontIdx();
+    if (idx < FONT_SIZES.length - 1) { idx++; R.setSetting(FONT_KEY, idx); applyFontSize(idx); }
+  });
+  applyFontSize(getCurrentFontIdx());
+
+  // Serif toggle — switches between serif (default) and sans-serif
+  var serifBtn = document.getElementById('serif-toggle');
+  var SERIF_KEY = 'doc-sans';
+
+  function applySansMode(useSans) {
+    document.documentElement.classList.toggle('reader-sans', useSans);
+    if (serifBtn) serifBtn.classList.toggle('active', useSans);
+  }
+
+  if (serifBtn) serifBtn.addEventListener('click', function() {
+    var isSans = document.documentElement.classList.contains('reader-sans');
+    applySansMode(!isSans);
+    R.setSetting(SERIF_KEY, (!isSans).toString());
+  });
+  applySansMode(R.getSetting(SERIF_KEY) === 'true');
+
+  // Reading mode button
+  var readingBtn = document.getElementById('reading-mode-btn');
+  if (readingBtn) {
+    readingBtn.addEventListener('click', function() {
+      if (R.navigation && R.navigation.toggleReadingMode) {
+        R.navigation.toggleReadingMode();
+      }
+    });
+  }
+
+  // Exit reading mode button
+  var exitBtn = document.getElementById('exit-reading-btn');
+  if (exitBtn) {
+    exitBtn.addEventListener('click', function() {
+      if (R.navigation && R.navigation.toggleReadingMode) {
+        R.navigation.toggleReadingMode();
+      }
+    });
+  }
+
+  // Settings dropdown toggle
+  var settingsToggle = document.getElementById('settings-toggle');
+  var settingsDropdown = document.getElementById('settings-dropdown');
+  if (settingsToggle && settingsDropdown) {
+    settingsToggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      settingsDropdown.classList.toggle('open');
+    });
+    document.addEventListener('click', function(e) {
+      if (!settingsDropdown.contains(e.target)) {
+        settingsDropdown.classList.remove('open');
+      }
+    });
+  }
+
+  // Cover title → header animation
+  var headerTitle = document.getElementById('header-doc-title');
+  var coverSection = document.querySelector('.title-section');
+  if (headerTitle && coverSection && 'IntersectionObserver' in window) {
+    var coverObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        headerTitle.classList.toggle('visible', !entry.isIntersecting);
+      });
+    }, { threshold: 0.1 });
+    coverObserver.observe(coverSection);
+  }
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-theme]', e); }
+})();
+
+(function() {
+try {
+// Scroll: progress bar, scroll memory, back-to-top, header auto-hide
+(function() {
+  var R = window.DocReader;
+  var progressBar = document.getElementById('reading-progress');
+  var backToTop = document.getElementById('back-to-top');
+  var header = document.querySelector('.doc-header');
+  var SCROLL_KEY = 'mn-scroll-' + location.pathname;
+  var ticking = false;
+  var lastScroll = 0;
+  var scrollThreshold = 10;
+  var FULL_HEIGHT = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 52;
+  var COMPACT_HEIGHT = 40;
+
+  function setHeaderHeight(h) {
+    document.documentElement.style.setProperty('--header-height', h + 'px');
+  }
+
+  function updateProgress() {
+    if (!progressBar) return;
+    var scrollTop = window.pageYOffset;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+    progressBar.style.width = pct + '%';
+  }
+
+  function updateBackToTop() {
+    if (!backToTop) return;
+    backToTop.classList.toggle('visible', window.pageYOffset > 600);
+  }
+
+  function updateHeader() {
+    if (!header) return;
+    var scroll = window.pageYOffset;
+    var delta = Math.abs(scroll - lastScroll);
+
+    if (delta < scrollThreshold) return;
+
+    // Scrolling down past 300px — hide header
+    if (scroll > 300 && scroll > lastScroll) {
+      header.classList.add('header-hidden');
+    } else {
+      header.classList.remove('header-hidden');
+    }
+
+    // Compact when not at top — also update CSS variable so sidebar/progress adjust
+    var compact = scroll > 150;
+    header.classList.toggle('header-compact', compact);
+    if (header.classList.contains('header-hidden')) {
+      setHeaderHeight(0);
+    } else {
+      setHeaderHeight(compact ? COMPACT_HEIGHT : FULL_HEIGHT);
+    }
+
+    lastScroll = scroll;
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      window.requestAnimationFrame(function() {
+        updateProgress();
+        updateBackToTop();
+        updateHeader();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }
+
+  // Restore scroll position
+  if (!location.hash) {
+    var saved = parseInt(R.getSetting(SCROLL_KEY), 10);
+    if (saved > 200) window.scrollTo(0, saved);
+  }
+  window.addEventListener('beforeunload', function() {
+    R.setSetting(SCROLL_KEY, window.pageYOffset.toString());
+  });
+
+  if (backToTop) {
+    backToTop.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  updateProgress();
+  updateBackToTop();
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-scroll]', e); }
+})();
+
+(function() {
+try {
+// Navigation: keyboard shortcuts, section jumping, reading mode
+(function() {
+  var R = window.DocReader;
+  var sectionTargets = [];
+
+  document.querySelectorAll('.doc-content div[id]').forEach(function(el) {
+    if (el.querySelector('h1, h2, h3, h4')) sectionTargets.push(el);
+  });
+
+  function getCurrentIndex() {
+    var scrollMid = window.pageYOffset + window.innerHeight * 0.3;
+    for (var i = 0; i < sectionTargets.length; i++) {
+      var top = sectionTargets[i].getBoundingClientRect().top + window.pageYOffset;
+      if (top > scrollMid) return Math.max(0, i - 1);
+    }
+    return sectionTargets.length - 1;
+  }
+
+  function scrollToSection(idx) {
+    if (idx < 0 || idx >= sectionTargets.length) return;
+    sectionTargets[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var heading = sectionTargets[idx].querySelector('h1, h2, h3, h4');
+    if (heading) {
+      heading.classList.add('section-arrival-highlight');
+      setTimeout(function() { heading.classList.remove('section-arrival-highlight'); }, 1500);
+    }
+    R.emit('navigation:section', { index: idx, element: sectionTargets[idx] });
+  }
+
+  // Reading mode — distraction-free, narrow content
+  var readingMode = false;
+  var banner = document.getElementById('reading-mode-banner');
+  function toggleReadingMode() {
+    readingMode = !readingMode;
+    document.body.classList.toggle('reading-mode', readingMode);
+    var btn = document.getElementById('reading-mode-btn');
+    if (btn) btn.classList.toggle('active', readingMode);
+    if (banner) banner.style.display = readingMode ? 'block' : 'none';
+    R.setSetting('reading-mode', readingMode.toString());
+    R.emit('reading-mode', { active: readingMode });
+  }
+
+  // Restore reading mode preference
+  if (R.getSetting('reading-mode') === 'true') {
+    readingMode = true;
+    document.body.classList.add('reading-mode');
+    if (banner) banner.style.display = 'block';
+    var btn = document.getElementById('reading-mode-btn');
+    if (btn) btn.classList.toggle('active', true);
+  }
+
+  function isEditing() {
+    var el = document.activeElement;
+    return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      var lightbox = document.querySelector('.lightbox-overlay');
+      if (lightbox) lightbox.remove();
+    }
+
+    if (isEditing()) return;
+
+    if ((e.key === 'j' || e.key === ']') && sectionTargets.length > 0) {
+      e.preventDefault();
+      scrollToSection(getCurrentIndex() + 1);
+    }
+    if ((e.key === 'k' || e.key === '[') && sectionTargets.length > 0) {
+      e.preventDefault();
+      scrollToSection(getCurrentIndex() - 1);
+    }
+    if (e.key === 'r') {
+      e.preventDefault();
+      toggleReadingMode();
+    }
+    if (e.key === 'Home') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (e.key === 'End') {
+      e.preventDefault();
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+    }
+    if (e.key === 'd') {
+      var btn = document.getElementById('theme-toggle');
+      if (btn) btn.click();
+    }
+  });
+
+  R.navigation = { scrollTo: scrollToSection, getCurrentIndex: getCurrentIndex, toggleReadingMode: toggleReadingMode };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-navigation]', e); }
+})();
+
+(function() {
+try {
+// Scroll reveal: fade-in sections as they enter viewport
+(function() {
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
+
+  document.documentElement.classList.add('scroll-reveal-ready');
+
+  var targets = document.querySelectorAll(
+    '.doc-content > div[id], ' +
+    '.doc-content > div.section-sub, ' +
+    '.doc-content > div[id] > div[id], ' +
+    '.doc-content > .main-section > div[id], ' +
+    '.doc-content > p.doc-title'
+  );
+
+  function checkInitial() {
+    targets.forEach(function(el) {
+      var rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight && rect.bottom > 0) {
+        el.classList.add('revealed');
+      }
+    });
+  }
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+
+  targets.forEach(function(el) { observer.observe(el); });
+  checkInitial();
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[core/mn-reveal]', e); }
+})();
+
+(function() {
+try {
+// ToC: sidebar drawer, active tracking, collapsible sections, list toggles
+(function() {
+  var R = window.DocReader;
+  var sidebar = document.getElementById('toc-sidebar');
+  var overlay = document.getElementById('toc-overlay');
+  var hamburger = document.getElementById('toc-hamburger');
+  var closeBtn = document.getElementById('toc-close-btn');
+  if (!sidebar) return;
+
+  // --- Drawer ---
+  function open() {
+    sidebar.classList.add('toc-open');
+    overlay.classList.add('toc-overlay-active');
+    document.body.style.overflow = 'hidden';
+    R.emit('toc:open');
+  }
+
+  function close() {
+    sidebar.classList.remove('toc-open');
+    overlay.classList.remove('toc-overlay-active');
+    document.body.style.overflow = '';
+    R.emit('toc:close');
+  }
+
+  if (hamburger) hamburger.addEventListener('click', open);
+  if (closeBtn) closeBtn.addEventListener('click', close);
+  if (overlay) overlay.addEventListener('click', close);
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && sidebar.classList.contains('toc-open')) close();
+  });
+
+  // --- Active section tracking ---
+  var tocLinks = document.querySelectorAll('.toc-link');
+  var sections = [];
+  tocLinks.forEach(function(link) {
+    var target = document.getElementById(link.getAttribute('data-target'));
+    if (target) sections.push({ el: target, link: link });
+  });
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          tocLinks.forEach(function(l) { l.classList.remove('toc-active'); });
+          var match = sections.find(function(s) { return s.el === entry.target; });
+          if (match) {
+            match.link.classList.add('toc-active');
+            if (match.link.scrollIntoViewIfNeeded) {
+              match.link.scrollIntoViewIfNeeded(false);
+            }
+          }
+        }
+      });
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    sections.forEach(function(s) { observer.observe(s.el); });
+  }
+
+  // Close sidebar on ToC link click (mobile)
+  tocLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      if (window.innerWidth < 768) close();
+    });
+  });
+
+  // --- Section arrival highlight ---
+  tocLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      var targetId = link.getAttribute('data-target');
+      var target = document.getElementById(targetId);
+      if (!target) return;
+      var heading = target.querySelector('h1, h2, h3, h4');
+      if (heading) {
+        heading.classList.add('section-arrival-highlight');
+        setTimeout(function() { heading.classList.remove('section-arrival-highlight'); }, 1500);
+      }
+    });
+  });
+
+  // --- Collapsible ToC ---
+  function initCollapsibleToc() {
+    var tocItems = document.querySelectorAll('.toc-level-1 > li');
+    tocItems.forEach(function(li) {
+      var children = li.querySelectorAll('.toc-level-2, .toc-level-3');
+      if (children.length === 0) return;
+
+      var link = li.querySelector('.toc-link');
+      if (!link) return;
+
+      var toggle = document.createElement('button');
+      toggle.className = 'toc-toggle';
+      toggle.setAttribute('aria-label', 'Toggle subsections');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.innerHTML = '&#9656;';
+      link.insertBefore(toggle, link.firstChild);
+
+      if (tocItems.length > 10) {
+        children.forEach(function(c) { c.style.display = 'none'; });
+      } else {
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.innerHTML = '&#9662;';
+      }
+
+      toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        toggle.innerHTML = expanded ? '&#9656;' : '&#9662;';
+        children.forEach(function(c) { c.style.display = expanded ? 'none' : ''; });
+      });
+    });
+  }
+  initCollapsibleToc();
+
+  // --- List of Figures/Tables toggles ---
+  function initListToggles() {
+    document.querySelectorAll('.toc-list-toggle').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        var header = btn.parentElement;
+        var listType = header.getAttribute('data-list');
+        document.querySelectorAll('.toc-' + listType).forEach(function(item) {
+          item.style.display = expanded ? 'none' : '';
+        });
+      });
+    });
+  }
+  initListToggles();
+
+  // --- Mobile keyboard toggle ---
+  function isEditing() {
+    var el = document.activeElement;
+    return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  }
+  document.addEventListener('keydown', function(e) {
+    if (isEditing()) return;
+    if (e.key === 't' && window.innerWidth < 768) {
+      sidebar.classList.contains('toc-open') ? close() : open();
+    }
+  });
+
+  // --- Reading time estimate ---
+  var docContent = document.getElementById('doc-content');
+  if (docContent) {
+    var text = docContent.textContent || docContent.innerText || '';
+    var words = text.trim().split(/\s+/).length;
+    var minutes = Math.max(1, Math.round(words / 200));
+    var tocHeading = document.querySelector('.toc-heading');
+    if (tocHeading) {
+      var badge = document.createElement('span');
+      badge.className = 'reading-time';
+      badge.textContent = R.i18nAttribute(document.body, 'data-read-time-template',
+                                          '{{ minutes }} min read', { minutes: minutes });
+      tocHeading.appendChild(document.createTextNode(' '));
+      tocHeading.appendChild(badge);
+    }
+  }
+
+  // Public API
+  R.toc = { open: open, close: close };
+
+  // --- Touch swipe for ToC (mobile) ---
+  var touchStartX = 0;
+  var touchStartY = 0;
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+    if (dy > 50) return; // vertical scroll, ignore
+    if (touchStartX < 30 && dx > 80) {
+      open(); // swipe right from left edge
+    } else if (dx < -80 && sidebar.classList.contains('toc-open')) {
+      close(); // swipe left to close
+    }
+  }, { passive: true });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-toc]', e); }
+})();
+
+(function() {
+try {
+// Search: in-page text search with highlighting (unchanged from search.js)
+(function() {
+  var panel, input, counter, content;
+  var matches = [], currentIndex = -1;
+  var isOpen = false;
+
+  function init() {
+    content = document.getElementById('doc-content');
+    if (!content) return;
+    createPanel();
+    bindKeys();
+  }
+
+  function createPanel() {
+    panel = document.createElement('div');
+    panel.className = 'search-panel';
+    panel.id = 'search-panel';
+    panel.setAttribute('role', 'search');
+    panel.innerHTML =
+      '<svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+      '<circle cx="6.5" cy="6.5" r="5"/><line x1="10.2" y1="10.2" x2="14.5" y2="14.5"/></svg>' +
+      '<input type="text" id="search-input" class="search-input" placeholder="Search\u2026" autocomplete="off" spellcheck="false" />' +
+      '<span class="search-counter" id="search-counter"></span>' +
+      '<button class="search-btn" id="search-prev" title="Previous (Shift+Enter)" aria-label="Previous match">' +
+      '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9,8 6,4 3,8"/></svg></button>' +
+      '<button class="search-btn" id="search-next" title="Next (Enter)" aria-label="Next match">' +
+      '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3,4 6,8 9,4"/></svg></button>' +
+      '<button class="search-btn search-close" id="search-close" title="Close (Escape)" aria-label="Close search">&times;</button>';
+    document.body.appendChild(panel);
+
+    input = document.getElementById('search-input');
+    counter = document.getElementById('search-counter');
+
+    input.addEventListener('input', debounce(function() {
+      performSearch(input.value);
+    }, 180));
+
+    input.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        navigate(e.shiftKey ? -1 : 1);
+      }
+    });
+
+    document.getElementById('search-prev').addEventListener('click', function() { navigate(-1); });
+    document.getElementById('search-next').addEventListener('click', function() { navigate(1); });
+    document.getElementById('search-close').addEventListener('click', close);
+  }
+
+  function debounce(fn, ms) {
+    var timer;
+    return function() {
+      clearTimeout(timer);
+      timer = setTimeout(fn, ms);
+    };
+  }
+
+  function bindKeys() {
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey && e.shiftKey && (e.key === 'F' || e.key === 'f')) ||
+          (e.key === '/' && !isEditable(e.target))) {
+        e.preventDefault();
+        open();
+      }
+      if (e.key === 'Escape' && isOpen) {
+        e.preventDefault();
+        close();
+      }
+    });
+  }
+
+  function isEditable(el) {
+    return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable;
+  }
+
+  function open() {
+    isOpen = true;
+    panel.classList.add('search-active');
+    input.focus();
+    if (input.value) input.select();
+  }
+
+  function close() {
+    isOpen = false;
+    panel.classList.remove('search-active');
+    clearHighlights();
+    input.value = '';
+    counter.textContent = '';
+    matches = [];
+    currentIndex = -1;
+  }
+
+  function performSearch(query) {
+    clearHighlights();
+    if (!query || query.length < 2) {
+      counter.textContent = '';
+      matches = [];
+      currentIndex = -1;
+      return;
+    }
+
+    highlightMatches(query);
+    matches = Array.from(content.querySelectorAll('mark.search-match'));
+
+    if (matches.length > 0) {
+      currentIndex = 0;
+      scrollToMatch(0);
+    } else {
+      currentIndex = -1;
+    }
+    updateCounter();
+  }
+
+  function highlightMatches(query) {
+    var walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node) {
+        var p = node.parentNode;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        var tag = p.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') return NodeFilter.FILTER_REJECT;
+        if (tag === 'MARK' && p.classList.contains('search-match')) return NodeFilter.FILTER_REJECT;
+        if (tag === 'MARK' && p.classList.contains('search-current')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    var textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+
+    var escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var regex = new RegExp('(' + escaped + ')', 'gi');
+
+    textNodes.forEach(function(textNode) {
+      var text = textNode.textContent;
+      if (!regex.test(text)) return;
+      regex.lastIndex = 0;
+
+      var fragment = document.createDocumentFragment();
+      var lastIdx = 0;
+      var match;
+
+      while ((match = regex.exec(text)) !== null) {
+        if (match.index > lastIdx) {
+          fragment.appendChild(document.createTextNode(text.substring(lastIdx, match.index)));
+        }
+        var mark = document.createElement('mark');
+        mark.className = 'search-match';
+        mark.textContent = match[1];
+        fragment.appendChild(mark);
+        lastIdx = regex.lastIndex;
+      }
+
+      if (lastIdx < text.length) {
+        fragment.appendChild(document.createTextNode(text.substring(lastIdx)));
+      }
+
+      textNode.parentNode.replaceChild(fragment, textNode);
+    });
+  }
+
+  function clearHighlights() {
+    content.querySelectorAll('mark.search-match, mark.search-current').forEach(function(mark) {
+      var parent = mark.parentNode;
+      parent.replaceChild(document.createTextNode(mark.textContent), mark);
+      parent.normalize();
+    });
+  }
+
+  function navigate(direction) {
+    if (matches.length === 0) return;
+
+    if (currentIndex >= 0 && currentIndex < matches.length) {
+      matches[currentIndex].classList.remove('search-current');
+    }
+
+    currentIndex += direction;
+    if (currentIndex >= matches.length) currentIndex = 0;
+    if (currentIndex < 0) currentIndex = matches.length - 1;
+
+    scrollToMatch(currentIndex);
+    updateCounter();
+  }
+
+  function scrollToMatch(index) {
+    if (index < 0 || index >= matches.length) return;
+    var mark = matches[index];
+    mark.classList.add('search-current');
+    mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function updateCounter() {
+    if (matches.length === 0) {
+      counter.textContent = currentIndex === -1 ? '' : 'No matches';
+    } else {
+      counter.textContent = (currentIndex + 1) + ' / ' + matches.length;
+    }
+  }
+
+  // Search trigger button in header
+  var searchTrigger = document.getElementById('search-trigger');
+  if (searchTrigger) {
+    searchTrigger.addEventListener('click', function() {
+      if (panel) open();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-search]', e); }
+})();
+
+(function() {
+try {
+// Lightbox: click images to view full-size overlay with caption
+(function() {
+  document.addEventListener('click', function(e) {
+    var img = e.target.closest('figure img, .doc-content img:not(.brand-logo img):not(.footer-mn-logo img)');
+    if (!img || img.naturalWidth < 100 || img.naturalHeight < 100) return;
+
+    var overlay = document.createElement('div');
+    overlay.className = 'lightbox-overlay';
+
+    var inner = document.createElement('div');
+    inner.className = 'lightbox-inner';
+
+    var clone = document.createElement('img');
+    clone.src = img.src;
+    clone.alt = img.alt || '';
+
+    inner.appendChild(clone);
+
+    var figure = img.closest('figure');
+    if (figure) {
+      var caption = figure.querySelector('figcaption');
+      if (caption) {
+        var captionClone = document.createElement('div');
+        captionClone.className = 'lightbox-caption';
+        captionClone.innerHTML = caption.innerHTML;
+        inner.appendChild(captionClone);
+      }
+    }
+
+    overlay.appendChild(inner);
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', function() { overlay.remove(); });
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-lightbox]', e); }
+})();
+
+(function() {
+try {
+// Code copy: copy button on sourcecode blocks
+(function() {
+  document.querySelectorAll('.sourcecode pre').forEach(function(pre) {
+    var wrapper = pre.parentElement;
+    if (!wrapper) return;
+
+    var btn = document.createElement('button');
+    btn.className = 'code-copy-btn';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+
+    btn.addEventListener('click', function() {
+      var text = pre.textContent || pre.innerText;
+      var done = function() {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(function() { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+      };
+
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+
+    wrapper.appendChild(btn);
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-code-copy]', e); }
+})();
+
+(function() {
+try {
+// Index panel: quick-nav letter bar and active letter highlighting
+(function() {
+  var indexSection = document.querySelector('[data-component="index"]');
+  if (!indexSection) return;
+
+  var letters = indexSection.querySelectorAll('.index-letter');
+  if (letters.length === 0) return;
+
+  // Build quick-nav map from existing nav links
+  var letterAnchors = {};
+  indexSection.querySelectorAll('.index-quicknav a').forEach(function(anchor) {
+    var letter = anchor.textContent.trim();
+    letterAnchors[letter] = anchor;
+  });
+
+  // Highlight active letter on scroll
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        var letter = entry.target.textContent.trim();
+        var anchor = letterAnchors[letter];
+        if (!anchor) return;
+        if (entry.isIntersecting) {
+          anchor.classList.add('active');
+        } else {
+          anchor.classList.remove('active');
+        }
+      });
+    }, { rootMargin: '-80px 0px -80% 0px' });
+
+    letters.forEach(function(h3) { observer.observe(h3); });
+  }
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-index-panel]', e); }
+})();
+
+(function() {
+try {
+// Stem dropdown: hover to reveal copy buttons for math source formats
+(function() {
+  document.querySelectorAll('.math-container[data-stem-formats]').forEach(function(el) {
+    try {
+      var formats = JSON.parse(el.getAttribute('data-stem-formats'));
+    } catch(e) { return; }
+    if (!formats || Object.keys(formats).length === 0) return;
+
+    var dropdown = document.createElement('div');
+    dropdown.className = 'stem-dropdown';
+
+    var label = document.createElement('div');
+    label.className = 'stem-dropdown-label';
+    label.textContent = 'Source format';
+    dropdown.appendChild(label);
+
+    Object.keys(formats).forEach(function(key) {
+      var row = document.createElement('div');
+      row.className = 'stem-dropdown-row';
+
+      var code = document.createElement('span');
+      code.textContent = formats[key];
+      row.appendChild(code);
+
+      var btn = document.createElement('button');
+      btn.className = 'stem-copy-btn';
+      btn.textContent = '⧉';
+      btn.setAttribute('aria-label', 'Copy ' + key);
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        navigator.clipboard.writeText(formats[key]).then(function() {
+          btn.textContent = '✓';
+          setTimeout(function() { btn.textContent = '⧉'; }, 1200);
+        });
+      });
+      row.appendChild(btn);
+      dropdown.appendChild(row);
+    });
+
+    el.appendChild(dropdown);
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-stem-dropdown]', e); }
+})();
+
+(function() {
+try {
+// Glossary panel: reads structured data from server-rendered data attributes
+(function() {
+  var R = window.DocReader;
+  var panel = null;
+  var terms = [];
+
+  function collectTerms() {
+    if (terms.length > 0) return terms;
+    document.querySelectorAll('[data-term-name]').forEach(function(el) {
+      var name = el.getAttribute('data-term-name');
+      var def = el.getAttribute('data-term-definition') || '';
+      var id = el.id;
+      if (name) {
+        terms.push({ id: id, name: name, definition: def });
+      }
+    });
+    return terms;
+  }
+
+  function buildPanel() {
+    if (panel) return panel;
+    collectTerms();
+    panel = document.createElement('div');
+    panel.className = 'glossary-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Glossary');
+
+    var html = '<div class="glossary-inner">';
+    html += '<div class="glossary-header">';
+    html += '<span class="glossary-title">Glossary</span>';
+    html += '<span class="glossary-count">' + terms.length + ' terms</span>';
+    html += '<button class="glossary-close" aria-label="Close">&times;</button>';
+    html += '</div>';
+    html += '<input class="glossary-search" id="glossary-search" placeholder="Filter terms..." />';
+    html += '<div class="glossary-list">';
+    terms.forEach(function(t) {
+      html += '<div class="glossary-entry" data-term="' + t.name.toLowerCase() + '">';
+      html += '<a href="#' + t.id + '" class="glossary-term">' + t.name + '</a>';
+      if (t.definition) html += '<p class="glossary-def">' + t.definition + '</p>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+    panel.innerHTML = html;
+    document.body.appendChild(panel);
+
+    panel.querySelector('.glossary-close').addEventListener('click', close);
+
+    var search = panel.querySelector('.glossary-search');
+    search.addEventListener('input', function() {
+      var q = this.value.toLowerCase();
+      panel.querySelectorAll('.glossary-entry').forEach(function(el) {
+        el.style.display = el.getAttribute('data-term').indexOf(q) >= 0 ? '' : 'none';
+      });
+    });
+
+    panel.addEventListener('click', function(e) {
+      if (e.target === panel) close();
+    });
+
+    return panel;
+  }
+
+  function open() {
+    buildPanel();
+    panel.classList.add('glossary-visible');
+    var search = panel.querySelector('.glossary-search');
+    if (search) setTimeout(function() { search.focus(); }, 100);
+  }
+
+  function close() {
+    if (panel) panel.classList.remove('glossary-visible');
+  }
+
+  function toggle() {
+    if (panel && panel.classList.contains('glossary-visible')) {
+      close();
+    } else {
+      open();
+    }
+  }
+
+  var glossaryBtn = document.getElementById('glossary-btn');
+  if (glossaryBtn) {
+    glossaryBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      toggle();
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    var el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+    if (e.key === 'g' && !e.ctrlKey && !e.metaKey) {
+      e.preventDefault();
+      toggle();
+    }
+    if (e.key === 'Escape' && panel && panel.classList.contains('glossary-visible')) {
+      close();
+    }
+  });
+
+  R.glossary = { open: open, close: close, toggle: toggle, terms: terms };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-glossary]', e); }
+})();
+
+(function() {
+try {
+// Keyboard shortcuts panel (? key or button)
+(function() {
+  var R = window.DocReader;
+  var panel = null;
+
+  var shortcuts = [
+    { key: '/', desc: 'Search' },
+    { key: 'j / ]', desc: 'Next section' },
+    { key: 'k / [', desc: 'Previous section' },
+    { key: 'Home', desc: 'Scroll to top' },
+    { key: 'End', desc: 'Scroll to bottom' },
+    { key: 't', desc: 'Toggle table of contents (mobile)' },
+    { key: 'g', desc: 'Glossary' },
+    { key: 'r', desc: 'Reading mode' },
+    { key: 'd', desc: 'Cycle theme (light/sepia/dark/OLED)' },
+    { key: 'Escape', desc: 'Close panel' },
+    { key: '?', desc: 'This help' }
+  ];
+
+  function buildPanel() {
+    if (panel) return panel;
+    panel = document.createElement('div');
+    panel.className = 'shortcuts-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Keyboard shortcuts');
+
+    var html = '<div class="shortcuts-inner">';
+    html += '<div class="shortcuts-title">Keyboard Shortcuts</div><div class="shortcuts-list">';
+    shortcuts.forEach(function(s) {
+      html += '<div class="shortcuts-row">';
+      html += '<kbd>' + s.key.replace(/ /g, '</kbd> <kbd>') + '</kbd>';
+      html += '<span class="shortcuts-desc">' + s.desc + '</span>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+    panel.innerHTML = html;
+    document.body.appendChild(panel);
+
+    panel.addEventListener('click', function(e) {
+      if (e.target === panel) close();
+    });
+    return panel;
+  }
+
+  function open() {
+    buildPanel();
+    panel.classList.add('shortcuts-visible');
+  }
+
+  function close() {
+    if (panel) panel.classList.remove('shortcuts-visible');
+  }
+
+  function toggle() {
+    if (panel && panel.classList.contains('shortcuts-visible')) {
+      close();
+    } else {
+      open();
+    }
+  }
+
+  // Wire up the header button
+  var shortcutsBtn = document.getElementById('shortcuts-btn');
+  if (shortcutsBtn) {
+    shortcutsBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      toggle();
+    });
+  }
+
+  document.addEventListener('keydown', function(e) {
+    var el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
+
+    if (e.key === '?') {
+      e.preventDefault();
+      toggle();
+    }
+    if (e.key === 'Escape' && panel && panel.classList.contains('shortcuts-visible')) {
+      close();
+    }
+  });
+
+  R.shortcuts = { open: open, close: close, toggle: toggle };
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-shortcuts]', e); }
+})();
+
+(function() {
+try {
+// Footnotes: click-to-scroll from inline markers, slide-up pane on hover
+(function() {
+  var pane = document.getElementById('fn-annotation-pane');
+  var paneLabel = document.getElementById('fn-annotation-label');
+  var paneContent = document.getElementById('fn-annotation-content');
+  if (!pane) return;
+
+  var hideTimeout;
+
+  function showPane(label, html) {
+    clearTimeout(hideTimeout);
+    paneLabel.textContent = label;
+    paneContent.innerHTML = html;
+    pane.classList.add('visible');
+  }
+
+  function scheduleHide() {
+    hideTimeout = setTimeout(function() {
+      pane.classList.remove('visible');
+    }, 300);
+  }
+
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('.fn-link');
+    if (!link) return;
+    var href = link.getAttribute('data-href');
+    if (!href) return;
+    var target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.classList.add('footnote-arrival');
+      setTimeout(function() { target.classList.remove('footnote-arrival'); }, 1500);
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    var link = e.target.closest('.fn-link');
+    if (!link) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      link.click();
+    }
+  });
+
+  document.addEventListener('mouseenter', function(e) {
+    var marker = e.target.closest('.fn-marker');
+    if (!marker) return;
+    var popup = marker.querySelector('.fn-popup');
+    var link = marker.querySelector('.fn-link');
+    if (!popup || !link) return;
+    showPane(link.textContent, popup.innerHTML);
+  }, true);
+
+  document.addEventListener('mouseleave', function(e) {
+    var marker = e.target.closest('.fn-marker');
+    if (!marker) return;
+    scheduleHide();
+  }, true);
+
+  pane.addEventListener('mouseenter', function() {
+    clearTimeout(hideTimeout);
+  });
+
+  pane.addEventListener('mouseleave', function() {
+    scheduleHide();
+  });
+})();
+} catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-footnotes]', e); }
+})();
+
+</script>
+</body>
+</html>

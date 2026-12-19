@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>SinoCrypt — Chinese commercial cryptography standards (bilingual, unofficial)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Noto Sans CJK SC", sans-serif; margin: 2rem auto; max-width: 1100px; padding: 0 1rem; color: #222; }
+    table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+    th, td { border: 1px solid #ddd; padding: .45rem .6rem; text-align: left; vertical-align: top; }
+    th { background: #f5f5f5; }
+    code { font-size: .85em; }
+    #sinocrypt-disclaimer { background: #fff4ce; border-bottom: 3px solid #e0a800; color: #5b4a00; padding: 12px 20px; text-align: center; line-height: 1.5; margin: -2rem -1rem 2rem; }
+    #sinocrypt-disclaimer p { margin: .3em 0; }
+  </style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style id="sinocrypt-doc-theme">
+/* SinoCrypt — Cipher Folio reader theme (paper, ink, seal vermilion). */
+:root {
+  --sc-ink: #14161b;
+  --sc-ink-2: #4a4f5b;
+  --sc-ink-3: #767b87;
+  --sc-paper: #f4efe3;
+  --sc-paper-2: #ece5d6;
+  --sc-panel: #fcf9f1;
+  --sc-rule: rgba(20, 22, 27, 0.14);
+  --sc-rule-strong: rgba(20, 22, 27, 0.3);
+  --sc-seal: #c8102e;
+  --sc-seal-soft: rgba(200, 16, 46, 0.08);
+  --sc-jade: #0e6a4c;
+  --sc-jade-bg: #e2f0e9;
+  --sc-amber: #7a5a00;
+  --sc-amber-bg: #fbf0c9;
+  --sc-amber-rule: #c99600;
+
+  --mn-primary: var(--sc-ink);
+  --mn-accent: var(--sc-seal);
+  --mn-primary-light: #eae3d4;
+  --mn-accent-light: #f3e2de;
+  --mn-primary-dark: #14161b;
+  --mn-header-bg: #14161b;
+  --mn-cover-bg: #ffffff;
+  --mn-cover-separator: #14161b;
+
+  --color-text: var(--sc-ink);
+  --color-text-light: var(--sc-ink-2);
+  --color-text-muted: var(--sc-ink-3);
+  --color-bg: var(--sc-paper);
+  --color-bg-light: var(--sc-paper-2);
+  --color-border: var(--sc-rule);
+  --color-sidebar-bg: #efe9db;
+
+  --note-bg: #f3e2de;
+  --note-border: var(--sc-seal);
+  --note-color: var(--sc-seal);
+  --example-bg: rgba(14, 106, 76, 0.07);
+  --example-border: var(--sc-jade);
+  --example-color: var(--sc-jade);
+  --admonition-bg: #fbf0c9;
+  --admonition-border: var(--sc-amber-rule);
+  --admonition-color: var(--sc-amber);
+
+  --font-body: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+html[data-theme="dark"] {
+  --sc-ink: #ece7da;
+  --sc-ink-2: #bab7ac;
+  --sc-ink-3: #8b887f;
+  --sc-paper: #0c0e12;
+  --sc-paper-2: #12151b;
+  --sc-panel: #141820;
+  --sc-rule: rgba(236, 231, 218, 0.14);
+  --sc-rule-strong: rgba(236, 231, 218, 0.32);
+  --sc-seal: #ff6470;
+  --sc-seal-soft: rgba(255, 100, 112, 0.12);
+  --sc-jade: #6fd3a8;
+  --sc-jade-bg: rgba(44, 160, 120, 0.14);
+  --sc-amber: #e8bd55;
+  --sc-amber-bg: rgba(210, 160, 30, 0.14);
+  --sc-amber-rule: rgba(232, 189, 85, 0.5);
+
+  --mn-primary: var(--sc-ink);
+  --mn-accent: var(--sc-seal);
+  --mn-primary-light: #1a1f29;
+  --mn-accent-light: rgba(255, 100, 112, 0.14);
+  --mn-primary-dark: #0c0e12;
+  --mn-header-bg: #0c0e12;
+
+  --color-text: var(--sc-ink);
+  --color-text-light: var(--sc-ink-2);
+  --color-text-muted: var(--sc-ink-3);
+  --color-bg: var(--sc-paper);
+  --color-bg-light: var(--sc-paper-2);
+  --color-border: var(--sc-rule);
+  --color-sidebar-bg: #10131a;
+
+  --note-bg: rgba(255, 100, 112, 0.12);
+  --note-border: var(--sc-seal);
+  --note-color: var(--sc-seal);
+  --example-bg: rgba(44, 160, 120, 0.1);
+  --example-border: var(--sc-jade);
+  --example-color: var(--sc-jade);
+  --admonition-bg: rgba(210, 160, 30, 0.12);
+  --admonition-border: var(--sc-amber-rule);
+  --admonition-color: var(--sc-amber);
+}
+
+/* Display typography */
+h1, h2, h3, h4, h5, h6,
+.toc-heading, .toc-heading *,
+.gb-cover-class, .gb-cover-docid, .gb-cover-title, .gb-cover-title-other {
+  font-family: "Fraunces", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif !important;
+  font-optical-sizing: auto;
+  letter-spacing: -0.015em;
+}
+h1, h2 { text-wrap: balance; }
+
+.doc-content a {
+  color: var(--sc-seal);
+  text-decoration-color: color-mix(in srgb, var(--sc-seal) 40%, transparent);
+  text-underline-offset: 3px;
+}
+.doc-content a:hover { color: var(--sc-seal); }
+
+.doc-header {
+  background: var(--sc-ink) !important;
+  color: var(--sc-paper);
+}
+html[data-theme="dark"] .doc-header { background: #0c0e12 !important; }
+
+.toc-sidebar { border-right-color: var(--sc-rule); }
+.toc-link.toc-active, [data-theme="dark"] .toc-link.toc-active {
+  background: var(--sc-seal-soft) !important;
+  border-left-color: var(--sc-seal) !important;
+  color: var(--sc-seal) !important;
+}
+[data-theme="dark"] .toc-link:hover { background: var(--mn-primary-light); color: var(--sc-ink); }
+[data-theme="dark"] .toc-link.toc-active { background: var(--sc-seal-soft) !important; color: var(--sc-seal) !important; }
+[data-theme="dark"] .toc-level-1 > .toc-link { color: var(--sc-ink); }
+[data-theme="dark"] .toc-heading { color: var(--sc-ink); }
+[data-theme="dark"] .toc-header { background: var(--mn-primary-light); border-color: var(--sc-rule); }
+
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3,
+[data-theme="dark"] h4, [data-theme="dark"] h5, [data-theme="dark"] h6 { color: var(--sc-ink); }
+[data-theme="dark"] code { background: var(--mn-primary-light); color: #ece7da; }
+[data-theme="dark"] blockquote { color: var(--sc-ink-2); }
+[data-theme="dark"] .doc-content table caption { background: var(--sc-paper-2); border-color: var(--sc-rule); color: var(--sc-ink); }
+[data-theme="dark"] th { background: var(--mn-primary-light); color: var(--sc-ink); }
+[data-theme="dark"] td { border-color: var(--sc-rule); }
+[data-theme="dark"] tr:nth-child(even) td { background: var(--sc-paper-2); }
+[data-theme="dark"] tr:hover td { background: var(--mn-primary-light); }
+[data-theme="dark"] .sourcecode pre { background: #10131a; border-color: var(--sc-rule); color: #ece7da; }
+[data-theme="dark"] .doc-footer { background: var(--sc-paper-2); border-top-color: var(--sc-rule); color: var(--sc-ink-2); }
+[data-theme="dark"] .back-to-top { background: var(--sc-paper-2); border-color: var(--sc-rule); color: var(--sc-ink-2); }
+[data-theme="dark"] .back-to-top:hover { background: var(--sc-seal); color: #1a0a0d; border-color: var(--sc-seal); }
+[data-theme="dark"] .search-panel { background: var(--sc-paper-2); }
+[data-theme="dark"] .search-btn { background: var(--mn-primary-light); border-color: var(--sc-rule); }
+[data-theme="dark"] mark.search-match { background: rgba(255, 100, 112, 0.25); box-shadow: 0 0 0 1px rgba(255, 100, 112, 0.5); color: var(--sc-ink); }
+[data-theme="dark"] .theme-intro { background: var(--sc-paper-2); border-color: var(--sc-rule); }
+
+/* The GB cover is a facsimile of the printed page: keep ink-on-paper in
+   every reader theme, including dark. */
+html[data-theme="dark"] .gb-cover, html[data-theme="dark"] .gb-cover * { color: #000; }
+html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
+
+/* Disclaimer banner */
+#sinocrypt-disclaimer {
+  font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+  padding: 0.7rem 1.25rem;
+  text-align: center;
+  line-height: 1.55;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--sc-amber-rule);
+}
+#sinocrypt-disclaimer.sc-disclaimer-caution {
+  background: var(--sc-amber-bg);
+  border-color: var(--sc-amber-rule);
+  color: var(--sc-amber);
+}
+#sinocrypt-disclaimer.sc-disclaimer-official {
+  background: var(--sc-jade-bg);
+  border-color: var(--sc-jade);
+  color: var(--sc-jade);
+}
+#sinocrypt-disclaimer p { margin: 0; }
+#sinocrypt-disclaimer p + p { margin-top: 0.25rem; }
+#sinocrypt-disclaimer .sc-d-strong { font-weight: 600; }
+#sinocrypt-disclaimer .sc-d-note { font-size: 0.92em; opacity: 0.9; }
+#sinocrypt-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+</style>
+
+</head>
+<body>
+  <div id="sinocrypt-disclaimer" role="alert">
+    <p style="font-weight:700;">⚠ Unofficial translation — unofficially published for reference purposes only. Not a substitute for the official standard; in case of doubt the official Chinese text prevails.</p>
+    <p style="font-weight:700;">⚠ 非官方翻译，非官方发布，仅供参考，不能替代官方标准。如有疑义，以中文正式标准文本为准。</p>
+  </div>
+  <h1>SinoCrypt — Chinese commercial cryptography standards</h1>
+  <p>Bilingual (Chinese/English) reference publications of China's SM2, SM3, SM4, SM9 algorithm families and related standards.
+  SinoCrypt exists so that the international community can develop cryptographic software for the Chinese market — and to lower
+  technical barriers to trade (WTO TBT) through transparency.</p>
+  <p>使国际社会能够为中国市场开发可信赖的密码软件；通过透明度降低技术性贸易壁垒（WTO TBT）。</p>
+  <h2>Catalog 目录 (259 documents)</h2>
+  <table>
+    <thead><tr><th>Standard</th><th>中文标题</th><th>English title</th><th>Status</th><th>Read</th><th>Official source 官方来源</th></tr></thead>
+    <tbody>
+    <tr>
+  <td><code>GB/T 15843.1—2017</code></td>
+  <td>信息技术 安全技术 实体鉴别 第1部分：总则</td>
+  <td>Information technology — Security techniques — Entity authentication — Part 1: General</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15843-1-2017/gbt-15843-1-2017-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=B0ACEA6FA6AD50AFA59387D0131A4A70">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 15843.2—2017</code></td>
+  <td>信息技术 安全技术 实体鉴别 第2部分：采用对称加密算法的机制</td>
+  <td>Information technology — Security techniques — Entity authentication — Part 2: Mechanisms using symmetric encipherment algorithms</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15843-2-2017/gbt-15843-2-2017-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=B66B686C5FFDA6C6F1DA03FB832B9EFB">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 15843.3—2023</code></td>
+  <td>信息技术 安全技术 实体鉴别 第3部分: 采用数字签名技术的机制</td>
+  <td>Information technology — Security techniques — Entity authentication — Part 3: Mechanisms using digital signature techniques</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15843-3-2023/gbt-15843-3-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=865E7FB3C0272066308DB6139BEADBD2">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 15843.4—2008</code></td>
+  <td>信息技术 安全技术 实体鉴别 第4部分: 采用密码校验函数的机制</td>
+  <td>Information technology — Security techniques — Entity authentication — Part 4: Mechanisms using a cryptographic check function</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15843-4-2008/gbt-15843-4-2008-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=0826580CEE6A63584D9272CE31D4FDCC">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 15843.5—2005</code></td>
+  <td>信息技术 安全技术 实体鉴别 第5部分：使用零知识技术的机制</td>
+  <td>Information technology — Security techniques — Entity authentication — Part 5: Mechanisms using zero knowledge techniques</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15843-5-2005/gbt-15843-5-2005-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=DEEBE1FC8307D3585C0ADE61DC712731">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 15843.6—2018</code></td>
+  <td>信息技术 安全技术 实体鉴别 第6部分：采用人工数据传递的机制</td>
+  <td>Information technology — Security techniques — Entity authentication — Part 6: Mechanisms using manual data transfer</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15843-6-2018/gbt-15843-6-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=1FC29070E0E8572ABF20A5DD76F9A236">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 15851.3—2018</code></td>
+  <td>信息技术 安全技术 带消息恢复的数字签名方案 第3部分：基于离散对数的机制</td>
+  <td>Information technology — Security techniques — Digital signature schemes giving message recovery — Part 3: Discrete logarithm based mechanisms</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15851-3-2018/gbt-15851-3-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=FCDC82FEAE17E9276C7D3E878F3136E2">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 15852.1—2020</code></td>
+  <td>信息技术 安全技术 消息鉴别码 第1部分：采用分组密码的机制</td>
+  <td>Information technology — Security techniques — Message Authentication Codes (MACs) — Part 1: Mechanisms using a block cipher</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15852-1-2020/gbt-15852-1-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=2C2CF7FD11D1AA8C666C0E49A2186CBE">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 15852.2—2012</code></td>
+  <td>信息技术 安全技术 消息鉴别码 第2部分：采用专用杂凑函数的机制</td>
+  <td>Information technology — Security techniques — Message Authentication Codes (MACs) — Part 2: Mechanisms using a dedicated hash-function</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15852-2-2012/gbt-15852-2-2012-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=8C092FCD43C2976CE24645E8D730AB60">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 15852.3—2019</code></td>
+  <td>信息技术 安全技术 消息鉴别码 第3部分：采用泛杂凑函数的机制</td>
+  <td>Information technology — Security techniques — Message authentication codes (MACs) — Part 3: Mechanisms using a universal hash-function</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-15852-3-2019/gbt-15852-3-2019-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=FFA0FFF9CF75B3F88FFA437D75334745">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 17901.1—2020</code></td>
+  <td>信息技术 安全技术 密钥管理 第1部分：框架</td>
+  <td>Information technology — Security techniques — Key management — Part 1: Framework</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-17901-1-2020/gbt-17901-1-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=FE6FBADFD10EFC8E082AFF4B191C166B">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 17901.3—2021</code></td>
+  <td>信息技术 安全技术 密钥管理 第3 部分：采用非对称技术的机制</td>
+  <td>Information technology — Security techniques — Key management — Part 3: Mechanisms using asymmetric techniques</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-17901-3-2021/gbt-17901-3-2021-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=DD7D91A364BC9B2E05542908D16B669E">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 17902.1—2023</code></td>
+  <td>信息技术 安全技术 带附录的数字签名 第1部分：概述</td>
+  <td>Information technology — Security techniques — Digital signatures with appendix — Part 1: General</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-17902-1-2023/gbt-17902-1-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F1E75D14A81DA8B3AF0A660A0E695671">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 17903.1—2008</code></td>
+  <td>信息技术 安全技术 抗抵赖 第1部分: 概述</td>
+  <td>Information technology — Security techniques — Non-repudiation — Part 1: General</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-17903-1-2008/gbt-17903-1-2008-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=7B4E08DCCFA11188FF967D810F7B519B">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 17903.2—2021</code></td>
+  <td>信息技术 安全技术 抗抵赖 第2 部分：采用对称技术的机制</td>
+  <td>Information technology — Security techniques — Non-repudiation — Part 2: Mechanisms using symmetric techniques</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-17903-2-2021/gbt-17903-2-2021-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=51288A976D05E27D519B1591721DCA3E">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 17903.3—2008</code></td>
+  <td>信息技术 安全技术 抗抵赖 第3部分: 采用非对称技术的机制</td>
+  <td>Information technology — Security techniques — Non-repudiation — Part 3: Mechanisms using asymmetric techniques</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-17903-3-2008/gbt-17903-3-2008-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=1FC29BB8990B6E104BE400A185B4C7FC">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 17964—2021</code></td>
+  <td>分组密码算法的工作模式</td>
+  <td>Information security technology — Modes of operation for a block cipher</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-17964-2021/gbt-17964-2021-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=4F89D833626340B1F71068D25EAC737D">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 18238.1—2000</code></td>
+  <td>信息技术 安全技术 散列函数 第1部分：概述</td>
+  <td>Information technology — Security techniques — Hash-functions — Part 1: General</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-18238-1-2000/gbt-18238-1-2000-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=61C4C2C05153D2308F1CCBE0EBEA0ABF">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 18238.2—2002</code></td>
+  <td>信息技术 安全技术 散列函数 第2部分：采用n位块密码的散列函数</td>
+  <td>Information technology — Security techniques — Hash-functions — Part 2: Hash-functions using an n-bit block cipher</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-18238-2-2002/gbt-18238-2-2002-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=17449B1DBF85949BC91963574A5D5A19">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 18238.3—2002</code></td>
+  <td>信息技术 安全技术 散列函数 第3部分：专用散列函数</td>
+  <td>Information technology — Security techniques — Hash-functions — Part 3: Dedicated hash-functions</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-18238-3-2002/gbt-18238-3-2002-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=5C6D8640366E84DC4010794596B68F6C">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 19713—2005</code></td>
+  <td>信息技术 安全技术 公钥基础设施 在线证书状态协议</td>
+  <td>Information technology — Security techniques — Public key infrastructure — Online certificate status protocol</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-19713-2005/gbt-19713-2005-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=589CC134203116E4C60016B279937A4F">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 19714—2005</code></td>
+  <td>信息技术 安全技术 公钥基础设施 证书管理协议</td>
+  <td>Information technology — Security technology — Internet public key infrastructure — Certificate management protocol</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-19714-2005/gbt-19714-2005-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=B47DAB0CD7D3CFC3B88B79F67D7B3F65">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 19771—2005</code></td>
+  <td>信息技术 安全技术 公钥基础设施 PKI组件最小互操作规范</td>
+  <td>Information technology — Security technology — Public key infrastructure — Minimum interoperability specification for PKI components</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-19771-2005/gbt-19771-2005-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=12ACF2F066A0FB607DE15F520AB33192">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 20518—2018</code></td>
+  <td>信息安全技术 公钥基础设施 数字证书格式</td>
+  <td>Information security technology — Public key infrastructure — Digital certificate format</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-20518-2018/gbt-20518-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F7B410A1B0C06206E5FFB0FBFEE82C75">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 20520—2006</code></td>
+  <td>信息安全技术 公钥基础设施 时间戳规范</td>
+  <td>Information security technology — Public key infrastructure — Time stamp specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-20520-2006/gbt-20520-2006-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=D7A78565FC031B07389DCC44343A1727">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 21053—2023</code></td>
+  <td>信息安全技术 公钥基础设施 PKI系统安全技术要求</td>
+  <td>Information security techniques — Public key infrastructure — Security technology requirement for PKI system</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-21053-2023/gbt-21053-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=2467B42B0BFB9B8E0F21D59CF33127EA">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 21054—2023</code></td>
+  <td>信息安全技术 公钥基础设施 PKI系统安全测评方法</td>
+  <td>Information security techniques — Public key infrastructure — Security testing assessment approaches for PKI system</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-21054-2023/gbt-21054-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=47626776D134B84510FA5C0C932A236A">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 21082.4—2007</code></td>
+  <td>银行业务 密钥管理（零售） 第4部分：使用公开密钥密码的密钥管理技术</td>
+  <td>Banking — Key management (retail) — Part 4: Key management techniques using public key cryptography</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-21082-4-2007/gbt-21082-4-2007-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F7DC77D139BD2D7E8500D13DFD491CB3">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 25056—2018</code></td>
+  <td>信息安全技术 证书认证系统密码及其相关安全技术规范</td>
+  <td>Information security technology — Specifications of cryptograph and related security technology for certificate authentication system</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-25056-2018/gbt-25056-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=4BBDEAD7450084CD1AB9E2BEDE462C1E">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 25061—2020</code></td>
+  <td>信息安全技术 XML数字签名语法与处理规范</td>
+  <td>Information security technology — XML digital signature syntax and processing specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-25061-2020/gbt-25061-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=AA71B742D482B75CF0B3C068CC70A317">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 25064—2010</code></td>
+  <td>信息安全技术 公钥基础设施 电子签名格式规范</td>
+  <td>Information security technology — Public key infrastructure — Electronic signature formats specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-25064-2010/gbt-25064-2010-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F10823F5B10B4BFA9D33E7D6889DE688">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 25065—2010</code></td>
+  <td>信息安全技术 公钥基础设施 签名生成应用程序的安全要求</td>
+  <td>Information security technology — Public key infrastructure — Security requirements for signature creation applications</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-25065-2010/gbt-25065-2010-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=386DAB087407FFD47AEF4CB4BBE3DAE4">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 27909.2—2011</code></td>
+  <td>银行业务 密钥管理（零售） 第2部分：对称密码及其密钥管理和生命周期</td>
+  <td>Banking — Key management (retail) — Part 2: Symmetric ciphers, their key management and life cycle</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-27909-2-2011/gbt-27909-2-2011-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=624F988AB0AC0DE41746DF9B40BB6312">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 27909.3—2011</code></td>
+  <td>银行业务 密钥管理（零售） 第3部分：非对称密码系统及其密钥管理和生命周期</td>
+  <td>Banking — Key management (retail) — Part 3: Asymmetric cryptosystems — Key management and life cycle</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-27909-3-2011/gbt-27909-3-2011-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F619DD18C22E1F6E3219C67DD42B5E7F">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 28447—2012</code></td>
+  <td>信息安全技术 电子认证服务机构运营管理规范</td>
+  <td>Information security technology — Specification on the operation management of a certificate authority</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-28447-2012/gbt-28447-2012-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=5044B0EA2C82721894C549DE584E293A">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 29241—2012</code></td>
+  <td>信息安全技术 公钥基础设施 PKI互操作性评估准则</td>
+  <td>Information security technology — Public key infrastructure — PKI interoperability evaluation criteria</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-29241-2012/gbt-29241-2012-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=6357B1C73FA437D5AD81C24A80959926">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 29243—2012</code></td>
+  <td>信息安全技术 数字证书代理认证路径构造和代理验证规范</td>
+  <td>Information security technology — Specifications of delegated certification path construction and delegated validation for digital certificate</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-29243-2012/gbt-29243-2012-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=C0D6A51832EC3C515A70CD4F9DF7E640">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 29767—2013</code></td>
+  <td>信息安全技术 公钥基础设施 桥CA体系证书分级规范</td>
+  <td>Information security techniques — Public key infrastructure — Bridge Certification Authority leveled certificate specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-29767-2013/gbt-29767-2013-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=30B44B87C249360B728B1489653246FB">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 29829—2022</code></td>
+  <td>信息安全技术 可信计算密码支撑平台功能与接口规范</td>
+  <td>Information security technology — Functionality and interface specification of cryptographic support platform for trusted computing</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-29829-2022/gbt-29829-2022-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=6A704C5A5267BD3D1A281700E6B36AF8">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 30272—2021</code></td>
+  <td>信息安全技术 公钥基础设施 标准符合性测评</td>
+  <td>Information security technology — Public key infrastructure — Testing and assessment of compliance with standards</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-30272-2021/gbt-30272-2021-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=790E5D818962CEFD8F9D625CE530C89F">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 31503—2015</code></td>
+  <td>信息安全技术 电子文档加密与签名消息语法</td>
+  <td>Information security technology — Encryption and signature message syntax for electronic document</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-31503-2015/gbt-31503-2015-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=220D95A72256324212D924B630F3C7E9">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 31508—2015</code></td>
+  <td>信息安全技术 公钥基础设施 数字证书策略分类分级规范</td>
+  <td>Information security techniques — Public key infrastructure — Digital certificate policies classification and grading specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-31508-2015/gbt-31508-2015-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=B89B3301E05B6EDEFF4BC5B48E3C687C">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 32213—2015</code></td>
+  <td>信息安全技术 公钥基础设施 远程口令鉴别与密钥建立规范</td>
+  <td>Information security technology — Public key infrastructure — Specification for remote password authentication and key establishment</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-32213-2015/gbt-32213-2015-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=53069165B4F430F393B6D504C4485796">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 32905—2016</code></td>
+  <td>信息安全技术 SM3 密码杂凑算法</td>
+  <td>Information security techniques — SM3 cryptographic hash algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-32905-2016/gbt-32905-2016-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=45B1A67F20F3BF339211C391E9278F5E">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 32907—2016</code></td>
+  <td>信息安全技术 SM4分组密码算法</td>
+  <td>Information security technology — SM4 block cipher algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-32907-2016/gbt-32907-2016-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=7803DE42D3BC5E80B0C3E5D8E873D56A">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 32915—2016</code></td>
+  <td>信息安全技术 二元序列随机性检测方法</td>
+  <td>Information security technology — Randomness test methods for binary sequence</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-32915-2016/gbt-32915-2016-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=46D7E3E9C4B81DF460052FFEB706CAB0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 32918.1—2016</code></td>
+  <td>信息安全技术 SM2椭圆曲线公钥密码算法 第1部分：总则</td>
+  <td>Information security technology — Public key cryptographic algorithm SM2 based on elliptic curves — Part 1: General</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-32918-1-2016/gbt-32918-1-2016-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=3EE2FD47B962578070541ED468497C5B">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 32918.2—2016</code></td>
+  <td>信息安全技术 SM2椭圆曲线公钥密码算法 第2部分：数字签名算法</td>
+  <td>Information security technology — Public key cryptographic algorithm SM2 based on elliptic curves — Part 2: Digital signature algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-32918-2-2016/gbt-32918-2-2016-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=6F1FAEB62F9668F25F38E0BF0291D4AC">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 32918.3—2016</code></td>
+  <td>信息安全技术 SM2椭圆曲线公钥密码算法 第3部分：密钥交换协议</td>
+  <td>Information security technology — Public key cryptographic algorithm SM2 based on elliptic curves — Part 3: Key exchange protocol</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-32918-3-2016/gbt-32918-3-2016-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=66A89DD6DA64F49C49456B757BA0624F">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 32918.4—2016</code></td>
+  <td>信息安全技术 SM2椭圆曲线公钥密码算法 第4部分：公钥加密算法</td>
+  <td>Information security technology — Public key cryptographic algorithm SM2 based on elliptic curves — Part 4: Public key encryption algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-32918-4-2016/gbt-32918-4-2016-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=370AF152CB5CA4A377EB4D1B21DECAE0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 32918.5—2017</code></td>
+  <td>信息安全技术 SM2椭圆曲线公钥密码算法 第5部分：参数定义</td>
+  <td>Information security technology — Public key cryptographic algorithm SM2 based on elliptic curves — Part 5: Parameter definition</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-32918-5-2017/gbt-32918-5-2017-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=728DEA8B8BB32ACFB6EF4BF449BC3077">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 33133.1—2016</code></td>
+  <td>信息安全技术 祖冲之序列密码算法 第1部分：算法描述</td>
+  <td>Information security technology — ZUC stream cipher algorithm — Part 1: Algorithm description</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-33133-1-2016/gbt-33133-1-2016-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=8C41A3AEECCA52B5C0011C8010CF0715">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 33133.2—2021</code></td>
+  <td>信息安全技术 祖冲之序列密码算法 第2部分：保密性算法</td>
+  <td>Information security technology — ZUC stream cipher algorithm — Part 2: Confidentiality algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-33133-2-2021/gbt-33133-2-2021-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=5D3CBA3ADEC7989344BD1E63006EF2B3">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 33133.3—2021</code></td>
+  <td>信息安全技术 祖冲之序列密码算法 第3部分：完整性算法</td>
+  <td>Information security technology — ZUC stream cipher algorithm — Part 3: Integrity algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-33133-3-2021/gbt-33133-3-2021-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=C6D60AE0A7578E970EF2280ABD49F4F0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 33560—2017</code></td>
+  <td>信息安全技术 密码应用标识规范</td>
+  <td>Information security technology — Cryptographic application identifier criterion specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-33560-2017/gbt-33560-2017-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=252CF0F72A7BE339A56DEA7D774E8994">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 34953.1—2017</code></td>
+  <td>信息技术 安全技术 匿名实体鉴别 第1部分：总则</td>
+  <td>Information technology — Security techniques — Anonymous entity authentication — Part 1: General</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-34953-1-2017/gbt-34953-1-2017-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F174A286A02792A0F275776C5138EC16">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 34953.2—2018</code></td>
+  <td>信息技术 安全技术 匿名实体鉴别 第2部分：基于群组公钥签名的机制</td>
+  <td>Information technology — Security techniques — Anonymous entity authentication — Part 2: Mechanisms based on signatures using a group public key</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-34953-2-2018/gbt-34953-2-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=B3562AFFC2605D49428417B6F9C6CE22">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 34953.4—2020</code></td>
+  <td>信息技术 安全技术 匿名实体鉴别 第4部分：基于弱秘密的机制</td>
+  <td>Information technology — Security techniques — Anonymous entity authentication — Part 4: Mechanisms based on weak secrets</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-34953-4-2020/gbt-34953-4-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=A601C12C4FC5C85F0F52CB59F6C65A94">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 35275—2017</code></td>
+  <td>信息安全技术 SM2密码算法加密签名消息语法规范</td>
+  <td>Information security technology — SM2 cryptographic algorithm encrypted signature message syntax specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-35275-2017/gbt-35275-2017-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=A7B91213CC4862B31BE2C84665CB8F7E">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 35276—2017</code></td>
+  <td>信息安全技术 SM2密码算法使用规范</td>
+  <td>Information security technology — SM2 cryptographic algorithm usage specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-35276-2017/gbt-35276-2017-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=2127A9F19CB5D7F20D17D334ECA63EE5">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 35285—2017</code></td>
+  <td>信息安全技术 公钥基础设施 基于数字证书的可靠电子签名生成及验证技术要求</td>
+  <td>Information security technology — Public key infrastructure — Technical requirements for digital certificate based reliable electronic signature creation and verification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-35285-2017/gbt-35285-2017-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=DBD0B925C417DE09B1028AB080647BA1">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 35291—2017</code></td>
+  <td>信息安全技术 智能密码钥匙应用接口规范</td>
+  <td>Information security technology — Cryptography token application interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-35291-2017/gbt-35291-2017-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F969F4765DFEE1CD475201A2D55B10ED">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 36322—2018</code></td>
+  <td>信息安全技术 密码设备应用接口规范</td>
+  <td>Information security technology — Cryptographic device application interface specifications</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-36322-2018/gbt-36322-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=69E793FE1769D120C82F78447802E14F">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 36624—2018</code></td>
+  <td>信息技术 安全技术 可鉴别的加密机制</td>
+  <td>Information technology — Security techniques — Authenticated encryption</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-36624-2018/gbt-36624-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=7DF46F1692B9F774F53E0BEF094379C3">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 36631—2018</code></td>
+  <td>信息安全技术 时间戳策略和时间戳业务操作规则</td>
+  <td>Information security technology — Time stamp policy and time stamp practice rules</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-36631-2018/gbt-36631-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F5096075986C1228E2D964BC88062B2E">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 36644—2018</code></td>
+  <td>信息安全技术 数字签名应用安全证明获取方法</td>
+  <td>Information security technology — Methods for obtaining security attestations for digital signature applications</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-36644-2018/gbt-36644-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F9EFC00B255CA92AD74F066F51D93993">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 37033.1—2018</code></td>
+  <td>信息安全技术 射频识别系统密码应用技术要求 第1部分：密码安全保护框架及安全级别</td>
+  <td>Information security technology — Technical requirements for cryptographic application for radio frequency identification systems — Part 1: Cryptographic protection framework and security levels</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-37033-1-2018/gbt-37033-1-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=0D93EEADA67E414D7EB8A01557683362">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 37033.2—2018</code></td>
+  <td>信息安全技术 射频识别系统密码应用技术要求 第2部分：电子标签与读写器及其通信密码应用技术要求</td>
+  <td>Information security technology — Technical requirements for cryptographic application for radio frequency identification systems — Part 2: Technical requirements for cryptographic application for RF tag.reader and communication</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-37033-2-2018/gbt-37033-2-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=B3048FF86D7D6D8FA4E40395BA6A8491">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 37033.3—2018</code></td>
+  <td>信息安全技术 射频识别系统密码应用技术要求 第3部分：密钥管理技术要求</td>
+  <td>Information security technology — Technical requirements for cryptographic application for radio frequency identification systems — Part 3: Technical requirements for key management</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-37033-3-2018/gbt-37033-3-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=EBAFA0A5BC6F77F90D5B18E16A8CEC67">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 37092—2018</code></td>
+  <td>信息安全技术 密码模块安全要求</td>
+  <td>Information security technology — Security requirements for cryptographic modules</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-37092-2018/gbt-37092-2018-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=91CF88FCE66F0F057DED0272AC726657">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38540—2020</code></td>
+  <td>信息安全技术 安全电子签章密码技术规范</td>
+  <td>Information security technology — Technical specification secure electronic seal signature cryptography</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38540-2020/gbt-38540-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=EBF1360C272E40E7A8B9B32ED0724AB1">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38541—2020</code></td>
+  <td>信息安全技术 电子文件密码应用指南</td>
+  <td>Information security technology — Guidance of cryptographic application for electronic records</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38541-2020/gbt-38541-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=92698E64A0A622E97D6A8CD09D411597">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38556—2020</code></td>
+  <td>信息安全技术 动态口令密码应用技术规范</td>
+  <td>Information security technology — Technical specifications for one-time-password cryptographic application</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38556-2020/gbt-38556-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=FBCA58A4BF07DD668D7480D5A3C8DFE4">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38625—2020</code></td>
+  <td>信息安全技术 密码模块安全检测要求</td>
+  <td>Information security technology — Security test requirements for cryptographic modules</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38625-2020/gbt-38625-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=97A0BD9314D7EAD895428B31AA8566C2">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38626—2020</code></td>
+  <td>信息安全技术 智能联网设备口令保护指南</td>
+  <td>Information security technology — Guide to password protection for intelligent connected device</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38626-2020/gbt-38626-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=1C7E6B699CC32335D9E3EA2A288F968F">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38629—2020</code></td>
+  <td>信息安全技术 签名验签服务器技术规范</td>
+  <td>Information security technology — Technical specifications for signature verification server</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38629-2020/gbt-38629-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=19860FA3696E88D8FF14105B48C442ED">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38635.1—2020</code></td>
+  <td>信息安全技术 SM9标识密码算法第1部分：总则</td>
+  <td>Information security technology — Identity-based cryptographic algorithms SM9 — Part 1: General</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38635-1-2020/gbt-38635-1-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=B7A0D7DFF411CD0AAE76135ADE91886A">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38635.2—2020</code></td>
+  <td>信息安全技术 SM9标识密码算法第2部分：算法</td>
+  <td>Information security technology — Identity-based cryptographic algorithms SM9 — Part 2: Algorithms</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38635-2-2020/gbt-38635-2-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=02A8E87248BD500747D2CD484C034EB0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38636—2020</code></td>
+  <td>信息安全技术 传输层密码协议（TLCP）</td>
+  <td>Information security technology — Transport layer cryptography protocol (TLCP)</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38636-2020/gbt-38636-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=778097598DA2761E94A5FF3F77BD66DA">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38647.1—2020</code></td>
+  <td>信息技术 安全技术 匿名数字签名 第1部分：总则</td>
+  <td>Information technology — Security techniques — Anonymous digital signatures — Part 1: General</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38647-1-2020/gbt-38647-1-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=C78C541012BFFE87A8BB68F56E061A8B">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 38647.2—2020</code></td>
+  <td>信息技术 安全技术 匿名数字签名 第2部分：采用群组公钥的机制</td>
+  <td>Information technology — Security techniques — Anonymous digital signatures — Part 2: Mechanisms using a group public key</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-38647-2-2020/gbt-38647-2-2020-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=40F2EA1048157B7DC6B05DB764D1236D">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 39786—2021</code></td>
+  <td>信息安全技术 信息系统密码应用基本要求</td>
+  <td>Information security technology — Baseline for information system cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-39786-2021/gbt-39786-2021-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=53282C88712CE157043B7A2C590278FC">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 40018—2021</code></td>
+  <td>信息安全技术 基于多信道的证书申请和应用协议</td>
+  <td>Information security technology — Certificate request and application protocol based on multiple channels</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-40018-2021/gbt-40018-2021-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=BE06BC25AF2EC422E3858B8555E56DAF">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 40650—2021</code></td>
+  <td>信息安全技术 可信计算规范 可信平台控制模块</td>
+  <td>Information security technology — Trusted computing specification — Trusted platform control module</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-40650-2021/gbt-40650-2021-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=18C7FD6FBC935007E0ACEA03DDF28AD0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 41389—2022</code></td>
+  <td>信息安全技术 SM9密码算法使用规范</td>
+  <td>Information security technology — SM9 cryptographic algorithm application specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-41389-2022/gbt-41389-2022-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=9DD34B754D6230F598758BFEF66F1416">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 42570—2023</code></td>
+  <td>信息安全技术 区块链技术安全框架</td>
+  <td>Information security technology — Security framework for blockchain technology</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-42570-2023/gbt-42570-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=BD85ADB71436AED8DA33FA2B5F274526">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 42571—2023</code></td>
+  <td>信息安全技术 区块链信息服务安全规范</td>
+  <td>Information security technology — Security specification for blockchain information service</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-42571-2023/gbt-42571-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=F55CFB43E6EFE15D2B17E2EFD9345B9D">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 42589—2023</code></td>
+  <td>信息安全技术 电子凭据服务安全规范</td>
+  <td>Information security technology — Specification for electronic credential service security</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-42589-2023/gbt-42589-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=0636A3220D3D4D74AA99E2AA7BDBFE18">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 43206—2023</code></td>
+  <td>信息安全技术 信息系统密码应用测评要求</td>
+  <td>Information security technology — Testing and evaluation requirements for information system cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-43206-2023/gbt-43206-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=EE1B34C97A17C6F13FA9A9D891C144C2">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 43207—2023</code></td>
+  <td>信息安全技术 信息系统密码应用设计指南</td>
+  <td>Information security technology — Guidelines of design for information system cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-43207-2023/gbt-43207-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=851A7FC4DDC2F6E9BE2677127863CCF8">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GB/T 43578—2023</code></td>
+  <td>信息安全技术 通用密码服务接口规范</td>
+  <td>Information security technology — Universal cryptography service interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gbt-43578-2023/gbt-43578-2023-zh.html">中文</a></td>
+  <td><a href="https://openstd.samr.gov.cn/bzgk/gb/newGbInfo?hcno=0F99D5A980F996282BE382FE66DB2A0B">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0001.1—2012</code></td>
+  <td>祖冲之序列密码算法 第1部分：算法描述</td>
+  <td>ZUC Stream Cipher Algorithm — Part 1: Algorithm Description</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0001-1-2012/gmt-0001-1-2012-zh.html">中文</a> · <a href="documents/gmt-0001-1-2012/gmt-0001-1-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/b87b18ad61237cb76aa3f50bee7e859f">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0001.2—2012</code></td>
+  <td>祖冲之序列密码算法 第2部分：基于祖冲之算法的机密性算法</td>
+  <td>ZUC Stream Cipher Algorithm — Part 2: Confidentiality Algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0001-2-2012/gmt-0001-2-2012-zh.html">中文</a> · <a href="documents/gmt-0001-2-2012/gmt-0001-2-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ecdde1d26892eea7be1fdc68d47c821b">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0001.3—2012</code></td>
+  <td>祖冲之序列密码算法 第3部分：基于祖冲之算法的完整性算法</td>
+  <td>ZUC Stream Cipher Algorithm — Part 3: Integrity Algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0001-3-2012/gmt-0001-3-2012-zh.html">中文</a> · <a href="documents/gmt-0001-3-2012/gmt-0001-3-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/4d629d60117a1a33aa29fafe15de79ed">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0001.4—2024</code></td>
+  <td>祖冲之序列密码算法 第4部分：鉴别式加密机制</td>
+  <td>ZUC stream cipher algorithm — Part 4: Authenticated encryption mechanisms</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0001-4-2024/gmt-0001-4-2024-zh.html">中文</a> · <a href="documents/gmt-0001-4-2024/gmt-0001-4-2024-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6cfea21bf63c59d33b8da2e979fa919339b9086d5734dd3a0ac7c0b94723a822">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0002—2012</code></td>
+  <td>SM4分组密码算法</td>
+  <td>SM4 Block Cipher Algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0002-2012/gmt-0002-2012-zh.html">中文</a> · <a href="documents/gmt-0002-2012/gmt-0002-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/4242db5fbfd4c868ef4e387d68c25100">官方记录</a> · <a href="https://www.oscca.gov.cn/sca/xxgk/2012-03/21/content_1002392.shtml">公告</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0003.1—2012</code></td>
+  <td>SM2椭圆曲线公钥密码算法 第1部分：总则</td>
+  <td>SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves — Part 1: General</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0003-1-2012/gmt-0003-1-2012-zh.html">中文</a> · <a href="documents/gmt-0003-1-2012/gmt-0003-1-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/d07752bfa664d77326df6f0308462085">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0003.2—2012</code></td>
+  <td>SM2椭圆曲线公钥密码算法 第2部分：数字签名算法</td>
+  <td>SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves — Part 2: Digital Signature Algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0003-2-2012/gmt-0003-2-2012-zh.html">中文</a> · <a href="documents/gmt-0003-2-2012/gmt-0003-2-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/87d25a2691c0b7e1b09e39051c9a7a88">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0003.3—2012</code></td>
+  <td>SM2椭圆曲线公钥密码算法 第3部分：密钥交换协议</td>
+  <td>SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves — Part 3: Key Exchange Protocol</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0003-3-2012/gmt-0003-3-2012-zh.html">中文</a> · <a href="documents/gmt-0003-3-2012/gmt-0003-3-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6c5d2cd1a0cdb435c004d738af989c35">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0003.4—2012</code></td>
+  <td>SM2椭圆曲线公钥密码算法 第4部分：公钥加密算法</td>
+  <td>SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves — Part 4: Public Key Encryption Algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0003-4-2012/gmt-0003-4-2012-zh.html">中文</a> · <a href="documents/gmt-0003-4-2012/gmt-0003-4-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c631c009da39a4e594dbe0efb75b6c65">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0003.5—2012</code></td>
+  <td>SM2椭圆曲线公钥密码算法 第5部分：参数定义</td>
+  <td>SM2 Public Key Cryptographic Algorithms Based on Elliptic Curves — Part 5: Parameter Definition</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0003-5-2012/gmt-0003-5-2012-zh.html">中文</a> · <a href="documents/gmt-0003-5-2012/gmt-0003-5-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/08b62b6365b972a9764d32cc1279d67a">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0004—2012</code></td>
+  <td>SM3密码杂凑算法</td>
+  <td>SM3 Cryptographic Hash Algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0004-2012/gmt-0004-2012-zh.html">中文</a> · <a href="documents/gmt-0004-2012/gmt-0004-2012-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/d0e50b477b2cb4590a3528a4b8b595a6">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0005—2021</code></td>
+  <td>随机性检测规范</td>
+  <td>Randomness test specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0005-2021/gmt-0005-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/25e9dbda1b52fd03142b15351a95cc1ec12a3ded8ecf243688f82c29e3af93ed">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0006—2023</code></td>
+  <td>密码应用标识规范</td>
+  <td>Cryptographic application identifier criterion specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0006-2023/gmt-0006-2023-zh.html">中文</a> · <a href="documents/gmt-0006-2023/gmt-0006-2023-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e264b73b9beffbca7cc76e9a36e802889928">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0008—2012</code></td>
+  <td>安全芯片密码检测准则</td>
+  <td>Cryptography test criteria for security IC</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0008-2012/gmt-0008-2012-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/fdff86bd4524eaa06332f8e6b6992695">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0009—2012</code></td>
+  <td>SM2密码算法使用规范</td>
+  <td>SM2 cryptography algorithm application specification</td>
+  <td>已替代 → GM/T 0009-2023</td>
+  <td><a href="documents/gmt-0009-2012/gmt-0009-2012-zh.html">中文</a> · <a href="documents/gmt-0009-2012/gmt-0009-2012-en.html">EN</a></td>
+  <td><a href="https://www.oscca.gov.cn/sca/xxgk/2012-11/22/content_1002397.shtml">公告</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0009—2023</code></td>
+  <td>SM2密码算法使用规范</td>
+  <td>SM2 cryptography algorithm application specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0009-2023/gmt-0009-2023-zh.html">中文</a> · <a href="documents/gmt-0009-2023/gmt-0009-2023-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e264a80038cbe5e666e3942905d649d34a62">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0010—2012</code></td>
+  <td></td>
+  <td>SM2 cryptography message syntax specification</td>
+  <td>待核实</td>
+  <td><a href="documents/gmt-0010-2012/gmt-0010-2012-zh.html">中文</a> · <a href="documents/gmt-0010-2012/gmt-0010-2012-en.html">EN</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0010—2023</code></td>
+  <td>SM2密码算法加密签名消息语法规范</td>
+  <td>SM2 cryptography message syntax specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0010-2023/gmt-0010-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e26422844fd49e8380b7b0a64bf9b56f692a">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0011—2023</code></td>
+  <td>可信计算 可信密码支撑平台功能与接口规范</td>
+  <td>Trusted computing—Trusted computing functionality and interface specification of cryptographic support platform</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0011-2023/gmt-0011-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e2645f3f0130bd62226d49dd8e9c6173e937">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0012—2020</code></td>
+  <td>可信计算 可信密码模块接口规范</td>
+  <td>Trusted computing—Trusted computing interface specification of trusted cryptography module</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0012-2020/gmt-0012-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62ffbedd0a4fbac8c9b47eb8a3e6169e7e">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0013—2021</code></td>
+  <td>可信计算 可信密码模块接口符合性测试规范</td>
+  <td>Trust computing—Trusted cryptography module interface compliance</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0013-2021/gmt-0013-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/25e9dbda1b52fd03142b15351a95cc1e50859b17efd1e82a14c5be02f823fe24">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0014—2023</code></td>
+  <td>数字证书认证系统密码协议规范</td>
+  <td>Digital certificate authentication system cryptography protocol specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0014-2023/gmt-0014-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e2646448d94f140125e11b8302496e5429d1">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0015—2012</code></td>
+  <td>基于SM2密码算法的数字证书格式规范</td>
+  <td>Digital certificate format specification based on SM2 cryptographic algorithm</td>
+  <td>待核实</td>
+  <td><a href="documents/gmt-0015-2012/gmt-0015-2012-zh.html">中文</a> · <a href="documents/gmt-0015-2012/gmt-0015-2012-en.html">EN</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0015—2023</code></td>
+  <td>数字证书格式</td>
+  <td>Digital certificate format</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0015-2023/gmt-0015-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e2640c626a6e136af351bc79a9db05ceeff0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0016—2023</code></td>
+  <td>智能密码钥匙密码应用接口规范</td>
+  <td>Smart token cryptography application interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0016-2023/gmt-0016-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e264059b7a31ef25699bcee3a6a74e6a5618">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0017—2023</code></td>
+  <td>智能密码钥匙密码应用接口数据格式规范</td>
+  <td>Smart token cryptography application interface data format specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0017-2023/gmt-0017-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e2649ccf7e4e0cbeea1fba6ef31b51925a02">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0018—2023</code></td>
+  <td>密码设备应用接口规范</td>
+  <td>Cryptographic device application interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0018-2023/gmt-0018-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e264f19865022cfb5b8339469b1e3bf002a1">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0019—2023</code></td>
+  <td>通用密码服务接口规范</td>
+  <td>Universal cryptography service interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0019-2023/gmt-0019-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6c5707ddbab392eb8220133f60af4003184176185ba125856ceaca8b17b02834">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0020—2023</code></td>
+  <td>证书应用综合服务接口规范</td>
+  <td>Certificate application integrated service interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0020-2023/gmt-0020-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6c5707ddbab392eb8220133f60af40033caa33a869e669ff9c9b6fbfca1c8868">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0021—2023</code></td>
+  <td>动态口令密码应用技术规范</td>
+  <td>Technical specifications for one-time-password cryptographic application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0021-2023/gmt-0021-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6c5707ddbab392eb8220133f60af40034267fddcb9b3f0dec5a6cb5f78591792">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0022—2023</code></td>
+  <td>IPSec VPN技术规范</td>
+  <td>IPSec VPN technical specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0022-2023/gmt-0022-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6c5707ddbab392eb8220133f60af4003b0e6e561d33b60fa6db1ba2ceab0e32a">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0023—2023</code></td>
+  <td>IPSec VPN网关产品规范</td>
+  <td>IPSec VPN gateway product specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0023-2023/gmt-0023-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6c5707ddbab392eb8220133f60af400300f6052698ae6a3b4df2de7456101c48">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0024—2023</code></td>
+  <td>SSL VPN技术规范</td>
+  <td>SSL VPN specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0024-2023/gmt-0024-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6c5707ddbab392eb8220133f60af40033f2590f4356c19bbab1a8d737a4e7932">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0025—2023</code></td>
+  <td>SSL VPN网关产品规范</td>
+  <td>SSL VPN gateway product specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0025-2023/gmt-0025-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/d3197c0066faea17d8930e5fdffca44fd370244d1d2d28f9c60ff650881f30f9">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0026—2023</code></td>
+  <td>安全认证网关产品规范</td>
+  <td>Security authentication gateway product specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0026-2023/gmt-0026-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/d3197c0066faea17d8930e5fdffca44f17dde8fcc3cdfe2e8d79d8b2d421c68d">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0027—2014</code></td>
+  <td>智能密码钥匙技术规范</td>
+  <td>Technique requirements for smart token</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0027-2014/gmt-0027-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/90ae87423b72bac5cc349f40d8c03dfe">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0028—2014</code></td>
+  <td>密码模块安全技术要求</td>
+  <td>Security requirements for cryptographic modules</td>
+  <td>已替代 → GM/T 0028-2024</td>
+  <td><a href="documents/gmt-0028-2014/gmt-0028-2014-zh.html">中文</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0028—2024</code></td>
+  <td>密码模块安全要求</td>
+  <td>Security requirements for cryptographic modules</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0028-2024/gmt-0028-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6cfea21bf63c59d33b8da2e979fa9193acf28d61e10593f816dad9feeefed5f2">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0029—2014</code></td>
+  <td>签名验签服务器技术规范</td>
+  <td>Sign and verify server technical specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0029-2014/gmt-0029-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/64b8ee7c358549125572205ace0dd6a4">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0030—2014</code></td>
+  <td>服务器密码机技术规范</td>
+  <td>Cryptographic server technical specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0030-2014/gmt-0030-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/b5dbf67874815d7023aa8c806d479be8">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0031—2014</code></td>
+  <td>安全电子签章密码技术规范</td>
+  <td>Secure electronic seal cryptography technical specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0031-2014/gmt-0031-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/26f14ee9bcaddd093968c9872daf539d">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0032—2014</code></td>
+  <td>基于角色的授权管理与访问控制技术规范</td>
+  <td>Specifications for role based privilege management and access control</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0032-2014/gmt-0032-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bc7a99fd78c6a3db17cea1603d6308cf">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0033—2023</code></td>
+  <td>时间戳接口规范</td>
+  <td>Interface specifications of time stamp</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0033-2023/gmt-0033-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/d3197c0066faea17d8930e5fdffca44f61f8627326742ab4780b338de6d8f63b">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0034—2014</code></td>
+  <td>基于SM2密码算法的证书认证系统密码及其相关安全技术规范</td>
+  <td>Specifications of cryptograph and related security technology for certification system based on SM2 cryptographic algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0034-2014/gmt-0034-2014-zh.html">中文</a> · <a href="documents/gmt-0034-2014/gmt-0034-2014-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/cb56d3ae7a4991d41afbac96e6081235">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0035.1—2014</code></td>
+  <td>射频识别系统密码应用技术要求 第1部分：密码安全保护框架及安全级别</td>
+  <td>Specifications of cryptographic application for RFID systems — Part 1: Cryptographic protection framework and security levels</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0035-1-2014/gmt-0035-1-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/667a28fd49690293e3f127a59998f56a">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0035.2—2014</code></td>
+  <td>射频识别系统密码应用技术要求 第2部分：电子标签芯片密码应用技术要求</td>
+  <td>Specifications of cryptographic application for RFID systems — Part 2: Specification of cryptographic application for RFID tag chip</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0035-2-2014/gmt-0035-2-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/f55faf1352dde7b24162e1be4a5d12e0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0035.3—2014</code></td>
+  <td>射频识别系统密码应用技术要求 第3部分：读写器密码应用技术要求</td>
+  <td>Specifications of cryptographic application for RFID systems — Part 3: Specification of cryptographic application for RFID reader</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0035-3-2014/gmt-0035-3-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/2268f7f8171e5a671766c625a792a898">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0035.4—2014</code></td>
+  <td>射频识别系统密码应用技术要求 第4部分：电子标签与读写器通信密码应用技术要求</td>
+  <td>Specifications of cryptographic application for RFID systems — Part 4: Specification of cryptographic application for communication between RFID tag and reader</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0035-4-2014/gmt-0035-4-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/464b8faa8ccda2138e2f2ffa3c816706">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0035.5—2014</code></td>
+  <td>射频识别系统密码应用技术要求 第5部分：密钥管理技术要求</td>
+  <td>Specifications of cryptographic application for RFID systems — Part 5: Specification for key management</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0035-5-2014/gmt-0035-5-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ad8c676c5ef944f994165534605baefd">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0036—2014</code></td>
+  <td>采用非接触卡的门禁系统密码应用技术指南</td>
+  <td>Technical guidance of cryptographic application for access control systems based on contactless smart card</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0036-2014/gmt-0036-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bf21d1c69b7506063cc997627e7b79cd">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0037—2014</code></td>
+  <td>证书认证系统检测规范</td>
+  <td>Certificate authority system test specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0037-2014/gmt-0037-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e7332876e2afb7e7fcc31fcbc83baf28">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0038—2014</code></td>
+  <td>证书认证密钥管理系统检测规范</td>
+  <td>Key management of certificate authority system test specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0038-2014/gmt-0038-2014-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c2180ad930b496fd0f432e0b6424a068">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0039—2015</code></td>
+  <td>密码模块安全检测要求</td>
+  <td>Security test requirements for cryptographic modules</td>
+  <td>已替代 → GM/T 0039-2024</td>
+  <td><a href="documents/gmt-0039-2015/gmt-0039-2015-zh.html">中文</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0039—2024</code></td>
+  <td>密码模块安全检测要求</td>
+  <td>Security test requirements for cryptographic modules</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0039-2024/gmt-0039-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6cfea21bf63c59d33b8da2e979fa9193f9dd232e0b77f9bb3858e34bbf01fa9f">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0040—2015</code></td>
+  <td>射频识别标签模块密码检测准则</td>
+  <td>Cipher test specification of radio frequency identification tag module</td>
+  <td>已替代 → GM/T 0040-2024</td>
+  <td><a href="documents/gmt-0040-2015/gmt-0040-2015-zh.html">中文</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0040—2024</code></td>
+  <td>射频识别标签模块密码检测规范</td>
+  <td>Cipher test specification of radio frequency identification tag module</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0040-2024/gmt-0040-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6cfea21bf63c59d33b8da2e979fa91932655f5daf0a493140a1f4a48482c17ca">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0041—2015</code></td>
+  <td>智能IC卡密码检测规范</td>
+  <td>Cryptographic test specification for smart card</td>
+  <td>已替代 → GM/T 0041-2024</td>
+  <td><a href="documents/gmt-0041-2015/gmt-0041-2015-zh.html">中文</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0041—2024</code></td>
+  <td>智能IC卡密码检测规范</td>
+  <td>Cryptographic test specification for smart card</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0041-2024/gmt-0041-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6cfea21bf63c59d33b8da2e979fa9193d151868d6c3c1c67ee92c42b458bbdd9">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0042—2015</code></td>
+  <td>三元对等密码安全协议测试规范</td>
+  <td>Test specification for cryptography and security protocol in tri-element peer architecture</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0042-2015/gmt-0042-2015-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/d1bc6b574102eb828c72f85bde1b1899">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0043—2015</code></td>
+  <td>数字证书互操作检测规范</td>
+  <td>Test specification for digital certificate interoperability</td>
+  <td>已替代 → GM/T 0043-2024</td>
+  <td><a href="documents/gmt-0043-2015/gmt-0043-2015-zh.html">中文</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0043—2024</code></td>
+  <td>数字证书互操作检测规范</td>
+  <td>Test specification for digital certificate interoperability</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0043-2024/gmt-0043-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5aeb85b89d2cd2bf9a286304aa0c68f1c54">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0044.1—2016</code></td>
+  <td>SM9标识密码算法 第1部分：总则</td>
+  <td>SM9 Identity-based Cryptographic Algorithms — Part 1: General</td>
+  <td>已替代 → GM/T 0044.1-2025</td>
+  <td><a href="documents/gmt-0044-1-2016/gmt-0044-1-2016-zh.html">中文</a> · <a href="documents/gmt-0044-1-2016/gmt-0044-1-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6fae6a6500d3417faf401902540d8ec1">官方记录</a> · <a href="https://www.oscca.gov.cn/sca/xwdt/2026-01/05/content_1061311.shtml">公告</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0044.2—2016</code></td>
+  <td>SM9标识密码算法 第2部分：数字签名算法</td>
+  <td>SM9 Identity-based Cryptographic Algorithms — Part 2: Digital Signature Algorithm</td>
+  <td>已替代 → GM/T 0044.2-2025</td>
+  <td><a href="documents/gmt-0044-2-2016/gmt-0044-2-2016-zh.html">中文</a> · <a href="documents/gmt-0044-2-2016/gmt-0044-2-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/2694521c6c62c2e8eb50bcc8126a0f62">官方记录</a> · <a href="https://www.oscca.gov.cn/sca/xwdt/2026-01/05/content_1061311.shtml">公告</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0044.3—2016</code></td>
+  <td>SM9标识密码算法 第3部分：密钥交换协议</td>
+  <td>SM9 Identity-based Cryptographic Algorithms — Part 3: Key Exchange Protocol</td>
+  <td>已替代 → GM/T 0044.3-2025</td>
+  <td><a href="documents/gmt-0044-3-2016/gmt-0044-3-2016-zh.html">中文</a> · <a href="documents/gmt-0044-3-2016/gmt-0044-3-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/0e59ca6aae3547de8f8a5e830e21e07f">官方记录</a> · <a href="https://www.oscca.gov.cn/sca/xwdt/2026-01/05/content_1061311.shtml">公告</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0044.4—2016</code></td>
+  <td>SM9标识密码算法 第4部分：密钥封装机制和公钥加密算法</td>
+  <td>SM9 Identity-based Cryptographic Algorithms — Part 4: Key Encapsulation Mechanism and Public Key Encryption Algorithm</td>
+  <td>已替代 → GM/T 0044.4-2025</td>
+  <td><a href="documents/gmt-0044-4-2016/gmt-0044-4-2016-zh.html">中文</a> · <a href="documents/gmt-0044-4-2016/gmt-0044-4-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/71250fb75e575275b9ce06aff2237a47">官方记录</a> · <a href="https://www.oscca.gov.cn/sca/xwdt/2026-01/05/content_1061311.shtml">公告</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0044.5—2016</code></td>
+  <td>SM9标识密码算法 第5部分：参数定义</td>
+  <td>SM9 Identity-based Cryptographic Algorithms — Part 5: Parameter Definition</td>
+  <td>已替代 → GM/T 0044.5-2025</td>
+  <td><a href="documents/gmt-0044-5-2016/gmt-0044-5-2016-zh.html">中文</a> · <a href="documents/gmt-0044-5-2016/gmt-0044-5-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/1bdf3233dae9e17f2e9b6447e7cbcb67">官方记录</a> · <a href="https://www.oscca.gov.cn/sca/xwdt/2026-01/05/content_1061311.shtml">公告</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0045—2016</code></td>
+  <td>金融数据密码机技术规范</td>
+  <td>Specifications of financial cryptographic server</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0045-2016/gmt-0045-2016-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/1df432c7d7f9617aff2b3b5e54ae2748">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0046—2016</code></td>
+  <td>金融数据密码机检测规范</td>
+  <td>Test specification for financial cryptographic server</td>
+  <td>已替代 → GM/T 0046-2024</td>
+  <td><a href="documents/gmt-0046-2016/gmt-0046-2016-zh.html">中文</a> · <a href="documents/gmt-0046-2016/gmt-0046-2016-en.html">EN</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0046—2024</code></td>
+  <td>金融数据密码机检测规范</td>
+  <td>Test specification for financial cryptographic server</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0046-2024/gmt-0046-2024-zh.html">中文</a> · <a href="documents/gmt-0046-2024/gmt-0046-2024-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5aeafc0c640ec1af53d9a77fecc02b00618">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0047—2016</code></td>
+  <td>安全电子签章密码检测规范</td>
+  <td>Cryptography test specification for secure electronic seal</td>
+  <td>已替代 → GM/T 0047-2024</td>
+  <td><a href="documents/gmt-0047-2016/gmt-0047-2016-zh.html">中文</a> · <a href="documents/gmt-0047-2016/gmt-0047-2016-en.html">EN</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0047—2024</code></td>
+  <td>安全电子签章密码检测规范</td>
+  <td>Cryptography test specification for secure electronic seal signature</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0047-2024/gmt-0047-2024-zh.html">中文</a> · <a href="documents/gmt-0047-2024/gmt-0047-2024-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5ae356fcc30ed6c92b06d2894a43b0f2962">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0048—2016</code></td>
+  <td>智能密码钥匙密码检测规范</td>
+  <td>Cryptography test specification for cryptographic smart token</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0048-2016/gmt-0048-2016-zh.html">中文</a> · <a href="documents/gmt-0048-2016/gmt-0048-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/7f33f9e16a3189739380b04fc6d15e66">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0049—2016</code></td>
+  <td>密码键盘密码检测规范</td>
+  <td>Cryptography test specification for EPP</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0049-2016/gmt-0049-2016-zh.html">中文</a> · <a href="documents/gmt-0049-2016/gmt-0049-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/7f6f7ef8df93f80d983b78b4bca794cf">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0050—2016</code></td>
+  <td>密码设备管理 设备管理技术规范</td>
+  <td>Cryptography device management — Specification of device management technology</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0050-2016/gmt-0050-2016-zh.html">中文</a> · <a href="documents/gmt-0050-2016/gmt-0050-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/b0ab2effe4d9f7bf3d77c0b91a12d1e1">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0051—2016</code></td>
+  <td>密码设备管理 对称密钥管理技术规范</td>
+  <td>Cryptography device management — Technical specification of symmetric key management</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0051-2016/gmt-0051-2016-zh.html">中文</a> · <a href="documents/gmt-0051-2016/gmt-0051-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e78422e74b6e3849bd3da105039db597">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0052—2016</code></td>
+  <td>密码设备管理 VPN设备监察管理规范</td>
+  <td>Cryptographic equipment management — Monitoring management specification of VPN equipment</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0052-2016/gmt-0052-2016-zh.html">中文</a> · <a href="documents/gmt-0052-2016/gmt-0052-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/4cc489f4745158a13619291d2ea30fad">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0053—2016</code></td>
+  <td>密码设备管理 远程监控与合规性检验接口数据规范</td>
+  <td>Cryptographic device management — remote monitoring and compliance inspection interface data specification</td>
+  <td>已替代 → GM/T 0053-2025</td>
+  <td><a href="documents/gmt-0053-2016/gmt-0053-2016-zh.html">中文</a> · <a href="documents/gmt-0053-2016/gmt-0053-2016-en.html">EN</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6aef9b0ebc32791ec46d5eac4532a429">官方记录</a> · <a href="https://www.oscca.gov.cn/sca/xwdt/2026-01/05/content_1061311.shtml">公告</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0054—2018</code></td>
+  <td>信息系统密码应用基本要求</td>
+  <td>General requirements for information system cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0054-2018/gmt-0054-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6c7aed02782c53791bd50e2cb9d31cbe">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0055—2018</code></td>
+  <td>电子文件密码应用技术规范</td>
+  <td>File cryptographic technical specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0055-2018/gmt-0055-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/249f44e7cba57936184dcc69e218ab22">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0056—2018</code></td>
+  <td>多应用载体密码应用接口规范</td>
+  <td>Specification of cryptography application interface with multi-applications equipment</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0056-2018/gmt-0056-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/215c086259fc1e769feb1da1c1e0a9ce">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0057—2018</code></td>
+  <td>基于IBC技术的身份鉴别规范</td>
+  <td>Identity authentication specifications based on IBC technology</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0057-2018/gmt-0057-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e798c0e515fbcb06f424dd6205cd88f5">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0058—2018</code></td>
+  <td>可信计算 TCM服务模块接口规范</td>
+  <td>Trusted computing TCM service module interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0058-2018/gmt-0058-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/d651fff99744f88573d5f208ab79121f">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0059—2018</code></td>
+  <td>服务器密码机检测规范</td>
+  <td>Cryptographic server test specifications</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0059-2018/gmt-0059-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/d89ee16863bc7d1f5bcfe992dd312701">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0060—2018</code></td>
+  <td>签名验签服务器检测规范</td>
+  <td>Test specification for sign and verify server</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0060-2018/gmt-0060-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/9474adc5471ce388e037e423049efb0d">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0061—2018</code></td>
+  <td>动态口令密码应用检测规范</td>
+  <td>Detect specifications of one time password application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0061-2018/gmt-0061-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/0f8fb06117720361a621aaf5f1650936">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0062—2018</code></td>
+  <td>密码产品随机数检测要求</td>
+  <td>Random number test requirements for cryptographic modules</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0062-2018/gmt-0062-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/f5f538e3cf2c7ce810fbdac0126260c6">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0063—2018</code></td>
+  <td>智能密码钥匙密码应用接口检测规范</td>
+  <td>Cryptography application interface test specification for cryptographic smart token</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0063-2018/gmt-0063-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/40da84eb07ef7f712380e999698acc1b">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0064—2018</code></td>
+  <td>限域通信(RCC)密码检测要求</td>
+  <td>Cryptography test requirements for range controlled communication (RCC)</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0064-2018/gmt-0064-2018-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/72b2ec64f404baba59aa8a5da323df0c">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0065—2019</code></td>
+  <td>商用密码产品生产和保障能力建设规范</td>
+  <td>Specification for capability construction of production and guarantee for commercial cryptographic products</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0065-2019/gmt-0065-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49f6fef841c8eb427c089721a18ee2929d8">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0066—2019</code></td>
+  <td>商用密码产品生产和保障能力建设实施指南</td>
+  <td>Implementation guide to capability construction criteria of production and guarantee for commercial cryptographic products</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0066-2019/gmt-0066-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49f16689d855243f0ffe74480788d9a14e5">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0067—2019</code></td>
+  <td>基于数字证书的身份鉴别接口规范</td>
+  <td>Interface specifications of authentication based on digital certificate</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0067-2019/gmt-0067-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49f547c1426f530b967b1f3ad1330f72182">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0068—2019</code></td>
+  <td>开放的第三方资源授权协议框架</td>
+  <td>Open third party resource authorization protocol framework</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0068-2019/gmt-0068-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49fec40ec374ca7b6cbc1e6f2361b7667f2">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0069—2019</code></td>
+  <td>开放的身份鉴别框架</td>
+  <td>Open identity authentication framework</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0069-2019/gmt-0069-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49f9ca19ba4efdb4bc05dccfaa0f7a9e87d">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0070—2019</code></td>
+  <td>电子保单密码应用技术要求</td>
+  <td>Technical requirements for applications of cryptography in electronic insurance policy</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0070-2019/gmt-0070-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49f36353ee99a8a65e23aaf0c653ca70789">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0071—2019</code></td>
+  <td>电子文件密码应用指南</td>
+  <td>Guidance of cryptographic application for electronic records</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0071-2019/gmt-0071-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49f153bddecd555a1a284326bab2f3f0771">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0072—2019</code></td>
+  <td>远程移动支付密码应用技术要求</td>
+  <td>Technical requirements for the applying of cryptography in remote mobile payment</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0072-2019/gmt-0072-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49fceff320a7b132a3746ba830c118798d3">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0073—2019</code></td>
+  <td>手机银行信息系统密码应用技术要求</td>
+  <td>Cryptography technical requirements for mobile banking information systems</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0073-2019/gmt-0073-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49fbdab97cb059ce733d86e817345fc1218">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0074—2019</code></td>
+  <td>网上银行密码应用技术要求</td>
+  <td>Technical requirements on cryptographic application for internet banking</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0074-2019/gmt-0074-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49f30829a8046cc72407e5b4fb3f8341ff0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0075—2019</code></td>
+  <td>银行信贷信息系统密码应用技术要求</td>
+  <td>Cryptography technical requirements for credit banking information systems</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0075-2019/gmt-0075-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49f7d9e050cee986b8b2bad00737b873859">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0076—2019</code></td>
+  <td>银行卡信息系统密码应用技术要求</td>
+  <td>Cryptography technical requirements for banking card information systems</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0076-2019/gmt-0076-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49f122cc8f965f9e86459e6f2da264f6143">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0077—2019</code></td>
+  <td>银行核心信息系统密码应用技术要求</td>
+  <td>Cryptography technical requirements for core banking systems</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0077-2019/gmt-0077-2019-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/bfc7d539f9dc3884602e26fad674a49fa9560d934f917b38e6b986245a27d6c9">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0078—2020</code></td>
+  <td>密码随机数生成模块设计指南</td>
+  <td>The design guidelines for cryptographic random number generation module</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0078-2020/gmt-0078-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62fc104a519d515e3b59b51b781f68497a">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0079—2020</code></td>
+  <td>可信计算平台直接匿名证明规范</td>
+  <td>Direct anonymous attestation specification for trusted computing platform</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0079-2020/gmt-0079-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c622a8fd9931630f34ba7d4b510ad032e97">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0080—2020</code></td>
+  <td>SM9密码算法使用规范</td>
+  <td>SM9 cryptographic algorithm application specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0080-2020/gmt-0080-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62ba345ee72cfe3e6feb256fee1f242411">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0081—2020</code></td>
+  <td>SM9密码算法加密签名消息语法规范</td>
+  <td>SM9 cryptographic algorithm encryption and signature message syntax specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0081-2020/gmt-0081-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c6290f8cdb41a4ddba308a5c9519833b985">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0082—2020</code></td>
+  <td>可信密码模块保护轮廓</td>
+  <td>Trusted cryptography module protection profile</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0082-2020/gmt-0082-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62847af90960d845e05549334d59dac7e5">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0083—2020</code></td>
+  <td>密码模块非入侵式攻击缓解技术指南</td>
+  <td>Guideline for the mitigation of non-invasive attacks against cryptographic modules</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0083-2020/gmt-0083-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c620fa6d5ac791dec0c42232c7c3d5e3b26">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0084—2020</code></td>
+  <td>密码模块物理攻击缓解技术指南</td>
+  <td>Guideline for the mitigation of physical attacks against cryptographic modules</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0084-2020/gmt-0084-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c0a58d9be78d783e054b595112c4738aadd7e79e862c0319d4f719e6c4a37338">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0085—2020</code></td>
+  <td>基于SM9标识密码算法的技术体系框架</td>
+  <td>Identity-based cryptographic algorithm SM9 based on technology system framework</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0085-2020/gmt-0085-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62d840c938c16e6bc07a1b84fae7b33b6f">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0086—2020</code></td>
+  <td>基于SM9标识密码算法的密钥管理系统技术规范</td>
+  <td>Specification of key management system based on SM9 identity cryptography algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0086-2020/gmt-0086-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c626fef841c8eb427c089721a18ee2929d8">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0087—2020</code></td>
+  <td>浏览器密码应用接口规范</td>
+  <td>Browser cryptography API specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0087-2020/gmt-0087-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c6216689d855243f0ffe74480788d9a14e5">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0088—2020</code></td>
+  <td>云服务器密码机管理接口规范</td>
+  <td>Cloud cryptographic server management interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0088-2020/gmt-0088-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62547c1426f530b967b1f3ad1330f72182">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0089—2020</code></td>
+  <td>简单证书注册协议规范</td>
+  <td>Simple certificate enrollment protocol specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0089-2020/gmt-0089-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62ec40ec374ca7b6cbc1e6f2361b7667f2">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0090—2020</code></td>
+  <td>标识密码应用标识格式规范</td>
+  <td>Specification of identity format for identity cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0090-2020/gmt-0090-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c629ca19ba4efdb4bc05dccfaa0f7a9e87d">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0091—2020</code></td>
+  <td>基于口令的密钥派生规范</td>
+  <td>Password-based key derivation specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0091-2020/gmt-0091-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c6236353ee99a8a65e23aaf0c653ca70789">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0092—2020</code></td>
+  <td>基于SM2算法的证书申请语法规范</td>
+  <td>Specification of certificate request syntax based on SM2 cryptographic algorithm</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0092-2020/gmt-0092-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62153bddecd555a1a284326bab2f3f0771">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0093—2020</code></td>
+  <td>证书与密钥交换格式规范</td>
+  <td>Certificate and key exchange format specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0093-2020/gmt-0093-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62ceff320a7b132a3746ba830c118798d3">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0094—2020</code></td>
+  <td>公钥密码应用技术体系框架规范</td>
+  <td>Public key cryptographic application technology framework specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0094-2020/gmt-0094-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62bdab97cb059ce733d86e817345fc1218">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0095—2020</code></td>
+  <td>电子招投标密码应用技术要求</td>
+  <td>Technical requirements for applications of cryptography in electronic bidding</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0095-2020/gmt-0095-2020-zh.html">中文</a></td>
+  <td></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0096—2020</code></td>
+  <td>射频识别防伪系统密码应用指南</td>
+  <td>Guide for RFID anti-counterfeiting cipher application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0096-2020/gmt-0096-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c627d9e050cee986b8b2bad00737b873859">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0097—2020</code></td>
+  <td>射频识别电子标签统一名称解析服务安全技术规范</td>
+  <td>Security technical specifications for unified name resolution service of RFID</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0097-2020/gmt-0097-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62122cc8f965f9e86459e6f2da264f6143">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0098—2020</code></td>
+  <td>基于IP网络的加密语音通信密码技术规范</td>
+  <td>Cryptographic technical specifications for encrypted voice communication based on IP network</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0098-2020/gmt-0098-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62a9560d934f917b38e6b986245a27d6c9">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0099—2020</code></td>
+  <td>开放式版式文档密码应用技术规范</td>
+  <td>Cryptography application technical specification of open fixed layout documents</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0099-2020/gmt-0099-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c624fe07652cf6748ff0aa99eb8837bbd55">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0100—2020</code></td>
+  <td>人工确权型数字签名密码应用技术要求</td>
+  <td>Cryptographic application technical requirements for manually confirmed signing</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0100-2020/gmt-0100-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c62359cba60e02e56979acca5576b3f94d0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0101—2020</code></td>
+  <td>近场通信密码安全协议检测规范</td>
+  <td>Test specification for cryptography and security protocol of near field communication</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0101-2020/gmt-0101-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c622112f605fd0f79d487a8b51fff930a9f">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0102—2020</code></td>
+  <td>密码设备应用接口符合性检测规范</td>
+  <td>Cryptographic device application interface test specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0102-2020/gmt-0102-2020-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c32c8844bcf45d8fee4858cf91547c628a63777be6892381fe2674f4f864d0ea">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0103—2021</code></td>
+  <td>随机数发生器总体框架</td>
+  <td>General framework of random number generator</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0103-2021/gmt-0103-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece878902913607806fc4e00d8f06edeef534">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0104—2021</code></td>
+  <td>云服务器密码机技术规范</td>
+  <td>Specifications of cloud host cryptographic server</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0104-2021/gmt-0104-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece870b4b186204eac765ba5b8fde10608f63">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0105—2021</code></td>
+  <td>软件随机数发生器设计指南</td>
+  <td>Design guide for software-based random number generators</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0105-2021/gmt-0105-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece87b6a32ebe36c3878792a738e7e5c7a5e0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0106—2021</code></td>
+  <td>银行卡终端产品密码应用技术要求</td>
+  <td>Cryptography application requirements for bank card terminal</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0106-2021/gmt-0106-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece87c34b32e754de112d47aabd42bb0c1a76">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0107—2021</code></td>
+  <td>智能IC卡密钥管理系统基本技术要求</td>
+  <td>Smart IC card key management system basic technical requirements</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0107-2021/gmt-0107-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece87086796b8593c31beb0c4b408860ebeec">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0108—2021</code></td>
+  <td>诱骗态BB84量子密钥分配产品技术规范</td>
+  <td>Decoy-state BB84 quantum key distribution product technology specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0108-2021/gmt-0108-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece8702c936c90a06c8c7080788fb1599e010">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0109—2021</code></td>
+  <td>基于云计算的电子签名服务技术要求</td>
+  <td>Technical requirements for electronic signature service based on cloud computing</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0109-2021/gmt-0109-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece87b84998e730dcbc7f618f39439c0cc12a">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0110—2021</code></td>
+  <td>密钥管理互操作协议规范</td>
+  <td>Key management interoperability protocol specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0110-2021/gmt-0110-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece87627203a86cba628b0f73f24e526ca333">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0111—2021</code></td>
+  <td>区块链密码应用技术要求</td>
+  <td>Technical requirements for blockchain cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0111-2021/gmt-0111-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece876b84738d2176cbc73efc4d8a1e01640f">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0112—2021</code></td>
+  <td>PDF格式文档的密码应用技术要求</td>
+  <td>Technical requirements of cryptography application in portable document format</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0112-2021/gmt-0112-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece876277aa2741cfcdb12d547370c0ff3202">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0113—2021</code></td>
+  <td>在线快捷身份鉴别协议</td>
+  <td>Fast online identity authentication protocol</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0113-2021/gmt-0113-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/a302cf337eb6259967e0acc1878ece876f6150e4082fc30fc7f95138cada3ba0">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0114—2021</code></td>
+  <td>诱骗态BB84量子密钥分配产品检测规范</td>
+  <td>Decoy-state BB84 quantum key distribution product test specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0114-2021/gmt-0114-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c70f8def4f4d93e816c0110a46135725063b5022cb598cb3a0cd1e83892dc8b8">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0115—2021</code></td>
+  <td>信息系统密码应用测评要求</td>
+  <td>Testing and evaluation requirements for information system cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0115-2021/gmt-0115-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c70f8def4f4d93e816c0110a461357259cc6afbe009723a075c8e979b1411595">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0116—2021</code></td>
+  <td>信息系统密码应用测评过程指南</td>
+  <td>Testing and evaluation process guide for information system cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0116-2021/gmt-0116-2021-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/c70f8def4f4d93e816c0110a46135725388d906c286a12cb6db6d81bc7a0f69b">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0117—2022</code></td>
+  <td>网络身份服务密码应用技术要求</td>
+  <td>Technical requirements for cryptographic applications of identity service in network</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0117-2022/gmt-0117-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6624edbdb41723f50b82da6d2881be7d627203a86cba628b0f73f24e526ca333">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0118—2022</code></td>
+  <td>浏览器数字证书应用接口规范</td>
+  <td>Browser digital certificate application interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0118-2022/gmt-0118-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6624edbdb41723f50b82da6d2881be7d6b84738d2176cbc73efc4d8a1e01640f">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0119—2022</code></td>
+  <td>PLC控制系统及PLC控制器密码应用技术规范</td>
+  <td>Cryptography applications technical specification for PLC system and PLC controller</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0119-2022/gmt-0119-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/6624edbdb41723f50b82da6d2881be7d6277aa2741cfcdb12d547370c0ff3202">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0120—2022</code></td>
+  <td>基于云计算的电子签名服务技术实施指南</td>
+  <td>Implementation guidance for electronic signature service based on cloud computing</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0120-2022/gmt-0120-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e99f8d17284a5e920923b11911b2f0b10d33583352cc4b5f7b9cfeb28694fa2b">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0121—2022</code></td>
+  <td>密码卡检测规范</td>
+  <td>Test specification for cryptographic board</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0121-2022/gmt-0121-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e99f8d17284a5e920923b11911b2f0b1f69a0ebf39ffbda7b1dfb7b8bfe0f1ef">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0122—2022</code></td>
+  <td>区块链密码检测规范</td>
+  <td>Cryptography test specification for blockchain</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0122-2022/gmt-0122-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e99f8d17284a5e920923b11911b2f0b1c37357fe38273058c518b4fb6d33cc65">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0123—2022</code></td>
+  <td>时间戳服务器密码检测规范</td>
+  <td>Cryptography test specification for time stamp server</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0123-2022/gmt-0123-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e99f8d17284a5e920923b11911b2f0b15ec2e058bf74b73da60475e4029ee4ad">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0124—2022</code></td>
+  <td>安全隔离与信息交换产品密码检测规范</td>
+  <td>Cryptography test specification for secure isolation and information exchange products</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0124-2022/gmt-0124-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e99f8d17284a5e920923b11911b2f0b119c4345ab9c55237de14cd76b6471b76">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0125.1—2022</code></td>
+  <td>JSON Web 密码应用语法规范 第1部分：算法标识</td>
+  <td>JSON Web cryptographic application syntax — Part 1: Algorithm identifiers</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0125-1-2022/gmt-0125-1-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e99f8d17284a5e920923b11911b2f0b1b01d0be2bd56f1ec07deea3e709aad01">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0125.3—2022</code></td>
+  <td>JSON Web 密码应用语法规范 第3部分：数据加密</td>
+  <td>JavaScript Object Notation Web cryptographic application syntax specification — Part 3: Data encryption</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0125-3-2022/gmt-0125-3-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e99f8d17284a5e920923b11911b2f0b18edae8a2a213c31184f86b3481990921">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0125.4—2022</code></td>
+  <td>JSON Web 密码应用语法规范 第4部分：密钥</td>
+  <td>JSON Web cryptographic application syntax — Part 4: Key</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0125-4-2022/gmt-0125-4-2022-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/e99f8d17284a5e920923b11911b2f0b1df9ca7e1b6d177b9a7e71ba5390bf573">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0127—2023</code></td>
+  <td>移动终端密码模块应用接口规范</td>
+  <td>Mobile terminal cryptographic module application interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0127-2023/gmt-0127-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/46fc0712789c90abce615b18722fc6b155d166f5c482933241cfdfb132898064">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0128—2023</code></td>
+  <td>数据报传输层密码协议规范</td>
+  <td>Specification of datagram transport layer cryptography protocol</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0128-2023/gmt-0128-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/46fc0712789c90abce615b18722fc6b1b5c83e4f2c50d41913c518a8e9e39ac5">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0129—2023</code></td>
+  <td>SSH密码协议规范</td>
+  <td>Secure shell cryptography protocol specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0129-2023/gmt-0129-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/46fc0712789c90abce615b18722fc6b1321b7e8aa464063a54c414d586c4af03">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0130—2023</code></td>
+  <td>基于SM2算法的无证书及隐式证书公钥机制</td>
+  <td>Certificateless and implicit-certificate-based public key mechanisms</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0130-2023/gmt-0130-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e2647bed336db3e3baf64de6a6b91ce1f22f">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0131—2023</code></td>
+  <td>电子签章应用接口规范</td>
+  <td>Electronic seal signature application interface specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0131-2023/gmt-0131-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e264434da8b62f08848058c0a4509e18b0a1">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0132—2023</code></td>
+  <td>信息系统密码应用实施指南</td>
+  <td>Implementation guide for information system cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0132-2023/gmt-0132-2023-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/22a394db18c231fa90c6bdb364f0e2645153ebfa59b74b50a7716c0ee091a258">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0133—2024</code></td>
+  <td>关键信息基础设施密码应用要求</td>
+  <td>Requirements for critical information infrastructure cryptography application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0133-2024/gmt-0133-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5ae7c215a26e0d045314deb11082b2b2217">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0134—2024</code></td>
+  <td>密码模块安全设计指南</td>
+  <td>Security design guidance for cryptographic modules</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0134-2024/gmt-0134-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5ae122a3b1ce38db5971ece2eaee8aa06a7">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0135—2024</code></td>
+  <td>多方安全计算 技术框架</td>
+  <td>Secure multi-party computation — Technical framework</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0135-2024/gmt-0135-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5ae162b95a832ee196791eb8afca96b6d8d">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0136—2024</code></td>
+  <td>密码应用HTTP接口规范</td>
+  <td>HTTP interface specification for cryptographic application</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0136-2024/gmt-0136-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5ae365829fa9baad4114383425220b95f18">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0137—2024</code></td>
+  <td>密码卡技术要求</td>
+  <td>Technical requirements for cryptographic board</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0137-2024/gmt-0137-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5ae273d8685d06b8812bbc7349cf53da588">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0138—2024</code></td>
+  <td>C-V2X车联网证书策略与认证业务声明框架</td>
+  <td>Certificate policy and certification practice statement framework for C-V2X system</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0138-2024/gmt-0138-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5ae6f0ae2ab72be4bdd74874910c243d10f">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0139—2024</code></td>
+  <td>信息系统密码应用安全管理体系</td>
+  <td>Information system cryptography application security management systems</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0139-2024/gmt-0139-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5ae4559ca26bf26e5baac7c26765cae8928">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0140—2024</code></td>
+  <td>支付系统个人可信确认密码应用技术规范</td>
+  <td>Cryptography application technical specification for personal trusted confirmation in payment system</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0140-2024/gmt-0140-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/ced53568b96d1627754cc46714dfa5ae56d25bd4835f22fdf7d229979a6a3d67">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0141—2024</code></td>
+  <td>V2X证书认证系统检测规范</td>
+  <td>Test specification of V2X certificate authentication system</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0141-2024/gmt-0141-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/66d0201416ddea53ec3df2162890642532527753425b78967f2ff90e6b2aaa84">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0142—2024</code></td>
+  <td>云服务器密码机检测规范</td>
+  <td>Cloud host cryptographic server test specification</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0142-2024/gmt-0142-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/66d0201416ddea53ec3df21628906425a0b76a25d6355f3b062aa69e3eb2e047">官方记录</a></td>
+</tr>
+
+<tr>
+  <td><code>GM/T 0143—2024</code></td>
+  <td>对称密钥管理系统检测规范</td>
+  <td>Test specification of symmetric key management system</td>
+  <td>现行</td>
+  <td><a href="documents/gmt-0143-2024/gmt-0143-2024-zh.html">中文</a></td>
+  <td><a href="https://hbba.sacinfo.org.cn/stdDetail/66d0201416ddea53ec3df21628906425f35d17f93a0c0d0745124efdb0719423">官方记录</a></td>
+</tr>
+
+    </tbody>
+  </table>
+  <p style="margin-top:2rem;font-size:.85em;color:#666;">Machine-transcribed drafts are marked as such inside each document. Official English texts published by 密码行业标准化技术委员会 are linked from the catalog where they exist.
+  Generated from <code>catalog.yml</code>.</p>
+</body>
+</html>
