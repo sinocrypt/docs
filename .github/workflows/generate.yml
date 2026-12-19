@@ -64,6 +64,11 @@ jobs:
           ruby scripts/scrub_metanorma.rb _site
           ruby scripts/inject_doc_theme.rb _site
 
+      - name: Install rsync for the deploy action
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends rsync
+
       - name: Deploy site to gh-pages
         uses: JamesIves/github-pages-deploy-action@v4
         with:
