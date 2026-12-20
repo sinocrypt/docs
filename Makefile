@@ -1,14 +1,20 @@
 SITE_DIR := _site
 
+# Mirrors .github/workflows/generate.yml:
+#   build (all sources, Docker) -> assemble -> bilingual views -> disclaimer
+#   -> site nav -> scrub -> reader theme.
 # The disclaimer must be injected AFTER merge_bilingual: the bilingual pages
 # are built from the Chinese shell, so a banner injected earlier would be the
 # Chinese page's yellow one (and would be stripped by the merge).
-.PHONY: all site bilingual post fixups clean
+.PHONY: all build assemble bilingual post fixups clean
 
-all: site bilingual post fixups
+all: build assemble bilingual post fixups
 
-site:
-	metanorma site generate --agree-to-terms
+build:
+	bash scripts/build_all.sh
+
+assemble:
+	ruby scripts/assemble_site.rb
 
 bilingual:
 	ruby scripts/merge_bilingual.rb $(SITE_DIR)/documents
