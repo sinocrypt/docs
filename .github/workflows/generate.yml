@@ -46,14 +46,30 @@ jobs:
       - name: Install gems
         run: bundle install --jobs 4
 
-      - name: Build all documents (GB flavor)
+      - name: Restore document build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            sources/*/*.html
+            .build-cache
+          key: docs-build-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            docs-build-
+
+      - name: Build documents (GB flavor, incremental)
         shell: bash
         run: |
           set -euo pipefail
-          find sources -name "*.adoc" | sort | xargs -P "$(nproc)" -n 1 sh -c '
+          mapfile -t changed < <(ruby scripts/build_incremental.rb)
+          if [ "${#changed[@]}" -eq 0 ]; then
+            echo "all documents up to date — nothing to build"
+            exit 0
+          fi
+          printf '%s\0' "${changed[@]}" | xargs -0 -P "$(nproc)" -n 1 sh -c '
             echo "Building $1"
             bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts "$1" || exit 255
           ' _
+          ruby scripts/build_incremental.rb --mark
 
       - name: Assemble site and post-process
         run: |
