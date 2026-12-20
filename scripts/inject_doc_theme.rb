@@ -21,7 +21,7 @@ STYLE = <<~'CSS'
   :root {
     --sc-ink: #14161b;
     --sc-ink-2: #4a4f5b;
-    --sc-ink-3: #767b87;
+    --sc-ink-3: #666b77;
     --sc-paper: #f4efe3;
     --sc-paper-2: #ece5d6;
     --sc-panel: #fcf9f1;
