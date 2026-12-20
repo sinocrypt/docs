@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Builds every AsciiDoc source into HTML with the document-model GB HTML
-# stack (the Gemfile bundle, installed once into ./vendor) inside the
-# metanorma Docker image. Runs JOBS builds concurrently (default: all CPU
-# cores). Results: build-report.txt
+# Builds AsciiDoc sources into HTML with the document-model GB HTML stack
+# (the Gemfile bundle, installed once into ./vendor) inside the metanorma
+# Docker image. Incremental: only sources whose content or the engine
+# signature (Gemfile.lock) changed since the last build are rebuilt
+# (FORCE=1 clears the stamps and rebuilds everything). Runs JOBS builds
+# concurrently (default: all CPU cores). Results: build-report.txt
 set -uo pipefail
 cd "$(dirname "$0")/.."
 JOBS="${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}"
@@ -13,12 +15,18 @@ DOCKER_ENV=(
   -e BUNDLE_PATH=/metanorma/vendor
   -e "MN_BUNDLE_PATH=/metanorma/vendor/ruby/${RUBY_VER}"
 )
+docker_ruby() {
+  docker run --rm -v "$PWD":/metanorma -w /metanorma \
+    metanorma/metanorma:latest ruby "$@"
+}
 
 if [ ! -d "vendor/ruby/${RUBY_VER}" ]; then
   docker run --rm -v "$PWD":/metanorma -w /metanorma \
     "${DOCKER_ENV[@]}" \
     metanorma/metanorma:latest bundle install --jobs 4
 fi
+
+if [ "${FORCE:-0}" = "1" ]; then rm -rf .build-cache; fi
 
 rm -f build-report.txt
 build_one() {
@@ -34,15 +42,27 @@ build_one() {
   fi
 }
 
+TO_BUILD="$(mktemp)"
+docker_ruby scripts/build_incremental.rb > "$TO_BUILD"
+if [ ! -s "$TO_BUILD" ]; then
+  echo "All documents up to date."
+  rm -f "$TO_BUILD"
+  exit 0
+fi
+echo "Building $(wc -l < "$TO_BUILD" | tr -d ' ') document(s)…"
+
 n=0
 while IFS= read -r f; do
   build_one "$f" &
   n=$((n+1))
   [ $((n % JOBS)) -eq 0 ] && wait
-done < <(find sources -name "*.adoc" | sort)
+done < "$TO_BUILD"
 wait
+rm -f "$TO_BUILD"
+
+docker_ruby scripts/build_incremental.rb --mark
 
 echo "=== BUILD SUMMARY ==="
 sort build-report.txt | uniq -c | awk '{print $2}' | sort | uniq -c
 grep -c "^PASS" build-report.txt | xargs echo "passed:"
-grep  "^FAIL" build-report.txt || echo "no failures"
+grep "^FAIL" build-report.txt || echo "no failures"
