@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SinoCrypt — document library</title>
   <meta name="description" content="SinoCrypt document library — bilingual Chinese commercial cryptography standards." />
-  <script>if(!document.documentElement.dataset.theme&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.dataset.theme='dark';}</script>
+  <script>
+    (function () {
+      if (document.documentElement.dataset.theme) return;
+      var h = null;
+      try { h = localStorage.getItem("sc-theme") || localStorage.getItem("doc-theme"); } catch (e) {}
+      if (h === "dark" || h === "oled") { document.documentElement.dataset.theme = "dark"; return; }
+      if (h === "light" || h === "sepia") { document.documentElement.dataset.theme = "light"; return; }
+      if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+    })();
+  </script>
   <style id="sinocrypt-index-style">
     :root {
       --sc-ink: #14161b; --sc-ink-2: #4a4f5b; --sc-ink-3: #666b77;
@@ -253,7 +262,39 @@ html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
 #sinocrypt-disclaimer .sc-d-strong { font-weight: 600; }
 #sinocrypt-disclaimer .sc-d-note { font-size: 0.92em; opacity: 0.9; }
 #sinocrypt-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Reader chrome contrast (axe WCAG 2.1 AA) */
+.reading-time, .toc-list-toggle, .doc-footer { color: var(--sc-ink-2); }
+.toc-list-count { color: var(--sc-ink-2); opacity: 1; }
+.sourcecode pre, .sourcecode pre .w { color: #d4d4e8; }
+.sourcecode pre .p, .sourcecode pre .pi, .sourcecode pre .g, .sourcecode pre .x { color: #d4d4e8; }
+.code-copy-btn { background: #26263e; color: #aeb6cc; border-color: #3a3a5c; opacity: 1; }
+.code-copy-btn:hover { background: #34345a; color: #e6e9f5; }
 </style>
+
+<script id="sinocrypt-doc-theme-script">
+(function () {
+  try {
+    if (!localStorage.getItem("doc-theme")) {
+      var h = localStorage.getItem("sc-theme");
+      if (h === "dark" || h === "light") localStorage.setItem("doc-theme", h);
+    }
+  } catch (e) {}
+  function focusableTables() {
+    var wraps = document.querySelectorAll(".table-scroll-wrapper");
+    for (var i = 0; i < wraps.length; i++) {
+      var el = wraps[i];
+      if (el.scrollWidth > el.clientWidth + 1 && !el.hasAttribute("tabindex")) {
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "region");
+        el.setAttribute("aria-label", "Scrollable table");
+      }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", focusableTables);
+  else focusableTables();
+})();
+</script>
 
 </head>
 <body>
@@ -1789,8 +1830,8 @@ html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
 <li class="sl-item" data-search="gm/t 0010—2012  sm2 cryptography message syntax specification to-verify">
   <a class="sl-code" href="documents/gmt-0010-2012/gmt-0010-2012-zh.html">GM/T 0010—2012</a>
   <div class="sl-titles">
-    <a class="sl-zh" href="documents/gmt-0010-2012/gmt-0010-2012-zh.html" lang="zh-Hans"></a>
-    <span class="sl-en" lang="en">SM2 cryptography message syntax specification</span>
+    <a class="sl-zh" href="documents/gmt-0010-2012/gmt-0010-2012-zh.html" lang="en">SM2 cryptography message syntax specification</a>
+    
   </div>
   <div class="sl-side">
     <span class="sl-badge sl-to-verify">To verify <span lang="zh-Hans">待核实</span></span>

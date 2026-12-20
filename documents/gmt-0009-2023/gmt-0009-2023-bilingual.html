@@ -2682,7 +2682,39 @@ html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
 #sinocrypt-disclaimer .sc-d-strong { font-weight: 600; }
 #sinocrypt-disclaimer .sc-d-note { font-size: 0.92em; opacity: 0.9; }
 #sinocrypt-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Reader chrome contrast (axe WCAG 2.1 AA) */
+.reading-time, .toc-list-toggle, .doc-footer { color: var(--sc-ink-2); }
+.toc-list-count { color: var(--sc-ink-2); opacity: 1; }
+.sourcecode pre, .sourcecode pre .w { color: #d4d4e8; }
+.sourcecode pre .p, .sourcecode pre .pi, .sourcecode pre .g, .sourcecode pre .x { color: #d4d4e8; }
+.code-copy-btn { background: #26263e; color: #aeb6cc; border-color: #3a3a5c; opacity: 1; }
+.code-copy-btn:hover { background: #34345a; color: #e6e9f5; }
 </style>
+
+<script id="sinocrypt-doc-theme-script">
+(function () {
+  try {
+    if (!localStorage.getItem("doc-theme")) {
+      var h = localStorage.getItem("sc-theme");
+      if (h === "dark" || h === "light") localStorage.setItem("doc-theme", h);
+    }
+  } catch (e) {}
+  function focusableTables() {
+    var wraps = document.querySelectorAll(".table-scroll-wrapper");
+    for (var i = 0; i < wraps.length; i++) {
+      var el = wraps[i];
+      if (el.scrollWidth > el.clientWidth + 1 && !el.hasAttribute("tabindex")) {
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "region");
+        el.setAttribute("aria-label", "Scrollable table");
+      }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", focusableTables);
+  else focusableTables();
+})();
+</script>
 
 </head>
 <body lang="zh" data-read-time-template="{{ minutes }} min read" class="sc-view-both">
