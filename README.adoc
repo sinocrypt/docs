@@ -72,23 +72,25 @@ bundle install
 bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts sources/gmt-0009-2012/gmt-0009-2012-zh.adoc
 ----
 
-Assemble the site and post-process:
-
-[source,console]
-----
-ruby scripts/assemble_site.rb
-ruby scripts/merge_bilingual.rb _site/documents  # bilingual views first
-ruby scripts/inject_disclaimer.rb _site          # then warning bars + official links
-ruby scripts/inject_site_nav.rb _site
-ruby scripts/scrub_metanorma.rb _site
-ruby scripts/inject_doc_theme.rb _site
-----
-
 All documents (runs the bundle inside the metanorma Docker image):
 
 [source,console]
 ----
-bash scripts/build_all.sh
+bash scripts/build_all.sh   # build sources/*.adoc into sources/*/*.html
+make all                    # build + assemble + post-process into _site/
+----
+
+The full pipeline (mirrors `.github/workflows/generate.yml`):
+
+[source,console]
+----
+bash scripts/build_all.sh                         # all documents (Docker)
+ruby scripts/assemble_site.rb                     # _site/documents/<id>/ + index.html
+ruby scripts/merge_bilingual.rb _site/documents   # bilingual views first
+ruby scripts/inject_disclaimer.rb _site           # then warning bars + official links
+ruby scripts/inject_site_nav.rb _site
+ruby scripts/scrub_metanorma.rb _site
+ruby scripts/inject_doc_theme.rb _site            # Cipher Folio reader theme
 ----
 
 == Transcription method
@@ -101,6 +103,10 @@ split clause numbers, letter-spaced ideographs and garbled tables.
 
 == Publication
 
-`.github/workflows/generate.yml` builds the site in the `metanorma/metanorma`
-container, runs post-processing (disclaimer injection + bilingual merge), and
-deploys to GitHub Pages via the `actions-mn` actions.
+`.github/workflows/generate.yml` builds every document in the
+`metanorma/metanorma` container, runs the post-processing above, and pushes
+`_site` to the `gh-pages` branch (JamesIves/github-pages-deploy-action). GitHub
+Pages serves that tree at https://www.sinocrypt.org/docs/ (the document
+library). The hub repository's `sync_docs` workflow
+(sinocrypt/sinocrypt.github.io) reads the `gh-pages` tree and opens a sync PR
+for the curated copies under https://www.sinocrypt.org/standards/.
