@@ -70,6 +70,32 @@ STYLE = <<~'CSS'
   </style>
 CSS
 
+SCRIPT = <<~'HTML'
+  <script id="sinocrypt-doc-theme-script">
+  (function () {
+    try {
+      if (!localStorage.getItem("doc-theme")) {
+        var h = localStorage.getItem("sc-theme");
+        if (h === "dark" || h === "light") localStorage.setItem("doc-theme", h);
+      }
+    } catch (e) {}
+    function focusableTables() {
+      var wraps = document.querySelectorAll(".table-scroll-wrapper");
+      for (var i = 0; i < wraps.length; i++) {
+        var el = wraps[i];
+        if (el.scrollWidth > el.clientWidth + 1 && !el.hasAttribute("tabindex")) {
+          el.setAttribute("tabindex", "0");
+          el.setAttribute("role", "region");
+          el.setAttribute("aria-label", "Scrollable table");
+        }
+      }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", focusableTables);
+    else focusableTables();
+  })();
+  </script>
+HTML
+
 catalog = YAML.safe_load(File.read(File.join(ROOT, "catalog.yml")), permitted_classes: [Date])
 STANDARDS = catalog["standards"].to_h { |s| [s["id"], s] }
 
@@ -141,6 +167,9 @@ Dir.glob(File.join(SITE_DIR, "**", "*.html")).each do |path|
   html = html.sub(m[0], "#{m[0]}\n#{nav}")
   if (i = html.rindex("</head>"))
     html = html.insert(i, STYLE)
+  end
+  if (i = html.rindex("</body>"))
+    html = html.insert(i, SCRIPT)
   end
   File.write(path, html)
   modified += 1
