@@ -57,13 +57,18 @@ items = ids.map do |id|
     off << %(<a href="#{esc(ann)}" title="Publication announcement">公告</a>)
   end
   sup = std["superseded-by"] ? %(<span class="sl-sup" title="Replaced by">→ #{esc(std['superseded-by'])}</span>) : ""
+  zh_title = std["title-zh"].to_s
+  en_title = std["title-en"].to_s
+  main_title = zh_title.empty? ? (en_title.empty? ? code : en_title) : zh_title
+  main_lang = zh_title.empty? ? "en" : "zh-Hans"
+  sub_html = zh_title.empty? || en_title.empty? ? "" : %(<span class="sl-en" lang="en">#{esc(en_title)}</span>)
   search = "#{code} #{std['title-zh']} #{std['title-en']} #{status}".downcase
   <<~HTML
     <li class="sl-item" data-search="#{esc(search)}">
       <a class="sl-code" href="documents/#{esc(id)}/#{esc(bi || zh || en || '')}">#{esc(code)}</a>
       <div class="sl-titles">
-        <a class="sl-zh" href="documents/#{esc(id)}/#{esc(bi || zh || en || '')}" lang="zh-Hans">#{esc(std['title-zh'])}</a>
-        <span class="sl-en" lang="en">#{esc(std['title-en'])}</span>
+        <a class="sl-zh" href="documents/#{esc(id)}/#{esc(bi || zh || en || '')}" lang="#{main_lang}">#{esc(main_title)}</a>
+        #{sub_html}
       </div>
       <div class="sl-side">
         <span class="sl-badge sl-#{esc(status)}">#{esc(label[0])} <span lang="zh-Hans">#{esc(label[1])}</span></span>
@@ -83,7 +88,16 @@ html = <<~HTML
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SinoCrypt — document library</title>
     <meta name="description" content="SinoCrypt document library — bilingual Chinese commercial cryptography standards." />
-    <script>if(!document.documentElement.dataset.theme&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches){document.documentElement.dataset.theme='dark';}</script>
+    <script>
+      (function () {
+        if (document.documentElement.dataset.theme) return;
+        var h = null;
+        try { h = localStorage.getItem("sc-theme") || localStorage.getItem("doc-theme"); } catch (e) {}
+        if (h === "dark" || h === "oled") { document.documentElement.dataset.theme = "dark"; return; }
+        if (h === "light" || h === "sepia") { document.documentElement.dataset.theme = "light"; return; }
+        if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.dataset.theme = "dark";
+      })();
+    </script>
     <style id="sinocrypt-index-style">
       :root {
         --sc-ink: #14161b; --sc-ink-2: #4a4f5b; --sc-ink-3: #666b77;
