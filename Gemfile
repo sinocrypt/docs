@@ -4,6 +4,6 @@ source "https://rubygems.org"
 # metanorma >= 3.5.54). The metanorma/metanorma:latest image ships an older
 # bundle; CI installs this bundle and runs `bundle exec metanorma`.
 gem "metanorma-cli", "= 1.19.8"
-gem "metanorma-gb", "= 1.5.32"
+gem "metanorma-gb", "= 1.5.33"
 gem "metanorma", "= 3.5.55"
 gem "lutaml", "= 0.12.20"
