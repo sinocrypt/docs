@@ -6,6 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SM9 Identity-based Cryptographic Algorithms — Part 3: Key Exchange Protocol</title>
   
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  
   <style>
 :root {
   --mn-primary: #000000;
@@ -2380,65 +2384,9 @@ h1.gb-cover-title::after {
   }
 }
 
-  </style>
-<style id="sinocrypt-site-nav-style">
-#sinocrypt-site-nav {
-  position: relative; z-index: 80;
-  background: var(--sc-paper, #f4efe3);
-  border-bottom: 1px solid var(--sc-rule, rgba(20, 22, 27, 0.14));
-  font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
-  color: var(--sc-ink, #14161b);
-  font-size: .8rem;
-}
-#sinocrypt-site-nav .sn-inner {
-  max-width: 1440px; margin: 0 auto; padding: .45rem 1.1rem;
-  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
-}
-#sinocrypt-site-nav a { color: var(--sc-ink-2, #4a4f5b); text-decoration: none; }
-#sinocrypt-site-nav a:hover { color: var(--sc-seal, #c8102e); }
-#sinocrypt-site-nav a:focus-visible { outline: 2px solid var(--sc-seal, #c8102e); outline-offset: 2px; border-radius: 3px; }
-#sinocrypt-site-nav .sn-brand {
-  display: inline-flex; align-items: center; gap: .5rem; font-weight: 700;
-  color: var(--sc-ink, #14161b); letter-spacing: -.01em; font-size: 1.05rem;
-  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
-}
-#sinocrypt-site-nav .sn-brand:hover { text-decoration: none; color: var(--sc-ink, #14161b); }
-#sinocrypt-site-nav .sn-seal {
-  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem;
-  background: var(--sc-seal, #c8102e); color: #fff;
-  border-radius: 5px; font-family: "Noto Serif SC", serif; font-size: .8rem; font-weight: 900; line-height: 1;
-  transform: rotate(-3deg);
-}
-#sinocrypt-site-nav .sn-crumbs { display: inline-flex; align-items: center; gap: .4rem; color: var(--sc-ink-3, #767b87); }
-#sinocrypt-site-nav .sn-sep { opacity: .45; }
-#sinocrypt-site-nav .sn-code {
-  color: var(--sc-ink, #14161b); font-weight: 500; white-space: nowrap;
-  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem;
-}
-#sinocrypt-site-nav .sn-gap { flex: 1 1 0; }
-#sinocrypt-site-nav .sn-variants {
-  display: inline-flex; gap: 2px; padding: 2px;
-  border: 1px solid var(--sc-rule-strong, rgba(20, 22, 27, 0.3)); border-radius: 999px;
-  background: var(--sc-panel, #fcf9f1);
-}
-#sinocrypt-site-nav .sn-variants a { padding: .2rem .65rem; border-radius: 999px; font-size: .72rem; white-space: nowrap; }
-#sinocrypt-site-nav .sn-variants a[aria-current="page"] {
-  background: var(--sc-ink, #14161b); color: var(--sc-paper, #f4efe3);
-}
-#sinocrypt-site-nav .sn-variants a[aria-current="page"]:hover { text-decoration: none; color: var(--sc-paper, #f4efe3); }
-#sinocrypt-site-nav .sn-links { display: inline-flex; gap: .85rem; white-space: nowrap; }
-@media (max-width: 640px) {
-  #sinocrypt-site-nav .sn-links { display: none; }
-  #sinocrypt-site-nav .sn-inner { gap: .5rem; padding: .4rem .8rem; }
-  #sinocrypt-site-nav .sn-crumbs .sn-sep,
-  #sinocrypt-site-nav .sn-crumbs a:first-child { display: none; }
-}
-</style>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
-
-<style id="sinocrypt-doc-theme">
+/* Reader theme: the Cipher Folio reader — paper, ink, seal vermilion.
+   Applied over the cover facsimile above; the GB cover stays ink-on-paper
+   in every reader theme. */
 /* SinoCrypt — Cipher Folio reader theme (paper, ink, seal vermilion). */
 :root {
   --sc-ink: #14161b;
@@ -2629,32 +2577,61 @@ html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
   display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden;
   vertical-align: middle;
 }
+
+  </style>
+<style id="sinocrypt-site-nav-style">
+#sinocrypt-site-nav {
+  position: relative; z-index: 80;
+  background: var(--sc-paper, #f4efe3);
+  border-bottom: 1px solid var(--sc-rule, rgba(20, 22, 27, 0.14));
+  font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+  color: var(--sc-ink, #14161b);
+  font-size: .8rem;
+}
+#sinocrypt-site-nav .sn-inner {
+  max-width: 1440px; margin: 0 auto; padding: .45rem 1.1rem;
+  display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+}
+#sinocrypt-site-nav a { color: var(--sc-ink-2, #4a4f5b); text-decoration: none; }
+#sinocrypt-site-nav a:hover { color: var(--sc-seal, #c8102e); }
+#sinocrypt-site-nav a:focus-visible { outline: 2px solid var(--sc-seal, #c8102e); outline-offset: 2px; border-radius: 3px; }
+#sinocrypt-site-nav .sn-brand {
+  display: inline-flex; align-items: center; gap: .5rem; font-weight: 700;
+  color: var(--sc-ink, #14161b); letter-spacing: -.01em; font-size: 1.05rem;
+  font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
+}
+#sinocrypt-site-nav .sn-brand:hover { text-decoration: none; color: var(--sc-ink, #14161b); }
+#sinocrypt-site-nav .sn-seal {
+  display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem;
+  background: var(--sc-seal, #c8102e); color: #fff;
+  border-radius: 5px; font-family: "Noto Serif SC", serif; font-size: .8rem; font-weight: 900; line-height: 1;
+  transform: rotate(-3deg);
+}
+#sinocrypt-site-nav .sn-crumbs { display: inline-flex; align-items: center; gap: .4rem; color: var(--sc-ink-3, #767b87); }
+#sinocrypt-site-nav .sn-sep { opacity: .45; }
+#sinocrypt-site-nav .sn-code {
+  color: var(--sc-ink, #14161b); font-weight: 500; white-space: nowrap;
+  font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .78rem;
+}
+#sinocrypt-site-nav .sn-gap { flex: 1 1 0; }
+#sinocrypt-site-nav .sn-variants {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--sc-rule-strong, rgba(20, 22, 27, 0.3)); border-radius: 999px;
+  background: var(--sc-panel, #fcf9f1);
+}
+#sinocrypt-site-nav .sn-variants a { padding: .2rem .65rem; border-radius: 999px; font-size: .72rem; white-space: nowrap; }
+#sinocrypt-site-nav .sn-variants a[aria-current="page"] {
+  background: var(--sc-ink, #14161b); color: var(--sc-paper, #f4efe3);
+}
+#sinocrypt-site-nav .sn-variants a[aria-current="page"]:hover { text-decoration: none; color: var(--sc-paper, #f4efe3); }
+#sinocrypt-site-nav .sn-links { display: inline-flex; gap: .85rem; white-space: nowrap; }
+@media (max-width: 640px) {
+  #sinocrypt-site-nav .sn-links { display: none; }
+  #sinocrypt-site-nav .sn-inner { gap: .5rem; padding: .4rem .8rem; }
+  #sinocrypt-site-nav .sn-crumbs .sn-sep,
+  #sinocrypt-site-nav .sn-crumbs a:first-child { display: none; }
+}
 </style>
-
-<script id="sinocrypt-doc-theme-script">
-(function () {
-  try {
-    if (!localStorage.getItem("doc-theme")) {
-      var h = localStorage.getItem("sc-theme");
-      if (h === "dark" || h === "light") localStorage.setItem("doc-theme", h);
-    }
-  } catch (e) {}
-  function focusableTables() {
-    var wraps = document.querySelectorAll(".table-scroll-wrapper");
-    for (var i = 0; i < wraps.length; i++) {
-      var el = wraps[i];
-      if (el.scrollWidth > el.clientWidth + 1 && !el.hasAttribute("tabindex")) {
-        el.setAttribute("tabindex", "0");
-        el.setAttribute("role", "region");
-        el.setAttribute("aria-label", "Scrollable table");
-      }
-    }
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", focusableTables);
-  else focusableTables();
-})();
-</script>
-
 </head>
 <body lang="en" data-read-time-template="{{ minutes }} min read">
 <div id="sinocrypt-site-nav" role="navigation" aria-label="SinoCrypt site">
@@ -2749,9 +2726,9 @@ html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
 
 <div class="reading-progress" id="reading-progress"></div>
 <div class="doc-layout">
-  <aside class="toc-sidebar" id="toc-sidebar" role="navigation" aria-label="Table of contents">
+  <aside class="toc-sidebar" id="toc-sidebar" role="navigation" aria-label="Contents">
     <div class="toc-header">
-      <h2 class="toc-heading">Table of contents</h2>
+      <h2 class="toc-heading">Contents</h2>
       <button class="toc-close-btn" id="toc-close-btn" aria-label="Close menu">&times;</button>
     </div>
     <nav class="toc-nav">
@@ -2766,7 +2743,7 @@ html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
 
 
 
-<li class="toc-level-1"><a href="#_f6e6c8fc-14fe-dfff-4d9e-4be3c490e9f9" class="toc-link" data-target="_f6e6c8fc-14fe-dfff-4d9e-4be3c490e9f9">Foreword</a></li>
+<li class="toc-level-1"><a href="#_e7969305-1978-d26c-0f11-79f63e1a8126" class="toc-link" data-target="_e7969305-1978-d26c-0f11-79f63e1a8126">Foreword</a></li>
 
 <li class="toc-level-1"><a href="#_13d7055e-30fc-845a-c60e-8972faf092d9" class="toc-link" data-target="_13d7055e-30fc-845a-c60e-8972faf092d9">Contents</a></li>
 
@@ -2839,9 +2816,9 @@ html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
 <section class="theme-intro" aria-label="Publication notices">
   <div class="prefatory-section"><div class="boilerplate-copyright"></div></div><hr class="cover-separator" />
 </section>
-<div id="_f6e6c8fc-14fe-dfff-4d9e-4be3c490e9f9"><h1 class="foreword-title">Foreword</h1><p id="_3ae620bc-22da-8fe8-2849-5885df330e14">SM9 Identity-based Cryptographic Algorithms Part 3: Key Exchange Protocol Cryptography Standardization Technical Committee of China</p>
-<p id="_05ec9958-d2f5-03f8-419d-82e86ab0ef0f">This document was proposed by 国家密码管理局.</p>
-<p id="_8406b3fb-2030-f183-82c6-af65736914f7">This document is under the jurisdiction of 国家密码管理局.</p>
+<div id="_e7969305-1978-d26c-0f11-79f63e1a8126"><h1 class="foreword-title">Foreword</h1><p id="_3ae620bc-22da-8fe8-2849-5885df330e14">SM9 Identity-based Cryptographic Algorithms Part 3: Key Exchange Protocol Cryptography Standardization Technical Committee of China</p>
+<p id="_1f5b4e22-aa06-86f4-b2e6-a226bd5fe5c7">This document was proposed by State Cryptography Administration.</p>
+<p id="_87ba0bcd-35fc-b329-9a44-190cd692dc59">This document is under the jurisdiction of State Cryptography Administration.</p>
 </div><div id="_13d7055e-30fc-845a-c60e-8972faf092d9"><h1>Contents</h1></div><p class="doc-title">
 <span class="title-text">SM9 Identity-based Cryptographic Algorithms — Part 3: Key Exchange Protocol</span>
 </p>
@@ -2951,7 +2928,7 @@ html[data-theme="dark"] .gb-cover .gb-cover-title::after { background: #000; }
 </svg>
 </span>
     
-    <span class="footer-text">Generated by <strong>SinoCrypt</strong> &mdash; 2026-12-20 02:01</span>
+    <span class="footer-text">Generated by <strong>SinoCrypt</strong> &mdash; 2026-12-20 11:55</span>
   </div>
 </footer>
 
@@ -4227,6 +4204,29 @@ try {
 } catch(e) { if (typeof console !== 'undefined') console.error('[components/mn-footnotes]', e); }
 })();
 
+</script>
+<script id="sinocrypt-doc-theme-script">
+(function () {
+  try {
+    if (!localStorage.getItem("doc-theme")) {
+      var h = localStorage.getItem("sc-theme");
+      if (h === "dark" || h === "light") localStorage.setItem("doc-theme", h);
+    }
+  } catch (e) {}
+  function focusableTables() {
+    var wraps = document.querySelectorAll(".table-scroll-wrapper");
+    for (var i = 0; i < wraps.length; i++) {
+      var el = wraps[i];
+      if (el.scrollWidth > el.clientWidth + 1 && !el.hasAttribute("tabindex")) {
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "region");
+        el.setAttribute("aria-label", "Scrollable table");
+      }
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", focusableTables);
+  else focusableTables();
+})();
 </script>
 </body>
 </html>
