@@ -1,0 +1,51 @@
+name: perf-probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    container:
+      image: metanorma/metanorma:latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configure bundle
+        run: |
+          {
+            echo "BUNDLE_GEMFILE=$PWD/Gemfile"
+            echo "BUNDLE_PATH=$PWD/vendor"
+            echo "MN_BUNDLE_PATH=$PWD/vendor/ruby/$(ruby -e 'print RbConfig::CONFIG["ruby_version"]')"
+            echo "RUBYOPT="
+          } >> "$GITHUB_ENV"
+      - name: Cache gems
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: gems-${{ hashFiles('Gemfile.lock') }}
+      - name: Install gems
+        run: bundle install --jobs 4
+      - name: Probe
+        shell: bash
+        run: |
+          set -x
+          nproc; ruby -v
+          time bundle exec ruby -e 'puts 1'
+          time bundle exec ruby -e 't=Process.clock_gettime(Process::CLOCK_MONOTONIC); require "metanorma/cli"; puts "require metanorma/cli #{(Process.clock_gettime(Process::CLOCK_MONOTONIC)-t).round(2)}s"'
+          time bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts sources/gmt-0009-2012/gmt-0009-2012-zh.adoc
+          cat > /tmp/inproc.rb <<'RUBY'
+          def now; Process.clock_gettime(Process::CLOCK_MONOTONIC); end
+          t0 = now
+          require "metanorma/cli"
+          puts "require metanorma/cli: #{(now-t0).round(2)}s"
+          Metanorma::Cli.load_flavors
+          puts "load_flavors: #{(now-t0).round(2)}s"
+          opts = { type: "gb", extensions: "html", agree_to_terms: true, install_fonts: false, format: :asciidoc }
+          %w[sources/gmt-0009-2012/gmt-0009-2012-zh.adoc sources/gmt-0004-2012/gmt-0004-2012-zh.adoc sources/gmt-0002-2012/gmt-0002-2012-zh.adoc].each do |d|
+            t = now
+            Metanorma::Cli::Compiler.compile(d, opts.dup)
+            puts "compile #{d}: #{(now-t).round(2)}s"
+          end
+          puts "total in-process: #{(now-t0).round(2)}s"
+          RUBY
+          time bundle exec ruby /tmp/inproc.rb
