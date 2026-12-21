@@ -82,7 +82,10 @@ jobs:
             rel_html="${adoc%.adoc}.html"
             stamp=".build-cache/${adoc//\//__}.stamp"
             for f in "$rel_html" "$stamp"; do
-              [ -f "$f" ] && install -D "$f" "$stage/$f"
+              if [ -f "$f" ]; then
+                mkdir -p "$stage/$(dirname "$f")"
+                cp "$f" "$stage/$f"
+              fi
             done
           done
           echo "${{ matrix.shard }}" > "$stage/.build-cache/shard-${{ matrix.shard }}.ok"
