@@ -86,7 +86,7 @@ html_files.each do |path|
   end
 
   std = STANDARDS[standard_id_for(path)]
-  bar = banner(std, lang_for(path))
+  bar = %(<div role="region" aria-label="Disclaimer 免责声明">\n#{banner(std, lang_for(path))}</div>)
 
   if (m = html.match(/<body[^>]*>/mi))
     html = html.sub(m[0], "#{m[0]}\n#{bar}")

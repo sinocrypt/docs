@@ -167,9 +167,11 @@ html = <<~HTML
     </style>
   </head>
   <body>
-    <div id="sinocrypt-disclaimer" class="sc-disclaimer sc-disclaimer-caution" role="alert">
-      <p class="sc-d-strong">⚠ Unofficial translation — unofficially published for reference purposes only. Not a substitute for the official standard; in case of doubt the official Chinese text prevails.</p>
-      <p class="sc-d-strong">⚠ 非官方翻译，非官方发布，仅供参考，不能替代官方标准。如有疑义，以中文正式标准文本为准。</p>
+    <div role="region" aria-label="Disclaimer 免责声明">
+      <div id="sinocrypt-disclaimer" class="sc-disclaimer sc-disclaimer-caution" role="alert">
+        <p class="sc-d-strong">⚠ Unofficial translation — unofficially published for reference purposes only. Not a substitute for the official standard; in case of doubt the official Chinese text prevails.</p>
+        <p class="sc-d-strong">⚠ 非官方翻译，非官方发布，仅供参考，不能替代官方标准。如有疑义，以中文正式标准文本为准。</p>
+      </div>
     </div>
     <div class="sl-wrap">
       <header class="sl-top">
