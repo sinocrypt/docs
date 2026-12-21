@@ -3,8 +3,9 @@
 
 # Incremental build helper for the document-model GB HTML build.
 #
-#   ruby scripts/build_incremental.rb          print the sources/*.adoc that need building
-#   ruby scripts/build_incremental.rb --mark   record stamps for every source whose HTML exists
+#   ruby scripts/build_incremental.rb                 print the sources/*.adoc that need building
+#   ruby scripts/build_incremental.rb --shard 0/4     print only shard 0 of 4 of that list
+#   ruby scripts/build_incremental.rb --mark [adoc…]  record stamps (all built sources, or the given ones)
 #
 # A document is up to date when its stamp matches sha256(source) + the engine
 # signature (a digest of Gemfile.lock). The stamp directory and the built
@@ -22,10 +23,24 @@ stamp_for = ->(adoc) { File.join(STAMP_DIR, adoc.delete_prefix("#{ROOT}/").tr("/
 want = ->(adoc) { "#{Digest::SHA256.file(adoc).hexdigest[0, 16]}-#{SIG}" }
 html_for = ->(adoc) { adoc.sub(/\.adoc\z/, ".html") }
 
-if ARGV.include?("--mark")
+args = ARGV.dup
+mark = !args.delete("--mark").nil?
+shard = nil
+if (i = args.index("--shard"))
+  args.delete_at(i)
+  idx, total = args.delete_at(i).to_s.split("/").map(&:to_i)
+  shard = [idx, total]
+end
+
+if mark
   FileUtils.mkdir_p(STAMP_DIR)
+  targets = if args.empty?
+              adocs.select { |adoc| File.exist?(html_for.call(adoc)) }
+            else
+              args.map { |p| File.expand_path(p, ROOT) }
+            end
   marked = 0
-  adocs.each do |adoc|
+  targets.each do |adoc|
     next unless File.exist?(html_for.call(adoc))
 
     File.write(stamp_for.call(adoc), want.call(adoc))
@@ -33,10 +48,16 @@ if ARGV.include?("--mark")
   end
   warn "build_incremental: marked #{marked} documents"
 else
-  todo = adocs.reject do |adoc|
+  pending = adocs.reject do |adoc|
     stamp = stamp_for.call(adoc)
     File.exist?(html_for.call(adoc)) && File.exist?(stamp) && File.read(stamp).strip == want.call(adoc)
   end
+  todo = pending
+  if shard
+    idx, total = shard
+    todo = pending.each_with_index.select { |_, k| k % total == idx }.map(&:first)
+  end
   todo.each { |adoc| puts adoc.delete_prefix("#{ROOT}/") }
-  warn "build_incremental: #{todo.size} to build, #{adocs.size - todo.size} up to date"
+  warn "build_incremental: #{todo.size} to build" \
+       "#{shard ? " (shard #{shard[0]}/#{shard[1]})" : ""}, #{adocs.size - pending.size} up to date"
 end

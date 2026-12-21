@@ -1,8 +1,9 @@
 # Publication workflow: build every document with the Metanorma GB flavor,
 # assemble the site (index + bilingual views + disclaimer), and deploy the
-# built tree to the gh-pages branch (which the hub's sync_docs workflow
-# reads). The build steps are explicit so that post-processing runs before
-# the deploy.
+# built tree to the gh-pages branch (which the hub's build reads). The build
+# is sharded across a runner matrix — each job builds one shard of the
+# incremental to-build list and uploads only the HTML it built — then the
+# assemble job merges the shards, post-processes, and deploys.
 name: generate
 
 on:
@@ -19,6 +20,83 @@ concurrency:
 
 jobs:
   build:
+    runs-on: ubuntu-latest
+    container:
+      image: metanorma/metanorma:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Configure the document-model HTML stack bundle
+        run: |
+          {
+            echo "BUNDLE_GEMFILE=$PWD/Gemfile"
+            echo "BUNDLE_PATH=$PWD/vendor"
+            echo "MN_BUNDLE_PATH=$PWD/vendor/ruby/$(ruby -e 'print RbConfig::CONFIG["ruby_version"]')"
+            echo "RUBYOPT="
+          } >> "$GITHUB_ENV"
+
+      - name: Cache gems
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: gems-${{ hashFiles('Gemfile.lock') }}
+
+      - name: Install gems
+        run: bundle install --jobs 4
+
+      - name: Restore document build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            sources/*/*.html
+            .build-cache
+          key: docs-build-${{ hashFiles('Gemfile', 'Gemfile.lock', 'sources/**/*.adoc') }}
+          restore-keys: |
+            docs-build-
+
+      - name: Build documents (GB flavor, incremental shard)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed < <(ruby scripts/build_incremental.rb --shard "${{ matrix.shard }}/${{ strategy.job-total }}")
+          if [ "${#changed[@]}" -gt 0 ]; then
+            printf '%s\0' "${changed[@]}" | xargs -0 -P "$(nproc)" -n 1 sh -c '
+              echo "Building $1"
+              bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts "$1" || exit 255
+            ' _
+            printf '%s\0' "${changed[@]}" | xargs -0 ruby scripts/build_incremental.rb --mark
+          else
+            echo "shard up to date — nothing to build"
+          fi
+          stage=shard-out
+          rm -rf "$stage"
+          mkdir -p "$stage/.build-cache"
+          for adoc in "${changed[@]}"; do
+            rel_html="${adoc%.adoc}.html"
+            stamp=".build-cache/${adoc//\//__}.stamp"
+            for f in "$rel_html" "$stamp"; do
+              [ -f "$f" ] && install -D "$f" "$stage/$f"
+            done
+          done
+          echo "${{ matrix.shard }}" > "$stage/.build-cache/shard-${{ matrix.shard }}.ok"
+
+      - name: Upload shard output
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-shard-${{ matrix.shard }}
+          path: shard-out
+          include-hidden-files: true
+          retention-days: 1
+
+  assemble:
+    needs: build
     runs-on: ubuntu-latest
     container:
       image: metanorma/metanorma:latest
@@ -47,7 +125,8 @@ jobs:
         run: bundle install --jobs 4
 
       - name: Restore document build cache
-        uses: actions/cache@v4
+        id: docs-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             sources/*/*.html
@@ -56,20 +135,21 @@ jobs:
           restore-keys: |
             docs-build-
 
-      - name: Build documents (GB flavor, incremental)
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -t changed < <(ruby scripts/build_incremental.rb)
-          if [ "${#changed[@]}" -eq 0 ]; then
-            echo "all documents up to date — nothing to build"
-            exit 0
-          fi
-          printf '%s\0' "${changed[@]}" | xargs -0 -P "$(nproc)" -n 1 sh -c '
-            echo "Building $1"
-            bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts "$1" || exit 255
-          ' _
-          ruby scripts/build_incremental.rb --mark
+      - name: Download shard output
+        uses: actions/download-artifact@v4
+        with:
+          pattern: docs-shard-*
+          merge-multiple: true
+          path: .
+
+      - name: Save document build cache
+        if: steps.docs-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            sources/*/*.html
+            .build-cache
+          key: docs-build-${{ hashFiles('Gemfile', 'Gemfile.lock', 'sources/**/*.adoc') }}
 
       - name: Assemble site and post-process
         run: |
