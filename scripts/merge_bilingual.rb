@@ -14,7 +14,7 @@
 #  * English ids and in-document links are prefixed with "en-"; the zh
 #    document supplies the page shell (head, header, sidebar, scripts).
 
-require "nokogiri"
+require "moxml"
 
 DOCS_DIR = ARGV[0] || "_site/documents"
 ALIGN_THRESHOLD = 0.9
@@ -196,7 +196,7 @@ def section_key(node)
   return "theme-intro" if cls.include?("theme-intro")
   return "doc-title" if node.name == "p" && cls.include?("doc-title")
 
-  h = node.at("h1,h2,h3,h4,h5,h6")
+  h = node.at_css("h1,h2,h3,h4,h5,h6")
   head = normalize(h ? h.text : node.text.to_s[0, 120])
   return "contents" if head =~ /\A(目 ?次|Contents)\b/i
   return "foreword" if head =~ /\A(前 ?言|Foreword)\b/i
@@ -251,8 +251,10 @@ def prefix_en_ids!(node)
   node
 end
 
+MOXML = Moxml.new
+
 def make_lang(doc, node, lang)
-  wrap = Nokogiri::XML::Node.new("div", doc)
+  wrap = doc.create_element("div")
   wrap["class"] = "sc-lang sc-lang-#{lang}"
   wrap["lang"] = lang
   wrap.add_child(node)
@@ -260,7 +262,7 @@ def make_lang(doc, node, lang)
 end
 
 def build_pair(doc, zh_node, en_node)
-  wrapper = Nokogiri::XML::Node.new("div", doc)
+  wrapper = doc.create_element("div")
   wrapper["class"] = "sc-pair"
   if zh_node["id"]
     wrapper["id"] = zh_node["id"]
@@ -272,38 +274,36 @@ def build_pair(doc, zh_node, en_node)
 end
 
 def build_solo(doc, node, lang)
-  wrapper = Nokogiri::XML::Node.new("div", doc)
+  wrapper = doc.create_element("div")
   wrapper["class"] = "sc-pair sc-pair-solo sc-solo-#{lang}"
   wrapper["data-sc-solo"] = lang
   node = prefix_en_ids!(node) if lang == "en"
   wrapper.add_child(make_lang(doc, node, lang))
-  tag = Nokogiri::XML::Node.new("div", doc)
+  tag = doc.create_element("div")
   tag["class"] = "sc-solo-tag"
-  tag.content = lang == "zh" ? "中文 only" : "EN only"
+  tag.text = lang == "zh" ? "中文 only" : "EN only"
   wrapper.add_child(tag)
   wrapper
 end
 
 def copy_en_toc!(zh_doc, en_doc)
-  znav = zh_doc.at("nav.toc-nav")
-  enav = en_doc.at("nav.toc-nav")
+  znav = zh_doc.at_css("nav.toc-nav")
+  enav = en_doc.at_css("nav.toc-nav")
   return unless znav && enav
 
-  zul = znav.at("ul.toc-list")
-  eul = enav.at("ul.toc-list")
+  zul = znav.at_css("ul.toc-list")
+  eul = enav.at_css("ul.toc-list")
   return unless zul && eul
 
   zul["class"] = "#{zul['class']} sc-toc-zh"
-  frag = Nokogiri::HTML::DocumentFragment.parse(eul.to_html)
-  root = frag.at("ul.toc-list") || frag
-  root["class"] = "#{root['class']} sc-toc-en"
-  frag.css("a.toc-link").each do |a|
+  eul["class"] = "#{eul['class']} sc-toc-en"
+  eul.css("a.toc-link").each do |a|
     t = a["data-target"]
     a["data-target"] = "en-#{t}" if t
     h = a["href"]
     a["href"] = "#en-#{h[1..]}" if h && h.start_with?("#")
   end
-  znav.add_child(frag)
+  znav.add_child(eul)
 end
 
 pairs = Dir.glob(File.join(DOCS_DIR, "**", "*-zh.html")).sort.filter_map do |zh_path|
@@ -314,20 +314,20 @@ end
 abort "no -zh/-en HTML pairs found under #{DOCS_DIR}" if pairs.empty?
 
 pairs.each do |zh_path, en_path|
-  zh_doc = Nokogiri::HTML(File.read(zh_path))
-  en_doc = Nokogiri::HTML(File.read(en_path))
+  zh_doc = MOXML.parse_html(File.read(zh_path))
+  en_doc = MOXML.parse_html(File.read(en_path))
 
   # Drop any per-language disclaimer injected before the merge: the bilingual
   # page gets its own banner from inject_disclaimer.rb (green when the English
   # text is official, yellow otherwise) when the pipeline runs after this step.
-  zh_doc.at("#sinocrypt-disclaimer")&.remove
-  en_doc.at("#sinocrypt-disclaimer")&.remove
+  zh_doc.at_css("#sinocrypt-disclaimer")&.remove
+  en_doc.at_css("#sinocrypt-disclaimer")&.remove
 
-  zh_root = zh_doc.at("main.main-section") || zh_doc.at("main") || zh_doc.at("body")
-  en_root = en_doc.at("main.main-section") || en_doc.at("main") || en_doc.at("body")
+  zh_root = zh_doc.at_css("main.main-section") || zh_doc.at_css("main") || zh_doc.at_css("body")
+  en_root = en_doc.at_css("main.main-section") || en_doc.at_css("main") || en_doc.at_css("body")
 
-  zh_nodes = zh_root.element_children.to_a
-  en_nodes = en_root.element_children.to_a
+  zh_nodes = zh_root.elements.to_a
+  en_nodes = en_root.elements.to_a
   matches = align_keys(zh_nodes.map { |n| section_key(n) }, en_nodes.map { |n| section_key(n) })
   max = [zh_nodes.size, en_nodes.size].max
   aligned = !zh_nodes.empty? && matches.size >= (ALIGN_THRESHOLD * max).ceil
@@ -365,7 +365,7 @@ pairs.each do |zh_path, en_path|
       else build_solo(zh_doc, en_nodes[a], "en")
       end
     end
-    zh_root.element_children.each(&:remove)
+    zh_root.elements.to_a.each(&:remove)
     wrappers.each { |w| zh_root.add_child(w) }
     summary = "mode=pair rows=#{rows.size} pairs=#{matches.size} " \
               "zh-only=#{rows.count { |r| r[0] == :zh }} en-only=#{rows.count { |r| r[0] == :en }}"
@@ -381,18 +381,21 @@ pairs.each do |zh_path, en_path|
 
   copy_en_toc!(zh_doc, en_doc)
 
-  bar_frag = Nokogiri::HTML::DocumentFragment.parse(BAR)
-  unless aligned
-    bar_frag.at("button[data-view=both]")&.remove
-    bar_frag.at("#sc-bar")["data-mode"] = "toggle"
+  bar = zh_doc.context.parse_html_fragment(BAR).children
+        .find { |n| n.element? && n["id"] == "sc-bar" }
+  if bar && !aligned
+    bar.at_css("button[data-view=both]")&.remove
+    bar["data-mode"] = "toggle"
   end
-  content = zh_doc.at("main.doc-content") || zh_doc.at(".doc-content") || zh_doc.at("main")
-  content.prepend_child(bar_frag) if content
-  zh_doc.at("head").add_child(Nokogiri::HTML::DocumentFragment.parse(STYLE))
-  body = zh_doc.at("body")
+  content = zh_doc.at_css("main.doc-content") || zh_doc.at_css(".doc-content") || zh_doc.at_css("main")
+  content&.add_first_child(bar)
+  zh_doc.context.parse_html_fragment(STYLE).children
+    .each { |n| zh_doc.at_css("head").add_child(n) }
+  body = zh_doc.at_css("body")
   view_class = aligned ? "sc-view-both" : "sc-view-zh"
   body["class"] = [body["class"], view_class].compact.reject(&:empty?).join(" ")
-  body.add_child(Nokogiri::HTML::DocumentFragment.parse(SCRIPT))
+  zh_doc.context.parse_html_fragment(SCRIPT).children
+    .each { |n| body.add_child(n) }
 
   out = zh_path.sub(/-zh\.html$/, "-bilingual.html")
   File.write(out, zh_doc.to_html)

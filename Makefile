@@ -17,7 +17,7 @@ assemble:
 	ruby scripts/assemble_site.rb
 
 bilingual:
-	ruby scripts/merge_bilingual.rb $(SITE_DIR)/documents
+	bundle exec ruby scripts/merge_bilingual.rb $(SITE_DIR)/documents
 
 post:
 	ruby scripts/inject_disclaimer.rb $(SITE_DIR)
