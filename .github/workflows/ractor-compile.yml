@@ -1,0 +1,96 @@
+# Test the Ractor compile stack against the whole document corpus.
+#
+# Builds the metanorma engine from the open Ractor PR branches, installs a
+# Ruby 4.0 toolchain, and compiles every document through the worker pool
+# (METANORMA_RACTOR_WORKERS). The compatibility shims let the released
+# flavor gems keep loading the consolidated metanorma gem roots, and put
+# lutaml's own store code ahead of the deprecated lutaml-store gem.
+name: ractor-compile
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/ractor-compile.yml"
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: "Worker Ractors for the compile pool"
+        default: "4"
+      progress:
+        description: "Progress renderer (plain/tty/json/none)"
+        default: "plain"
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    env:
+      METANORMA_RACTOR_WORKERS: ${{ inputs.workers || '4' }}
+      METANORMA_PROGRESS: ${{ inputs.progress || 'plain' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby 4.0
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: false
+
+      - name: Write the Ractor-stack bundle
+        run: |
+          cat > Gemfile.ractor <<'RUBY'
+          source "https://rubygems.org"
+
+          gem "metanorma", git: "https://github.com/metanorma/metanorma.git", ref: "fix/noko-moxml-1872"
+          gem "metanorma-cli", git: "https://github.com/metanorma/metanorma-cli.git", ref: "feat/ractor-worker-pool"
+          gem "metanorma-gb", git: "https://github.com/metanorma/metanorma-gb.git", ref: "fix/moxml"
+          gem "metanorma-iso", git: "https://github.com/metanorma/metanorma-iso.git", ref: "fix/moxml"
+          gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "fix/ractor-collection-organization"
+          gem "moxml", git: "https://github.com/moxml/moxml-ruby.git", ref: "fix/leptris-wrapper-cache-invalidation"
+          RUBY
+          BUNDLE_GEMFILE="$PWD/Gemfile.ractor" bundle install --jobs 4
+
+      - name: Write compatibility shims
+        run: |
+          mkdir -p ractor-shims
+          for name in utils core standoc generic mko; do
+            printf 'require "metanorma/%s"\n' "$name" > "ractor-shims/metanorma-$name.rb"
+          done
+          LUTAML_LIB="$(BUNDLE_GEMFILE="$PWD/Gemfile.ractor" bundle info lutaml --path)/lib"
+          {
+            echo "BUNDLE_GEMFILE=$PWD/Gemfile.ractor"
+            echo "RUBYLIB=$PWD/ractor-shims:$LUTAML_LIB"
+          } >> "$GITHUB_ENV"
+
+      - name: Compile all documents in the Ractor pool
+        run: |
+          set +e
+          bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts \
+            "sources/*/*.adoc" > compile.log 2>&1
+          status=$?
+          set -e
+          tail -n 120 compile.log
+
+          total=0
+          missing=0
+          for adoc in sources/*/*.adoc; do
+            total=$((total + 1))
+            html="${adoc%.adoc}.html"
+            if [ ! -f "$html" ]; then
+              echo "MISSING: $html"
+              missing=$((missing + 1))
+            fi
+          done
+          echo "compiled html: $((total - missing))/$total (metanorma exit $status, missing $missing)"
+
+          if grep -n "Ractor::" compile.log; then
+            echo "Ractor failures found in compile.log"
+            exit 1
+          fi
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+          exit "$status"
