@@ -14,8 +14,8 @@ on:
   workflow_dispatch:
     inputs:
       workers:
-        description: "Worker Ractors for the compile pool"
-        default: "4"
+        description: "Worker Ractors for the compile pool (blank = nproc - 1)"
+        default: ""
       progress:
         description: "Progress renderer (plain/tty/json/none)"
         default: "plain"
@@ -27,7 +27,7 @@ jobs:
   compile:
     runs-on: ubuntu-latest
     env:
-      METANORMA_RACTOR_WORKERS: ${{ inputs.workers || '4' }}
+      METANORMA_RACTOR_WORKERS_INPUT: ${{ inputs.workers }}
       METANORMA_PROGRESS: ${{ inputs.progress || 'plain' }}
     steps:
       - name: Checkout
@@ -38,6 +38,17 @@ jobs:
         with:
           ruby-version: "4.0"
           bundler-cache: false
+
+      - name: Compute worker count
+        run: |
+          vcpus=$(nproc)
+          workers="$METANORMA_RACTOR_WORKERS_INPUT"
+          if [ -z "$workers" ]; then
+            workers=$((vcpus - 1))
+          fi
+          if [ "$workers" -lt 1 ]; then workers=1; fi
+          echo "vCPUs: $vcpus -> Ractor workers: $workers"
+          echo "METANORMA_RACTOR_WORKERS=$workers" >> "$GITHUB_ENV"
 
       - name: Write the Ractor-stack bundle
         run: |
@@ -67,12 +78,17 @@ jobs:
 
       - name: Compile all documents in the Ractor pool
         run: |
+          echo "Ractor workers: $METANORMA_RACTOR_WORKERS"
           set +e
           bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts \
             "sources/*/*.adoc" > compile.log 2>&1
           status=$?
           set -e
+          echo "--- compile.log tail ---"
           tail -n 120 compile.log
+
+          echo "--- failure markers ---"
+          grep -nE "Ractor::|Segmentation fault|FATAL ERRORS|\[error\]" compile.log | tail -n 60 || true
 
           total=0
           missing=0
@@ -94,3 +110,11 @@ jobs:
             exit 1
           fi
           exit "$status"
+
+      - name: Upload compile log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ractor-compile-log
+          path: compile.log
+          if-no-files-found: ignore
