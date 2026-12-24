@@ -5,6 +5,14 @@
 # (METANORMA_RACTOR_WORKERS). The compatibility shims let the released
 # flavor gems keep loading the consolidated metanorma gem roots, and put
 # lutaml's own store code ahead of the deprecated lutaml-store gem.
+#
+# The corpus is split across SHARD_COUNT parallel jobs: each shard compiles
+# the documents named in its own `--file-list`, so the per-job wall clock
+# stays a fraction of the corpus, the live progress of every shard streams
+# into its own log (tee'd to the job output), and a shard that is killed by
+# its timeout still uploads the outputs it had already produced. The verify
+# job then merges the shard artifacts into one checkout and checks the
+# corpus as a whole, so a per-shard success cannot hide a missing document.
 name: ractor-compile
 
 on:
@@ -14,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       workers:
-        description: "Worker Ractors for the compile pool (blank = nproc - 1)"
+        description: "Worker Ractors per shard (blank = nproc - 1)"
         default: ""
       progress:
         description: "Progress renderer (plain/tty/json/none)"
@@ -23,10 +31,22 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ractor-compile-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   compile:
+    name: "Compile shard ${{ matrix.shard }} of 4"
     runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
     env:
+      SHARD_COUNT: "4"
       METANORMA_RACTOR_WORKERS_INPUT: ${{ inputs.workers }}
       METANORMA_PROGRESS: ${{ inputs.progress || 'plain' }}
     steps:
@@ -52,6 +72,9 @@ jobs:
 
       - name: Write the Ractor-stack bundle
         run: |
+          # No moxml pin: the wrapper-cache fix the stack needed
+          # (fix/leptris-wrapper-cache-invalidation, since deleted) shipped
+          # in the released moxml 0.6.70, which the branches above resolve to.
           cat > Gemfile.ractor <<'RUBY'
           source "https://rubygems.org"
 
@@ -60,7 +83,6 @@ jobs:
           gem "metanorma-gb", git: "https://github.com/metanorma/metanorma-gb.git", ref: "fix/moxml"
           gem "metanorma-iso", git: "https://github.com/metanorma/metanorma-iso.git", ref: "fix/moxml"
           gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "fix/ractor-collection-organization"
-          gem "moxml", git: "https://github.com/moxml/moxml-ruby.git", ref: "fix/leptris-wrapper-cache-invalidation"
           RUBY
           BUNDLE_GEMFILE="$PWD/Gemfile.ractor" bundle install --jobs 4
 
@@ -76,45 +98,147 @@ jobs:
             echo "RUBYLIB=$PWD/ractor-shims:$LUTAML_LIB"
           } >> "$GITHUB_ENV"
 
-      - name: Compile all documents in the Ractor pool
+      - name: Select this shard's documents
         run: |
+          mkdir -p shard
+          # One stable, sorted corpus list; shard N takes every SHARD_COUNT-th
+          # document of it, so the shards are disjoint and cover the corpus.
+          find sources -mindepth 2 -maxdepth 2 -name '*.adoc' | LC_ALL=C sort \
+            > shard/all.txt
+          awk -v shard="$SHARD_INDEX" -v count="$SHARD_COUNT" \
+            '(NR - 1) % count == shard' shard/all.txt > "shard/shard-$SHARD_INDEX.txt"
+          echo "corpus: $(grep -c . shard/all.txt) documents"
+          echo "shard $SHARD_INDEX of $SHARD_COUNT: $(grep -c . "shard/shard-$SHARD_INDEX.txt") documents"
+          head -n 5 "shard/shard-$SHARD_INDEX.txt"
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+
+      - name: "Compile shard ${{ matrix.shard }}"
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: |
+          list="shard/shard-$SHARD_INDEX.txt"
+          log="compile-shard-$SHARD_INDEX.log"
           echo "Ractor workers: $METANORMA_RACTOR_WORKERS"
+          echo "documents: $(grep -c . "$list")"
           set +e
-          bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts \
-            "sources/*/*.adoc" > compile.log 2>&1
-          status=$?
+          bundle exec metanorma -t gb -x html --agree-to-terms \
+            --no-install-fonts --file-list "$list" 2>&1 | tee "$log"
+          status=${PIPESTATUS[0]}
           set -e
-          echo "--- compile.log tail ---"
-          tail -n 120 compile.log
+          echo "metanorma exit: $status"
 
           echo "--- failure markers ---"
-          grep -nE "Ractor::|Segmentation fault|FATAL ERRORS|\[error\]" compile.log | tail -n 60 || true
+          grep -nE "Ractor::|Segmentation fault|FATAL ERRORS" "$log" | tail -n 40 || true
 
-          total=0
+          missing=0
+          while IFS= read -r adoc; do
+            html="${adoc%.adoc}.html"
+            if [ ! -f "$html" ]; then
+              echo "MISSING: $html"
+              missing=$((missing + 1))
+            fi
+          done < "$list"
+          echo "shard $SHARD_INDEX compiled html: $(( $(grep -c . "$list") - missing ))/$(grep -c . "$list") (metanorma exit $status, missing $missing)"
+
+          if [ "$missing" -ne 0 ]; then
+            echo "Shard $SHARD_INDEX left $missing documents uncompiled"
+            exit 1
+          fi
+          exit "$status"
+
+      - name: "Upload shard ${{ matrix.shard }} outputs"
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ractor-compile-shard-${{ matrix.shard }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            sources/*/*.html
+            sources/*/*.presentation.xml
+            sources/*/*.diagnostics.json
+            sources/*/*.asciidoc.log.txt
+            compile-shard-${{ matrix.shard }}.log
+            shard/shard-${{ matrix.shard }}.txt
+
+  verify:
+    name: Verify the whole corpus compiled
+    needs: compile
+    # Always: a shard that timed out must still be reported as a corpus
+    # failure here, with the documents it did produce taken into account.
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Report the shard jobs
+        run: |
+          echo "compile jobs result: $SHARD_JOBS_RESULT"
+        env:
+          SHARD_JOBS_RESULT: ${{ needs.compile.result }}
+
+      - name: Download the shard artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ractor-compile-shard-*
+          path: .
+          merge-multiple: true
+
+      - name: Check the corpus and report per shard
+        run: |
+          failures=0
+
+          echo "--- corpus coverage ---"
+          total=$(find sources -mindepth 2 -maxdepth 2 -name '*.adoc' | grep -c . || true)
           missing=0
           for adoc in sources/*/*.adoc; do
-            total=$((total + 1))
             html="${adoc%.adoc}.html"
             if [ ! -f "$html" ]; then
               echo "MISSING: $html"
               missing=$((missing + 1))
             fi
           done
-          echo "compiled html: $((total - missing))/$total (metanorma exit $status, missing $missing)"
+          echo "compiled html: $((total - missing))/$total (missing $missing)"
 
-          if grep -n "Ractor::" compile.log; then
-            echo "Ractor failures found in compile.log"
+          echo "--- per-shard summary ---"
+          for shard in 0 1 2 3; do
+            list="shard/shard-$shard.txt"
+            log="compile-shard-$shard.log"
+            if [ ! -f "$list" ]; then
+              echo "shard $shard: NO ARTIFACT (the job never reached its upload step)"
+              failures=$((failures + 1))
+              continue
+            fi
+            listed=$(grep -c . "$list" || true)
+            built=0
+            while IFS= read -r adoc; do
+              [ -f "${adoc%.adoc}.html" ] && built=$((built + 1))
+            done < "$list"
+            if [ -f "$log" ]; then
+              markers=$(grep -cE "Ractor::|Segmentation fault|FATAL ERRORS" "$log" || true)
+              echo "shard $shard: $built/$listed documents compiled, $log, failure markers $markers"
+              if [ "$markers" -ne 0 ]; then
+                echo "--- shard $shard failure markers ---"
+                grep -nE "Ractor::|Segmentation fault|FATAL ERRORS" "$log" | head -n 20
+                failures=$((failures + 1))
+              fi
+            else
+              echo "shard $shard: $built/$listed documents compiled, NO LOG"
+              failures=$((failures + 1))
+            fi
+            if [ "$built" -ne "$listed" ]; then
+              echo "shard $shard: $((listed - built)) of its documents are missing"
+              failures=$((failures + 1))
+            fi
+          done
+
+          echo "--- verdict ---"
+          echo "missing documents: $missing, failed checks: $failures"
+          if [ "$missing" -ne 0 ] || [ "$failures" -ne 0 ]; then
             exit 1
           fi
-          if [ "$missing" -ne 0 ]; then
-            exit 1
-          fi
-          exit "$status"
-
-      - name: Upload compile log
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ractor-compile-log
-          path: compile.log
-          if-no-files-found: ignore
+          echo "all $total documents compiled"
