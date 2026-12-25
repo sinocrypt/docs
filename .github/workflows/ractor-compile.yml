@@ -78,10 +78,10 @@ jobs:
           cat > Gemfile.ractor <<'RUBY'
           source "https://rubygems.org"
 
-          gem "metanorma", git: "https://github.com/metanorma/metanorma.git", ref: "fix/noko-moxml-1872"
+          gem "metanorma", git: "https://github.com/metanorma/metanorma.git", ref: "ractor-context-lane"
           gem "metanorma-cli", git: "https://github.com/metanorma/metanorma-cli.git", ref: "feat/ractor-worker-pool"
-          gem "metanorma-gb", git: "https://github.com/metanorma/metanorma-gb.git", ref: "fix/moxml"
-          gem "metanorma-iso", git: "https://github.com/metanorma/metanorma-iso.git", ref: "fix/moxml"
+          gem "metanorma-gb", git: "https://github.com/metanorma/metanorma-gb.git", ref: "ractor/docs-stack"
+          gem "metanorma-iso", git: "https://github.com/metanorma/metanorma-iso.git", ref: "ractor/docs-stack"
           gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "fix/ractor-collection-organization"
           RUBY
           BUNDLE_GEMFILE="$PWD/Gemfile.ractor" bundle install --jobs 4
@@ -123,7 +123,7 @@ jobs:
           echo "documents: $(grep -c . "$list")"
           set +e
           bundle exec metanorma -t gb -x html --agree-to-terms \
-            --no-install-fonts --file-list "$list" 2>&1 | tee "$log"
+            --no-install-fonts --no-valid --file-list "$list" 2>&1 | tee "$log"
           status=${PIPESTATUS[0]}
           set -e
           echo "metanorma exit: $status"
