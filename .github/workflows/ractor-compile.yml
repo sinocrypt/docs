@@ -14,10 +14,10 @@
 # job then merges the shard artifacts into one checkout and checks the
 # corpus as a whole, so a per-shard success cannot hide a missing document.
 #
-# Runner: ubuntu-24.04 pinned, with a swap file. ubuntu-latest resolves to
-# Ubuntu 26.04, whose hosted runners are lost with only a "shutdown signal"
-# when a job exhausts memory (actions/runner-images#15179); long shards here
-# repeatedly died that way. Swap keeps the job alive if memory grows.
+# Runner: ubuntu-24.04 pinned, with an extra 8G swap file on top of the
+# image's own 3G swap, and one Ractor worker per shard: with two workers a
+# heavy shard still exhausted the host memory and was lost with only a
+# "shutdown signal" (actions/runner-images#15179).
 name: ractor-compile
 
 on:
@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       workers:
-        description: "Worker Ractors per shard (blank = nproc - 2)"
+        description: "Worker Ractors per shard (blank = 1)"
         default: ""
       progress:
         description: "Progress renderer (plain/tty/json/none)"
@@ -44,16 +44,16 @@ concurrency:
 
 jobs:
   compile:
-    name: "Compile shard ${{ matrix.shard }} of 8"
+    name: "Compile shard ${{ matrix.shard }} of 16"
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 16
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     env:
-      SHARD_COUNT: "8"
+      SHARD_COUNT: "16"
       METANORMA_RACTOR_WORKERS_INPUT: ${{ inputs.workers }}
       METANORMA_PROGRESS: ${{ inputs.progress || 'plain' }}
     steps:
@@ -62,17 +62,16 @@ jobs:
 
       - name: Add swap space
         run: |
-          # Some runners arrive with a swap file already active (trying to
-          # reuse it fails with ETXTBSY), so only create one when none is on.
-          if swapon --show --noheadings | grep -q .; then
-            echo "swap already active:"
-            swapon --show
-          else
-            sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
-            sudo chmod 600 /swapfile
-            sudo mkswap /swapfile
-            sudo swapon /swapfile
+          # The runner image already has a small active swap file (reusing it
+          # fails with ETXTBSY); add a fresh 8G file on top so heavy shards
+          # have headroom before the runner is lost to memory exhaustion.
+          if [ ! -f /swapfile-extra ]; then
+            sudo fallocate -l 8G /swapfile-extra || sudo dd if=/dev/zero of=/swapfile-extra bs=1M count=8192
+            sudo chmod 600 /swapfile-extra
+            sudo mkswap /swapfile-extra
+            sudo swapon /swapfile-extra
           fi
+          swapon --show
           free -m
 
       - name: Set up Ruby 4.1
@@ -86,7 +85,7 @@ jobs:
           vcpus=$(nproc)
           workers="$METANORMA_RACTOR_WORKERS_INPUT"
           if [ -z "$workers" ]; then
-            workers=$((vcpus - 2))
+            workers=1
           fi
           if [ "$workers" -lt 1 ]; then workers=1; fi
           echo "vCPUs: $vcpus -> Ractor workers: $workers"
@@ -239,7 +238,7 @@ jobs:
           echo "compiled html: $((total - missing))/$total (missing $missing)"
 
           echo "--- per-shard summary ---"
-          for shard in 0 1 2 3 4 5 6 7; do
+          for shard in $(seq 0 15); do
             list="shard/shard-$shard.txt"
             log="compile-shard-$shard.log"
             if [ ! -f "$list" ]; then
