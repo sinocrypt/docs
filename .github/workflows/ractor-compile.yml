@@ -6,13 +6,18 @@
 # flavor gems keep loading the consolidated metanorma gem roots, and put
 # lutaml's own store code ahead of the deprecated lutaml-store gem.
 #
-# The corpus is split across SHARD_COUNT parallel jobs: each shard compiles
-# the documents named in its own `--file-list`, so the per-job wall clock
-# stays a fraction of the corpus, the live progress of every shard streams
-# into its own log (tee'd to the job output), and a shard that is killed by
-# its timeout still uploads the outputs it had already produced. The verify
-# job then merges the shard artifacts into one checkout and checks the
-# corpus as a whole, so a per-shard success cannot hide a missing document.
+# The corpus is split across SHARD_COUNT parallel jobs by compile cost
+# (scripts/shard_corpus.rb: about a minute per document plus a second per
+# stem formula, assigned heaviest-first), so the handful of documents with
+# 2000+ formulas each get a shard of their own instead of overrunning the
+# job timeout next to fifteen-minute shards. Each shard compiles the
+# documents named in its own `--file-list`, so the per-job wall clock stays
+# a fraction of the corpus, the live progress of every shard streams into
+# its own log (tee'd to the job output), and a shard that is killed by its
+# timeout still uploads the outputs it had already produced. The verify
+# job then merges the shard artifacts into one checkout, recomputes the
+# same shard lists, and checks the corpus as a whole, so a per-shard
+# success cannot hide a missing document.
 #
 # Runner: ubuntu-24.04 pinned, with an extra 8G swap file on top of the
 # image's own 3G swap, and one Ractor worker per shard: with two workers a
@@ -24,6 +29,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/ractor-compile.yml"
+      - "scripts/shard_corpus.rb"
   workflow_dispatch:
     inputs:
       workers:
@@ -44,16 +50,16 @@ concurrency:
 
 jobs:
   compile:
-    name: "Compile shard ${{ matrix.shard }} of 16"
+    name: "Compile shard ${{ matrix.shard }} of 32"
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 300
     strategy:
       fail-fast: false
-      max-parallel: 16
+      max-parallel: 32
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
     env:
-      SHARD_COUNT: "16"
+      SHARD_COUNT: "32"
       METANORMA_RACTOR_WORKERS_INPUT: ${{ inputs.workers }}
       METANORMA_PROGRESS: ${{ inputs.progress || 'plain' }}
     steps:
@@ -129,13 +135,11 @@ jobs:
       - name: Select this shard's documents
         run: |
           mkdir -p shard
-          # One stable, sorted corpus list; shard N takes every SHARD_COUNT-th
-          # document of it, so the shards are disjoint and cover the corpus.
-          find sources -mindepth 2 -maxdepth 2 -name '*.adoc' | LC_ALL=C sort \
-            > shard/all.txt
-          awk -v shard="$SHARD_INDEX" -v count="$SHARD_COUNT" \
-            '(NR - 1) % count == shard' shard/all.txt > "shard/shard-$SHARD_INDEX.txt"
-          echo "corpus: $(grep -c . shard/all.txt) documents"
+          # One stable, cost-balanced assignment for the whole corpus; the
+          # verify job recomputes it from the same sources.
+          ruby scripts/shard_corpus.rb --count "$SHARD_COUNT" --summary
+          ruby scripts/shard_corpus.rb --count "$SHARD_COUNT" --index "$SHARD_INDEX" \
+            > "shard/shard-$SHARD_INDEX.txt"
           echo "shard $SHARD_INDEX of $SHARD_COUNT: $(grep -c . "shard/shard-$SHARD_INDEX.txt") documents"
           head -n 5 "shard/shard-$SHARD_INDEX.txt"
         env:
@@ -222,6 +226,8 @@ jobs:
           merge-multiple: true
 
       - name: Check the corpus and report per shard
+        env:
+          SHARD_COUNT: "32"
         run: |
           failures=0
 
@@ -238,14 +244,14 @@ jobs:
           echo "compiled html: $((total - missing))/$total (missing $missing)"
 
           echo "--- per-shard summary ---"
-          for shard in $(seq 0 15); do
+          # The lists are recomputed rather than read from the artifacts:
+          # a shard whose runner was lost never uploaded its list, and it
+          # must still be reported against the documents it was assigned.
+          mkdir -p shard
+          for shard in $(seq 0 $((SHARD_COUNT - 1))); do
             list="shard/shard-$shard.txt"
             log="compile-shard-$shard.log"
-            if [ ! -f "$list" ]; then
-              echo "shard $shard: NO ARTIFACT (the job never reached its upload step)"
-              failures=$((failures + 1))
-              continue
-            fi
+            ruby scripts/shard_corpus.rb --count "$SHARD_COUNT" --index "$shard" > "$list"
             listed=$(grep -c . "$list" || true)
             built=0
             while IFS= read -r adoc; do
@@ -260,7 +266,7 @@ jobs:
                 failures=$((failures + 1))
               fi
             else
-              echo "shard $shard: $built/$listed documents compiled, NO LOG"
+              echo "shard $shard: $built/$listed documents compiled, NO LOG (the runner was lost before it could upload)"
               failures=$((failures + 1))
             fi
             if [ "$built" -ne "$listed" ]; then
