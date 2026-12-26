@@ -1,0 +1,89 @@
+name: ractor-smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/ractor-smoke.yml"
+      - "sources/**"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Ruby 4.1
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+          bundler-cache: false
+
+      - name: Write the Ractor-stack bundle
+        run: |
+          cat > Gemfile.ractor <<'RUBY'
+          source "https://rubygems.org"
+
+          gem "metanorma", git: "https://github.com/metanorma/metanorma.git", ref: "main"
+          gem "metanorma-cli", git: "https://github.com/metanorma/metanorma-cli.git", ref: "main"
+          gem "metanorma-gb", git: "https://github.com/metanorma/metanorma-gb.git", ref: "main"
+          gem "metanorma-iso", git: "https://github.com/metanorma/metanorma-iso.git", ref: "main"
+          gem "metanorma-bipm", git: "https://github.com/metanorma/metanorma-bipm.git", ref: "main"
+          gem "metanorma-jcgm", git: "https://github.com/metanorma/metanorma-jcgm.git", ref: "main"
+          gem "metanorma-cc", git: "https://github.com/metanorma/metanorma-cc.git", ref: "main"
+          gem "metanorma-iho", git: "https://github.com/metanorma/metanorma-iho.git", ref: "main"
+          gem "metanorma-m3aawg", git: "https://github.com/metanorma/metanorma-m3aawg.git", ref: "main"
+          gem "metanorma-ribose", git: "https://github.com/metanorma/metanorma-ribose.git", ref: "main"
+          gem "metanorma-plugin-lutaml", git: "https://github.com/metanorma/metanorma-plugin-lutaml.git", ref: "main"
+          gem "metanorma-plugin-plantuml", git: "https://github.com/metanorma/metanorma-plugin-plantuml.git", ref: "main"
+          gem "lutaml", git: "https://github.com/lutaml/lutaml.git", ref: "main"
+          RUBY
+          BUNDLE_GEMFILE="$PWD/Gemfile.ractor" bundle install --jobs 4
+
+      - name: Write compatibility shims
+        run: |
+          mkdir -p ractor-shims
+          for name in utils core standoc generic mko; do
+            printf 'require "metanorma/%s"\n' "$name" > "ractor-shims/metanorma-$name.rb"
+          done
+          {
+            echo "BUNDLE_GEMFILE=$PWD/Gemfile.ractor"
+            echo "RUBYLIB=$PWD/ractor-shims"
+            echo "METANORMA_RACTOR_WORKERS=2"
+          } >> "$GITHUB_ENV"
+
+      - name: Compile the smoke sample
+        run: |
+          cat > smoke-docs.txt <<'EOF'
+          sources/gbt-15843-4-2008/gbt-15843-4-2008-zh.adoc
+          sources/gbt-17903-3-2008/gbt-17903-3-2008-zh.adoc
+          sources/gbt-15852-1-2020/gbt-15852-1-2020-zh.adoc
+          sources/gbt-18238-3-2002/gbt-18238-3-2002-zh.adoc
+          sources/gmt-0049-2016/gmt-0049-2016-zh.adoc
+          sources/gmt-0125-1-2022/gmt-0125-1-2022-zh.adoc
+          EOF
+          set +e
+          bundle exec metanorma -t gb -x html --agree-to-terms \
+            --no-install-fonts --no-valid --file-list smoke-docs.txt \
+            2>&1 | tee smoke.log
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "metanorma exit: $status"
+          grep -nE "Ractor::|Segmentation fault|FATAL ERRORS|SystemStackError" smoke.log || true
+          missing=0
+          while IFS= read -r adoc; do
+            if [ ! -f "${adoc%.adoc}.html" ]; then
+              echo "MISSING: ${adoc%.adoc}.html"
+              missing=$((missing + 1))
+            fi
+          done < smoke-docs.txt
+          echo "compiled: $((6 - missing))/6 (exit $status)"
+          if [ "$status" -ne 0 ] || [ "$missing" -ne 0 ] || \
+             grep -qE "Ractor::|Segmentation fault|SystemStackError" smoke.log; then
+            exit 1
+          fi
