@@ -13,6 +13,11 @@
 # its timeout still uploads the outputs it had already produced. The verify
 # job then merges the shard artifacts into one checkout and checks the
 # corpus as a whole, so a per-shard success cannot hide a missing document.
+#
+# Runner: ubuntu-24.04 pinned, with a swap file. ubuntu-latest resolves to
+# Ubuntu 26.04, whose hosted runners are lost with only a "shutdown signal"
+# when a job exhausts memory (actions/runner-images#15179); long shards here
+# repeatedly died that way. Swap keeps the job alive if memory grows.
 name: ractor-compile
 
 on:
@@ -22,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       workers:
-        description: "Worker Ractors per shard (blank = nproc - 1)"
+        description: "Worker Ractors per shard (blank = nproc - 2)"
         default: ""
       progress:
         description: "Progress renderer (plain/tty/json/none)"
@@ -40,7 +45,7 @@ concurrency:
 jobs:
   compile:
     name: "Compile shard ${{ matrix.shard }} of 8"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 240
     strategy:
       fail-fast: false
@@ -55,6 +60,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Add swap space
+        run: |
+          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -m
+
       - name: Set up Ruby 4.1
         uses: ruby/setup-ruby@v1
         with:
@@ -66,7 +79,7 @@ jobs:
           vcpus=$(nproc)
           workers="$METANORMA_RACTOR_WORKERS_INPUT"
           if [ -z "$workers" ]; then
-            workers=$((vcpus - 1))
+            workers=$((vcpus - 2))
           fi
           if [ "$workers" -lt 1 ]; then workers=1; fi
           echo "vCPUs: $vcpus -> Ractor workers: $workers"
@@ -130,6 +143,7 @@ jobs:
           log="compile-shard-$SHARD_INDEX.log"
           echo "Ractor workers: $METANORMA_RACTOR_WORKERS"
           echo "documents: $(grep -c . "$list")"
+          free -m
           set +e
           bundle exec metanorma -t gb -x html --agree-to-terms \
             --no-install-fonts --no-valid --file-list "$list" 2>&1 | tee "$log"
@@ -181,7 +195,7 @@ jobs:
     # Always: a shard that timed out must still be reported as a corpus
     # failure here, with the documents it did produce taken into account.
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Checkout
