@@ -245,7 +245,9 @@ def prefix_en_ids!(node)
       el["id"] = "en-#{id}"
     end
     if el.name == "a" && (href = el["href"]) && href.start_with?("#")
-      el["href"] = "en-#{href}"
+      # the ids are prefixed en- below, so the in-page link must be too:
+      # "#foo" -> "#en-foo", not "en-#foo"
+      el["href"] = "#en-#{href[1..]}"
     end
   end
   node
