@@ -1,6 +1,6 @@
 # Test the Ractor compile stack against the whole document corpus.
 #
-# Builds the metanorma engine from the open Ractor PR branches, installs a
+# Builds the metanorma engine from the main branches, installs a
 # Ruby 4.1 toolchain, and compiles every document through the worker pool
 # (METANORMA_RACTOR_WORKERS). The compatibility shims let the released
 # flavor gems keep loading the consolidated metanorma gem roots, and put
@@ -74,9 +74,8 @@ jobs:
 
       - name: Write the Ractor-stack bundle
         run: |
-          # No moxml pin: the wrapper-cache fix the stack needed
-          # (fix/leptris-wrapper-cache-invalidation, since deleted) shipped
-          # in the released moxml 0.6.70, which the branches above resolve to.
+          # No moxml pin: the wrapper-cache fix the stack needed shipped in
+          # the released moxml 0.6.70, which the bundle resolves to.
           cat > Gemfile.ractor <<'RUBY'
           source "https://rubygems.org"
 
@@ -219,7 +218,7 @@ jobs:
           echo "compiled html: $((total - missing))/$total (missing $missing)"
 
           echo "--- per-shard summary ---"
-          for shard in 0 1 2 3; do
+          for shard in 0 1 2 3 4 5 6 7; do
             list="shard/shard-$shard.txt"
             log="compile-shard-$shard.log"
             if [ ! -f "$list" ]; then
