@@ -99,11 +99,12 @@ jobs:
 
       - name: Write the Ractor-stack bundle
         run: |
-          # No moxml pin: the wrapper-cache fix the stack needed shipped in
-          # the released moxml 0.6.70, which the bundle resolves to.
+          # The moxml pin follows main until the release that carries the
+          # document-order index memo (moxml/moxml-ruby#830); drop it then.
           cat > Gemfile.ractor <<'RUBY'
           source "https://rubygems.org"
 
+          gem "moxml", git: "https://github.com/moxml/moxml-ruby.git", ref: "main"
           gem "metanorma", git: "https://github.com/metanorma/metanorma.git", ref: "main"
           gem "metanorma-cli", git: "https://github.com/metanorma/metanorma-cli.git", ref: "main"
           gem "metanorma-gb", git: "https://github.com/metanorma/metanorma-gb.git", ref: "main"
@@ -148,6 +149,16 @@ jobs:
       - name: "Compile shard ${{ matrix.shard }}"
         env:
           SHARD_INDEX: ${{ matrix.shard }}
+          # CRuby's default malloc limits are 16 MiB: on a multi-GB heap
+          # that is a full mark of every live object every few MB of XML
+          # churn (the presentation stage of a 2000-formula standard spent
+          # 88% of its wall time marking; about 4x faster with these limits,
+          # at a peak of about 10 GB on this document).
+          # Ruby reads them at boot only.
+          RUBY_GC_MALLOC_LIMIT: "134217728"
+          RUBY_GC_MALLOC_LIMIT_MAX: "536870912"
+          RUBY_GC_OLDMALLOC_LIMIT: "134217728"
+          RUBY_GC_OLDMALLOC_LIMIT_MAX: "536870912"
         run: |
           list="shard/shard-$SHARD_INDEX.txt"
           log="compile-shard-$SHARD_INDEX.log"
