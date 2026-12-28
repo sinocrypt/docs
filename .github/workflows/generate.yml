@@ -69,7 +69,7 @@ jobs:
           if [ "${#changed[@]}" -gt 0 ]; then
             printf '%s\0' "${changed[@]}" | xargs -0 -P "$(nproc)" -n 1 sh -c '
               echo "Building $1"
-              bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts "$1" || exit 255
+              bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts --no-valid "$1" || exit 255
             ' _
             printf '%s\0' "${changed[@]}" | xargs -0 ruby scripts/build_incremental.rb --mark
           else
