@@ -33,7 +33,7 @@ on:
   workflow_dispatch:
     inputs:
       workers:
-        description: "Worker Ractors per shard (blank = 2 on multi-document shards, 1 on single-document shards)"
+        description: "Worker Ractors per shard (blank = 1)"
         default: ""
       progress:
         description: "Progress renderer (plain/tty/json/none)"
@@ -143,14 +143,10 @@ jobs:
             > "shard/shard-$SHARD_INDEX.txt"
           echo "shard $SHARD_INDEX of $SHARD_COUNT: $(grep -c . "shard/shard-$SHARD_INDEX.txt") documents"
           head -n 5 "shard/shard-$SHARD_INDEX.txt"
-          # Multi-document shards run two Ractor workers (the dispatch input
-          # still overrides); single-document shards stay at one worker so a
-          # heavy standard is not duplicated in memory.
-          if [ -z "$METANORMA_RACTOR_WORKERS_INPUT" ]; then
-            n=$(grep -c . "shard/shard-$SHARD_INDEX.txt")
-            w=1; [ "$n" -gt 1 ] && w=2
-            echo "METANORMA_RACTOR_WORKERS=$w" >> "$GITHUB_ENV"
-          fi
+          # Default stays one worker per shard: the two-worker default was
+          # measured (run 52307368043) at 11,547 s doc time / 23.5 min wall
+          # vs 6,709 s / 18.2 min with one, heavy shards swapping under the
+          # GC malloc-limit peaks. The dispatch input still opts in.
         env:
           SHARD_INDEX: ${{ matrix.shard }}
 
