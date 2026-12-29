@@ -6,6 +6,6 @@ source "https://rubygems.org"
 # metanorma-cli 1.19.13 is the released CLI carrying `--no-valid` (the git pin
 # from main is retired).
 gem "metanorma-cli", "= 1.19.13"
-gem "metanorma-gb", "= 1.5.39"
-gem "metanorma", "= 3.6.20"
+gem "metanorma-gb", "= 1.5.40"
+gem "metanorma", "= 3.6.21"
 gem "lutaml", "= 0.12.56"
