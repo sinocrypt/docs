@@ -24,10 +24,15 @@
 # shard/shard-<n>.timing.txt in its artifact (the job log API truncates the
 # heaviest shard logs). The verify job runs scripts/corpus_timing.rb: it
 # compares the per-document seconds against the committed baseline in
-# .github/corpus-baseline.json and fails the run when the total regresses
-# more than 15 % or a single document more than 50 % (with a 5 s absolute
-# floor) — see sinocrypt/docs#102. To refresh the baseline after an
-# intentional improvement or a stack change, dispatch this workflow with
+# .github/corpus-baseline.json and fails the run when the TOTAL regresses
+# more than 15 % — see sinocrypt/docs#102. Per-document regressions beyond
+# 50 % (with a 5 s absolute floor) are reported in the step summary and
+# the JSON report but do not fail the gate: single-document times vary
+# several-fold between runs on the shared relaton GB lookups
+# (sinocrypt/docs#96), so a hard per-document limit would flap; pass
+# --fail-on-doc-regression to scripts/corpus_timing.rb to opt in. To
+# refresh the baseline after an intentional improvement or a stack change,
+# dispatch this workflow with
 # update_baseline=true; the verify job then never fails, writes
 # timing/corpus-baseline.json, uploads it in the `corpus-timing` artifact
 # and prints the numbers to the step summary — commit that file over
