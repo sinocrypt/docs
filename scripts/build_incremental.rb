@@ -7,9 +7,10 @@
 #   ruby scripts/build_incremental.rb --shard 0/4     print only shard 0 of 4 of that list
 #   ruby scripts/build_incremental.rb --mark [adoc…]  record stamps (all built sources, or the given ones)
 #
-# A document is up to date when its stamp matches sha256(source) + the engine
-# signature (a digest of Gemfile.lock). The stamp directory and the built
-# sources/*/*.html are restored from the CI cache between runs.
+# A document is up to date when its stamp matches sha256(source + its
+# site-chrome YAML) + the engine signature (a digest of Gemfile.lock). The
+# stamp directory and the built sources/*/*.html are restored from the CI
+# cache between runs.
 
 require "digest"
 require "fileutils"
@@ -20,7 +21,14 @@ SIG = Digest::SHA256.file(File.join(ROOT, "Gemfile.lock")).hexdigest[0, 16]
 
 adocs = Dir.glob(File.join(ROOT, "sources", "*", "*.adoc")).sort
 stamp_for = ->(adoc) { File.join(STAMP_DIR, adoc.delete_prefix("#{ROOT}/").tr("/", "__") + ".stamp") }
-want = ->(adoc) { "#{Digest::SHA256.file(adoc).hexdigest[0, 16]}-#{SIG}" }
+chrome_for = ->(adoc) { adoc.sub(/\.adoc\z/, ".site-chrome.yaml") }
+want = lambda do |adoc|
+  # The site-chrome YAML (built from catalog.yml) is baked into the page by
+  # the HTML engine: a catalog change that alters it must rebuild the page.
+  chrome = chrome_for.call(adoc)
+  content = File.read(adoc) + (File.exist?(chrome) ? File.read(chrome) : "")
+  "#{Digest::SHA256.hexdigest(content)[0, 16]}-#{SIG}"
+end
 html_for = ->(adoc) { adoc.sub(/\.adoc\z/, ".html") }
 
 args = ARGV.dup

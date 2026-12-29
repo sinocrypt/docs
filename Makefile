@@ -1,16 +1,18 @@
 SITE_DIR := _site
 
 # Mirrors .github/workflows/generate.yml:
-#   build (all sources, Docker) -> assemble -> bilingual views -> disclaimer
-#   -> site nav -> scrub.
+#   site chrome YAMLs -> build (all sources, Docker) -> assemble -> bilingual
+#   views -> disclaimer. The site chrome (top bar, breadcrumb, edition
+#   switcher, footer credit) is rendered by the HTML engine from each
+#   source's :html-site-chrome: attribute.
 # The bilingual views come from the engine's native merge
 # (Metanorma::Document::CLI merge-bilingual), one zh/en pair at a time.
 # The disclaimer must be injected AFTER the bilingual merge: the bilingual
 # pages are built from the Chinese shell, so a banner injected earlier would
 # be the Chinese page's yellow one (and would be stripped by the merge).
-.PHONY: all build assemble bilingual post fixups clean
+.PHONY: all build assemble bilingual post clean
 
-all: build assemble bilingual post fixups
+all: build assemble bilingual post
 
 build:
 	bash scripts/build_all.sh
@@ -23,10 +25,6 @@ bilingual:
 
 post:
 	ruby scripts/inject_disclaimer.rb $(SITE_DIR)
-
-fixups:
-	ruby scripts/inject_site_nav.rb $(SITE_DIR)
-	ruby scripts/scrub_metanorma.rb $(SITE_DIR)
 
 clean:
 	rm -rf $(SITE_DIR)
