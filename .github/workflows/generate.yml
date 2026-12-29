@@ -61,6 +61,9 @@ jobs:
           restore-keys: |
             docs-build-
 
+      - name: Write per-document site chrome
+        run: ruby scripts/build_site_chrome.rb
+
       - name: Build documents (GB flavor, incremental shard)
         shell: bash
         run: |
@@ -166,8 +169,6 @@ jobs:
             pairs.each { |zh, en| Metanorma::Document::CLI.run(["merge-bilingual", zh, en]) }
           '
           ruby scripts/inject_disclaimer.rb _site
-          ruby scripts/inject_site_nav.rb _site
-          ruby scripts/scrub_metanorma.rb _site
 
       - name: Install rsync for the deploy action
         run: |

@@ -44,6 +44,7 @@ Chinese-language standard prevails.
 | `sources/<standard-id>/` | Per-standard AsciiDoc sources. Bilingual model: two aligned per-language documents, `*-zh.adoc` and `*-en.adoc`.
 | `catalog.yml` | Per-standard metadata: bilingual titles, status (current/superseded), official government source links. Single source of truth for the site manifest.
 | `scripts/inject_disclaimer.rb` | Injects the notice bar into every built HTML page: green where the English text is the committee's official text (`official-english-text` in the catalog), yellow otherwise; includes the official source link.
+| `scripts/build_site_chrome.rb` | Writes the per-document site-chrome YAML files (from `catalog.yml`) that the HTML engine reads through each source's `:html-site-chrome:` attribute: the site top bar (brand, About/GitHub links), the breadcrumb to the standard's record page, the sibling-edition switcher (中文 / EN / 对照) and the footer credit label.
 | `Metanorma::Document::CLI merge-bilingual` | Engine-native merge of a `-zh`/`-en` HTML pair into one `*-bilingual.html` (Metanorma::Document::Bilingual): sections paired by Metanorma section identity, side-by-side or whole-document language toggle.
 | `metanorma.yml` | Metanorma site manifest (source files + collection metadata).
 |===
@@ -68,6 +69,7 @@ Single document (HTML only):
 
 [source,console]
 ----
+ruby scripts/build_site_chrome.rb   # generated site-chrome YAMLs (from catalog.yml)
 bundle install
 bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts sources/gmt-0009-2012/gmt-0009-2012-zh.adoc
 ----
@@ -88,9 +90,12 @@ bash scripts/build_all.sh                         # all documents (Docker)
 ruby scripts/assemble_site.rb                     # _site/documents/<id>/ + index.html
 make bilingual                                    # bilingual views (engine merge) first
 ruby scripts/inject_disclaimer.rb _site           # then warning bars + official links
-ruby scripts/inject_site_nav.rb _site
-ruby scripts/scrub_metanorma.rb _site
 ----
+
+The site chrome — the SinoCrypt top bar, the breadcrumb, the edition
+switcher and the footer credit — is rendered by the HTML engine itself,
+from the `:html-site-chrome:` attribute each source carries (the YAML file
+`scripts/build_site_chrome.rb` writes next to it).
 
 CI is incremental: `scripts/build_incremental.rb` stamps each source with a
 digest of its content and the engine (`Gemfile.lock`), and the built
