@@ -12,10 +12,18 @@
 # Each shard saves those lines as shard/shard-<n>.timing.txt (the job log
 # API truncates the heaviest shard logs), and this script compares the
 # per-document seconds against the committed baseline
-# (.github/corpus-baseline.json). It fails when the total regresses more
-# than --threshold percent or a single document more than --doc-threshold
-# percent, with a small absolute floor (--doc-min-delta) so noise on tiny
-# documents does not trip the gate.
+# (.github/corpus-baseline.json).
+#
+# The gate fails on the TOTAL: a regression beyond --threshold percent
+# (default 15). Per-document regressions beyond --doc-threshold percent
+# (default 50, with the --doc-min-delta absolute floor so noise on tiny
+# documents is ignored) are always reported in the summary and the JSON
+# report, but do NOT fail the run by default: single-document times vary
+# several-fold between runs on the shared relaton GB lookups (lookup
+# timeouts, sinocrypt/docs#96 — between runs 52533012906 and 52557249296
+# the total improved 5.5 % while 4 documents regressed 62-98 % and 5
+# others improved 56-78 %), so a hard per-document limit would flap. Pass
+# the opt-in --fail-on-doc-regression flag to gate on them as well.
 #
 # Usage:
 #   ruby scripts/corpus_timing.rb [options] PATH [PATH ...]
@@ -32,21 +40,29 @@
 #                          the verdict) to PATH
 #   --summary              print the Markdown summary on stdout (the workflow
 #                          appends it to $GITHUB_STEP_SUMMARY)
-#   --threshold PCT        total regression limit in percent (default 15)
-#   --doc-threshold PCT    per-document regression limit in percent
-#                          (default 50)
+#   --threshold PCT        total regression limit in percent (default 15);
+#                          the gate's only hard limit by default
+#   --doc-threshold PCT    per-document regression reporting limit in
+#                          percent (default 50)
 #   --doc-min-delta SECS   absolute floor for a per-document regression in
 #                          seconds (default 5); smaller changes are reported
-#                          but never fail the gate
+#                          but never counted as over the limit
+#   --fail-on-doc-regression
+#                          also fail the run when a single document
+#                          regresses beyond --doc-threshold (off by default:
+#                          shared lookup timeouts make single-document
+#                          times flap between runs)
 #   --no-fail              report only; regressions still exit 0
 #   --update-baseline PATH write a fresh baseline JSON to PATH from the
 #                          parsed timings and exit 0 (workflow_dispatch
-#                          update_baseline=true); --stack, --run and --date
-#                          are recorded in the file
+#                          update_baseline=true); --stack, --run, --date and
+#                          --note are recorded in the file
 #   --stack TEXT           stack description recorded by --update-baseline
 #   --run ID               workflow run id/label recorded by --update-baseline
 #   --date DATE            date recorded by --update-baseline (default: UTC
 #                          today)
+#   --note TEXT            note recorded in the baseline's "notes" list by
+#                          --update-baseline (repeatable)
 #   -h, --help             show this help
 #
 # Exit status: 0 pass or report only, 1 regression or no timings, 2 usage
@@ -87,12 +103,21 @@
 #                         "current_seconds", "delta_seconds",
 #                         "delta_percent" }, ... ],
 #     "improvements": [ ... same shape, negative deltas ... ],
-#     "verdict": { "pass": true|false, "total_exceeded": ..., "failed": ...,
+#     "verdict": { "pass": true|false, "total_exceeded": ...,
+#                  "fail_on_doc_regression": true|false,
+#                  "doc_regression_exceeded": true|false,
+#                  "failed": ...,
+#                  "documents_over_threshold": [ ... ],
 #                  "failed_documents": [ ... ],
 #                  "thresholds": { "total_percent": 15.0,
 #                                  "doc_percent": 50.0,
 #                                  "doc_min_delta_seconds": 5.0 } }
 #   }
+#
+#   "documents_over_threshold" lists every document over the per-document
+#   limit (always reported); "failed_documents" lists those that actually
+#   fail the run — empty unless --fail-on-doc-regression is passed, in
+#   which case it equals the documents over the limit.
 #
 # Stdlib only (json, optparse, time).
 
@@ -109,8 +134,9 @@ module CorpusTiming
   Baseline = Struct.new(:stack, :run, :date, :total_seconds, :documents,
                         keyword_init: true)
   Options = Struct.new(:baseline, :report, :summary, :threshold,
-                       :doc_threshold, :doc_min_delta, :no_fail,
-                       :update_baseline, :stack, :run, :date, :paths,
+                       :doc_threshold, :doc_min_delta, :fail_on_doc_regression,
+                       :no_fail, :update_baseline, :stack, :run, :date,
+                       :notes, :paths,
                        keyword_init: true)
 
   module_function
@@ -123,11 +149,13 @@ module CorpusTiming
       threshold: 15.0,
       doc_threshold: 50.0,
       doc_min_delta: 5.0,
+      fail_on_doc_regression: false,
       no_fail: false,
       update_baseline: nil,
       stack: nil,
       run: nil,
       date: nil,
+      notes: [],
       paths: [],
     )
     parser = OptionParser.new do |opts|
@@ -144,11 +172,15 @@ module CorpusTiming
       opts.on("--threshold PCT", Float, "Total regression limit in percent (default 15)") do |v|
         options.threshold = v
       end
-      opts.on("--doc-threshold PCT", Float, "Per-document regression limit in percent (default 50)") do |v|
+      opts.on("--doc-threshold PCT", Float, "Per-document regression reporting limit in percent (default 50)") do |v|
         options.doc_threshold = v
       end
       opts.on("--doc-min-delta SECS", Float, "Per-document absolute floor in seconds (default 5)") do |v|
         options.doc_min_delta = v
+      end
+      opts.on("--fail-on-doc-regression",
+              "Also fail when a single document regresses beyond --doc-threshold (off by default)") do
+        options.fail_on_doc_regression = true
       end
       opts.on("--no-fail", "Report only; never exit non-zero for a regression") do
         options.no_fail = true
@@ -164,6 +196,9 @@ module CorpusTiming
       end
       opts.on("--date DATE", "Date for --update-baseline (default: UTC today)") do |v|
         options.date = v
+      end
+      opts.on("--note TEXT", "Note for --update-baseline's notes list (repeatable)") do |v|
+        options.notes << v
       end
       opts.on("-h", "--help", "Show this help") do
         puts opts
@@ -237,7 +272,7 @@ module CorpusTiming
     sorted = docs.sort.to_h { |name, secs| [name, secs.round(1)] }
     run = options.run
     run = run.to_i if run.is_a?(String) && run.match?(/\A\d+\z/)
-    {
+    baseline = {
       "comment" => "Per-document compile times of the sinocrypt/docs corpus " \
                    "(ractor-compile workflow, one worker per shard). Refresh " \
                    "with workflow_dispatch update_baseline=true and commit " \
@@ -247,8 +282,11 @@ module CorpusTiming
       "date" => options.date || Time.now.utc.strftime("%Y-%m-%d"),
       "total_seconds" => sorted.values.sum.round(1),
       "documents_timed" => sorted.size,
-      "documents" => sorted,
     }
+    notes = Array(options.notes).map(&:to_s).reject(&:empty?)
+    baseline["notes"] = notes unless notes.empty?
+    baseline["documents"] = sorted
+    baseline
   end
 
   def compare(docs, baseline, options)
@@ -274,7 +312,7 @@ module CorpusTiming
         "_delta_pct_raw" => dpct,
       }
     end
-    failed_docs = changes.select do |c|
+    over_docs = changes.select do |c|
       c["_delta_pct_raw"] > options.doc_threshold &&
         c["_delta_raw"] >= options.doc_min_delta
     end
@@ -287,7 +325,12 @@ module CorpusTiming
     improvements = changes.select { |c| c["delta_seconds"].negative? }
       .sort_by { |c| c["delta_seconds"] }
     total_exceeded = pct > options.threshold
-    failed = total_exceeded || !failed_docs.empty? || common.empty?
+    over_names = over_docs.map { |c| c["document"] }.sort
+    # Per-document regressions are reported always, but only fail the run
+    # with the opt-in --fail-on-doc-regression: the shared relaton GB
+    # lookups make single-document times flap between runs (#96).
+    doc_failed = options.fail_on_doc_regression && !over_names.empty?
+    failed = total_exceeded || doc_failed || common.empty?
 
     {
       "generated_at" => Time.now.utc.iso8601,
@@ -317,8 +360,11 @@ module CorpusTiming
       "verdict" => {
         "pass" => !failed,
         "total_exceeded" => total_exceeded,
+        "fail_on_doc_regression" => options.fail_on_doc_regression,
+        "doc_regression_exceeded" => !over_names.empty?,
         "failed" => failed,
-        "failed_documents" => failed_docs.map { |c| c["document"] }.sort,
+        "documents_over_threshold" => over_names,
+        "failed_documents" => doc_failed ? over_names : [],
         "thresholds" => {
           "total_percent" => options.threshold,
           "doc_percent" => options.doc_threshold,
@@ -359,15 +405,22 @@ module CorpusTiming
                "(#{fmt_signed(cmp['delta_seconds'])} s, #{fmt_pct(cmp['delta_percent'])})"
     end
     lines << "- **Verdict**: #{verdict['pass'] ? '✅ PASS' : '❌ FAIL'} — " \
-             "limits: total #{fmt_pct(verdict['thresholds']['total_percent']).delete('+')}, " \
-             "per-document #{fmt_pct(verdict['thresholds']['doc_percent']).delete('+')}" \
-             " (floor #{fmt_secs(verdict['thresholds']['doc_min_delta_seconds'])} s)"
+             "limits: total #{fmt_pct(verdict['thresholds']['total_percent']).delete('+')}" \
+             "#{verdict['fail_on_doc_regression'] ? ", per-document #{fmt_pct(verdict['thresholds']['doc_percent']).delete('+')} (floor #{fmt_secs(verdict['thresholds']['doc_min_delta_seconds'])} s, --fail-on-doc-regression)" : ''}"
     if verdict["total_exceeded"]
       lines << "  - total regression #{fmt_pct(cmp['delta_percent'])} exceeds #{verdict['thresholds']['total_percent']}%"
     end
-    unless verdict["failed_documents"].empty?
-      lines << "  - documents over #{verdict['thresholds']['doc_percent']}%: " \
-               "#{verdict['failed_documents'].join(', ')}"
+    unless verdict["documents_over_threshold"].empty?
+      if verdict["fail_on_doc_regression"]
+        lines << "  - documents over #{verdict['thresholds']['doc_percent']}%: " \
+                 "#{verdict['documents_over_threshold'].join(', ')}"
+      else
+        lines << "- **Reported, not gated** (#{verdict['documents_over_threshold'].size} document(s) over " \
+                 "#{verdict['thresholds']['doc_percent']}%, floor #{fmt_secs(verdict['thresholds']['doc_min_delta_seconds'])} s): " \
+                 "single-document times vary with the shared relaton GB lookups (sinocrypt/docs#96); " \
+                 "pass --fail-on-doc-regression to gate on them — " \
+                 "#{verdict['documents_over_threshold'].join(', ')}"
+      end
     end
     unless report["missing_documents"].empty?
       lines << "- Not timed this run (in baseline, missing from the timings): " \
@@ -421,9 +474,10 @@ module CorpusTiming
                     c["document"], c["baseline_seconds"], c["current_seconds"],
                     c["delta_seconds"], c["delta_percent"])
     end
-    unless verdict["failed_documents"].empty?
-      out << "corpus_timing: documents over #{verdict['thresholds']['doc_percent']}%: " \
-             "#{verdict['failed_documents'].join(', ')}"
+    unless verdict["documents_over_threshold"].empty?
+      mode = verdict["fail_on_doc_regression"] ? "gating" : "reported, not gating"
+      out << "corpus_timing: documents over #{verdict['thresholds']['doc_percent']}% (#{mode}): " \
+             "#{verdict['documents_over_threshold'].join(', ')}"
     end
     out << "corpus_timing: #{verdict['pass'] ? 'PASS' : 'FAIL'}"
     out.join("\n")
