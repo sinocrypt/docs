@@ -19,6 +19,20 @@
 # same shard lists, and checks the corpus as a whole, so a per-shard
 # success cannot hide a missing document.
 #
+# Corpus timing gate: each shard saves the CLI's per-document completion
+# lines (`[n/total p%] ✅ file.adoc (12.3s)`) as
+# shard/shard-<n>.timing.txt in its artifact (the job log API truncates the
+# heaviest shard logs). The verify job runs scripts/corpus_timing.rb: it
+# compares the per-document seconds against the committed baseline in
+# .github/corpus-baseline.json and fails the run when the total regresses
+# more than 15 % or a single document more than 50 % (with a 5 s absolute
+# floor) — see sinocrypt/docs#102. To refresh the baseline after an
+# intentional improvement or a stack change, dispatch this workflow with
+# update_baseline=true; the verify job then never fails, writes
+# timing/corpus-baseline.json, uploads it in the `corpus-timing` artifact
+# and prints the numbers to the step summary — commit that file over
+# .github/corpus-baseline.json.
+#
 # Runner: ubuntu-24.04 pinned, with an extra 8G swap file on top of the
 # image's own 3G swap. Multi-document shards run two Ractor workers by
 # default (a single-document shard runs one and never enters the worker
@@ -36,7 +50,9 @@ on:
   pull_request:
     paths:
       - ".github/workflows/ractor-compile.yml"
+      - ".github/corpus-baseline.json"
       - "scripts/shard_corpus.rb"
+      - "scripts/corpus_timing.rb"
   workflow_dispatch:
     inputs:
       workers:
@@ -45,6 +61,10 @@ on:
       progress:
         description: "Progress renderer (plain/tty/json/none)"
         default: "plain"
+      update_baseline:
+        description: "Report the corpus timings as a fresh baseline (never fails; uploads the corpus-baseline artifact)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -198,6 +218,13 @@ jobs:
           set -e
           echo "metanorma exit: $status"
 
+          # The per-document completion lines for the timing gate
+          # (scripts/corpus_timing.rb); saved here because the job log API
+          # truncates the heaviest shard logs.
+          grep -aE '^\[[0-9]+/[0-9]+ *[0-9]+%\]' "$log" \
+            > "shard/shard-$SHARD_INDEX.timing.txt" || true
+          echo "timing lines: $(grep -c . "shard/shard-$SHARD_INDEX.timing.txt" || true)"
+
           echo "--- failure markers ---"
           grep -nE "Ractor::|Segmentation fault|FATAL ERRORS" "$log" | tail -n 40 || true
 
@@ -235,6 +262,7 @@ jobs:
             sources/*/*.asciidoc.log.txt
             compile-shard-${{ matrix.shard }}.log
             shard/shard-${{ matrix.shard }}.txt
+            shard/shard-${{ matrix.shard }}.timing.txt
 
   verify:
     name: Verify the whole corpus compiled
@@ -318,3 +346,57 @@ jobs:
             exit 1
           fi
           echo "all $total documents compiled"
+
+      - name: Corpus timing gate
+        if: always()
+        env:
+          SHARD_COUNT: "32"
+          BASELINE: .github/corpus-baseline.json
+          UPDATE_BASELINE: ${{ inputs.update_baseline }}
+        run: |
+          mkdir -p timing
+          files=()
+          for shard in $(seq 0 $((SHARD_COUNT - 1))); do
+            t="shard/shard-$shard.timing.txt"
+            [ -f "$t" ] && files+=("$t")
+          done
+          # Older shard artifacts (before the timing file existed) carry
+          # only the compile log; parse those too where the timing file is
+          # absent.
+          for shard in $(seq 0 $((SHARD_COUNT - 1))); do
+            t="shard/shard-$shard.timing.txt"
+            if [ ! -f "$t" ] && [ -f "compile-shard-$shard.log" ]; then
+              files+=("compile-shard-$shard.log")
+            fi
+          done
+          echo "timing sources: ${#files[@]}"
+
+          if [ "$UPDATE_BASELINE" = "true" ]; then
+            # Refresh the baseline: never fail, write the JSON the gate will
+            # read next and print how to commit it over $BASELINE.
+            stack="docs ${{ github.sha }}; metanorma/cli/gb/lutaml main; Ruby $(ruby -e 'print RUBY_VERSION')"
+            ruby scripts/corpus_timing.rb --update-baseline timing/corpus-baseline.json \
+              --stack "$stack" --run "${{ github.run_id }}" --summary \
+              "${files[@]}" > timing/summary.md
+            cat timing/summary.md
+            cat timing/summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            set +e
+            ruby scripts/corpus_timing.rb --baseline "$BASELINE" \
+              --report timing/corpus-timing-report.json --summary \
+              "${files[@]}" > timing/summary.md
+            status=$?
+            set -e
+            cat timing/summary.md
+            cat timing/summary.md >> "$GITHUB_STEP_SUMMARY"
+            exit $status
+          fi
+
+      - name: Upload the corpus timing report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: corpus-timing
+          retention-days: 14
+          if-no-files-found: warn
+          path: timing/
