@@ -20,14 +20,16 @@
 # success cannot hide a missing document.
 #
 # Runner: ubuntu-24.04 pinned, with an extra 8G swap file on top of the
-# image's own 3G swap, and one Ractor worker per shard by default. The
-# worker count and the GC malloc limits are set together in the "Compute
-# worker count" step: CRuby reads the limits at boot only, and each
-# worker's heap grows toward its own limit, so the single-worker budget is
-# split across workers and the worker count is capped at the runner's
-# vCPUs. Measured peak RSS on the heaviest pooled shard (8 documents, 1160
-# formulas; metanorma/metanorma#2081) is ~1.7 GB with one worker and ~2.0
-# GB with two, so two workers fit the runner's 16 GB.
+# image's own 3G swap. Multi-document shards run two Ractor workers by
+# default (a single-document shard runs one and never enters the worker
+# pool); the workflow_dispatch `workers` input overrides the default for
+# every shard. The worker count and the GC malloc limits are set together
+# in the "Compute worker count" step: CRuby reads the limits at boot only,
+# and each worker's heap grows toward its own limit, so the single-worker
+# budget is split across workers and the worker count is capped at the
+# runner's vCPUs. Measured peak RSS on the heaviest pooled shard (8
+# documents, 1160 formulas; metanorma/metanorma#2081) is ~1.7 GB with one
+# worker and ~2.0 GB with two, so two workers fit the runner's 16 GB.
 name: ractor-compile
 
 on:
@@ -38,7 +40,7 @@ on:
   workflow_dispatch:
     inputs:
       workers:
-        description: "Worker Ractors per shard (blank = 1)"
+        description: "Worker Ractors per shard (blank = 2 on multi-document shards, 1 on single-document shards)"
         default: ""
       progress:
         description: "Progress renderer (plain/tty/json/none)"
@@ -91,17 +93,40 @@ jobs:
           ruby-version: "4.1"
           bundler-cache: false
 
+      - name: Select this shard's documents
+        run: |
+          mkdir -p shard
+          # One stable, cost-balanced assignment for the whole corpus; the
+          # verify job recomputes it from the same sources.
+          ruby scripts/shard_corpus.rb --count "$SHARD_COUNT" --summary
+          ruby scripts/shard_corpus.rb --count "$SHARD_COUNT" --index "$SHARD_INDEX" \
+            > "shard/shard-$SHARD_INDEX.txt"
+          echo "shard $SHARD_INDEX of $SHARD_COUNT: $(grep -c . "shard/shard-$SHARD_INDEX.txt") documents"
+          head -n 5 "shard/shard-$SHARD_INDEX.txt"
+          # The worker count for this list is chosen in "Compute worker
+          # count" just below: two workers on a multi-document shard, one on
+          # a single-document shard (which never enters the worker pool). An
+          # explicit workflow_dispatch `workers` input overrides the default.
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+
       - name: Compute worker count
         run: |
           vcpus=$(nproc)
+          docs=$(grep -c . "shard/shard-$SHARD_INDEX.txt" 2>/dev/null || true)
           workers="$METANORMA_RACTOR_WORKERS_INPUT"
           if [ -z "$workers" ]; then
-            workers=1
+            # Two workers on a multi-document shard (the pool pays off from
+            # the second document on), one on a single-document shard, which
+            # never enters the worker pool.
+            if [ "$docs" -gt 1 ]; then workers=2; else workers=1; fi
           fi
           if [ "$workers" -lt 1 ]; then workers=1; fi
+          # No point in more workers than documents.
+          if [ "$docs" -gt 0 ] && [ "$workers" -gt "$docs" ]; then workers="$docs"; fi
           # More workers than vCPUs only add heaps to the runner.
           if [ "$workers" -gt "$vcpus" ]; then workers="$vcpus"; fi
-          echo "vCPUs: $vcpus -> Ractor workers: $workers"
+          echo "documents: $docs, vCPUs: $vcpus -> Ractor workers: $workers"
           # CRuby's default malloc limits are 16 MiB: on a multi-GB heap
           # that is a full mark of every live object every few MB of XML
           # churn (the presentation stage of a 2000-formula standard spent
@@ -121,6 +146,8 @@ jobs:
             echo "RUBY_GC_OLDMALLOC_LIMIT=$gc_malloc_limit"
             echo "RUBY_GC_OLDMALLOC_LIMIT_MAX=$gc_malloc_limit_max"
           } >> "$GITHUB_ENV"
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
 
       - name: Write the Ractor-stack bundle
         run: |
@@ -154,25 +181,6 @@ jobs:
             echo "BUNDLE_GEMFILE=$PWD/Gemfile.ractor"
             echo "RUBYLIB=$PWD/ractor-shims:$LUTAML_LIB"
           } >> "$GITHUB_ENV"
-
-      - name: Select this shard's documents
-        run: |
-          mkdir -p shard
-          # One stable, cost-balanced assignment for the whole corpus; the
-          # verify job recomputes it from the same sources.
-          ruby scripts/shard_corpus.rb --count "$SHARD_COUNT" --summary
-          ruby scripts/shard_corpus.rb --count "$SHARD_COUNT" --index "$SHARD_INDEX" \
-            > "shard/shard-$SHARD_INDEX.txt"
-          echo "shard $SHARD_INDEX of $SHARD_COUNT: $(grep -c . "shard/shard-$SHARD_INDEX.txt") documents"
-          head -n 5 "shard/shard-$SHARD_INDEX.txt"
-          # Default stays one worker per shard: the two-worker default was
-          # measured (run 52307368043) at 11,547 s doc time / 23.5 min wall
-          # vs 6,709 s / 18.2 min with one. Peak RSS on the heaviest pooled
-          # shard is ~2 GB with two workers (metanorma/metanorma#2081), so
-          # the regression was not memory exhaustion; the dispatch input
-          # still opts in for re-testing.
-        env:
-          SHARD_INDEX: ${{ matrix.shard }}
 
       - name: "Compile shard ${{ matrix.shard }}"
         env:
