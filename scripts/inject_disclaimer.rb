@@ -11,6 +11,38 @@ require "yaml"
 SITE_DIR = ARGV[0] || "_site"
 ROOT = File.expand_path("..", __dir__)
 MARKER = 'id="sinocrypt-disclaimer"'
+STYLE_ID = "sinocrypt-disclaimer-style"
+
+# The disclaimer styles travel with the bar: the notice is site chrome, not
+# reader chrome, so it does not depend on the document theme carrying it (the
+# documents library index has no theme stylesheet at all).
+STYLE = <<~'CSS'
+  <style id="sinocrypt-disclaimer-style">
+  #sinocrypt-disclaimer {
+    font-family: "IBM Plex Sans", "Noto Sans SC", system-ui, sans-serif;
+    padding: 0.7rem 1.25rem;
+    text-align: center;
+    line-height: 1.55;
+    font-size: 0.8rem;
+    border-bottom: 1px solid var(--sc-amber-rule, #c99600);
+  }
+  #sinocrypt-disclaimer.sc-disclaimer-caution {
+    background: var(--sc-amber-bg, #fbf0c9);
+    border-color: var(--sc-amber-rule, #c99600);
+    color: var(--sc-amber, #7a5a00);
+  }
+  #sinocrypt-disclaimer.sc-disclaimer-official {
+    background: var(--sc-jade-bg, #e2f0e9);
+    border-color: var(--sc-jade, #0e6a4c);
+    color: var(--sc-jade, #0e6a4c);
+  }
+  #sinocrypt-disclaimer p { margin: 0; }
+  #sinocrypt-disclaimer p + p { margin-top: 0.25rem; }
+  #sinocrypt-disclaimer .sc-d-strong { font-weight: 600; }
+  #sinocrypt-disclaimer .sc-d-note { font-size: 0.92em; opacity: 0.9; }
+  #sinocrypt-disclaimer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  </style>
+CSS
 
 catalog = YAML.safe_load(File.read(File.join(ROOT, "catalog.yml")), permitted_classes: [Date])
 STANDARDS = catalog["standards"].to_h { |s| [s["id"], s] }
@@ -77,24 +109,32 @@ end
 html_files = Dir.glob(File.join(SITE_DIR, "**", "*.html"))
 abort "no HTML files found under #{SITE_DIR}" if html_files.empty?
 
-injected = skipped = 0
+injected = skipped = styled = 0
 html_files.each do |path|
   html = File.read(path)
+  original = html.dup
+  unless html.include?(%(id="#{STYLE_ID}"))
+    if (i = html.rindex("</head>"))
+      html = html.insert(i, "#{STYLE}\n")
+      styled += 1
+    end
+  end
+
   if html.include?(MARKER)
     skipped += 1
-    next
-  end
-
-  std = STANDARDS[standard_id_for(path)]
-  bar = %(<div role="region" aria-label="Disclaimer 免责声明">\n#{banner(std, lang_for(path))}</div>)
-
-  if (m = html.match(/<body[^>]*>/mi))
-    html = html.sub(m[0], "#{m[0]}\n#{bar}")
-    File.write(path, html)
-    injected += 1
   else
-    warn "SKIP (no <body> tag): #{path}"
+    std = STANDARDS[standard_id_for(path)]
+    bar = %(<div role="region" aria-label="Disclaimer 免责声明">\n#{banner(std, lang_for(path))}</div>)
+
+    if (m = html.match(/<body[^>]*>/mi))
+      html = html.sub(m[0], "#{m[0]}\n#{bar}")
+      injected += 1
+    else
+      warn "SKIP (no <body> tag): #{path}"
+    end
   end
+
+  File.write(path, html) if html != original
 end
 
-puts "disclaimer: injected=#{injected} skipped=#{skipped}"
+puts "disclaimer: injected=#{injected} skipped=#{skipped} styled=#{styled}"

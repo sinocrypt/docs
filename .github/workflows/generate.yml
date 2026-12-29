@@ -157,7 +157,14 @@ jobs:
       - name: Assemble site and post-process
         run: |
           ruby scripts/assemble_site.rb
-          bundle exec ruby scripts/merge_bilingual.rb _site/documents
+          bundle exec ruby -r metanorma/document -r metanorma/document/cli -e '
+            pairs = Dir.glob("_site/documents/**/*-zh.html").sort.filter_map do |zh|
+              en = zh.sub(/-zh\.html\z/, "-en.html")
+              [zh, en] if File.exist?(en)
+            end
+            abort "no -zh/-en HTML pairs found under _site/documents" if pairs.empty?
+            pairs.each { |zh, en| Metanorma::Document::CLI.run(["merge-bilingual", zh, en]) }
+          '
           ruby scripts/inject_disclaimer.rb _site
           ruby scripts/inject_site_nav.rb _site
           ruby scripts/scrub_metanorma.rb _site
