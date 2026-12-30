@@ -6,6 +6,6 @@ source "https://rubygems.org"
 # metanorma-cli 1.19.14 is the released CLI carrying `--no-valid` and the
 # Precono JSONL output channels.
 gem "metanorma-cli", "= 1.19.14"
-gem "metanorma-gb", "= 1.5.42"
-gem "metanorma", "= 3.6.24"
+gem "metanorma-gb", "= 1.5.43"
+gem "metanorma", "= 3.6.25"
 gem "lutaml", "= 0.12.65"
