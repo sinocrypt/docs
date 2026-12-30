@@ -26,7 +26,7 @@ if [ ! -d "vendor/ruby/${RUBY_VER}" ]; then
     metanorma/metanorma:latest bundle install --jobs 4
 fi
 
-if [ "${FORCE:-0}" = "1" ]; then rm -rf .build-cache; fi
+if [ "${FORCE:-0}" = "1" ]; then rm -rf build-cache; fi
 
 # Per-document site-chrome YAML files (from catalog.yml) read by the HTML
 # engine through each source's :html-site-chrome: attribute.

@@ -51,15 +51,37 @@ jobs:
       - name: Install gems
         run: bundle install --jobs 4
 
+      # The toolchain data homes are HOME-relative (HOME is /github/home in
+      # this container job). ~/.relaton holds the Relaton::Db cache (GB
+      # lookups, docs#96/#114) and the downloaded SDO indices; ~/.iev and
+      # ~/.fontist are the metanorma IEV and fontist data directories, and
+      # ~/.metanorma the CLI config directory. Each shard restores the latest
+      # cache and saves an updated one under a fresh key, so lookups carry
+      # over between runs. Relaton expires undated and not-found entries
+      # itself; deleting the toolchain-home-v1-* caches forces fresh lookups.
+      - name: Cache Relaton and toolchain home data
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.relaton
+            ~/.iev
+            ~/.fontist
+            ~/.metanorma
+          key: toolchain-home-v1-${{ hashFiles('Gemfile.lock') }}-generate-shard-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            toolchain-home-v1-${{ hashFiles('Gemfile.lock') }}-generate-shard-${{ matrix.shard }}-
+            toolchain-home-v1-${{ hashFiles('Gemfile.lock') }}-
+            toolchain-home-v1-
+
       - name: Restore document build cache
         uses: actions/cache/restore@v4
         with:
           path: |
             sources/*/*.html
-            .build-cache
-          key: docs-build-${{ hashFiles('Gemfile', 'Gemfile.lock', 'sources/**/*.adoc') }}
+            build-cache
+          key: docs-build-v2-${{ hashFiles('Gemfile', 'Gemfile.lock', 'catalog.yml', 'scripts/build_site_chrome.rb', 'scripts/build_incremental.rb', 'sources/**/*.adoc') }}
           restore-keys: |
-            docs-build-
+            docs-build-v2-
 
       - name: Write per-document site chrome
         run: ruby scripts/build_site_chrome.rb
@@ -68,37 +90,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          stage=shard-out
+          rm -rf "$stage"
+          mkdir -p "$stage/build-cache"
           mapfile -t changed < <(ruby scripts/build_incremental.rb --shard "${{ matrix.shard }}/${{ strategy.job-total }}")
           if [ "${#changed[@]}" -gt 0 ]; then
             printf '%s\0' "${changed[@]}" | xargs -0 -P "$(nproc)" -n 1 sh -c '
               echo "Building $1"
               bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts --no-valid "$1" || exit 255
             ' _
-            printf '%s\0' "${changed[@]}" | xargs -0 ruby scripts/build_incremental.rb --mark
+            printf '%s\0' "${changed[@]}" | xargs -0 ruby scripts/build_incremental.rb --mark --stage "$stage"
           else
             echo "shard up to date — nothing to build"
           fi
-          stage=shard-out
-          rm -rf "$stage"
-          mkdir -p "$stage/.build-cache"
-          for adoc in "${changed[@]}"; do
-            rel_html="${adoc%.adoc}.html"
-            stamp=".build-cache/${adoc//\//__}.stamp"
-            for f in "$rel_html" "$stamp"; do
-              if [ -f "$f" ]; then
-                mkdir -p "$stage/$(dirname "$f")"
-                cp "$f" "$stage/$f"
-              fi
-            done
-          done
-          echo "${{ matrix.shard }}" > "$stage/.build-cache/shard-${{ matrix.shard }}.ok"
+          echo "${{ matrix.shard }}" > "$stage/build-cache/shard-${{ matrix.shard }}.ok"
 
       - name: Upload shard output
         uses: actions/upload-artifact@v4
         with:
           name: docs-shard-${{ matrix.shard }}
           path: shard-out
-          include-hidden-files: true
           retention-days: 1
 
   assemble:
@@ -136,10 +147,10 @@ jobs:
         with:
           path: |
             sources/*/*.html
-            .build-cache
-          key: docs-build-${{ hashFiles('Gemfile', 'Gemfile.lock', 'sources/**/*.adoc') }}
+            build-cache
+          key: docs-build-v2-${{ hashFiles('Gemfile', 'Gemfile.lock', 'catalog.yml', 'scripts/build_site_chrome.rb', 'scripts/build_incremental.rb', 'sources/**/*.adoc') }}
           restore-keys: |
-            docs-build-
+            docs-build-v2-
 
       - name: Download shard output
         uses: actions/download-artifact@v4
@@ -154,8 +165,8 @@ jobs:
         with:
           path: |
             sources/*/*.html
-            .build-cache
-          key: docs-build-${{ hashFiles('Gemfile', 'Gemfile.lock', 'sources/**/*.adoc') }}
+            build-cache
+          key: docs-build-v2-${{ hashFiles('Gemfile', 'Gemfile.lock', 'catalog.yml', 'scripts/build_site_chrome.rb', 'scripts/build_incremental.rb', 'sources/**/*.adoc') }}
 
       - name: Assemble site and post-process
         run: |

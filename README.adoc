@@ -98,11 +98,22 @@ from the `:html-site-chrome:` attribute each source carries (the YAML file
 `scripts/build_site_chrome.rb` writes next to it).
 
 CI is incremental: `scripts/build_incremental.rb` stamps each source with a
-digest of its content and the engine (`Gemfile.lock`), and the built
-`sources/*/*.html` plus the stamps are restored from the Actions cache, so a
-run only rebuilds the documents whose source or the engine changed. The local
-`scripts/build_all.sh` uses the same stamps; `FORCE=1 bash scripts/build_all.sh`
-clears them and rebuilds everything.
+digest of its content, its site-chrome YAML and the engine (`Gemfile.lock`),
+and the built `sources/*/*.html` plus the `build-cache/` stamps are restored
+from the Actions cache; each build shard stages its built HTML and stamps
+into its artifact (`--mark --stage`), which the assemble job merges before
+saving the cache, so a run only rebuilds the documents whose source, chrome
+or the engine changed. The local `scripts/build_all.sh` uses the same
+stamps; `FORCE=1 bash scripts/build_all.sh` clears them and rebuilds
+everything.
+
+CI also caches the toolchain home data the builds write: `~/.relaton` (the
+Relaton bibliographic cache and downloaded SDO indices — the source of the GB
+lookup variance in docs#96), `~/.iev`, `~/.fontist` and `~/.metanorma`. Each
+shard restores the newest `toolchain-home-v1-*` cache and saves an updated
+one under a fresh key; Relaton expires undated and not-found entries itself,
+and deleting the `toolchain-home-v1-*` caches in the repository's Actions
+cache (or bumping the key prefix) forces a cold lookup.
 
 == Transcription method
 

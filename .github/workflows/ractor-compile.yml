@@ -98,6 +98,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      # ~/.relaton holds the Relaton::Db cache behind the GB lookups whose
+      # timeouts drive the per-document timing swings (docs#96); ~/.iev and
+      # ~/.fontist are metanorma's IEV and fontist data directories and
+      # ~/.metanorma the CLI config directory. Each shard restores the latest
+      # cache and saves an updated one under a fresh key, so lookups carry
+      # over between runs. Relaton expires undated and not-found entries
+      # itself; deleting the toolchain-home-v1-* caches forces fresh lookups.
+      - name: Cache Relaton and toolchain home data
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.relaton
+            ~/.iev
+            ~/.fontist
+            ~/.metanorma
+          key: toolchain-home-v1-ractor-shard-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            toolchain-home-v1-ractor-shard-${{ matrix.shard }}-
+            toolchain-home-v1-ractor-
+            toolchain-home-v1-
+
       - name: Add swap space
         run: |
           # The runner image already has a small active swap file (reusing it
