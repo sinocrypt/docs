@@ -9,3 +9,7 @@ gem "metanorma-cli", "= 1.19.16"
 gem "metanorma-gb", "= 1.5.43"
 gem "metanorma", "= 3.6.27"
 gem "lutaml", "= 0.12.71"
+# moxml 0.6.90+ omits wrapper-class minting on HTML-parsed documents, so
+# create_element nodes fetch as bare binding natives and text= raises
+# NoMethodError in merge-bilingual; pin until the fix release lands.
+gem "moxml", "= 0.6.89"
