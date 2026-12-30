@@ -207,6 +207,12 @@ jobs:
             echo "RUBYLIB=$PWD/ractor-shims:$LUTAML_LIB"
           } >> "$GITHUB_ENV"
 
+      # The sources declare `:html-site-chrome:` files that build_site_chrome.rb
+      # generates (generate.yml runs it before building); the HTML engine reads
+      # the declared file and fails with Errno::ENOENT when it is absent.
+      - name: Write per-document site chrome
+        run: ruby scripts/build_site_chrome.rb
+
       - name: "Compile shard ${{ matrix.shard }}"
         env:
           SHARD_INDEX: ${{ matrix.shard }}
