@@ -7,6 +7,9 @@
 #   ruby scripts/build_incremental.rb --shard 0/4     print only shard 0 of 4 of that list
 #   ruby scripts/build_incremental.rb --mark [adoc…]  record stamps (all built sources, or the given ones)
 #
+#   --mark --stage DIR copies each marked document's HTML and stamp into DIR,
+#   mirroring the repo-relative paths (used by the CI shard artifacts).
+#
 # A document is up to date when its stamp matches sha256(source + its
 # site-chrome YAML) + the engine signature (a digest of Gemfile.lock). The
 # stamp directory and the built sources/*/*.html are restored from the CI
@@ -16,7 +19,7 @@ require "digest"
 require "fileutils"
 
 ROOT = File.expand_path("..", __dir__)
-STAMP_DIR = File.join(ROOT, ".build-cache")
+STAMP_DIR = File.join(ROOT, "build-cache")
 SIG = Digest::SHA256.file(File.join(ROOT, "Gemfile.lock")).hexdigest[0, 16]
 
 adocs = Dir.glob(File.join(ROOT, "sources", "*", "*.adoc")).sort
@@ -39,6 +42,11 @@ if (i = args.index("--shard"))
   idx, total = args.delete_at(i).to_s.split("/").map(&:to_i)
   shard = [idx, total]
 end
+stage = nil
+if (i = args.index("--stage"))
+  args.delete_at(i)
+  stage = File.expand_path(args.delete_at(i).to_s, ROOT)
+end
 
 if mark
   FileUtils.mkdir_p(STAMP_DIR)
@@ -49,9 +57,18 @@ if mark
             end
   marked = 0
   targets.each do |adoc|
-    next unless File.exist?(html_for.call(adoc))
+    html = html_for.call(adoc)
+    next unless File.exist?(html)
 
-    File.write(stamp_for.call(adoc), want.call(adoc))
+    stamp = stamp_for.call(adoc)
+    File.write(stamp, want.call(adoc))
+    if stage
+      [html, stamp].each do |f|
+        dest = File.join(stage, f.delete_prefix("#{ROOT}/"))
+        FileUtils.mkdir_p(File.dirname(dest))
+        FileUtils.cp(f, dest)
+      end
+    end
     marked += 1
   end
   warn "build_incremental: marked #{marked} documents"
