@@ -19,6 +19,11 @@ docker_ruby() {
   docker run --rm -v "$PWD":/metanorma -w /metanorma \
     metanorma/metanorma:latest ruby "$@"
 }
+docker_bundle_ruby() {
+  docker run --rm -v "$PWD":/metanorma -w /metanorma \
+    "${DOCKER_ENV[@]}" \
+    metanorma/metanorma:latest bundle exec ruby "$@"
+}
 
 if [ ! -d "vendor/ruby/${RUBY_VER}" ]; then
   docker run --rm -v "$PWD":/metanorma -w /metanorma \
@@ -47,7 +52,7 @@ build_one() {
 }
 
 TO_BUILD="$(mktemp)"
-docker_ruby scripts/build_incremental.rb > "$TO_BUILD"
+docker_bundle_ruby scripts/build_incremental.rb > "$TO_BUILD"
 if [ ! -s "$TO_BUILD" ]; then
   echo "All documents up to date."
   rm -f "$TO_BUILD"
@@ -64,7 +69,7 @@ done < "$TO_BUILD"
 wait
 rm -f "$TO_BUILD"
 
-docker_ruby scripts/build_incremental.rb --mark
+docker_bundle_ruby scripts/build_incremental.rb --mark
 
 echo "=== BUILD SUMMARY ==="
 sort build-report.txt | uniq -c | awk '{print $2}' | sort | uniq -c
