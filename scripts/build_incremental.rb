@@ -10,17 +10,27 @@
 #   --mark --stage DIR copies each marked document's HTML and stamp into DIR,
 #   mirroring the repo-relative paths (used by the CI shard artifacts).
 #
-# A document is up to date when its stamp matches sha256(source + its
-# site-chrome YAML) + the engine signature (a digest of Gemfile.lock). The
-# stamp directory and the built sources/*/*.html are restored from the CI
-# cache between runs.
+# A document is up to date when its stamp matches the input-closure digest
+# (source + resolved include/embed/glob closure + update registers + local
+# assets + compile options + toolchain/Gemfile.lock, from
+# Metanorma::Collection::InputClosure) plus the site-chrome YAML digest.
+# The stamp directory and the built sources/*/*.html are restored from the
+# CI cache between runs. Without metanorma (older bundle), it falls back to
+# the source + site-chrome + Gemfile.lock hash.
 
 require "digest"
 require "fileutils"
 
+begin
+  require "metanorma/collection/input_closure"
+rescue LoadError
+  nil
+end
+
 ROOT = File.expand_path("..", __dir__)
 STAMP_DIR = File.join(ROOT, "build-cache")
 SIG = Digest::SHA256.file(File.join(ROOT, "Gemfile.lock")).hexdigest[0, 16]
+INPUT_CLOSURE = defined?(Metanorma::Collection::InputClosure)
 
 adocs = Dir.glob(File.join(ROOT, "sources", "*", "*.adoc")).sort
 stamp_for = ->(adoc) { File.join(STAMP_DIR, adoc.delete_prefix("#{ROOT}/").tr("/", "__") + ".stamp") }
@@ -29,8 +39,22 @@ want = lambda do |adoc|
   # The site-chrome YAML (built from catalog.yml) is baked into the page by
   # the HTML engine: a catalog change that alters it must rebuild the page.
   chrome = chrome_for.call(adoc)
-  content = File.read(adoc) + (File.exist?(chrome) ? File.read(chrome) : "")
-  "#{Digest::SHA256.hexdigest(content)[0, 16]}-#{SIG}"
+  chrome_digest = if File.exist?(chrome)
+                    Digest::SHA256.file(chrome).hexdigest[0, 16]
+                  else
+                    "none"
+                  end
+  if INPUT_CLOSURE
+    closure = Metanorma::Collection::InputClosure.new(
+      adoc, root: ROOT,
+      compile_options: { type: "gb", extension_keys: [:html] }
+    )
+    "#{closure.digest}-#{chrome_digest}"
+  else
+    content = File.read(adoc) +
+      (File.exist?(chrome) ? File.read(chrome) : "")
+    "#{Digest::SHA256.hexdigest(content)[0, 16]}-#{SIG}"
+  end
 end
 html_for = ->(adoc) { adoc.sub(/\.adoc\z/, ".html") }
 

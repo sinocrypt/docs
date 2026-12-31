@@ -93,13 +93,13 @@ jobs:
           stage=shard-out
           rm -rf "$stage"
           mkdir -p "$stage/build-cache"
-          mapfile -t changed < <(ruby scripts/build_incremental.rb --shard "${{ matrix.shard }}/${{ strategy.job-total }}")
+          mapfile -t changed < <(bundle exec ruby scripts/build_incremental.rb --shard "${{ matrix.shard }}/${{ strategy.job-total }}")
           if [ "${#changed[@]}" -gt 0 ]; then
             printf '%s\0' "${changed[@]}" | xargs -0 -P "$(nproc)" -n 1 sh -c '
               echo "Building $1"
               bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts --no-valid "$1" || exit 255
             ' _
-            printf '%s\0' "${changed[@]}" | xargs -0 ruby scripts/build_incremental.rb --mark --stage "$stage"
+            printf '%s\0' "${changed[@]}" | xargs -0 bundle exec ruby scripts/build_incremental.rb --mark --stage "$stage"
           else
             echo "shard up to date — nothing to build"
           fi
