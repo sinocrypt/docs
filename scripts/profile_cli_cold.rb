@@ -130,7 +130,8 @@ begin
                    "StdRenderer") rescue nil
   wrap_cli_methods(Metanorma::Html::Renderers::InlineRenderer,
                    %i[render_inline_element render_mixed_inline
-                      render_math render_stem_inline render_liquid],
+                      render_math render_stem_inline render_fmt_stem
+                      render_liquid],
                    "InlineRenderer") rescue nil
   wrap_cli_methods(Metanorma::Html::Renderers::BlockRenderer,
                    %i[render render_liquid], "BlockRenderer") rescue nil
