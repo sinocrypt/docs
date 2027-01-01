@@ -1,0 +1,51 @@
+# The MXG stack verification bundle: the model front-end branches of the
+# Metanorma stack, used by .github/workflows/mxg-compile.yml to build the
+# full sinocrypt corpus on GitHub Actions.
+#
+# metanorma-gb is pinned to fix/gb-model-builder (metanorma/metanorma-gb#436)
+# until that PR lands in feat/mxg-stack.
+source "https://rubygems.org"
+
+MXG_REPOS = %w[
+  metanorma
+  metanorma-cli
+  metanorma-iso
+  metanorma-iho
+  metanorma-pdfa
+  metanorma-ribose
+  metanorma-bipm
+  metanorma-bsi
+  metanorma-cc
+  metanorma-cie
+  metanorma-en
+  metanorma-iala
+  metanorma-ieee
+  metanorma-jcgm
+  metanorma-m3aawg
+  metanorma-un
+  metanorma-bsh
+  metanorma-evs
+  metanorma-iec
+  metanorma-ietf
+  metanorma-itu
+  metanorma-jis
+  metanorma-nist
+  metanorma-ogc
+  metanorma-oiml
+  metanorma-plateau
+  metanorma-taste
+  metanorma-plugin-plantuml
+  metanorma-plugin-datastruct
+  metanorma-plugin-lutaml
+  metanorma-plugin-glossarist
+  metanorma-plugin-openapi
+  metanorma-plugin-etassia
+].freeze
+
+MXG_REPOS.each do |repo|
+  gem repo, git: "https://github.com/metanorma/#{repo}.git", branch: "feat/mxg-stack"
+end
+
+gem "metanorma-gb",
+    git: "https://github.com/metanorma/metanorma-gb.git",
+    branch: "fix/gb-model-builder"
