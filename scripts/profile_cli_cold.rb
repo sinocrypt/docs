@@ -183,7 +183,7 @@ at_exit do
     next if total < 0.01
 
     puts format("[%s] total require self %.3fs", stage, total)
-    entries.sort_by { |_, v| -v }.first(25).each do |name, secs|
+    entries.sort_by { |_, v| -v }.first(45).each do |name, secs|
       next if secs < 0.01
       puts format("  %7.3fs %s", secs, name)
     end
@@ -193,7 +193,7 @@ at_exit do
       end
   end
   puts "\n=== method timings ==="
-  $timings.sort_by { |_, v| -v }.first(25).each do |k, v|
+  $timings.sort_by { |_, v| -v }.first(45).each do |k, v|
     puts format("  %7.3fs %s", v, k)
   end
   puts format("wrapper total: %.3fs", clock - $t_start)

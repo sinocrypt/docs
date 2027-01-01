@@ -48,6 +48,25 @@ jobs:
       - name: Profile the MXG semantic stage
         run: bundle exec ruby scripts/profile_mxg.rb
 
+      - name: Profile full GB CLI compile of a small doc (cold process)
+        run: |
+          mkdir -p /tmp/gb-profile-small
+          cp sources/gmt-0002-2012/gmt-0002-2012-en.adoc \
+             sources/gmt-0002-2012/gmt-0002-2012-en.site-chrome.yaml \
+             /tmp/gb-profile-small/
+          start=$(date +%s.%N)
+          set +e
+          METANORMA_PROFILE=profile bundle exec ruby scripts/profile_cli_cold.rb -t gb -x html \
+              --agree-to-terms --no-install-fonts --no-valid \
+              /tmp/gb-profile-small/gmt-0002-2012-en.adoc \
+              2>&1 | tee /tmp/gb-profile-small.log
+          status=$?
+          set -e
+          end=$(date +%s.%N)
+          ruby -e 'puts format("SMALL CLI wall: %.3fs (exit %s)", ARGV[1].to_f - ARGV[0].to_f, ARGV[2])' \
+              "$start" "$end" "$status"
+          exit "$status"
+
       - name: Profile full GB CLI compile of a stem-heavy doc (cold process)
         run: |
           mkdir -p /tmp/gb-profile-slow
