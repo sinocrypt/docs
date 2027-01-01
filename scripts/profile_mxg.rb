@@ -132,6 +132,9 @@ puts format("\nSource::AsciiDoc autoload: %.3fs", t_adapter)
 wrap_singleton(Ceradoc::AsciiDoc, :parse, "Ceradoc::AsciiDoc.parse")
 wrap_singleton(Ceradoc::AsciiDoc, :parse_to_core,
                "Ceradoc::AsciiDoc.parse_to_core")
+if defined?(::Plurimath)
+  wrap_singleton(::Plurimath::Math, :parse, "Plurimath.parse") rescue nil
+end
 
 %i[
   restore_protected_markers stem_notation reviewer_annotations block_roles
@@ -204,6 +207,7 @@ DOCS = [
   ["sources/gmt-0003-5-2012/gmt-0003-5-2012-en.adoc", 2],
   ["sources/gbt-15843-1-2017/gbt-15843-1-2017-zh.adoc", 1],
   ["sources/gbt-38647-2-2020/gbt-38647-2-2020-zh.adoc", 1],
+  ["sources/gmt-0011-2023/gmt-0011-2023-zh.adoc", 1],
 ].freeze
 
 DOCS.each do |doc, rounds|
@@ -256,6 +260,17 @@ DOCS.each do |doc, rounds|
     xml = root.to_xml(declaration: true, encoding: "UTF-8",
                       escape_entities: true, indent: 0)
     t_xml = clock - t
+    if round.zero? && doc.include?("38647")
+      t2 = clock
+      root.to_xml(declaration: true, encoding: "UTF-8",
+                  escape_entities: true, indent: 0)
+      puts format("  warm to_xml: %.3fs", clock - t2)
+    end
+    if round.zero? && doc.include?("gmt-0011")
+      puts format("  equals cells in xml: =%d #%d",
+                  xml.scan("=TCM2_RC_VALUE").size,
+                  xml.scan("#TCM2_RC_VALUE").size)
+    end
 
     total = t_source + t_attrs + t_converter + t_root_class + t_build + t_xml
     puts format(
