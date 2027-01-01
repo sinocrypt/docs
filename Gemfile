@@ -7,5 +7,5 @@ source "https://rubygems.org"
 # Precono JSONL output channels.
 gem "metanorma-cli", "= 1.19.18"
 gem "metanorma-gb", "= 1.5.43"
-gem "metanorma", "= 3.6.29"
+gem "metanorma", "= 3.6.30"
 gem "lutaml", "= 0.12.73"
