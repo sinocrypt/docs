@@ -20,6 +20,7 @@ module RequireTiming
   def require(name)
     frame = {
       name: name,
+      parent: $require_stack.last && $require_stack.last[:name],
       start: Process.clock_gettime(Process::CLOCK_MONOTONIC),
       child: 0.0,
     }
@@ -57,6 +58,7 @@ Kernel.prepend(RequireTiming)
 t0 = clock
 require "metanorma-gb"
 require "metanorma"
+require "metanorma/cli"
 require "moxml"
 puts format("require: %.3fs", clock - t0)
 puts "Ruby #{RUBY_VERSION}; metanorma #{Metanorma::VERSION}"
@@ -67,9 +69,9 @@ $require_roots.sort_by { |f| -f[:total] }.first(20).each do |f|
               f[:total], f[:self], f[:name])
 end
 puts "top exclusive (self) require frames:"
-$require_frames.sort_by { |f| -f[:self] }.first(40).each do |f|
-  puts format("  %7.3fs self %7.3fs total %s",
-              f[:self], f[:total], f[:name])
+$require_frames.sort_by { |f| -f[:self] }.first(50).each do |f|
+  puts format("  %7.3fs self %7.3fs total %-70s <- %s",
+              f[:self], f[:total], f[:name], f[:parent])
 end
 puts "top inclusive require frames:"
 $require_frames.sort_by { |f| -f[:total] }.first(25).each do |f|
@@ -167,14 +169,37 @@ if defined?(Metanorma::Gb::Converter)
     Metanorma::Gb::Converter,
     %i[init init_vars init_misc init_processing init_log init_suppression
        init_image init_reqt init_toc init_output init_i18n init_biblio
+       init_bib_db init_bib_caches init_iev_caches init_bib_log biblio_cutoff
        init_math init_xref init_metadata],
     "Converter",
   )
 end
 
+$stage = :preload
+t = clock
+gb_builder = Metanorma::Gb::Document::Builder
+iso_builder = Metanorma::Iso::Document::Builder
+bibliography_class = Metanorma::Document::Builder::Bibliography
+puts format("\nGB/ISO builder + Bibliography preload: %.3fs",
+            clock - t)
+wrap_methods(
+  gb_builder,
+  %i[build_body bibliography_data gb_boilerplate gb_top_level_types
+     append_foreword_drafting add_boilerplate prepare_footnote_blocks
+     reserve_ids apply_build_cleanups renumber_footnotes
+     metanorma_extension boilerplate_for],
+  "GbBuilder",
+)
+wrap_methods(
+  iso_builder,
+  %i[build_body prefetch_bibliography presort_bibliography add_iso_section
+     add_references add_boilerplate add_foreword],
+  "IsoBuilder",
+)
+wrap_methods(bibliography_class, %i[prefetch fetch], "Bibliography")
+
 DOCS = [
   ["sources/gmt-0003-5-2012/gmt-0003-5-2012-en.adoc", 2],
-  ["sources/gbt-42589-2023/gbt-42589-2023-zh.adoc", 1],
   ["sources/gbt-15843-1-2017/gbt-15843-1-2017-zh.adoc", 1],
 ].freeze
 
@@ -260,24 +285,6 @@ DOCS.each do |doc, rounds|
   end
 end
 
-# The builder/ISO classes are now loaded: time their internal phases on a
-# second document so the breakdown is not hidden by autoload time.
-if defined?(Metanorma::Gb::Document::Builder)
-  wrap_methods(
-    Metanorma::Gb::Document::Builder,
-    %i[build_body bibliography_data gb_boilerplate gb_top_level_types
-       append_foreword_drafting add_boilerplate],
-    "GbBuilder",
-  )
-end
-if defined?(Metanorma::Iso::Document::Builder)
-  wrap_methods(
-    Metanorma::Iso::Document::Builder,
-    %i[build_body prefetch_bibliography presort_bibliography add_iso_section
-       add_references add_boilerplate add_foreword],
-    "IsoBuilder",
-  )
-end
 
 doc = DOCS.first[0]
 source = File.read(doc, encoding: "UTF-8")
