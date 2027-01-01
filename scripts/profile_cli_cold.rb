@@ -101,13 +101,15 @@ begin
                       provide_ids anchor_sanitise populate_id add_missing_id
                       docid_prefixes bibitem_lookup rearrange_clauses
                       references clause mathml stem_dup localize_maths
-                      display_order toc],
+                      display_order toc middle_title missing_title annex
+                      term clausetitle floattitle index],
                    "PresXML")
 rescue StandardError => e
   warn "wrap PresXML failed: #{e.class}: #{e.message}"
 end
 begin
-  wrap_cli_methods(Metanorma::Presentation::Xref,
+  require "metanorma-iso"
+  wrap_cli_methods(Metanorma::Iso::Presentation::Xref,
                    %i[parse initial_anchor_names back_anchor_names
                       asset_anchor_names localise_anchors amend_preprocess
                       preface_anchor_names main_anchor_names
@@ -126,7 +128,6 @@ rescue StandardError => e
   warn "wrap Xref failed: #{e.class}: #{e.message}"
 end
 begin
-  require "metanorma-iso"
   wrap_cli_methods(Metanorma::Iso::Presentation::XMLConvert,
                    %i[block section inline bibdata conversions],
                    "IsoPresXML")
