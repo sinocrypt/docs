@@ -1,0 +1,47 @@
+name: mxg-profile
+
+on:
+  push:
+    paths:
+      - ".github/workflows/mxg-profile.yml"
+      - "scripts/profile_mxg.rb"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: metanorma/metanorma:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Configure the MXG bundle
+        run: |
+          {
+            echo "BUNDLE_GEMFILE=$PWD/Gemfile.mxg"
+            echo "BUNDLE_PATH=$PWD/vendor"
+            echo "MN_BUNDLE_PATH=$PWD/vendor/ruby/$(ruby -e 'print RbConfig::CONFIG["ruby_version"]')"
+            echo "RUBYOPT="
+          } >> "$GITHUB_ENV"
+
+      - name: Restore gems cache
+        id: gem-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: vendor
+          key: mxg-gems-${{ hashFiles('Gemfile.mxg.lock') }}
+
+      - name: Install gems (cache miss fallback)
+        if: steps.gem-cache.outputs.cache-hit != 'true'
+        run: bundle install --jobs 4
+
+      - name: Write per-document site chrome
+        run: ruby scripts/build_site_chrome.rb
+
+      - name: Profile the MXG semantic stage
+        run: bundle exec ruby scripts/profile_mxg.rb
