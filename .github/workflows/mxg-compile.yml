@@ -1,0 +1,279 @@
+# Full-corpus verification of the MXG stack (metanorma feat/mxg-stack and
+# flavor branches) against the sinocrypt documents: compiles every source with
+# Gemfile.mxg in the same container and sharding used by generate.yml, without
+# deploying, then assembles the site, bilingual views and disclaimer as a
+# smoke test of the whole output pipeline.
+#
+# Triggered on PRs that change the MXG bundle or this workflow, and by
+# workflow_dispatch.
+name: mxg-compile
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/mxg-compile.yml"
+      - "Gemfile.mxg"
+      - "Gemfile.mxg.lock"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mxg-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  setup:
+    name: Install the MXG bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: metanorma/metanorma:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Configure the MXG bundle
+        run: |
+          {
+            echo "BUNDLE_GEMFILE=$PWD/Gemfile.mxg"
+            echo "BUNDLE_PATH=$PWD/vendor"
+            echo "MN_BUNDLE_PATH=$PWD/vendor/ruby/$(ruby -e 'print RbConfig::CONFIG["ruby_version"]')"
+            echo "RUBYOPT="
+          } >> "$GITHUB_ENV"
+
+      - name: Restore gems cache
+        id: gem-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: vendor
+          key: mxg-gems-${{ hashFiles('Gemfile.mxg.lock') }}
+
+      - name: Install gems
+        if: steps.gem-cache.outputs.cache-hit != 'true'
+        run: bundle install --jobs 4
+
+      - name: Save gems cache
+        if: steps.gem-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: vendor
+          key: mxg-gems-${{ hashFiles('Gemfile.mxg.lock') }}
+
+      - name: Report the MXG gem revisions
+        run: |
+          bundle list | grep -E 'metanorma(-gb|-iso|-cli)? \(' || true
+          ruby -e 'puts "Ruby #{RUBY_VERSION}"'
+
+  build:
+    name: "Compile shard ${{ matrix.shard }} of 16"
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    container:
+      image: metanorma/metanorma:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Configure the MXG bundle
+        run: |
+          {
+            echo "BUNDLE_GEMFILE=$PWD/Gemfile.mxg"
+            echo "BUNDLE_PATH=$PWD/vendor"
+            echo "MN_BUNDLE_PATH=$PWD/vendor/ruby/$(ruby -e 'print RbConfig::CONFIG["ruby_version"]')"
+            echo "RUBYOPT="
+          } >> "$GITHUB_ENV"
+
+      - name: Restore gems cache
+        id: gem-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: vendor
+          key: mxg-gems-${{ hashFiles('Gemfile.mxg.lock') }}
+
+      - name: Install gems (cache miss fallback)
+        if: steps.gem-cache.outputs.cache-hit != 'true'
+        run: bundle install --jobs 4
+
+      - name: Cache Relaton and toolchain home data
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.relaton
+            ~/.iev
+            ~/.fontist
+            ~/.metanorma
+          key: toolchain-home-v1-mxg-shard-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            toolchain-home-v1-mxg-shard-${{ matrix.shard }}-
+            toolchain-home-v1-
+
+      - name: Write per-document site chrome
+        run: ruby scripts/build_site_chrome.rb
+
+      - name: Select this shard's documents
+        run: |
+          mkdir -p shard
+          ruby scripts/shard_corpus.rb --count 16 --index "${{ matrix.shard }}" \
+            > "shard/shard-${{ matrix.shard }}.txt"
+          echo "shard ${{ matrix.shard }}: $(grep -c . "shard/shard-${{ matrix.shard }}.txt") documents"
+          head -n 5 "shard/shard-${{ matrix.shard }}.txt"
+
+      - name: Compile shard ${{ matrix.shard }}
+        run: |
+          set -uo pipefail
+          list="shard/shard-${{ matrix.shard }}.txt"
+          mapfile -t files < "$list"
+          status=0
+          if [ "${#files[@]}" -gt 0 ]; then
+            printf '%s\0' "${files[@]}" | xargs -0 -P "$(nproc)" -n 1 bash -c '
+              f="$1"
+              log="/tmp/mxg-build-$(basename "$f" .adoc).log"
+              if bundle exec metanorma -t gb -x html --agree-to-terms \
+                  --no-install-fonts --no-valid "$f" > "$log" 2>&1; then
+                echo "OK $f"
+              else
+                echo "FAIL $f"
+                cat "$log"
+                exit 1
+              fi
+            ' _ || status=$?
+          fi
+          echo "xargs status: $status"
+
+          : > "shard/timing-${{ matrix.shard }}.tsv"
+          missing=0
+          while IFS= read -r adoc; do
+            [ -n "$adoc" ] || continue
+            html="${adoc%.adoc}.html"
+            if [ ! -s "$html" ]; then
+              echo "MISSING: $html"
+              missing=$((missing + 1))
+            fi
+            log="/tmp/mxg-build-$(basename "$adoc" .adoc).log"
+            if [ -f "$log" ]; then
+              total=$(sed -nE 's/.*Compile total \([^)]*\): ([0-9.]+)s.*/\1/p' "$log" | tail -n 1)
+              sem=$(sed -nE 's/.*Stage semantic \([^)]*\): ([0-9.]+)s.*/\1/p' "$log" | tail -n 1)
+              printf '%s\t%s\t%s\n' "$(basename "$adoc")" "${sem:-}" "${total:-}" >> "shard/timing-${{ matrix.shard }}.tsv"
+            fi
+          done < "$list"
+          echo "missing: $missing / ${#files[@]}"
+          if [ "$status" -ne 0 ] || [ "$missing" -ne 0 ]; then
+            echo "Shard ${{ matrix.shard }} failed (status=$status, missing=$missing)"
+            exit 1
+          fi
+
+      - name: Upload shard output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mxg-shard-${{ matrix.shard }}
+          path: |
+            sources/*/*.html
+            shard/shard-${{ matrix.shard }}.txt
+            shard/timing-${{ matrix.shard }}.tsv
+          retention-days: 7
+          if-no-files-found: warn
+
+  assemble:
+    name: Assemble the corpus output
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: metanorma/metanorma:latest
+    steps:
+      - name: Check the compile result
+        run: |
+          echo "build jobs result: ${{ needs.build.result }}"
+          test "${{ needs.build.result }}" = "success"
+
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Configure the MXG bundle
+        run: |
+          {
+            echo "BUNDLE_GEMFILE=$PWD/Gemfile.mxg"
+            echo "BUNDLE_PATH=$PWD/vendor"
+            echo "MN_BUNDLE_PATH=$PWD/vendor/ruby/$(ruby -e 'print RbConfig::CONFIG["ruby_version"]')"
+            echo "RUBYOPT="
+          } >> "$GITHUB_ENV"
+
+      - name: Restore gems cache
+        id: gem-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: vendor
+          key: mxg-gems-${{ hashFiles('Gemfile.mxg.lock') }}
+
+      - name: Install gems (cache miss fallback)
+        if: steps.gem-cache.outputs.cache-hit != 'true'
+        run: bundle install --jobs 4
+
+      - name: Download shard output
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mxg-shard-*
+          merge-multiple: true
+          path: .
+
+      - name: Summarize compile timings
+        run: |
+          ruby -e '
+            rows = Dir.glob("shard/timing-*.tsv").flat_map do |path|
+              File.readlines(path, chomp: true).filter_map do |line|
+                name, sem, total = line.split("\t")
+                [name, sem.to_f, total.to_f] if total && !total.empty?
+              end
+            end
+            total = rows.sum { |r| r[2] }
+            sem = rows.sum { |r| r[1] }
+            puts "### MXG compile timings"
+            puts
+            puts "- documents compiled: #{rows.size}"
+            puts format("- sum of Compile total: %.1fs", total)
+            puts format("- sum of Stage semantic: %.1fs", sem)
+            puts
+            puts "| document | stage semantic (s) | compile total (s) |"
+            puts "|---|---:|---:|"
+            rows.sort_by { |r| -r[2] }.first(15).each do |name, s, t|
+              puts format("| %s | %.1f | %.1f |", name, s, t)
+            end
+          ' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Assemble site, bilingual views and disclaimer
+        run: |
+          set -euo pipefail
+          ruby scripts/assemble_site.rb
+          bundle exec ruby -r metanorma/document -r metanorma/document/cli -e '
+            pairs = Dir.glob("_site/documents/**/*-zh.html").sort.filter_map do |zh|
+              en = zh.sub(/-zh\.html\z/, "-en.html")
+              [zh, en] if File.exist?(en)
+            end
+            abort "no -zh/-en HTML pairs found under _site/documents" if pairs.empty?
+            pairs.each { |zh, en| Metanorma::Document::CLI.run(["merge-bilingual", zh, en]) }
+          '
+          ruby scripts/inject_disclaimer.rb _site
+          html_count=$(find _site -name '*.html' | wc -l)
+          echo "assembled HTML pages: $html_count"
+          test "$html_count" -gt 0
+
+      - name: Upload assembled site
+        uses: actions/upload-artifact@v4
+        with:
+          name: mxg-site
+          path: _site
+          retention-days: 3
+          if-no-files-found: error
