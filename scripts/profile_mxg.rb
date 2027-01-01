@@ -187,7 +187,9 @@ wrap_methods(
   %i[build_body bibliography_data gb_boilerplate gb_top_level_types
      append_foreword_drafting add_boilerplate prepare_footnote_blocks
      reserve_ids apply_build_cleanups renumber_footnotes
-     metanorma_extension boilerplate_for],
+     metanorma_extension boilerplate_for build_clause add_section_content
+     section_identity title_element append block paragraph inline_content
+     document_label smart_text],
   "GbBuilder",
 )
 wrap_methods(

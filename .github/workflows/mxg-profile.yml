@@ -40,6 +40,13 @@ jobs:
         if: steps.gem-cache.outputs.cache-hit != 'true'
         run: bundle install --jobs 4
 
+      - name: Save gems cache
+        if: steps.gem-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: vendor
+          key: mxg-gems-${{ hashFiles('Gemfile.mxg.lock') }}
+
       - name: Write per-document site chrome
         run: ruby scripts/build_site_chrome.rb
 
