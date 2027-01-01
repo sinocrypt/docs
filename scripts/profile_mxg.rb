@@ -137,7 +137,23 @@ wrap_singleton(Ceradoc::AsciiDoc, :parse_with_core,
 wrap_singleton(Ceradoc::AsciiDoc, :parse_included_with_core,
                "Ceradoc::AsciiDoc.parse_included_with_core")
 if defined?(::Plurimath)
-  wrap_singleton(::Plurimath::Math, :parse, "Plurimath.parse") rescue nil
+  # Ractor-safe: the stem prewarmer parses in worker Ractors; a $timings
+  # write inside a worker would raise Ractor::IsolationError. Keep a
+  # per-Ractor accumulator and copy the main Ractor's into $timings.
+  PlurimathParseTimer = Module.new do
+    define_method(:parse) do |*args, **kwargs, &blk|
+      t = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      begin
+        kwargs.empty? ? super(*args, &blk) : super(*args, **kwargs, &blk)
+      ensure
+        key = :profile_plurimath_parse_seconds
+        Ractor.current[key] =
+          (Ractor.current[key] || 0.0) +
+          (Process.clock_gettime(Process::CLOCK_MONOTONIC) - t)
+      end
+    end
+  end
+  ::Plurimath::Math.singleton_class.prepend(PlurimathParseTimer) rescue nil
 end
 
 %i[
@@ -221,6 +237,7 @@ DOCS.each do |doc, rounds|
 
   rounds.times do |round|
     $timings.clear
+    Ractor.current[:profile_plurimath_parse_seconds] = 0.0 if defined?(Ractor)
     $require_by_stage.clear
 
     $stage = :source
@@ -284,6 +301,10 @@ DOCS.each do |doc, rounds|
     )
     next unless round.zero?
 
+    if defined?(Ractor)
+      $timings["Plurimath.parse"] =
+        Ractor.current[:profile_plurimath_parse_seconds] || 0.0
+    end
     puts "  internal timings:"
     $timings.sort_by { |_, sec| -sec }.first(20).each do |name, sec|
       puts format("    %-45s %.3fs", name, sec)
