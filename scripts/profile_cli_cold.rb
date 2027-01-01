@@ -107,6 +107,33 @@ rescue StandardError => e
   warn "wrap PresXML failed: #{e.class}: #{e.message}"
 end
 begin
+  wrap_cli_methods(Metanorma::Presentation::Xref,
+                   %i[parse initial_anchor_names back_anchor_names
+                      asset_anchor_names localise_anchors amend_preprocess
+                      preface_anchor_names main_anchor_names
+                      amend_subclause_names annex_anchor_names
+                      back_clauses_anchor_names middle_section_asset_names
+                      termnote_anchor_names termexample_anchor_names
+                      note_anchor_names admonition_anchor_names
+                      example_anchor_names para_anchor_names
+                      list_anchor_names deflist_anchor_names
+                      bookmark_anchor_names asset_title stripsemx semx
+                      section_names sequential_table_names
+                      sequential_figure_names sequential_formula_names
+                      sequential_permission_names],
+                   "Xref")
+rescue StandardError => e
+  warn "wrap Xref failed: #{e.class}: #{e.message}"
+end
+begin
+  require "metanorma-iso"
+  wrap_cli_methods(Metanorma::Iso::Presentation::XMLConvert,
+                   %i[block section inline bibdata conversions],
+                   "IsoPresXML")
+rescue StandardError => e
+  warn "wrap IsoPresXML failed: #{e.class}: #{e.message}"
+end
+begin
   wrap_cli_methods(Relaton::Render::General,
                    %i[initialize render_all facade_bibitems],
                    "RelatonRender")
