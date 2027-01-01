@@ -207,7 +207,6 @@ DOCS = [
   ["sources/gmt-0003-5-2012/gmt-0003-5-2012-en.adoc", 2],
   ["sources/gbt-15843-1-2017/gbt-15843-1-2017-zh.adoc", 1],
   ["sources/gbt-38647-2-2020/gbt-38647-2-2020-zh.adoc", 1],
-  ["sources/gmt-0011-2023/gmt-0011-2023-zh.adoc", 1],
 ].freeze
 
 DOCS.each do |doc, rounds|

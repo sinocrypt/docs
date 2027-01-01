@@ -64,3 +64,20 @@ jobs:
           ruby -e 'puts format("CLI wall: %.3fs (exit %s)", ARGV[1].to_f - ARGV[0].to_f, ARGV[2])' \
               "$start" "$end" "$status"
           exit "$status"
+
+      - name: Profile full GB CLI compile of a stem-heavy doc (cold process)
+        run: |
+          mkdir -p /tmp/gb-profile-slow
+          cp sources/gbt-38647-2-2020/gbt-38647-2-2020-zh.adoc /tmp/gb-profile-slow/
+          start=$(date +%s.%N)
+          set +e
+          METANORMA_PROFILE=profile bundle exec ruby scripts/profile_cli_cold.rb -t gb -x html \
+              --agree-to-terms --no-install-fonts --no-valid \
+              /tmp/gb-profile-slow/gbt-38647-2-2020-zh.adoc \
+              2>&1 | tee /tmp/gb-profile-slow.log
+          status=$?
+          set -e
+          end=$(date +%s.%N)
+          ruby -e 'puts format("SLOW CLI wall: %.3fs (exit %s)", ARGV[1].to_f - ARGV[0].to_f, ARGV[2])' \
+              "$start" "$end" "$status"
+          exit "$status"
