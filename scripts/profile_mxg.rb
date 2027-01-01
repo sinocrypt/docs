@@ -189,7 +189,7 @@ wrap_methods(
      reserve_ids apply_build_cleanups renumber_footnotes
      metanorma_extension boilerplate_for build_clause add_section_content
      section_identity title_element append block paragraph inline_content
-     document_label smart_text],
+     document_label smart_text stem_element math_model mathml_fragment],
   "GbBuilder",
 )
 wrap_methods(
@@ -203,6 +203,7 @@ wrap_methods(bibliography_class, %i[prefetch fetch], "Bibliography")
 DOCS = [
   ["sources/gmt-0003-5-2012/gmt-0003-5-2012-en.adoc", 2],
   ["sources/gbt-15843-1-2017/gbt-15843-1-2017-zh.adoc", 1],
+  ["sources/gbt-38647-2-2020/gbt-38647-2-2020-zh.adoc", 1],
 ].freeze
 
 DOCS.each do |doc, rounds|
