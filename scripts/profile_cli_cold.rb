@@ -92,25 +92,22 @@ def wrap_cli_methods(klass, names, prefix)
 end
 
 begin
+  wrap_cli_methods(Metanorma::Presentation::Convert,
+                   %i[convert convert_init convert_i18n_init postprocess],
+                   "PresXML")
   wrap_cli_methods(Metanorma::Presentation::XMLConvert,
-                   %i[convert convert_init convert1 presxml_convert_init
-                      conversions metadata bibdata section block terms inline
-                      cleanup validate postprocess],
+                   %i[convert1 presxml_convert_init conversions metadata
+                      bibdata section block terms inline cleanup validate],
                    "PresXML")
 rescue StandardError => e
   warn "wrap PresXML failed: #{e.class}: #{e.message}"
 end
 begin
-  wrap_cli_methods(Relaton::Render::General, %i[initialize render_all],
+  wrap_cli_methods(Relaton::Render::General,
+                   %i[initialize render_all facade_bibitems],
                    "RelatonRender")
 rescue StandardError => e
   warn "wrap RelatonRender failed: #{e.class}: #{e.message}"
-end
-begin
-  wrap_cli_methods(Relaton::Db::Registry, %i[initialize register_gems],
-                   "RelatonRegistry")
-rescue StandardError => e
-  warn "wrap RelatonRegistry failed: #{e.class}: #{e.message}"
 end
 begin
   require "metanorma/core/document_html_converter"
