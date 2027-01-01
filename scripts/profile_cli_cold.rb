@@ -1,0 +1,130 @@
+# frozen_string_literal: true
+
+# Cold-process profiling wrapper for the metanorma CLI. Run in place of
+# bin/metanorma: records require cost per compile phase and the time spent
+# in the presentation and HTML conversion helpers.
+
+def clock
+  Process.clock_gettime(Process::CLOCK_MONOTONIC)
+end
+
+$stage = :startup
+$require_by_stage = Hash.new { |h, k| h[k] = Hash.new(0.0) }
+$require_stage_log = Hash.new { |h, k| h[k] = [] }
+$require_stack = []
+$require_roots = []
+$timings = Hash.new(0.0)
+$t_start = clock
+
+module CliRequireTiming
+  def require(name)
+    frame = { name: name, stage: $stage, start: Process.clock_gettime(Process::CLOCK_MONOTONIC), child: 0.0 }
+    $require_stack.push(frame)
+    begin
+      result = super
+      frame[:loaded] = result
+      result
+    ensure
+      frame[:total] = Process.clock_gettime(Process::CLOCK_MONOTONIC) - frame[:start]
+      $require_stack.pop
+      frame[:self] = frame[:total] - frame[:child]
+      $require_by_stage[frame[:stage]][frame[:name]] += frame[:self]
+      $require_stage_log[frame[:stage]] << frame
+      if (parent = $require_stack.last)
+        parent[:child] += frame[:total]
+      else
+        $require_roots << frame
+      end
+    end
+  end
+
+  def require_relative(feature)
+    loc = caller_locations(1, 1).first
+    path = loc && loc.absolute_path
+    return super unless path
+
+    require(File.expand_path(feature, File.dirname(path)))
+  end
+end
+
+Kernel.prepend(CliRequireTiming)
+
+t0 = clock
+require "metanorma/cli"
+puts format("wrapper require: %.3fs", clock - t0)
+
+module StageTimer
+  def time(name)
+    prev = $stage
+    $stage = name.to_sym
+    super
+  ensure
+    $stage = prev
+  end
+end
+if defined?(Metanorma::Compile::PhaseTimer)
+  Metanorma::Compile::PhaseTimer.prepend(StageTimer)
+end
+
+def wrap_cli_methods(klass, names, prefix)
+  mod = Module.new do
+    names.each do |name|
+      define_method(name) do |*args, **kwargs, &blk|
+        t = clock
+        begin
+          if kwargs.empty?
+            super(*args, &blk)
+          else
+            super(*args, **kwargs, &blk)
+          end
+        ensure
+          $timings["#{prefix}.#{name}"] += clock - t
+        end
+      end
+    end
+  end
+  klass.prepend(mod)
+end
+
+begin
+  wrap_cli_methods(Metanorma::Gb::Presentation::XMLConvert,
+                   %i[convert convert_init convert1 presxml_convert_init
+                      conversions metadata bibdata section block terms inline
+                      cleanup validate postprocess],
+                   "PresXML")
+rescue StandardError => e
+  warn "wrap PresXML failed: #{e.class}: #{e.message}"
+end
+begin
+  require "metanorma/core/document_html_converter"
+  wrap_cli_methods(Metanorma::Core::DocumentHtmlConverter,
+                   %i[convert parse_document], "Html")
+rescue StandardError => e
+  warn "wrap Html failed: #{e.class}: #{e.message}"
+end
+
+at_exit do
+  puts "\n=== require roots ==="
+  $require_roots.sort_by { |f| -f[:total] }.first(12).each do |f|
+    puts format("root %7.3fs self %7.3fs %s", f[:total], f[:self], f[:name])
+  end
+  puts "\n=== require by stage ==="
+  $require_by_stage.keys.each do |stage|
+    entries = $require_by_stage[stage]
+    total = entries.values.sum
+    next if total < 0.01
+
+    puts format("[%s] total require self %.3fs", stage, total)
+    entries.sort_by { |_, v| -v }.first(25).each do |name, secs|
+      next if secs < 0.01
+      puts format("  %7.3fs %s", secs, name)
+    end
+  end
+  puts "\n=== method timings ==="
+  $timings.sort_by { |_, v| -v }.first(25).each do |k, v|
+    puts format("  %7.3fs %s", v, k)
+  end
+  puts format("wrapper total: %.3fs", clock - $t_start)
+end
+
+Metanorma::Cli.start(ARGV)
