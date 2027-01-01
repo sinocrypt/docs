@@ -132,6 +132,10 @@ puts format("\nSource::AsciiDoc autoload: %.3fs", t_adapter)
 wrap_singleton(Ceradoc::AsciiDoc, :parse, "Ceradoc::AsciiDoc.parse")
 wrap_singleton(Ceradoc::AsciiDoc, :parse_to_core,
                "Ceradoc::AsciiDoc.parse_to_core")
+wrap_singleton(Ceradoc::AsciiDoc, :parse_with_core,
+               "Ceradoc::AsciiDoc.parse_with_core")
+wrap_singleton(Ceradoc::AsciiDoc, :parse_included_with_core,
+               "Ceradoc::AsciiDoc.parse_included_with_core")
 if defined?(::Plurimath)
   wrap_singleton(::Plurimath::Math, :parse, "Plurimath.parse") rescue nil
 end

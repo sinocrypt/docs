@@ -97,7 +97,11 @@ begin
                    "PresXML")
   wrap_cli_methods(Metanorma::Presentation::XMLConvert,
                    %i[convert1 presxml_convert_init conversions metadata
-                      bibdata section block terms inline cleanup validate],
+                      bibdata section block terms inline cleanup validate
+                      provide_ids anchor_sanitise populate_id add_missing_id
+                      docid_prefixes bibitem_lookup rearrange_clauses
+                      references clause mathml stem_dup localize_maths
+                      display_order toc],
                    "PresXML")
 rescue StandardError => e
   warn "wrap PresXML failed: #{e.class}: #{e.message}"
