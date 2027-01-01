@@ -117,6 +117,27 @@ rescue StandardError => e
   warn "wrap Html failed: #{e.class}: #{e.message}"
 end
 
+begin
+  require "metanorma-gb"
+  require "metanorma/html/base_renderer"
+  require "metanorma/html/renderers/inline_renderer"
+  require "metanorma/html/renderers/block_renderer"
+  require "metanorma/html/standard_renderer"
+  wrap_cli_methods(Metanorma::Html::BaseRenderer,
+                   %i[generate_full_document render render_liquid
+                      render_stem_inline render_math], "HtmlBase")
+  wrap_cli_methods(Metanorma::Html::StandardRenderer, %i[render],
+                   "StdRenderer") rescue nil
+  wrap_cli_methods(Metanorma::Html::Renderers::InlineRenderer,
+                   %i[render_inline_element render_mixed_inline
+                      render_math render_stem_inline render_liquid],
+                   "InlineRenderer") rescue nil
+  wrap_cli_methods(Metanorma::Html::Renderers::BlockRenderer,
+                   %i[render render_liquid], "BlockRenderer") rescue nil
+rescue StandardError => e
+  warn "wrap HtmlRenderer failed: #{e.class}: #{e.message}"
+end
+
 at_exit do
   puts "\n=== require roots ==="
   $require_roots.sort_by { |f| -f[:total] }.first(12).each do |f|
