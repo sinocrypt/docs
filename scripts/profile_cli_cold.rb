@@ -29,6 +29,11 @@ module CliRequireTiming
       $require_stack.pop
       frame[:self] = frame[:total] - frame[:child]
       $require_by_stage[frame[:stage]][frame[:name]] += frame[:self]
+      if frame[:stage] == :presentation && frame[:self] >= 0.01
+        frame[:callers] = caller_locations(4, 8).map do |loc|
+          "#{File.basename(loc.path)}:#{loc.lineno}:#{loc.label}"
+        end
+      end
       $require_stage_log[frame[:stage]] << frame
       if (parent = $require_stack.last)
         parent[:child] += frame[:total]
@@ -87,13 +92,25 @@ def wrap_cli_methods(klass, names, prefix)
 end
 
 begin
-  wrap_cli_methods(Metanorma::Gb::Presentation::XMLConvert,
+  wrap_cli_methods(Metanorma::Presentation::XMLConvert,
                    %i[convert convert_init convert1 presxml_convert_init
                       conversions metadata bibdata section block terms inline
                       cleanup validate postprocess],
                    "PresXML")
 rescue StandardError => e
   warn "wrap PresXML failed: #{e.class}: #{e.message}"
+end
+begin
+  wrap_cli_methods(Relaton::Render::General, %i[initialize render_all],
+                   "RelatonRender")
+rescue StandardError => e
+  warn "wrap RelatonRender failed: #{e.class}: #{e.message}"
+end
+begin
+  wrap_cli_methods(Relaton::Db::Registry, %i[initialize register_gems],
+                   "RelatonRegistry")
+rescue StandardError => e
+  warn "wrap RelatonRegistry failed: #{e.class}: #{e.message}"
 end
 begin
   require "metanorma/core/document_html_converter"
@@ -119,6 +136,10 @@ at_exit do
       next if secs < 0.01
       puts format("  %7.3fs %s", secs, name)
     end
+    $require_stage_log[stage].select { |f| f[:callers] && f[:self] >= 0.01 }
+      .sort_by { |f| -f[:self] }.first(8).each do |f|
+        puts "    callers of #{f[:name]}: #{f[:callers].join(' <- ')}"
+      end
   end
   puts "\n=== method timings ==="
   $timings.sort_by { |_, v| -v }.first(25).each do |k, v|
