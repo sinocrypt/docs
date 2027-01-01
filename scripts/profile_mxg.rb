@@ -1,14 +1,104 @@
 # frozen_string_literal: true
 
-# Profile the MXG semantic stage on sinocrypt documents in one process:
-# cold/warm breakdown for a tiny doc, phase timings for a pathological
-# table-heavy doc, and per-normalization-pass timings inside Source.parse.
+# Profile the MXG GB path on sinocrypt documents in one process:
+# - require breakdown (inclusive/exclusive per required file)
+# - cold/warm breakdown of the semantic stages, with per-stage autoloads
+# - per-normalization-pass timings inside Source.parse
+# - per-builder method timings on the warm path
 
 def clock
   Process.clock_gettime(Process::CLOCK_MONOTONIC)
 end
 
+$stage = :require
+$require_by_stage = Hash.new { |h, k| h[k] = Hash.new(0.0) }
+$require_roots = []
+$require_stack = []
+$require_frames = []
+
+module RequireTiming
+  def require(name)
+    frame = {
+      name: name,
+      start: Process.clock_gettime(Process::CLOCK_MONOTONIC),
+      child: 0.0,
+    }
+    $require_stack.push(frame)
+    begin
+      result = super
+      frame[:loaded] = result
+      result
+    ensure
+      frame[:total] = Process.clock_gettime(Process::CLOCK_MONOTONIC) -
+        frame[:start]
+      $require_stack.pop
+      frame[:self] = frame[:total] - frame[:child]
+      $require_by_stage[$stage][frame[:name]] += frame[:self]
+      $require_frames << frame
+      if (parent = $require_stack.last)
+        parent[:child] += frame[:total]
+      else
+        $require_roots << frame
+      end
+    end
+  end
+
+  def require_relative(feature)
+    loc = caller_locations(1, 1).first
+    path = loc && loc.absolute_path
+    return super unless path
+
+    require(File.expand_path(feature, File.dirname(path)))
+  end
+end
+
+Kernel.prepend(RequireTiming)
+
+t0 = clock
+require "metanorma-gb"
+require "metanorma"
+require "moxml"
+puts format("require: %.3fs", clock - t0)
+puts "Ruby #{RUBY_VERSION}; metanorma #{Metanorma::VERSION}"
+
+puts "\n=== require breakdown ==="
+$require_roots.sort_by { |f| -f[:total] }.first(20).each do |f|
+  puts format("root %7.3fs total %7.3fs self  %s",
+              f[:total], f[:self], f[:name])
+end
+puts "top exclusive (self) require frames:"
+$require_frames.sort_by { |f| -f[:self] }.first(40).each do |f|
+  puts format("  %7.3fs self %7.3fs total %s",
+              f[:self], f[:total], f[:name])
+end
+puts "top inclusive require frames:"
+$require_frames.sort_by { |f| -f[:total] }.first(25).each do |f|
+  puts format("  %7.3fs total %7.3fs self %s",
+              f[:total], f[:self], f[:name])
+end
+
 $timings = Hash.new(0.0)
+
+def wrap_methods(klass, names, prefix)
+  mod = Module.new do
+    names.each do |name|
+      define_method(name) do |*args, **kwargs, &blk|
+        t = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+        begin
+          if kwargs.empty?
+            super(*args, &blk)
+          else
+            super(*args, **kwargs, &blk)
+          end
+        ensure
+          $timings["#{prefix}.#{name}"] +=
+            Process.clock_gettime(Process::CLOCK_MONOTONIC) - t
+        end
+      end
+    end
+  end
+  klass.prepend(mod)
+end
 
 def wrap_singleton(target, name, label)
   sc = target.singleton_class
@@ -31,14 +121,11 @@ def wrap_singleton(target, name, label)
   sc.prepend(wrapper)
 end
 
-t0 = clock
-require "metanorma-gb"
-require "metanorma"
-require "moxml"
-puts format("require: %.3fs", clock - t0)
-puts "Ruby #{RUBY_VERSION}; metanorma #{Metanorma::VERSION}"
-
+$stage = :preload
+t = clock
 ADAPTER = Metanorma::Document::Builder::Source::AsciiDoc
+t_adapter = clock - t
+puts format("\nSource::AsciiDoc autoload: %.3fs", t_adapter)
 
 wrap_singleton(Ceradoc::AsciiDoc, :parse, "Ceradoc::AsciiDoc.parse")
 wrap_singleton(Ceradoc::AsciiDoc, :parse_to_core,
@@ -75,6 +162,16 @@ wrap_singleton(Ceradoc::AsciiDoc, :parse_to_core,
     name == "Links"
 end
 
+if defined?(Metanorma::Gb::Converter)
+  wrap_methods(
+    Metanorma::Gb::Converter,
+    %i[init init_vars init_misc init_processing init_log init_suppression
+       init_image init_reqt init_toc init_output init_i18n init_biblio
+       init_math init_xref init_metadata],
+    "Converter",
+  )
+end
+
 DOCS = [
   ["sources/gmt-0003-5-2012/gmt-0003-5-2012-en.adoc", 2],
   ["sources/gbt-42589-2023/gbt-42589-2023-zh.adoc", 1],
@@ -88,6 +185,9 @@ DOCS.each do |doc, rounds|
 
   rounds.times do |round|
     $timings.clear
+    $require_by_stage.clear
+
+    $stage = :source
     t = clock
     core = Metanorma::Document::Builder::Source.parse(
       source, format: :asciidoc, base_dir: base_dir,
@@ -95,6 +195,7 @@ DOCS.each do |doc, rounds|
     )
     t_source = clock - t
 
+    $stage = :attrs
     t = clock
     node = Metanorma::Document::Builder::Attributes.from_document(
       core, filename: doc, backend: "gb", output_dir: nil,
@@ -102,35 +203,108 @@ DOCS.each do |doc, rounds|
     )
     t_attrs = clock - t
 
+    $stage = :converter
     t = clock
     converter = Metanorma::Document::Builder::FlavorConverter.for("gb", node)
     t_converter = clock - t
 
+    $stage = :root_class
+    t = clock
+    root_class = Metanorma::Document::Builder.root_class_for(:gb)
+    t_root_class = clock - t
+
+    $stage = :build
     t = clock
     root = Metanorma::Document::Builder.build(
       core,
-      root_class: Metanorma::Document::Builder.root_class_for(:gb),
+      root_class: root_class,
       converter: converter,
       node: node,
     )
     t_build = clock - t
 
+    $stage = :to_xml
     t = clock
     xml = root.to_xml(declaration: true, encoding: "UTF-8",
                       escape_entities: true, indent: 0)
     t_xml = clock - t
 
-    total = t_source + t_attrs + t_converter + t_build + t_xml
+    total = t_source + t_attrs + t_converter + t_root_class + t_build + t_xml
     puts format(
-      "round %d: source=%.3fs attrs=%.3fs converter=%.3fs build=%.3fs to_xml=%.3fs total=%.3fs xml=%d bytes",
-      round, t_source, t_attrs, t_converter, t_build, t_xml, total,
-      xml.bytesize,
+      "round %d: source=%.3fs attrs=%.3fs converter=%.3fs root_class=%.3fs build=%.3fs to_xml=%.3fs total=%.3fs xml=%d bytes",
+      round, t_source, t_attrs, t_converter, t_root_class, t_build, t_xml,
+      total, xml.bytesize,
     )
-    if round.zero? || t_source > 10
-      puts "  top Source.parse timings:"
-      $timings.sort_by { |_, sec| -sec }.first(18).each do |name, sec|
-        puts format("    %-45s %.3fs", name, sec)
+    next unless round.zero?
+
+    puts "  internal timings:"
+    $timings.sort_by { |_, sec| -sec }.first(20).each do |name, sec|
+      puts format("    %-45s %.3fs", name, sec)
+    end
+    puts "  requires during stages (self seconds, top per stage):"
+    %i[source attrs converter root_class build to_xml].each do |stage|
+      entries = $require_by_stage[stage].sort_by { |_, sec| -sec }.first(12)
+      next if entries.empty?
+
+      puts format("    [%s] total required self=%.3fs",
+                  stage, $require_by_stage[stage].values.sum)
+      entries.each do |name, sec|
+        puts format("      %-55s %.3fs", name, sec)
       end
+    end
+    puts "  top Source.parse timings:"
+    $timings.select { |name, _| name.start_with?("AsciiDoc.", "Ceradoc::") }
+      .sort_by { |_, sec| -sec }.first(18).each do |name, sec|
+      puts format("    %-45s %.3fs", name, sec)
     end
   end
 end
+
+# The builder/ISO classes are now loaded: time their internal phases on a
+# second document so the breakdown is not hidden by autoload time.
+if defined?(Metanorma::Gb::Document::Builder)
+  wrap_methods(
+    Metanorma::Gb::Document::Builder,
+    %i[build_body bibliography_data gb_boilerplate gb_top_level_types
+       append_foreword_drafting add_boilerplate],
+    "GbBuilder",
+  )
+end
+if defined?(Metanorma::Iso::Document::Builder)
+  wrap_methods(
+    Metanorma::Iso::Document::Builder,
+    %i[build_body prefetch_bibliography presort_bibliography add_iso_section
+       add_references add_boilerplate add_foreword],
+    "IsoBuilder",
+  )
+end
+
+doc = DOCS.first[0]
+source = File.read(doc, encoding: "UTF-8")
+base_dir = File.dirname(File.expand_path(doc))
+core = Metanorma::Document::Builder::Source.parse(
+  source, format: :asciidoc, base_dir: base_dir,
+  resolve_includes: true, docfile: doc,
+)
+node = Metanorma::Document::Builder::Attributes.from_document(
+  core, filename: doc, backend: "gb", output_dir: nil,
+  novalid: true, log: nil, extra_attributes: {},
+)
+converter = Metanorma::Document::Builder::FlavorConverter.for("gb", node)
+$timings.clear
+$stage = :warm_build
+t = clock
+root = Metanorma::Document::Builder.build(
+  core,
+  root_class: Metanorma::Document::Builder.root_class_for(:gb),
+  converter: converter,
+  node: node,
+)
+puts format("\nwarm builder breakdown (%s): %.3fs", doc, clock - t)
+$timings.sort_by { |_, sec| -sec }.each do |name, sec|
+  puts format("  %-45s %.3fs", name, sec)
+end
+t = clock
+root.to_xml(declaration: true, encoding: "UTF-8",
+            escape_entities: true, indent: 0)
+puts format("warm to_xml: %.3fs", clock - t)

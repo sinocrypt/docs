@@ -45,3 +45,11 @@ jobs:
 
       - name: Profile the MXG semantic stage
         run: bundle exec ruby scripts/profile_mxg.rb
+
+      - name: Profile full GB CLI compile (cold process)
+        run: |
+          mkdir -p /tmp/gb-profile-src
+          cp sources/gmt-0003-5-2012/gmt-0003-5-2012-en.adoc /tmp/gb-profile-src/
+          { time METANORMA_PROFILE=profile bundle exec metanorma -t gb -x html \
+              --agree-to-terms --no-install-fonts --no-valid \
+              /tmp/gb-profile-src/gmt-0003-5-2012-en.adoc; } 2>&1 | tee /tmp/gb-profile-cli.log
