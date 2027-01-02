@@ -95,10 +95,21 @@ jobs:
           mkdir -p "$stage/build-cache"
           mapfile -t changed < <(bundle exec ruby scripts/build_incremental.rb --shard "${{ matrix.shard }}/${{ strategy.job-total }}")
           if [ "${#changed[@]}" -gt 0 ]; then
-            printf '%s\0' "${changed[@]}" | xargs -0 -P "$(nproc)" -n 1 sh -c '
-              echo "Building $1"
-              bundle exec metanorma -t gb -x html --agree-to-terms --no-install-fonts --no-valid "$1" || exit 255
+            # One metanorma compile invocation per worker chunk, each
+            # compiling its documents sequentially through --file-list:
+            # the bundle load and CLI boot are paid once per chunk instead
+            # of once per document, while the chunks still run in parallel.
+            workers="$(nproc)"
+            chunk_dir="$(mktemp -d)"
+            printf '%s\n' "${changed[@]}" | awk -v n="$workers" -v dir="$chunk_dir" \
+              '{print > (dir "/chunk-" ((NR-1) % n) ".txt")}'
+            printf '%s\0' "$chunk_dir"/chunk-*.txt | xargs -0 -P "$workers" -n 1 bash -c '
+              chunk="$1"
+              echo "Building $(wc -l < "$chunk") document(s) from $(basename "$chunk")"
+              bundle exec metanorma compile -t gb -x html --agree-to-terms \
+                --no-install-fonts --no-valid --file-list "$chunk" || exit 255
             ' _
+            rm -rf "$chunk_dir"
             printf '%s\0' "${changed[@]}" | xargs -0 bundle exec ruby scripts/build_incremental.rb --mark --stage "$stage"
           else
             echo "shard up to date — nothing to build"

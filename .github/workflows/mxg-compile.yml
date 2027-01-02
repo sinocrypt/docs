@@ -135,20 +135,31 @@ jobs:
           list="shard/shard-${{ matrix.shard }}.txt"
           mapfile -t files < "$list"
           status=0
+          chunk_dir="$(mktemp -d)"
           if [ "${#files[@]}" -gt 0 ]; then
-            printf '%s\0' "${files[@]}" | xargs -0 -P "$(nproc)" -n 1 bash -c '
-              f="$1"
-              log="/tmp/mxg-build-$(basename "$f" .adoc).log"
-              if bundle exec metanorma -t gb -x html --agree-to-terms \
-                  --no-install-fonts --no-valid "$f" > "$log" 2>&1; then
-                echo "OK $f"
+            # One metanorma compile invocation per worker chunk, each
+            # compiling its documents sequentially through --file-list:
+            # the bundle load and CLI boot are paid once per chunk instead
+            # of once per document, while the chunks still run in parallel.
+            workers="$(nproc)"
+            printf '%s\n' "${files[@]}" | awk -v n="$workers" -v dir="$chunk_dir" \
+              '{print > (dir "/chunk-" ((NR-1) % n) ".txt")}'
+            printf '%s\0' "$chunk_dir"/chunk-*.txt | xargs -0 -P "$workers" -n 1 bash -c '
+              chunk="$1"
+              idx="$(basename "$chunk" .txt)"
+              log="/tmp/mxg-build-${idx}.log"
+              echo "Compiling $(wc -l < "$chunk") document(s) from ${idx}"
+              if bundle exec metanorma compile -t gb -x html --agree-to-terms \
+                  --no-install-fonts --no-valid --file-list "$chunk" > "$log" 2>&1; then
+                echo "OK ${idx}"
               else
-                echo "FAIL $f"
+                echo "FAIL ${idx}"
                 cat "$log"
                 exit 1
               fi
             ' _ || status=$?
           fi
+          rm -rf "$chunk_dir"
           echo "xargs status: $status"
 
           : > "shard/timing-${{ matrix.shard }}.tsv"
@@ -160,12 +171,23 @@ jobs:
               echo "MISSING: $html"
               missing=$((missing + 1))
             fi
-            log="/tmp/mxg-build-$(basename "$adoc" .adoc).log"
-            if [ -f "$log" ]; then
-              total=$(sed -nE 's/.*Compile total \([^)]*\): ([0-9.]+)s.*/\1/p' "$log" | tail -n 1)
-              sem=$(sed -nE 's/.*Stage semantic \([^)]*\): ([0-9.]+)s.*/\1/p' "$log" | tail -n 1)
-              printf '%s\t%s\t%s\n' "$(basename "$adoc")" "${sem:-}" "${total:-}" >> "shard/timing-${{ matrix.shard }}.tsv"
-            fi
+            name="$(basename "$adoc")"
+            sem=""
+            total=""
+            for log in /tmp/mxg-build-chunk-*.log; do
+              [ -f "$log" ] || continue
+              line="$(grep -F "Stage semantic (${name}):" "$log" | tail -n 1 || true)"
+              if [ -n "$line" ]; then
+                sem="${line##*: }"
+                sem="${sem%s}"
+              fi
+              line="$(grep -F "Compile total (${name}):" "$log" | tail -n 1 || true)"
+              if [ -n "$line" ]; then
+                total="${line##*: }"
+                total="${total%s}"
+              fi
+            done
+            printf '%s\t%s\t%s\n' "$name" "$sem" "$total" >> "shard/timing-${{ matrix.shard }}.tsv"
           done < "$list"
           echo "missing: $missing / ${#files[@]}"
           if [ "$status" -ne 0 ] || [ "$missing" -ne 0 ]; then
